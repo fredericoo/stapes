@@ -9654,41 +9654,12 @@
             }
           },
           {
-            "trait": "hunts-on-sight",
+            "trait": "guards-the-town",
             "with": {
-              "prey": [
-                "wolf",
-                "rat",
-                "snake",
-                "bat",
-                "bog-imp",
-                "cave-troll",
-                "troll",
-                "river-troll",
-                "moss-troll",
-                "cyclops",
-                "skeleton",
-                "water-slime",
-                "small-water-slime",
-                "fire-slime",
-                "small-fire-slime",
-                "nature-slime",
-                "small-nature-slime",
-                "ember-wisp",
-                "tide-wisp",
-                "moss-wisp"
-              ],
-              "within": 7,
               "fight": "guarding",
               "target": "beast",
-              "calm": 10,
-              "when": {
-                "cond": "in_range",
-                "of": {
-                  "type": "home"
-                },
-                "cells": 8
-              }
+              "seen": 7,
+              "leash": 8
             }
           },
           {

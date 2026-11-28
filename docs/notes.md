@@ -12913,6 +12913,9 @@ it is not a crime.
   ahead of the row that re-points the fight at the last attacker. A wanted
   player is never run from, as with the guards, so the townsfolk join in
   against one.
+- **Tove Arnesdatter is a guard too.** She called `hunts-on-sight` with the
+  old monster list, the cyclops on it, and now calls `guards-the-town` with
+  her own `guarding` state.
 - **Iolanthe Sarno and the cats call neither trait.** Iolanthe already turns
   on whoever hits Rosalind Peake. None is a witness the guards hear from.
 - **A townsperson's cat is protected as its owner is.** Biscuit, Soot, Ghee,
