@@ -134,7 +134,7 @@ function WornRequirements({
 }
 
 const MASTERY_BONUS_INFO =
-  "Added to the wearer's masteries while this is worn or held, once its requirements are met. It raises damage, accuracy, defence, hit points, speed, resist, cast time and gathering speed as those levels would. It does not count towards any requirement, and earns no experience.";
+  "Added to the wearer's masteries while this is worn or held, once its requirements are met. It raises damage, accuracy, defence, hit points, speed, resist, cast time and gathering speed as those levels would. It does not count towards any requirement, and earns no experience. A negative number takes levels off instead, and does so whether the requirements are met or not.";
 
 function MasteryBonus({
   bonus,
@@ -152,7 +152,7 @@ function MasteryBonus({
             key={mastery}
             label={MASTERY_LABELS[mastery]}
             value={bonus?.[mastery] ?? 0}
-            min={MIN_MASTERY}
+            min={-MAX_MASTERY}
             max={MAX_MASTERY}
             onChange={(level) => onChange({ ...bonus, [mastery]: level })}
           />

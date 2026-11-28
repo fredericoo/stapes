@@ -13,6 +13,7 @@ import {
   type Masteries,
   MASTERIES,
   masteriesSchema,
+  masteryBonusSchema,
   WEAPON_MASTERIES,
   type WeaponMastery,
 } from "./mastery";
@@ -441,7 +442,7 @@ export const weaponSchema = v.object({
   mastery: v.picklist(WEAPON_MASTERIES),
   projectile: v.optional(projectileSchema),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   statuses: v.optional(v.array(weaponStatusSchema)),
   elements: v.optional(elementsSchema),
   knockback: v.optional(knockbackSchema),
@@ -498,7 +499,7 @@ const armorSchema = v.object({
   def: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_ARMOR_DEF)),
   resist: v.optional(weaponResistancesSchema),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   elements: v.optional(elementsSchema),
   knockbackImmune: v.optional(v.boolean()),
   humanPart: v.optional(v.string()),
@@ -513,7 +514,7 @@ const shieldSchema = v.object({
   type: v.literal("shield"),
   def: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_ARMOR_DEF)),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   elements: v.optional(elementsSchema),
   knockbackImmune: v.optional(v.boolean()),
   humanPart: v.optional(v.string()),
@@ -633,7 +634,7 @@ export const stoneSchema = v.object({
   sound: v.optional(v.pipe(v.string(), v.maxLength(MAX_SOUND_LENGTH))),
   soundStyle: v.optional(noiseStyleSchema),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   reach: v.optional(reachEntries),
   elements: v.optional(elementsSchema),
   casterEffect: v.optional(transitionSchema),
@@ -650,7 +651,7 @@ const charmSchema = v.object({
   hp: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_CHARM_HP))),
   statuses: v.optional(v.array(statusGrantSchema)),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   elements: v.optional(elementsSchema),
 });
 
@@ -902,8 +903,13 @@ function requirementsForSave(requirements: Masteries | undefined): { requirement
 }
 
 function masteryBonusForSave(bonus: Masteries | undefined): { masteryBonus?: Masteries } {
-  const kept = positiveMasteries(bonus);
-  return kept ? { masteryBonus: kept } : {};
+  const kept = Object.fromEntries(
+    MASTERIES.filter((mastery) => (bonus?.[mastery] ?? 0) !== 0).map((mastery) => [
+      mastery,
+      bonus?.[mastery],
+    ]),
+  );
+  return Object.keys(kept).length > 0 ? { masteryBonus: kept } : {};
 }
 
 function positiveMasteries(masteries: Masteries | undefined): Masteries | undefined {

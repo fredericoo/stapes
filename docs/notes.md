@@ -6272,6 +6272,15 @@ Nature 1, 2 and 1, so the whole set is Nature +4. There is no set concept: the
 bonuses add up piece by piece, the way `armorResistances` adds up resists, and a
 set bonus is just several pieces that raise the same mastery.
 
+**An entry can be negative.** Heavy Boots carry `agility: -6`, which is the
+only way gear lowers what its wearer can do: there is no separate penalty
+field. `masteryBonusSchema` allows −`MAX_MASTERY` to `MAX_MASTERY`, where a
+level or a requirement stops at zero, and the boosted level is clamped to
+`MIN_MASTERY`. `wornMasteryBonus` counts what a piece takes off whether its
+requirements are met or not, and what it adds only when they are; otherwise
+falling short of a piece would be the way to wear it without its cost. The
+stats panel and the item card show a negative entry with a minus sign.
+
 **Two sets of masteries, and every formula reads one of them.**
 `wornMasteryBonus` adds up what is in the worn squares (never the bag), and
 `boostedMasteries` adds it to the trained levels, capped at `MAX_MASTERY`. The

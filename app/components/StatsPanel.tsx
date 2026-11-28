@@ -125,10 +125,10 @@ function MasteryGroup({
                 <MasteryLabel mastery={mastery} weight={ratingWeight(masteries, mastery)} />
                 <span className="ml-auto tabular-nums text-paper">
                   {level}
-                  {extra > 0 ? (
-                    <span className="text-mend">
+                  {extra !== 0 ? (
+                    <span className={extra < 0 ? "text-danger" : "text-mend"}>
                       {" "}
-                      +{extra}
+                      {extra < 0 ? `−${-extra}` : `+${extra}`}
                       <span className="sr-only"> from what you have on</span>
                     </span>
                   ) : null}

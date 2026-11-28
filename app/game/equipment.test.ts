@@ -1561,6 +1561,14 @@ describe("a mastery bonus on what is worn", () => {
       masteryBonus: { sharp: 30 },
     }),
     itemTile("greatblade", { ...DEFAULT_WEAPON, mastery: "sharp", requirements: { sharp: 25 } }),
+    itemTile("greaves", { type: "armor", slot: "footwear", def: 0, masteryBonus: { agility: -3 } }),
+    itemTile("anvil-shoes", {
+      type: "armor",
+      slot: "footwear",
+      def: 0,
+      requirements: { toughness: base.masteries.toughness! + 1 },
+      masteryBonus: { agility: -3, toughness: 10 },
+    }),
   ]);
   const wearing = (slots: Partial<Equipment>): Equipment => ({ ...emptyEquipment(), ...slots });
   const worn = (tileId: string) => ({ id: `itm_${tileId}`, tileId });
@@ -1577,6 +1585,19 @@ describe("a mastery bonus on what is worn", () => {
 
   it("gives nothing from a piece whose requirements training has not met", () => {
     expect(wornMasteryBonus(wearing({ head: worn("crown") }), tiles, base.masteries)).toEqual({});
+  });
+
+  it("still takes off what such a piece takes off", () => {
+    const equipment = wearing({ footwear: worn("anvil-shoes") });
+    expect(wornMasteryBonus(equipment, tiles, base.masteries)).toEqual({ agility: -3 });
+  });
+
+  it("slows and exposes its wearer by the agility it takes off", () => {
+    const naked = effectiveBattler(base, null, tiles, null);
+    const out = effectiveBattler(base, wearing({ footwear: worn("greaves") }), tiles, null);
+    const slower = base.masteries.agility! - 3;
+    expect(out.flee).toBe(fleeFrom(slower));
+    expect(out.flee).toBeLessThan(naked.flee);
   });
 
   it("raises hit points and defence by the toughness it adds", () => {

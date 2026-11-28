@@ -402,7 +402,7 @@ function bonusesOf(item: ItemDef): ItemCardBonus[] {
   }
   const bonus = item.masteryBonus;
   if (!bonus) return [];
-  return MASTERIES.filter((mastery) => (bonus[mastery] ?? 0) > 0).map((mastery) => ({
+  return MASTERIES.filter((mastery) => (bonus[mastery] ?? 0) !== 0).map((mastery) => ({
     mastery,
     extra: bonus[mastery]!,
   }));
