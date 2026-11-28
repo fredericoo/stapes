@@ -54,6 +54,14 @@ export const CaveSchema = v.object({
   corridor: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(3)), 2),
   /** The door a crypt puts where a corridor leaves a room, or none. */
   door: v.optional(v.nullable(field.tile(TILES.door)), null),
+  /**
+   * How many levels high the cave and its mouths are dug, so a body taller
+   * than a level fits. Above ground only, and it needs that many levels of
+   * hill over the floor and one more for the roof.
+   */
+  storeys: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(3)), 1),
+  /** Leaves each mouth an open hole in the cliff, with no mouth tile in it. */
+  bareMouths: v.optional(v.boolean(), false),
 });
 
 export type CaveProps = v.InferOutput<typeof CaveSchema>;
@@ -185,6 +193,9 @@ export const cave: Component<CaveProps> = {
       }
       return known;
     };
+    /** How many levels over the floor the roof is. */
+    const roofAt = underground ? 1 : props.storeys;
+    const over = Array.from({ length: roofAt - 1 }, (_, k) => z + k + 1);
     const open = new Set<string>();
     const pinned = new Set<string>();
     /** Rock a way in needs left standing, which no tunnel or cave may open. */
@@ -192,7 +203,7 @@ export const cave: Component<CaveProps> = {
     const isOpenAt = (x: number, y: number) => open.has(key(x, y));
     const diggable = (x: number, y: number) => {
       if (!inFrame(x, y) || !ctx.covered(x, y) || kept.has(key(x, y))) return false;
-      if (!underground && ctx.raisedAt(x, y) <= z + 1) return false;
+      if (!underground && ctx.raisedAt(x, y) <= z + roofAt) return false;
       for (let dy = -SHELL; dy <= SHELL; dy++) {
         for (let dx = -SHELL; dx <= SHELL; dx++) {
           if (!isRock(x + dx, y + dy)) return false;
@@ -705,6 +716,7 @@ export const cave: Component<CaveProps> = {
         propped.add(k);
       }
       edits.push({ x, y, z, stack });
+      for (const level of over) edits.push({ x, y, z: level, stack: [] });
       for (const [dx, dy] of N8) {
         const wk = key(x + dx, y + dy);
         if (reached.has(wk) || walls.has(wk) || !isRock(x + dx, y + dy)) continue;
@@ -788,8 +800,12 @@ export const cave: Component<CaveProps> = {
         x: mouth.at.x,
         y: mouth.at.y,
         z,
-        stack: [...outside.map((p) => ({ ...p })), tile(mouthIn(wall), mouth.facing)],
+        stack: [
+          ...outside.map((p) => ({ ...p })),
+          ...(props.bareMouths ? [] : [tile(mouthIn(wall), mouth.facing)]),
+        ],
       });
+      for (const level of over) edits.push({ x: mouth.at.x, y: mouth.at.y, z: level, stack: [] });
     }
     /**
      * A flight faces the opposite way to the way it is climbed, and the two

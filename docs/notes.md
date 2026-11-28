@@ -16662,6 +16662,15 @@ refused, so a tree never holds a cave nobody can walk into.
   climb to flat floor on the level above: the surface, or the floor of a cave
   built earlier in the tree. So caves are stacked top down, each with a way
   up to the one before it, and the build order is what makes that work.
+- **`storeys` digs that many levels over the floor and over each mouth.** The
+  roof is then that many levels up, which is what a body taller than a level
+  needs to stand in the cave and pass its mouth. Above ground only, from 1 to
+  3. A cell is dug only with a further level of rock over it for the roof,
+  and in practice the hill is sheer: a cell under a lower terrace cannot be
+  dug this high, and the tunnel from the face has to cross the terraces.
+- **`bareMouths` leaves each mouth a hole in the cliff**, with the ground at
+  the cliff's foot in it and no mouth tile. Several mouths side by side then
+  read as one wide opening, where their tiles drew as a row of slits.
 - **The `crypt` shape is rooms and corridors** (`components/crypt.ts`):
   rectangles `spacing` cells apart joined along a tree of corridors
   `corridor` cells wide, where one room in four also gets a corridor to a
