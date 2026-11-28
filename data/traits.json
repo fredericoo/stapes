@@ -2107,6 +2107,11 @@
         "kind": "ms",
         "default": 20000,
         "label": "walks home for at most"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -2169,6 +2174,9 @@
       },
       "recovering": {
         "band": "need",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -2366,6 +2374,11 @@
         "kind": "cells",
         "default": 8,
         "label": "sees within"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -2429,6 +2442,9 @@
       },
       "recovering": {
         "band": "danger",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -3237,11 +3253,19 @@
         "kind": "ms",
         "default": 45000,
         "label": "walks to bed for at most"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
       "to-own-bed": {
         "band": "errand",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -3259,6 +3283,9 @@
       },
       "to-bed": {
         "band": "errand",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -3577,11 +3604,19 @@
         "kind": "cells",
         "default": 6,
         "label": "keeps still with a player within"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
       "pottering": {
         "band": "roam",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "walk_n_steps",

@@ -9654,7 +9654,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -9702,19 +9703,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -10608,7 +10613,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -10616,7 +10622,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -10628,19 +10635,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -12548,7 +12559,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -12556,7 +12568,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -12568,19 +12581,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -13386,7 +13403,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "at_bar": {
             "onEnter": [
@@ -13412,7 +13430,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           }
         },
         "transitions": [
@@ -13585,7 +13604,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "chatting"
+              "talk": "chatting",
+              "pace": 700
             }
           },
           {
@@ -13593,7 +13613,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 700
             }
           }
         ]
@@ -14186,7 +14207,6 @@
         ]
       }
     },
-    "walkDurationMs": 700,
     "human": {
       "skin": "pale",
       "hair": "white",
@@ -14316,7 +14336,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -14324,7 +14345,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -14336,19 +14358,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -15241,7 +15267,8 @@
             "with": {
               "cry": "Please! I've nothing worth taking!",
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 600
             }
           },
           {
@@ -15249,14 +15276,16 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 1,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -16179,7 +16208,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 700,
     "states": {
       "moving": {
         "sprites": {
@@ -16550,7 +16578,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "listening": {
             "do": [
@@ -16573,7 +16602,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "snacking": {
             "do": [
@@ -16907,7 +16937,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 7
+              "spell": 7,
+              "pace": 700
             }
           }
         ]
@@ -17486,7 +17517,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -17494,7 +17526,8 @@
             "with": {
               "from": 23,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -17506,19 +17539,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -18696,7 +18733,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -18704,7 +18742,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -18716,19 +18755,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -19653,7 +19696,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -19661,7 +19705,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -19673,19 +19718,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -20666,7 +20715,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -20674,7 +20724,8 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -20686,19 +20737,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -21760,7 +21815,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -21768,7 +21824,8 @@
             "with": {
               "from": 14,
               "to": 21,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -21780,19 +21837,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -22668,7 +22729,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -22676,7 +22738,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -22688,19 +22751,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -23433,7 +23500,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 750,
     "interactions": {
       "brain": {
         "initial": "home",
@@ -23456,7 +23522,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "lighting": {
             "do": [
@@ -23481,7 +23548,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "dousing": {
             "do": [
@@ -23506,7 +23574,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           }
         },
         "transitions": [
@@ -23710,7 +23779,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 750
             }
           },
           {
@@ -23718,12 +23788,15 @@
             "with": {
               "from": 9,
               "to": 17,
-              "spell": 2
+              "spell": 2,
+              "pace": 750
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 750
+            }
           }
         ]
       },
@@ -24549,7 +24622,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -24557,7 +24631,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -24569,19 +24644,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -25271,7 +25350,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 650,
     "states": {
       "moving": {
         "sprites": {
@@ -25634,7 +25712,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "pausing": {
             "do": [
@@ -25664,7 +25743,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           }
         },
         "transitions": [
@@ -25804,7 +25884,8 @@
             "with": {
               "cry": "Corvin! Corvin, help!",
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 650
             }
           },
           {
@@ -25812,7 +25893,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 650
             }
           }
         ]
@@ -26221,7 +26303,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -26229,7 +26312,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -26241,19 +26325,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -26970,7 +27058,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -26978,7 +27067,8 @@
             "with": {
               "from": 20,
               "to": 8,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -26990,19 +27080,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -27742,7 +27836,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -28270,14 +28365,16 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 5
+              "spell": 5,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -29175,7 +29272,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -29612,7 +29710,8 @@
             "with": {
               "from": 8,
               "to": 16,
-              "spell": 5
+              "spell": 5,
+              "pace": 600
             }
           },
           {
@@ -29624,14 +29723,16 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 6,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -30458,7 +30559,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -30471,7 +30573,8 @@
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -31212,7 +31315,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -31220,7 +31324,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -31232,19 +31337,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -32044,7 +32153,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -32052,7 +32162,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -32064,19 +32175,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -32844,7 +32959,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -32852,7 +32968,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -32864,19 +32981,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -34300,7 +34421,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -34308,7 +34430,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -34320,19 +34443,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -35248,7 +35375,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -35256,7 +35384,8 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -35268,19 +35397,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -36409,7 +36542,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -36417,7 +36551,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -36429,19 +36564,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -37540,7 +37679,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -37548,7 +37688,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -37560,19 +37701,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -38462,7 +38607,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -38470,7 +38616,8 @@
             "with": {
               "from": 23,
               "to": 9,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -38482,19 +38629,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -39426,7 +39577,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 750,
     "interactions": {
       "brain": {
         "initial": "home",
@@ -39449,7 +39599,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "lighting": {
             "do": [
@@ -39474,7 +39625,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "dousing": {
             "do": [
@@ -39499,7 +39651,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           }
         },
         "transitions": [
@@ -39703,7 +39856,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 750
             }
           },
           {
@@ -39711,12 +39865,15 @@
             "with": {
               "from": 8,
               "to": 16,
-              "spell": 2
+              "spell": 2,
+              "pace": 750
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 750
+            }
           }
         ]
       },
@@ -40538,7 +40695,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -40546,7 +40704,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -40558,19 +40717,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -41342,7 +41505,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -41850,14 +42014,16 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -42660,7 +42826,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -42668,25 +42835,30 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -43387,7 +43559,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -43395,7 +43568,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -43407,19 +43581,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -44144,7 +44322,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -44561,7 +44740,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -44573,14 +44753,16 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -45268,7 +45450,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 700,
     "interactions": {
       "brain": {
         "initial": "off_duty",
@@ -45302,7 +45483,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "opening": {
             "do": [
@@ -45342,7 +45524,8 @@
                 "action": "walk_n_steps",
                 "steps": 4
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "pausing": {
             "do": [
@@ -45357,7 +45540,8 @@
                 "action": "walk_n_steps",
                 "steps": 4
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "reporting": {
             "onEnter": [
@@ -45386,7 +45570,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "fighting": {
             "do": [
@@ -45425,7 +45610,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "healing": {
             "do": [
@@ -47191,7 +47377,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -47199,7 +47386,8 @@
             "with": {
               "from": 2,
               "to": 9,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -47211,19 +47399,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -48108,7 +48300,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -48116,7 +48309,8 @@
             "with": {
               "from": 1,
               "to": 8,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -48128,19 +48322,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -48890,7 +49088,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "at_bar": {
             "onEnter": [
@@ -48916,7 +49115,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           }
         },
         "transitions": [
@@ -49089,7 +49289,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "chatting"
+              "talk": "chatting",
+              "pace": 700
             }
           },
           {
@@ -49097,7 +49298,8 @@
             "with": {
               "from": 2,
               "to": 10,
-              "spell": 2
+              "spell": 2,
+              "pace": 700
             }
           }
         ]
@@ -49686,7 +49888,6 @@
         ]
       }
     },
-    "walkDurationMs": 700,
     "human": {
       "skin": "default",
       "hair": "black",
@@ -49816,7 +50017,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -49824,7 +50026,8 @@
             "with": {
               "from": 7,
               "to": 15,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -49836,19 +50039,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -50721,7 +50928,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -50729,7 +50937,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -50741,19 +50950,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 3
+              "steps": 3,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 10,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -51414,7 +51627,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 650,
     "interactions": {
       "brain": {
         "initial": "walk0",
@@ -51440,7 +51652,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "walk0": {
             "do": [
@@ -51448,7 +51661,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry0": {
             "onEnter": [
@@ -51469,7 +51683,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry1": {
             "onEnter": [
@@ -51490,7 +51705,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry2": {
             "onEnter": [
@@ -51511,7 +51727,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry3": {
             "onEnter": [
@@ -51537,7 +51754,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "panicking": {
             "onEnter": [
@@ -51572,7 +51790,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "snacking": {
             "do": [
@@ -52696,7 +52915,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -52704,7 +52924,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -52716,19 +52937,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 3
+              "steps": 3,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 10,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -204013,7 +204238,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -204596,14 +204822,16 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
