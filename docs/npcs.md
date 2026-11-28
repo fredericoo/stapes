@@ -288,8 +288,8 @@ than in either town.
     more."
   - "I had a wife. She died the winter before Halvard's rune, the old way, in
     her bed. I think she was lucky. Her name went about my fifth death."
-- **Game support**: a craft or trade taking salvage tiles and giving a trap.
-  Traps are open in `docs/lore.md`; this profile assumes rope and nails.
+- **Game support**: sells `trap` for 10 gold. A craft taking salvage tiles
+  (rope and nails) and giving a trap is still open.
 
 ### Wenna Pascoe
 

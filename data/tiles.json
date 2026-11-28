@@ -13794,6 +13794,49 @@
             "kind": "choices",
             "options": [
               {
+                "label": "Buy {item:trap}",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Ten gold. They don't stack, mind. Each one wants its own pocket, same as a cat."
+                  },
+                  {
+                    "kind": "request_trade",
+                    "take": [],
+                    "give": [
+                      {
+                        "tileId": "trap",
+                        "count": 1
+                      }
+                    ],
+                    "takeCash": 10,
+                    "min": 1,
+                    "max": 8,
+                    "default": 1,
+                    "traded": [
+                      {
+                        "kind": "say",
+                        "text": "Arm it on the ground, not in your hand. I learned that one the short way. Anything else?"
+                      },
+                      {
+                        "kind": "goto",
+                        "name": "main"
+                      }
+                    ],
+                    "cancel": [
+                      {
+                        "kind": "say",
+                        "text": "No? Wise, maybe. Anything else?"
+                      },
+                      {
+                        "kind": "goto",
+                        "name": "main"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
                 "label": "What do you make?",
                 "then": [
                   {
@@ -13802,7 +13845,7 @@
                   },
                   {
                     "kind": "say",
-                    "text": "I've no trap ready to sell today. The last one I finished, I stood in. Ask me again another time."
+                    "text": "Ten gold a trap. Set it, step off it, and don't come back for it in the dark. ...Mm. That last part I'm still learning."
                   },
                   {
                     "kind": "goto",
