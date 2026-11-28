@@ -12766,6 +12766,39 @@ one of each in the world, each in its own den.
   it hits 59% of the time, not because the arrows are turned.
 - **It is fire**, so water does half again to it, and it is immune to `burned`.
 
+### A wyvern's den is a cave on a ledge nobody can climb yet
+
+Each den is a `group` in `data/world.json` (`green-wyvern-den`,
+`red-wyvern-den`, `grey-wyvern-den`): a one-level `hill` with no ramps, a
+sheer four-level `hill` on it, and a `cave` three `storeys` high dug into the
+second at the ledge's level, with three bare mouths side by side facing south
+onto the ledge.
+
+- **A level is 4 units and a body climbs 2**, so the ledge cannot be walked
+  onto and there is nothing beside it to climb. That is deliberate: a player
+  meets the wyvern when it comes out to hunt, or finds a way up. Anything two
+  units tall at the foot of the cliff would be one, which is what a rune that
+  summons an object is expected to give. Getting down is a drop, which
+  `verify stranded` allows.
+- **The cave is three storeys high and its way in is a hole.** A wyvern is
+  six units, a level and a half, and its wings are drawn higher than that, so
+  two storeys held the body and clipped the wings on the roof. The mouths are
+  `bareMouths`: three cells wide and three levels tall, with no mouth tile.
+- **A `clear` runs first and takes the creatures as well as the plants.** A
+  hill does not raise a cell a creature stands on, which left three-cell
+  notches in the ledge and a pit in the rock where a slime or a wolf had been
+  scattered.
+- **What is in the cave is placed with `z: -4`.** A tile's `z` counts from the
+  top of its column, and the top of the rock is four levels over the cave
+  floor.
+- **The hoard is piles of `gold` and the bones are `bleached-bones`, `bone`
+  and `skull-troll`**, 120, 220 and 360 gold in all, and a `gold-bar` in the
+  grey den. They are map placements, so a hoard that has been taken comes
+  back when the world is next built, at a restart.
+- **A `scatter` of `bleached-bones` and `bone` lies round each den**, ten
+  cells out from the hill on every side. A `mask` takes the rock out of it,
+  so none lie on top of the cave.
+
 ### A brain `cast` can name no target
 
 `of` is optional on the `cast` action. Absent, the line casts at nobody, and
