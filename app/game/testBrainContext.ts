@@ -67,6 +67,7 @@ export function brainContext(overrides: Partial<BrainContext> = {}) {
     alerts: () => [],
     tileOf: () => null,
     nearestWanted: () => null,
+    nearestFoe: () => null,
     report: vi.fn(() => false),
     attack: vi.fn(() => false),
     cast: vi.fn((): "cast" | "casting" | "no" => "no"),

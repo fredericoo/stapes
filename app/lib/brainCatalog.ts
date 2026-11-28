@@ -266,6 +266,15 @@ export const CONDITIONS: Record<BrainConditionDef["cond"], CatalogEntry<BrainCon
     params: [{ key: "of", kind: "selector", label: "of" }],
     make: () => ({ cond: "rated_below_self", of: DEFAULT_SELECTOR }),
   },
+  rated_at_most_self: {
+    label: "rated at most over me",
+    hint: "The body this names has a rating (its ⭐) no more than this much above this body's own, so 0 is anything up to its equal. Its not is a body too strong to take on. A body that is gone, or is a thing, is never rated at most anything.",
+    params: [
+      { key: "of", kind: "selector", label: "of" },
+      { key: "over", kind: "number", label: "over by at most", min: 0 },
+    ],
+    make: () => ({ cond: "rated_at_most_self", of: DEFAULT_SELECTOR, over: 0 }),
+  },
   unreachable: {
     label: "unreachable",
     hint: `The body this names is somewhere this body has no way to walk to and stand beside: across water it will not wade, up a ledge it cannot climb, or further round than a chase goes. Asks the route a step toward them would take, so give it the same search as that step. A body that is gone is never unreachable. ${CHASE_SEARCH_HINT}`,

@@ -16,12 +16,15 @@ export type Selector =
   | { type: "attacker" }
   | { type: "home" }
   | { type: "spot"; data: { name: string } }
-  | { type: "wanted" };
+  | { type: "wanted" }
+  /** The nearest body that is not a player and whose tile carries none of `SPARED_TAGS`. */
+  | { type: "foe" };
 
 export const SPEAKER_SELECTOR: Selector = { type: "speaker" };
 export const ATTACKER_SELECTOR: Selector = { type: "attacker" };
 export const HOME_SELECTOR: Selector = { type: "home" };
 export const WANTED_SELECTOR: Selector = { type: "wanted" };
+export const FOE_SELECTOR: Selector = { type: "foe" };
 
 export function nearest(...tileIds: string[]): Selector {
   return { type: "nearest", data: { tileIds } };
@@ -103,6 +106,7 @@ export type BrainConditionDef =
   | { cond: "below_level"; level: number }
   | { cond: "rated_below"; of: Selector; rating: number }
   | { cond: "rated_below_self"; of: Selector }
+  | { cond: "rated_at_most_self"; of: Selector; over: number }
   | ({ cond: "unreachable" } & Steering);
 
 export type BrainCondition = ConditionNode<BrainConditionDef>;
@@ -202,6 +206,7 @@ const selectorSchema = v.variant("type", [
     data: v.object({ name: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_]+$/)) }),
   }),
   v.object({ type: v.literal("wanted") }),
+  v.object({ type: v.literal("foe") }),
 ]);
 
 const cells = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -279,6 +284,11 @@ const leafSchema = v.variant("cond", [
     rating: v.pipe(v.number(), v.integer(), v.minValue(0)),
   }),
   v.object({ cond: v.literal("rated_below_self"), of: selectorSchema }),
+  v.object({
+    cond: v.literal("rated_at_most_self"),
+    of: selectorSchema,
+    over: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  }),
   v.object({
     cond: v.literal("unreachable"),
     of: selectorSchema,

@@ -64,6 +64,7 @@ export type BrainContext = {
   /** A cell this body's placement names, such as its `bed`. */
   spot(name: string): Coord | null;
   nearestOnTile(tileIds: readonly string[], untagged?: string): string | null;
+  nearestFoe(): string | null;
   nearestThing(tileIds: readonly string[]): FoundThing | null;
   positionOf(actorId: string): Coord | null;
   thingStillThere(at: Coord, tileId: string): boolean;
@@ -207,6 +208,8 @@ function identify(selector: Selector, memory: BrainMemory, ctx: BrainContext): B
       return null;
     case "wanted":
       return asBody(ctx.nearestWanted());
+    case "foe":
+      return asBody(ctx.nearestFoe());
   }
 }
 
@@ -411,6 +414,13 @@ function leafHolds(condition: BrainConditionDef, memory: BrainMemory, ctx: Brain
       const id = boundBody(identify(condition.of, memory, ctx));
       const rated = id === null ? null : ctx.ratingOf(id);
       return rated !== null && rated < own;
+    }
+    case "rated_at_most_self": {
+      const own = ctx.ownRating();
+      if (own === null) return false;
+      const id = boundBody(identify(condition.of, memory, ctx));
+      const rated = id === null ? null : ctx.ratingOf(id);
+      return rated !== null && rated <= own + condition.over;
     }
     case "unreachable": {
       const id = boundBody(identify(condition.of, memory, ctx));
