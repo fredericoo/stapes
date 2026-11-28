@@ -84705,6 +84705,11 @@
             "chance": 50
           },
           {
+            "slot": "footwear",
+            "tileId": "heavy-boots",
+            "chance": 1
+          },
+          {
             "slot": "bag",
             "tileId": "basic-bag",
             "chance": 100,
