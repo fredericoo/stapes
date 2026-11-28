@@ -17,6 +17,8 @@ const statuses = statusesById(statusesJson as unknown[]);
 
 const HALF = 8;
 const MORNING = 10 * 60;
+/** The walk home goes at the returns-home pace, a few times slower than the body's top speed. */
+const ROUTE_WALK_TICKS = 2700;
 
 /** A field of grass on level 0 with the player in a corner, out of everybody's way. */
 function field(): MapFile {
@@ -183,9 +185,12 @@ describe("a plan searched over several ticks", () => {
     const clock = { tick: 0 };
     const slices = watchSlices(clock);
     const seen: { x: number; y: number }[] = [];
-    for (; clock.tick < 900; clock.tick++) {
+    const home = { x: 5, y: half - 1 };
+    for (; clock.tick < ROUTE_WALK_TICKS; clock.tick++) {
       session.tick(TICK_MS);
-      seen.push(body(session, "brannoc-hale"));
+      const at = body(session, "brannoc-hale");
+      seen.push(at);
+      if (slices.length > 0 && at.x === home.x && at.y === home.y) break;
     }
 
     const search = slices[0]!.search;
@@ -199,7 +204,7 @@ describe("a plan searched over several ticks", () => {
     for (const slice of own.slice(0, -1)) {
       expect(seen[slice.tick]).toMatchObject({ x: -1, y: half - 1 });
     }
-    expect(body(session, "brannoc-hale")).toMatchObject({ x: 5, y: half - 1 });
+    expect(body(session, "brannoc-hale")).toMatchObject(home);
   });
 
   it("drops the search when bedtime gives the body a different goal", () => {

@@ -8375,6 +8375,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -8390,6 +8391,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -8407,6 +8409,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -8423,6 +8426,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -8448,6 +8452,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -8474,6 +8479,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -8611,7 +8617,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -8650,12 +8657,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -9644,7 +9654,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -9695,19 +9706,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -10601,7 +10616,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -10609,7 +10625,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -10621,19 +10638,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -12541,7 +12562,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -12549,7 +12571,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -12561,19 +12584,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -13379,7 +13406,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "at_bar": {
             "onEnter": [
@@ -13405,7 +13433,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           }
         },
         "transitions": [
@@ -13578,7 +13607,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "chatting"
+              "talk": "chatting",
+              "pace": 700
             }
           },
           {
@@ -13586,7 +13616,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 700
             }
           }
         ]
@@ -14179,7 +14210,6 @@
         ]
       }
     },
-    "walkDurationMs": 700,
     "human": {
       "skin": "pale",
       "hair": "white",
@@ -14309,7 +14339,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -14317,7 +14348,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -14329,19 +14361,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -15234,7 +15270,8 @@
             "with": {
               "cry": "Please! I've nothing worth taking!",
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 600
             }
           },
           {
@@ -15242,14 +15279,16 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 1,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -16172,7 +16211,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 700,
     "states": {
       "moving": {
         "sprites": {
@@ -16543,7 +16581,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "listening": {
             "do": [
@@ -16566,7 +16605,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "snacking": {
             "do": [
@@ -16900,7 +16940,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 7
+              "spell": 7,
+              "pace": 700
             }
           }
         ]
@@ -17479,7 +17520,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -17487,7 +17529,8 @@
             "with": {
               "from": 23,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -17499,19 +17542,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -18689,7 +18736,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -18697,7 +18745,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -18709,19 +18758,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -19646,7 +19699,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -19654,7 +19708,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -19666,19 +19721,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -20659,7 +20718,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -20667,7 +20727,8 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -20679,19 +20740,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -21753,7 +21818,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -21761,7 +21827,8 @@
             "with": {
               "from": 14,
               "to": 21,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -21773,19 +21840,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -22661,7 +22732,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -22669,7 +22741,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -22681,19 +22754,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -23426,7 +23503,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 750,
     "interactions": {
       "brain": {
         "initial": "home",
@@ -23449,7 +23525,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "lighting": {
             "do": [
@@ -23474,7 +23551,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "dousing": {
             "do": [
@@ -23499,7 +23577,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           }
         },
         "transitions": [
@@ -23703,7 +23782,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 750
             }
           },
           {
@@ -23711,12 +23791,15 @@
             "with": {
               "from": 9,
               "to": 17,
-              "spell": 2
+              "spell": 2,
+              "pace": 750
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 750
+            }
           }
         ]
       },
@@ -24542,7 +24625,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -24550,7 +24634,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -24562,19 +24647,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -25264,7 +25353,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 650,
     "states": {
       "moving": {
         "sprites": {
@@ -25627,7 +25715,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "pausing": {
             "do": [
@@ -25657,7 +25746,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           }
         },
         "transitions": [
@@ -25797,7 +25887,8 @@
             "with": {
               "cry": "Corvin! Corvin, help!",
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 650
             }
           },
           {
@@ -25805,7 +25896,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 650
             }
           }
         ]
@@ -26214,7 +26306,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -26222,7 +26315,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -26234,19 +26328,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -26963,7 +27061,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -26971,7 +27070,8 @@
             "with": {
               "from": 20,
               "to": 8,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -26983,19 +27083,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -27735,7 +27839,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -28269,14 +28374,16 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 5
+              "spell": 5,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -29174,7 +29281,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -29617,7 +29725,8 @@
             "with": {
               "from": 8,
               "to": 16,
-              "spell": 5
+              "spell": 5,
+              "pace": 600
             }
           },
           {
@@ -29629,14 +29738,16 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 6,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -30463,7 +30574,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -30476,7 +30588,8 @@
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -31217,7 +31330,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -31225,7 +31339,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -31237,19 +31352,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -32049,7 +32168,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -32057,7 +32177,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -32069,19 +32190,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -32849,7 +32974,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -32857,7 +32983,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -32869,19 +32996,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -34305,7 +34436,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -34313,7 +34445,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -34325,19 +34458,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -35253,7 +35390,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -35261,7 +35399,8 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -35273,19 +35412,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -36414,7 +36557,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -36422,7 +36566,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -36434,19 +36579,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -37545,7 +37694,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -37553,7 +37703,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -37565,19 +37716,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -38467,7 +38622,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -38475,7 +38631,8 @@
             "with": {
               "from": 23,
               "to": 9,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -38487,19 +38644,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -39431,7 +39592,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 750,
     "interactions": {
       "brain": {
         "initial": "home",
@@ -39454,7 +39614,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "lighting": {
             "do": [
@@ -39479,7 +39640,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "dousing": {
             "do": [
@@ -39504,7 +39666,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           }
         },
         "transitions": [
@@ -39708,7 +39871,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 750
             }
           },
           {
@@ -39716,12 +39880,15 @@
             "with": {
               "from": 8,
               "to": 16,
-              "spell": 2
+              "spell": 2,
+              "pace": 750
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 750
+            }
           }
         ]
       },
@@ -40543,7 +40710,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -40551,7 +40719,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -40563,19 +40732,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -41347,7 +41520,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -41861,14 +42035,16 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -42671,7 +42847,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -42679,25 +42856,30 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -43398,7 +43580,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -43406,7 +43589,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -43418,19 +43602,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -44155,7 +44343,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -44578,7 +44767,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -44590,14 +44780,16 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -45285,7 +45477,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 700,
     "interactions": {
       "brain": {
         "initial": "off_duty",
@@ -45319,7 +45510,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "opening": {
             "do": [
@@ -45359,7 +45551,8 @@
                 "action": "walk_n_steps",
                 "steps": 4
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "pausing": {
             "do": [
@@ -45374,7 +45567,8 @@
                 "action": "walk_n_steps",
                 "steps": 4
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "reporting": {
             "onEnter": [
@@ -45403,7 +45597,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "fighting": {
             "do": [
@@ -45442,7 +45637,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "healing": {
             "do": [
@@ -47238,7 +47434,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -47246,7 +47443,8 @@
             "with": {
               "from": 2,
               "to": 9,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -47258,19 +47456,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -48155,7 +48357,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -48163,7 +48366,8 @@
             "with": {
               "from": 1,
               "to": 8,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -48175,19 +48379,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -48937,7 +49145,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "at_bar": {
             "onEnter": [
@@ -48963,7 +49172,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           }
         },
         "transitions": [
@@ -49136,7 +49346,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "chatting"
+              "talk": "chatting",
+              "pace": 700
             }
           },
           {
@@ -49144,7 +49355,8 @@
             "with": {
               "from": 2,
               "to": 10,
-              "spell": 2
+              "spell": 2,
+              "pace": 700
             }
           }
         ]
@@ -49733,7 +49945,6 @@
         ]
       }
     },
-    "walkDurationMs": 700,
     "human": {
       "skin": "default",
       "hair": "black",
@@ -49863,7 +50074,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -49871,7 +50083,8 @@
             "with": {
               "from": 7,
               "to": 15,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -49883,19 +50096,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -50768,7 +50985,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -50776,7 +50994,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -50788,19 +51007,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 3
+              "steps": 3,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 10,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -51461,7 +51684,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 650,
     "interactions": {
       "brain": {
         "initial": "walk0",
@@ -51487,7 +51709,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "walk0": {
             "do": [
@@ -51495,7 +51718,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry0": {
             "onEnter": [
@@ -51516,7 +51740,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry1": {
             "onEnter": [
@@ -51537,7 +51762,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry2": {
             "onEnter": [
@@ -51558,7 +51784,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry3": {
             "onEnter": [
@@ -51584,7 +51811,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "panicking": {
             "onEnter": [
@@ -51619,7 +51847,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "snacking": {
             "do": [
@@ -52743,7 +52972,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -52751,7 +52981,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -52763,19 +52994,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 3
+              "steps": 3,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 10,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -53401,6 +53636,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -53416,6 +53652,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -53433,6 +53670,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -53449,6 +53687,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -53474,6 +53713,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -53500,6 +53740,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -53637,7 +53878,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -53676,12 +53918,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -54110,6 +54355,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -54125,6 +54371,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -54142,6 +54389,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -54158,6 +54406,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -54183,6 +54432,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -54209,6 +54459,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -54346,7 +54597,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -54385,12 +54637,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -54819,6 +55074,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -54834,6 +55090,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -54851,6 +55108,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -54867,6 +55125,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -54892,6 +55151,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -54918,6 +55178,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -55055,7 +55316,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -55094,12 +55356,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -55528,6 +55793,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -55543,6 +55809,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -55560,6 +55827,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -55576,6 +55844,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -55601,6 +55870,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -55627,6 +55897,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -55764,7 +56035,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -55803,12 +56075,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -56237,6 +56512,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -56252,6 +56528,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -56269,6 +56546,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -56285,6 +56563,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -56310,6 +56589,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -56336,6 +56616,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -56473,7 +56754,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -56512,12 +56794,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -63313,20 +63598,24 @@
         "traits": [
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "eats-when-hungry",
             "with": {
               "food": [
                 "apple"
-              ]
+              ],
+              "pace": 300
             }
           }
         ],
         "initial": "graze",
         "states": {
           "graze": {
+            "walkDurationMs": 340,
             "do": [
               {
                 "action": "wait",
@@ -63346,6 +63635,7 @@
             ]
           },
           "browsing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "extract",
@@ -68307,6 +68597,7 @@
         "initial": "scurry",
         "states": {
           "scurry": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -68315,6 +68606,7 @@
             ]
           },
           "sniffing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -68409,13 +68701,15 @@
           {
             "trait": "scavenges",
             "with": {
-              "cry": "squeak"
+              "cry": "squeak",
+              "pace": 220
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 10
+              "leash": 10,
+              "pace": 220
             }
           }
         ]
@@ -68724,6 +69018,7 @@
             ]
           },
           "slither": {
+            "walkDurationMs": 480,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -68802,7 +69097,8 @@
               "within": 7,
               "calm": 10,
               "leash": 10,
-              "target": "prey"
+              "target": "prey",
+              "pace": 480
             }
           }
         ]
@@ -69543,6 +69839,7 @@
         "initial": "prowling",
         "states": {
           "prowling": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -69551,6 +69848,7 @@
             ]
           },
           "following": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -69606,6 +69904,7 @@
                 "text": "hnnn"
               }
             ],
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "step_away_from",
@@ -69623,6 +69922,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -69631,6 +69931,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -69653,6 +69954,7 @@
                 "text": "sniff"
               }
             ],
+            "walkDurationMs": 200,
             "do": [
               {
                 "action": "step_toward",
@@ -69676,6 +69978,7 @@
                 "text": "snf"
               }
             ],
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "consume",
@@ -69701,6 +70004,7 @@
             ]
           },
           "seeking_den": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "take_shelter",
@@ -70831,6 +71135,7 @@
         "initial": "flitting",
         "states": {
           "flitting": {
+            "walkDurationMs": 140,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -70940,7 +71245,8 @@
               "calm": 12,
               "leash": 14,
               "drops": true,
-              "target": "prey"
+              "target": "prey",
+              "pace": 140
             }
           },
           {
@@ -70953,7 +71259,8 @@
                   "ms": 2000
                 }
               ],
-              "urge": "roam"
+              "urge": "roam",
+              "pace": 140
             }
           }
         ]
@@ -71310,6 +71617,7 @@
         "initial": "lurking",
         "states": {
           "lurking": {
+            "walkDurationMs": 450,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -71365,6 +71673,7 @@
                 "text": "hnf"
               }
             ],
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -71382,6 +71691,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 450,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -71390,6 +71700,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 450,
             "do": [
               {
                 "action": "step_toward",
@@ -79021,6 +79332,7 @@
         "initial": "graze",
         "states": {
           "graze": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "wait",
@@ -79052,12 +79364,15 @@
                 {
                   "action": "hold"
                 }
-              ]
+              ],
+              "pace": 260
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 200
+            }
           }
         ]
       },
@@ -81363,6 +81678,7 @@
         "initial": "roaming",
         "states": {
           "roaming": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -81419,6 +81735,7 @@
                 "text": "slurp"
               }
             ],
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "consume",
@@ -81444,6 +81761,7 @@
             ]
           },
           "browsing": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "extract",
@@ -81480,6 +81798,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "step_toward",
@@ -81496,6 +81815,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -81504,6 +81824,7 @@
             ]
           },
           "to_fire": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -81526,6 +81847,7 @@
                 "text": "skrrt skrrt"
               }
             ],
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "cast",
@@ -81552,6 +81874,7 @@
             ]
           },
           "gathering": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -81570,6 +81893,7 @@
             ]
           },
           "escaping": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_random"
@@ -82949,6 +83273,7 @@
         "initial": "wandering",
         "states": {
           "wandering": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -82994,6 +83319,7 @@
                 "text": "crunch"
               }
             ],
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "consume",
@@ -83025,6 +83351,7 @@
                 "text": "hrmph"
               }
             ],
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -83042,6 +83369,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -83078,6 +83406,7 @@
             ]
           },
           "raging": {
+            "walkDurationMs": 200,
             "do": [
               {
                 "action": "cast",
@@ -84206,6 +84535,7 @@
         "initial": "shambling",
         "states": {
           "shambling": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -84264,7 +84594,8 @@
               "within": 8,
               "calm": 14,
               "leash": 14,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -84767,6 +85098,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 850,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -84898,7 +85230,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 850
             }
           }
         ]
@@ -85568,6 +85901,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -85624,7 +85958,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -86256,6 +86591,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 850,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -86387,7 +86723,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 850
             }
           }
         ]
@@ -87059,6 +87396,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -87115,7 +87453,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -87703,6 +88042,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 850,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -87834,7 +88174,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 850
             }
           }
         ]
@@ -88466,6 +88807,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -88522,7 +88864,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -98563,6 +98906,7 @@
         "initial": "drifting",
         "states": {
           "drifting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -98574,6 +98918,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -98632,6 +98977,7 @@
             ]
           },
           "backing": {
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "cast",
@@ -99181,6 +99527,7 @@
         "initial": "drifting",
         "states": {
           "drifting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -99192,6 +99539,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -99250,6 +99598,7 @@
             ]
           },
           "backing": {
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "cast",
@@ -99799,6 +100148,7 @@
         "initial": "drifting",
         "states": {
           "drifting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -99810,6 +100160,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -99868,6 +100219,7 @@
             ]
           },
           "backing": {
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "cast",
@@ -109734,6 +110086,7 @@
         "initial": "lumbering",
         "states": {
           "lumbering": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -109774,6 +110127,7 @@
           },
           "denning": {
             "band": "errand",
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -109812,6 +110166,7 @@
           },
           "charging": {
             "band": "danger",
+            "walkDurationMs": 160,
             "do": [
               {
                 "action": "cast",
@@ -110020,7 +110375,8 @@
               ],
               "full": 240000,
               "urge": "danger",
-              "cry": "snf"
+              "cry": "snf",
+              "pace": 380
             }
           },
           {
@@ -110039,7 +110395,8 @@
                     "id": "fed"
                   }
                 ]
-              }
+              },
+              "pace": 380
             }
           },
           {
@@ -110067,12 +110424,15 @@
           {
             "trait": "returns-home",
             "with": {
-              "leash": 24
+              "leash": 24,
+              "pace": 420
             }
           },
           {
             "trait": "unsticks",
-            "with": {}
+            "with": {
+              "pace": 420
+            }
           }
         ]
       },
@@ -114305,6 +114665,7 @@
         "initial": "prowling",
         "states": {
           "prowling": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -114313,6 +114674,7 @@
             ]
           },
           "following": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -114368,6 +114730,7 @@
                 "text": "hnnn"
               }
             ],
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "step_away_from",
@@ -114385,6 +114748,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -114393,6 +114757,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -114415,6 +114780,7 @@
                 "text": "sniff"
               }
             ],
+            "walkDurationMs": 200,
             "do": [
               {
                 "action": "step_toward",
@@ -114438,6 +114804,7 @@
                 "text": "snf"
               }
             ],
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "consume",
@@ -114463,6 +114830,7 @@
             ]
           },
           "seeking_den": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "take_shelter",
@@ -115611,6 +115979,7 @@
         "initial": "wandering",
         "states": {
           "wandering": {
+            "walkDurationMs": 360,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -115666,6 +116035,7 @@
                 "text": "crunch"
               }
             ],
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "consume",
@@ -115697,6 +116067,7 @@
                 "text": "hrmph"
               }
             ],
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -115714,6 +116085,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 360,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -190784,6 +191156,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -190799,6 +191172,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -190816,6 +191190,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -190832,6 +191207,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -190857,6 +191233,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -190883,6 +191260,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -191020,7 +191398,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -191059,12 +191438,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -191492,6 +191874,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -191507,6 +191890,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -191524,6 +191908,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -191540,6 +191925,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -191565,6 +191951,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -191591,6 +191978,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -191728,7 +192116,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -191767,12 +192156,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -192200,6 +192592,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -192215,6 +192608,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -192232,6 +192626,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -192248,6 +192643,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -192273,6 +192669,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -192299,6 +192696,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -192436,7 +192834,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -192475,12 +192874,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -192908,6 +193310,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -192923,6 +193326,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -192940,6 +193344,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -192956,6 +193361,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -192981,6 +193387,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -193007,6 +193414,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -193144,7 +193552,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -193183,12 +193592,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -193616,6 +194028,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -193631,6 +194044,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -193648,6 +194062,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -193664,6 +194079,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -193689,6 +194105,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -193715,6 +194132,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -193852,7 +194270,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -193891,12 +194310,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -194324,6 +194746,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -194339,6 +194762,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -194356,6 +194780,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -194372,6 +194797,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -194397,6 +194823,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -194423,6 +194850,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -194560,7 +194988,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -194599,12 +195028,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -195032,6 +195464,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -195047,6 +195480,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -195064,6 +195498,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -195080,6 +195515,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -195105,6 +195541,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -195131,6 +195568,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -195268,7 +195706,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -195307,12 +195746,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -204093,7 +204535,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -204688,14 +205131,16 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -206131,6 +206576,7 @@
         "initial": "rooting",
         "states": {
           "rooting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "wait",
@@ -206176,6 +206622,7 @@
           },
           "charging": {
             "band": "danger",
+            "walkDurationMs": 120,
             "do": [
               {
                 "action": "cast",
@@ -206281,7 +206728,8 @@
                 "rotten-apple",
                 "stale-berry"
               ],
-              "cry": "snf"
+              "cry": "snf",
+              "pace": 300
             }
           },
           {
@@ -206290,18 +206738,22 @@
               "bush": [
                 "bush"
               ],
-              "berry": "berry"
+              "berry": "berry",
+              "pace": 300
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 320
             }
           },
           {
             "trait": "unsticks",
-            "with": {}
+            "with": {
+              "pace": 320
+            }
           }
         ]
       },
@@ -206750,6 +207202,7 @@
         "initial": "snuffling",
         "states": {
           "snuffling": {
+            "walkDurationMs": 240,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -206758,6 +207211,7 @@
             ]
           },
           "sniffing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -206847,7 +207301,8 @@
           {
             "trait": "scavenges",
             "with": {
-              "cry": "chitter"
+              "cry": "chitter",
+              "pace": 240
             }
           },
           {
@@ -206856,13 +207311,15 @@
               "bush": [
                 "bush"
               ],
-              "berry": "berry"
+              "berry": "berry",
+              "pace": 240
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 240
             }
           }
         ]
@@ -207298,6 +207755,7 @@
             ]
           },
           "slither": {
+            "walkDurationMs": 400,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -207377,7 +207835,8 @@
               "within": 6,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 400
             }
           }
         ]
@@ -207850,6 +208309,7 @@
             ]
           },
           "gliding": {
+            "walkDurationMs": 540,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -207939,7 +208399,8 @@
               "within": 2,
               "calm": 9,
               "leash": 8,
-              "target": "prey"
+              "target": "prey",
+              "pace": 540
             }
           }
         ]
