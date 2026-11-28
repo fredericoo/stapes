@@ -107,6 +107,7 @@ export type BrainConditionDef =
   | { cond: "rated_below"; of: Selector; rating: number }
   | { cond: "rated_below_self"; of: Selector }
   | { cond: "rated_at_most_self"; of: Selector; over: number }
+  | { cond: "wanted_player"; of: Selector }
   | ({ cond: "unreachable" } & Steering);
 
 export type BrainCondition = ConditionNode<BrainConditionDef>;
@@ -283,6 +284,7 @@ const leafSchema = v.variant("cond", [
     of: selectorSchema,
     over: v.pipe(v.number(), v.integer(), v.minValue(0)),
   }),
+  v.object({ cond: v.literal("wanted_player"), of: selectorSchema }),
   v.object({
     cond: v.literal("unreachable"),
     of: selectorSchema,

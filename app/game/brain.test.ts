@@ -1951,6 +1951,7 @@ describe("a deer that yelps", () => {
       alerts: () => [],
       tileOf: () => null,
       nearestWanted: () => null,
+      isWantedPlayer: () => false,
       nearestFoe: () => null,
       report: () => false,
       attack: () => false,

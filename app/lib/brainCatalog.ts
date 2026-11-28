@@ -275,6 +275,12 @@ export const CONDITIONS: Record<BrainConditionDef["cond"], CatalogEntry<BrainCon
     ],
     make: () => ({ cond: "rated_at_most_self", of: DEFAULT_SELECTOR, over: 0 }),
   },
+  wanted_player: {
+    label: "wanted player",
+    hint: "The body this names is a player on the town's wanted list for a crime somebody reported. A creature on the list does not count, so a guard can stand its ground against a wanted player and still run from a wanted cyclops.",
+    params: [{ key: "of", kind: "selector", label: "of" }],
+    make: () => ({ cond: "wanted_player", of: DEFAULT_SELECTOR }),
+  },
   unreachable: {
     label: "unreachable",
     hint: `The body this names is somewhere this body has no way to walk to and stand beside: across water it will not wade, up a ledge it cannot climb, or further round than a chase goes. Asks the route a step toward them would take, so give it the same search as that step. A body that is gone is never unreachable. ${CHASE_SEARCH_HINT}`,

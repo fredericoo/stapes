@@ -2758,6 +2758,10 @@ export class GameSession implements PlaySession {
         return body ? this.defFor(body).id : null;
       },
       nearestWanted: () => this.nearestWanted(actor.id, loc, sight),
+      isWantedPlayer: (id) => {
+        const body = this.actors.get(id);
+        return body !== undefined && this.wanted.has(id) && this.defFor(body).id === PLAYER_TILE_ID;
+      },
       report: (culpritId, cells) => this.reportCrime(actor, loc, culpritId, cells),
       attack: (id) => this.orderAttack(actor, id),
       cast: (spell, targetId) => this.castForBrain(actor, spell, targetId),
