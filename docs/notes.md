@@ -12927,6 +12927,14 @@ it is not a crime.
   running, and a rat nearer than the cyclops is fought until the cyclops
   comes closer than the rat or lands a blow. The flee rows hold at `danger`,
   above `fight`, so either ends the fight.
+- **`townsfolk-fight` runs from the same ratings.** Its first rows send it
+  to `fleeing` when the one who hit it, or hit one of the town in its sight,
+  is rated more than `over` above it; only then do its fight rows get asked.
+  A trigger cannot leave one `danger` state for another, so `fighting`,
+  `recovering` and `healing` carry the same check as a transition, placed
+  ahead of the row that re-points the fight at the last attacker. A wanted
+  player is never run from, as with the guards, so the townsfolk join in
+  against one.
 - **Iolanthe Sarno and the cats call neither trait.** Iolanthe already turns
   on whoever hits Rosalind Peake. None is a witness the guards hear from.
 - **A townsperson's cat is protected as its owner is.** Biscuit, Soot, Ghee,

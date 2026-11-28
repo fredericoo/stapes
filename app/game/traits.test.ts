@@ -1082,7 +1082,21 @@ describe("guards-the-town", () => {
     },
   });
 
-  function start(other: TileDef, owner?: string): GameSession {
+  const townsperson = body("guard", GUARD_RATING, {
+    tags: ["villager"],
+    interactions: {
+      brain: {
+        initial: "watching",
+        states: { watching: { do: [{ action: "hold" }] } },
+        transitions: [],
+        traits: [
+          { trait: "townsfolk-fight", with: { leash: 8, heal: 1, snack: 2, town: ["guard"] } },
+        ],
+      },
+    },
+  });
+
+  function start(other: TileDef, owner?: string, resident: TileDef = guard): GameSession {
     let map = emptyMap();
     for (let x = -16; x <= 16; x++) {
       for (let y = -16; y <= 16; y++) map = replaceStack(map, x, y, 0, [{ tileId: "grass" }]);
@@ -1092,7 +1106,7 @@ describe("guards-the-town", () => {
       { tileId: "grass" },
       { tileId: other.id, direction: "w", ...(owner ? { owner } : {}) },
     ]);
-    const tiles = [tile({ id: "grass", height: 0 }), guard, other];
+    const tiles = [tile({ id: "grass", height: 0 }), resident, other];
     if (other.id !== "player") tiles.push(body("player", 1));
     return new GameSession(map, tiles, {
       actorIds: ["alice"],
@@ -1141,15 +1155,21 @@ describe("guards-the-town", () => {
     expect(find(game, "player").hp).toBe(before);
   });
 
-  it("runs from a player rated past the margin who hits it", () => {
+  function hitBy(rating: number, resident: TileDef) {
     const reaching = { ...fist, reach: { cells: OTHER_AT.x + 1.5, height: 2 } };
-    const game = start(body("player", GUARD_RATING + TAKES_ON_OVER + 1, {}, reaching), "alice");
+    const game = start(body("player", rating, {}, reaching), "alice", resident);
     const guardBefore = find(game, "guard").hp!;
+    const playerBefore = find(game, "player").hp!;
     game.setTarget(find(game, "guard").id, "alice");
     game.setAttackMode(true, "alice");
     run(game, LONG_ENOUGH_MS);
     game.setAttackMode(false, "alice");
     expect(find(game, "guard").hp).toBeLessThan(guardBefore);
+    return { game, playerBefore };
+  }
+
+  it("runs from a player rated past the margin who hits it", () => {
+    const { game } = hitBy(GUARD_RATING + TAKES_ON_OVER + 1, guard);
     run(game, LONG_ENOUGH_MS);
     expect(apart(game, "player")).toBeGreaterThan(OTHER_AT.x - GUARD_AT.x);
   });
@@ -1221,5 +1241,19 @@ describe("guards-the-town", () => {
     }
     expect(find(game, "guard").hp).toBeLessThan(guardBefore);
     expect(furthest).toBeLessThanOrEqual(OTHER_AT.x - GUARD_AT.x);
+  });
+
+  describe("townsfolk-fight", () => {
+    it("fights back against an attacker rated up to its own rating plus the margin", () => {
+      const { game, playerBefore } = hitBy(GUARD_RATING + TAKES_ON_OVER, townsperson);
+      expect(find(game, "player").hp).toBeLessThan(playerBefore);
+    });
+
+    it("runs from an attacker rated past the margin without striking back", () => {
+      const { game, playerBefore } = hitBy(GUARD_RATING + TAKES_ON_OVER + 1, townsperson);
+      run(game, LONG_ENOUGH_MS);
+      expect(find(game, "player").hp).toBe(playerBefore);
+      expect(apart(game, "player")).toBeGreaterThan(OTHER_AT.x - GUARD_AT.x);
+    });
   });
 });
