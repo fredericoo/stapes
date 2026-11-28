@@ -40,6 +40,7 @@
     "generate:stalagmites": "bun scripts/generate-stalagmites.ts",
     "generate:deep-woods": "bun scripts/generate-deep-woods.ts",
     "generate:mushrooms": "bun scripts/generate-mushrooms.ts",
+    "generate:traps": "bun scripts/generate-traps.ts",
     "generate:lanterns": "bun scripts/generate-lanterns.ts",
     "generate:cauldron": "bun scripts/generate-cauldron.ts",
     "generate:bookshelves": "bun scripts/generate-bookshelves.ts",

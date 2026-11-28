@@ -214406,5 +214406,95 @@
         }
       ]
     }
+  },
+  {
+    "id": "trap",
+    "name": "Trap",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "traps",
+      "x": 0,
+      "y": 0
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "interactions": {
+      "item": {
+        "type": "artifact"
+      },
+      "switch": {
+        "targetTileId": "armed-trap",
+        "actionName": "Arm",
+        "owner": "claim"
+      }
+    }
+  },
+  {
+    "id": "armed-trap",
+    "name": "Armed Trap",
+    "height": 0,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "traps",
+      "x": 1,
+      "y": 0
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "interactions": {
+      "addStatus": {
+        "trigger": "step",
+        "statusId": "trapped",
+        "hidden": true,
+        "becomes": "trap",
+        "breakPercent": 20
+      },
+      "switch": {
+        "targetTileId": "trap",
+        "actionName": "Disarm",
+        "owner": "release"
+      }
+    }
   }
 ]
