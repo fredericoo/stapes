@@ -425,6 +425,18 @@ an agent drives", lists every call.
   as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
   takes about four minutes. `scripts/scenes/deer.json` shows every facing
   beside the wolf, the boar and the rabbit
+- `bun run generate:wyvern` — draw `data/tilesets/wyvern.png` and write the
+  `green-wyvern`, `red-wyvern` and `grey-wyvern` tiles, cast through
+  `scripts/quadruped-caster.ts` from `scripts/wyvern-model.ts`: a wyvern
+  hovering in a seven-cell frame, its body pitched head up and its two legs
+  hanging, in a four-frame wing beat that plays standing still and moving.
+  The wing membranes are the caster's `sheets` and their fold lines its
+  one-pixel `strokes`. The model is cast once in codes and painted in each
+  colourway's palette. The tiles it writes are bodies with a drawing and no
+  brain or battler; whatever is authored on them afterwards survives a
+  re-run. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
+  takes about twenty minutes. `scripts/scenes/wyvern.json` shows every
+  facing of all three beside the cyclops, the player and the wolf
 - `bun run generate:forest-beasts` — draw `data/tilesets/forest-beasts.png`
   and write the `boar`, `raccoon` and `wolf` tiles, cast the way the bear is
   from one four-legged model in `scripts/quadruped-caster.ts` with a part list

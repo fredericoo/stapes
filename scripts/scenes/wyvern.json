@@ -1,0 +1,252 @@
+{
+  "time": "12:00",
+  "zoom": 3,
+  "look": [12, 8],
+  "cells": [
+    {
+      "from": [-5, -5],
+      "to": [30, 24],
+      "tiles": ["grass-2"]
+    },
+    {
+      "at": [0, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "green-wyvern",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [7, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "red-wyvern",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [14, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "grey-wyvern",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [20, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "cyclops",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [24, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "player",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [27, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "wolf",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [0, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "green-wyvern",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [7, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "red-wyvern",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [14, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "grey-wyvern",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [20, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "cyclops",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [24, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "player",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [27, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "wolf",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [0, 12],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "green-wyvern",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [7, 12],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "red-wyvern",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [14, 12],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "grey-wyvern",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [20, 12],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "cyclops",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [24, 12],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "player",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [27, 12],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "wolf",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [0, 18],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "green-wyvern",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [7, 18],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "red-wyvern",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [14, 18],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "grey-wyvern",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [20, 18],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "cyclops",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [24, 18],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "player",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [27, 18],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "wolf",
+          "facing": "w"
+        }
+      ]
+    }
+  ]
+}

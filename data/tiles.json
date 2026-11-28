@@ -207837,5 +207837,1610 @@
         "toMs": 420000
       }
     }
+  },
+  {
+    "id": "green-wyvern",
+    "name": "Green Wyvern",
+    "height": 8,
+    "type": "directional",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "wyvern",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "red-wyvern",
+    "name": "Red Wyvern",
+    "height": 8,
+    "type": "directional",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "wyvern",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "grey-wyvern",
+    "name": "Grey Wyvern",
+    "height": 8,
+    "type": "directional",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "wyvern",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    }
   }
 ]
