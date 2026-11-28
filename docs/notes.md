@@ -20901,5 +20901,13 @@ lasts (`outranksSwing`).
 
 **What it does not do.** There is no roll, so `rollAttack`'s draw order and
 the Arena's `Duel` are unchanged; the Arena has no positions and ignores
-knockback. Bots do not price it. A body has no resistance to it. Nothing
-shipped in `data/tiles.json` carries one yet.
+knockback. Bots do not price it. Nothing shipped in `data/tiles.json` carries
+one yet.
+
+**Who cannot be moved.** A battler with `knockbackImmune` is never moved, and
+neither is a body wearing armour or holding a shield with `knockbackImmune`
+(`wornStopsKnockback` in `app/game/equipment.ts`). It is all or nothing, not a
+number of cells taken off. Gear counts under the rule its defence follows:
+armour in its own slot, a shield in a hand, and neither while its magical
+requirements are unmet. The blow is otherwise unchanged; only the move is
+refused. The cyclops is the one creature authored immune.

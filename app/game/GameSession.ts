@@ -321,6 +321,7 @@ import {
   stoneLocked,
   weaponInHand,
   weaponSwungBy,
+  wornStopsKnockback,
 } from "./equipment";
 import {
   CAST_SQUARES,
@@ -3494,6 +3495,9 @@ export class GameSession implements PlaySession {
     if (!start) return;
     const def = this.defFor(target);
     if (coversCells(footprintOf(def, start.placed.direction))) return;
+    const body = this.bodyOf(target);
+    if (body?.knockbackImmune) return;
+    if (wornStopsKnockback(target.equipment, this.tilesById, body?.masteries ?? {})) return;
     const away = knockbackDirections(origin, start);
     const startPoint = this.reachPointOf(start);
 

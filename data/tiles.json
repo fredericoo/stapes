@@ -83946,6 +83946,7 @@
           "paralysed",
           "food-poisoning"
         ],
+        "knockbackImmune": true,
         "spells": [
           {
             "type": "stone",

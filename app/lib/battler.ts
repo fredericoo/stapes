@@ -38,6 +38,8 @@ export type BattlerDef = {
   kit?: Kit;
   elements?: Element[];
   immuneTo?: string[];
+  /** No blow moves this body. */
+  knockbackImmune?: boolean;
   remains?: string;
   spells?: NaturalSpell[];
   pvp?: boolean;
@@ -361,6 +363,7 @@ const battlerSchema = v.object({
   kit: v.optional(kitSchema, () => []),
   elements: v.optional(v.array(v.picklist(ELEMENTS))),
   immuneTo: v.optional(v.array(v.pipe(v.string(), v.minLength(1)))),
+  knockbackImmune: v.optional(v.boolean()),
   remains: v.optional(v.pipe(v.string(), v.minLength(1))),
   pvp: v.optional(v.boolean()),
   spells: v.optional(

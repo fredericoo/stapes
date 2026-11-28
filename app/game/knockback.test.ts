@@ -14,7 +14,12 @@ const FALL_WATCH_MS = 2_000;
 const SWING_WATCH_MS = 5_000;
 const REACH = { cells: 8, height: 8 };
 
-function body(id: string, weapon: Record<string, unknown> = {}, kit: string[] = []): TileDef {
+function body(
+  id: string,
+  weapon: Record<string, unknown> = {},
+  kit: string[] = [],
+  battler: Record<string, unknown> = {},
+): TileDef {
   return tile({
     id,
     height: BODY_HEIGHT,
@@ -41,8 +46,20 @@ function body(id: string, weapon: Record<string, unknown> = {}, kit: string[] = 
         ...(kit.length
           ? { kit: kit.map((tileId) => ({ slot: "weapon", tileId, chance: 100 })) }
           : {}),
+        ...battler,
       },
     },
+  });
+}
+
+function worn(id: string, item: Record<string, unknown>): TileDef {
+  return tile({
+    id,
+    kind: "item",
+    lightPassing: true,
+    intangible: true,
+    affectedByGravity: true,
+    interactions: { item },
   });
 }
 
@@ -92,8 +109,8 @@ function withCaster(map: MapFile, at: Coord = CASTER): MapFile {
   return standing(map, at, { tileId: "player", direction: "e" as const });
 }
 
-function withRat(map: MapFile, at: Coord): MapFile {
-  return standing(map, at, { tileId: "rat", direction: "w" as const, owner: ratId(at) });
+function withRat(map: MapFile, at: Coord, tileId = "rat"): MapFile {
+  return standing(map, at, { tileId, direction: "w" as const, owner: ratId(at) });
 }
 
 function standing(
@@ -128,6 +145,13 @@ function session(map: MapFile, playerKit: string, playerWeapon: Record<string, u
     tile({ id: "wall", height: BLOCK_HEIGHT, lightPassing: false }),
     tile({ id: "block", height: BLOCK_HEIGHT, walkable: true }),
     body("rat"),
+    body("rooted-rat", {}, [], { knockbackImmune: true }),
+    body("mailed-rat", {}, [], { kit: [{ slot: "armor", tileId: "anchor-mail", chance: 100 }] }),
+    body("shielded-rat", {}, [], {
+      kit: [{ slot: "offhand", tileId: "tower-shield", chance: 100 }],
+    }),
+    worn("anchor-mail", { type: "armor", def: 0, knockbackImmune: true }),
+    worn("tower-shield", { type: "shield", def: 0, knockbackImmune: true }),
     body("player", playerWeapon, playerKit ? [playerKit] : []),
     ...STONES,
   ];
@@ -241,6 +265,21 @@ describe("a bolt that knocks back", () => {
     for (let ms = 0; ms < FALL_WATCH_MS; ms += TICK_MS) play.tick();
 
     expect(cellOf(play, ratId(rat))).toEqual(east(CASTER, 3));
+  });
+});
+
+describe("a body that cannot be knocked back", () => {
+  it.each([
+    ["is one authored immune", "rooted-rat"],
+    ["wears armour that makes it immune", "mailed-rat"],
+    ["holds a shield that makes it immune", "shielded-rat"],
+  ])("%s", (_why, tileId) => {
+    const rat = east(CASTER, 2);
+    const play = session(withRat(withCaster(field()), rat, tileId), "hurl-stone");
+
+    castAt(play, rat);
+
+    expect(cellOf(play, ratId(rat))).toEqual(rat);
   });
 });
 

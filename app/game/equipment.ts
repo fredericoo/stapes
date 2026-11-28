@@ -463,6 +463,23 @@ function wornArmor(
   return out;
 }
 
+/** Armour in its slot or a shield in a hand, under the dormancy rule its defence follows. */
+export function wornStopsKnockback(
+  equipment: Equipment | null,
+  tilesById: Record<string, TileDef>,
+  masteries: Masteries,
+): boolean {
+  if (!equipment) return false;
+  if (wornArmor(equipment, tilesById, masteries).some((armor) => armor.knockbackImmune))
+    return true;
+  return HANDS.some((hand) => {
+    const held = equipment[hand];
+    const def = held ? tilesById[held.tileId] : undefined;
+    if (!def || magicDormant(def, masteries)) return false;
+    return resolveShield(def)?.knockbackImmune === true;
+  });
+}
+
 export function armorForSlot(slot: ArmorSlot, def: TileDef): ArmorItem | null {
   const armor = resolveArmor(def);
   return armor && armorSlotOf(armor) === slot ? armor : null;

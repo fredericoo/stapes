@@ -1354,6 +1354,7 @@ export function interactionsForSave(
             }
           : {}),
         ...(savedImmunities.length ? { immuneTo: savedImmunities } : {}),
+        ...(battler.knockbackImmune ? { knockbackImmune: true } : {}),
         ...(battler.remains?.trim() ? { remains: battler.remains.trim() } : {}),
         ...(battler.pvp ? { pvp: true } : {}),
         ...(savedSpells.length ? { spells: savedSpells } : {}),

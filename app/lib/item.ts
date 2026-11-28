@@ -106,6 +106,8 @@ export type ArmorItem = {
   requirements?: Masteries;
   masteryBonus?: Masteries;
   elements?: Element[];
+  /** Worn, no blow moves its wearer. */
+  knockbackImmune?: boolean;
   /** The human part it is drawn as when worn; see `wornPartOf`. */
   humanPart?: string;
 };
@@ -132,6 +134,8 @@ export type ShieldItem = {
   requirements?: Masteries;
   masteryBonus?: Masteries;
   elements?: Element[];
+  /** Held, no blow moves its bearer. */
+  knockbackImmune?: boolean;
   humanPart?: string;
 };
 
@@ -496,6 +500,7 @@ const armorSchema = v.object({
   requirements: v.optional(masteriesSchema),
   masteryBonus: v.optional(masteriesSchema),
   elements: v.optional(elementsSchema),
+  knockbackImmune: v.optional(v.boolean()),
   humanPart: v.optional(v.string()),
 });
 
@@ -510,6 +515,7 @@ const shieldSchema = v.object({
   requirements: v.optional(masteriesSchema),
   masteryBonus: v.optional(masteriesSchema),
   elements: v.optional(elementsSchema),
+  knockbackImmune: v.optional(v.boolean()),
   humanPart: v.optional(v.string()),
 });
 
@@ -823,6 +829,7 @@ function armorForSave(armor: ArmorItem): ArmorItem {
     ...requirementsForSave(armor.requirements),
     ...masteryBonusForSave(armor.masteryBonus),
     ...elementsForSave(armor.elements),
+    ...(armor.knockbackImmune ? { knockbackImmune: true } : {}),
     ...(armor.humanPart ? { humanPart: armor.humanPart } : {}),
   };
 }
@@ -864,6 +871,7 @@ function itemFieldsForSave(item: ItemDef): ItemDef {
       ...requirementsForSave(item.requirements),
       ...masteryBonusForSave(item.masteryBonus),
       ...elementsForSave(item.elements),
+      ...(item.knockbackImmune ? { knockbackImmune: true } : {}),
       ...(item.humanPart ? { humanPart: item.humanPart } : {}),
     };
   }

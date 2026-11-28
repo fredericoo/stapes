@@ -253,6 +253,9 @@ function armorStats(
     ...(resist > 0
       ? [{ term: "resist" as const, value: `+${resist}`, tone: "good" as const }]
       : []),
+    ...(armor.knockbackImmune
+      ? [{ term: "knockback" as const, value: "Immune", tone: "good" as const }]
+      : []),
     ...encumbranceStats(armor.requirements, masteries),
   ];
 }
