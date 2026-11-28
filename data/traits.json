@@ -3128,7 +3128,7 @@
   {
     "id": "guards-the-town",
     "name": "Guards the town",
-    "hint": "Goes for the nearest foe it can see while it is within the leash of home, as long as that foe is rated no more than over above its own. Runs from a foe rated higher than that, and from anybody rated higher who hits it, players included, until they are safe cells away. Backed into a corner, it strikes, then tries to run again. A foe is any body that is not a player and whose tile is not tagged villager or harmless.",
+    "hint": "Goes for the nearest foe it can see while it is within the leash of home, as long as that foe is rated no more than over above its own. Runs from a foe rated higher than that, and from anybody rated higher who hits it, players included, until they are safe cells away. Backed into a corner, it strikes, then tries to run again. A wanted player is the exception: the guards gang up on one however strong. A foe is any body that is not a player and whose tile is not tagged villager or harmless.",
     "params": {
       "fight": {
         "kind": "state",
@@ -3226,6 +3226,18 @@
                   },
                   "over": {
                     "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
                   }
                 }
               ]
