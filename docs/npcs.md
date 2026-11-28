@@ -196,8 +196,8 @@ than in either town.
   plus a free `request_trade` that gives a cooked meal once, remembered with a
   `tag`. "Another one off the wreck! Over here, by the fire." is `greets-newcomers`: she says it every 10 to 20
   seconds while a player who has not talked to her is in sight, and the first
-  line of her dialog tags the player `tove-met`. Guarding the beach is `hunts-on-sight` with Runa's list of hostile
-  creatures, limited to eight cells from her spot, and a fight state that
+  line of her dialog tags the player `tove-met`. Guarding the beach is `guards-the-town`: she goes for any foe rated no more
+  than 20 above her within eight cells of her spot, runs from anything stronger, and a fight state that
   shoots with `attack_range` and strikes with `attack`. Her dawn walk to the beach is a brain state
   gated on `time_of_day`. Finding a *new* castaway on her own needs a trigger on
   a player who has just woken for the first time; nothing like that exists, so
