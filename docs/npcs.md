@@ -772,8 +772,8 @@ get in each other's way. It is the only depot on the island.
   - "Twenty-seven times. Two of those were Absalom. He was right to; it was a bad
     year."
 - **Game support**: a dialog and a guard's brain: `keeps-the-peace` and
-  `raises-the-alarm` over the town's list, and `hunts-on-sight` over a named
-  list of monsters. Casting single-target spells as Lord Corvin does. "Where is
+  `raises-the-alarm` over the town's list, and `guards-the-town`, which fights
+  any foe rated up to 20 above it and runs from anything stronger. Casting single-target spells as Lord Corvin does. "Where is
   everything?" in his dialog says which shop sells what and where it stands, so
   it changes when a shop moves.
 
@@ -1190,8 +1190,7 @@ holds off magic.
   - "Forty-one. Six trolls. You never stop hearing the troll ones."
   - "Selin shoots past my ear. She hasn't hit me yet. Twice."
 - **Game support**: a guard's brain: `keeps-the-peace`, `raises-the-alarm` and
-  `hunts-on-sight` over a named list of fire creatures and trolls, with a leash
-  to the gate.
+  `guards-the-town`, with a leash to the gate.
 
 ### Liv Sandvik
 

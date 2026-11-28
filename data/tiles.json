@@ -8354,6 +8354,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 0,
@@ -9508,6 +9511,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -10489,6 +10495,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -12420,6 +12429,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -13337,6 +13349,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -14197,6 +14212,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -15080,6 +15098,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -16164,6 +16185,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -17367,6 +17391,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -18577,6 +18604,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -19534,6 +19564,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -20547,6 +20580,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -21645,6 +21681,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -22549,6 +22588,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -23418,6 +23460,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -24430,6 +24475,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -25256,6 +25304,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -26102,6 +26153,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -26851,6 +26905,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -27652,6 +27709,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -28002,85 +28062,6 @@
             "to": "watching"
           },
           {
-            "from": [
-              "watching",
-              "warned"
-            ],
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "watching",
             "if": {
               "combinator": "and",
@@ -28262,6 +28243,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -29091,6 +29081,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -29421,82 +29414,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "any",
             "if": {
               "combinator": "and",
@@ -29610,6 +29527,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -30351,6 +30277,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -31112,6 +31041,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -31944,6 +31876,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -32744,6 +32679,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -34200,6 +34138,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -35148,6 +35089,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -36309,6 +36253,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -37440,6 +37387,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -38355,6 +38305,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -39423,6 +39376,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -40431,6 +40387,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -41284,6 +41243,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -41594,85 +41556,6 @@
             "to": "watching"
           },
           {
-            "from": [
-              "watching",
-              "warned"
-            ],
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "watching",
             "if": {
               "combinator": "and",
@@ -41854,6 +41737,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -42559,6 +42451,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -43293,6 +43188,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -44092,6 +43990,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -44382,82 +44283,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "any",
             "if": {
               "combinator": "and",
@@ -44571,6 +44396,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -45277,6 +45111,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -45667,386 +45504,6 @@
               "ms": 20000
             },
             "to": "off_duty"
-          },
-          {
-            "from": "walking",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "pausing",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "walking2",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "reporting",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "homing",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
           },
           {
             "from": "any",
@@ -46519,6 +45976,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 10
             }
           }
         ]
@@ -47133,6 +46599,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -48043,6 +47512,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -48895,6 +48367,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -49751,6 +49226,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -50656,6 +50134,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -51453,6 +50934,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -52631,6 +52115,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -53380,6 +52867,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 0,
@@ -54089,6 +53579,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -54798,6 +54291,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -55507,6 +55003,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -56216,6 +55715,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -63299,6 +62801,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "deer",
       "x": 0,
@@ -79007,6 +78512,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 4,
@@ -81006,6 +80514,9 @@
     "type": "simple",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "tiny-ranch-tiles",
       "x": 12,
@@ -116433,6 +115944,9 @@
     "type": "simple",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "stalagmites",
       "x": 0,
@@ -190763,6 +190277,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -191471,6 +190988,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -192179,6 +191699,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -192887,6 +192410,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -193595,6 +193121,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -194303,6 +193832,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -195011,6 +194543,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -204030,6 +203565,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -204345,158 +203883,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "practising",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "practising",
             "if": {
               "cond": "talking"
@@ -204681,6 +204067,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 9,
+              "leash": 10
             }
           },
           {
@@ -206394,6 +205789,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "forest-beasts",
       "x": 0,
