@@ -351,6 +351,11 @@
         "kind": "condition",
         "optional": true,
         "label": "hunts only when"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "walks home every"
       }
     },
     "traits": [
@@ -391,6 +396,9 @@
           },
           "drops": {
             "arg": "drops"
+          },
+          "pace": {
+            "arg": "pace"
           }
         }
       }
@@ -414,11 +422,19 @@
         "kind": "boolean",
         "default": false,
         "label": "allow drops"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
       "homing": {
         "band": "roam",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -499,6 +515,11 @@
         "kind": "text",
         "optional": true,
         "label": "noise as it goes"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -515,6 +536,9 @@
             }
           }
         ],
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -603,11 +627,19 @@
         "kind": "band",
         "default": "need",
         "label": "urge"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
       "casting": {
         "band": "roam",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": {
           "arg": "doing"
         }
@@ -734,6 +766,11 @@
         "kind": "condition",
         "optional": true,
         "label": "also gives up when"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -750,6 +787,9 @@
             }
           }
         ],
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "consume",
@@ -905,6 +945,11 @@
         "kind": "condition",
         "optional": true,
         "label": "also gives up when"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -913,6 +958,9 @@
     "states": {
       "browsing": {
         "band": "errand",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "extract",
@@ -1106,6 +1154,11 @@
         "kind": "condition",
         "optional": true,
         "label": "also gives up when"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -1122,6 +1175,9 @@
             }
           }
         ],
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "consume",
@@ -1259,6 +1315,11 @@
         "kind": "text",
         "default": "!",
         "label": "noise as it bolts"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -1278,6 +1339,9 @@
         "emit": {
           "channel": "alarm",
           "value": "on"
+        },
+        "walkDurationMs": {
+          "arg": "pace"
         },
         "do": [
           {
@@ -1416,6 +1480,11 @@
         "kind": "text",
         "optional": true,
         "label": "noise as it bolts"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -1432,6 +1501,9 @@
             }
           }
         ],
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_away_from",
@@ -1632,6 +1704,11 @@
         "kind": "text",
         "optional": true,
         "label": "noise as it goes"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
@@ -1645,6 +1722,9 @@
             }
           }
         ],
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_away_from",
@@ -1744,6 +1824,11 @@
         "kind": "boolean",
         "default": false,
         "label": "allow drops"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -1752,6 +1837,9 @@
     "states": {
       "evading": {
         "band": "danger",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_away_from",
@@ -1859,6 +1947,11 @@
         "kind": "cells",
         "optional": true,
         "label": "catches up past"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -1867,6 +1960,9 @@
     "states": {
       "following": {
         "band": "roam",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -1887,6 +1983,9 @@
       },
       "loitering": {
         "band": "roam",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "walk_n_steps",
@@ -2008,6 +2107,11 @@
         "kind": "ms",
         "default": 20000,
         "label": "walks home for at most"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "slots": {
@@ -2070,6 +2174,9 @@
       },
       "recovering": {
         "band": "need",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -2225,7 +2332,7 @@
   {
     "id": "townsfolk-fight",
     "name": "Townsfolk who fight",
-    "hint": "Fights whoever hits it while they stay near and it stays within the leash of home, or for as long as the blows keep landing, heals itself with a spell of its own once it is down to a share of its health, then walks home. Snacks with another spell whenever it is not fed and nobody is talking to it. Turns on whoever it sees strike one of the town, and on anybody wanted that it can see.",
+    "hint": "Fights whoever hits it while they stay near and it stays within the leash of home, or for as long as the blows keep landing, heals itself with a spell of its own once it is down to a share of its health, then walks home. Snacks with another spell whenever it is not fed and nobody is talking to it. Turns on whoever it sees strike one of the town, and on anybody wanted that it can see. Runs instead from anybody rated more than over above its own who hits it or one of the town, players included, until they are safe cells away,. A wanted player is the exception: it fights one however strong. Backed into a corner, it strikes, then tries to run again.",
     "params": {
       "leash": {
         "kind": "cells",
@@ -2267,10 +2374,31 @@
         "kind": "cells",
         "default": 8,
         "label": "sees within"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
+      },
+      "over": {
+        "kind": "rating",
+        "default": 20,
+        "label": "takes on up to this much over its own"
+      },
+      "safe": {
+        "kind": "cells",
+        "default": 10,
+        "label": "safe at"
+      },
+      "pause": {
+        "kind": "ms",
+        "default": 2000,
+        "label": "strikes for"
       }
     },
     "slots": {
-      "threat": "body"
+      "threat": "body",
+      "spooked": "body"
     },
     "let": {
       "hungry": {
@@ -2330,6 +2458,9 @@
       },
       "recovering": {
         "band": "danger",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -2387,9 +2518,143 @@
             "action": "hold"
           }
         ]
+      },
+      "fleeing": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "step_away_from",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            },
+            "allowDrops": true
+          },
+          {
+            "action": "hold"
+          }
+        ]
+      },
+      "cornered": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "attack",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            }
+          },
+          {
+            "action": "hold"
+          }
+        ]
       }
     },
     "triggers": [
+      {
+        "band": "danger",
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "attacked"
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
+      {
+        "band": "danger",
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "witnessed",
+              "of": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": {
+                    "arg": "town"
+                  }
+                }
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
       {
         "band": "danger",
         "if": {
@@ -2453,6 +2718,50 @@
       }
     ],
     "transitions": [
+      {
+        "from": ["fighting", "recovering", "healing"],
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "attacked"
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
       {
         "from": "healing",
         "if": {
@@ -2625,6 +2934,39 @@
           "id": "fed"
         },
         "to": "rest"
+      },
+      {
+        "from": "fleeing",
+        "if": {
+          "cond": "stuck"
+        },
+        "to": "cornered"
+      },
+      {
+        "from": ["fleeing", "cornered"],
+        "if": {
+          "cond": "out_of_range",
+          "of": {
+            "type": "slot",
+            "data": {
+              "name": "spooked"
+            }
+          },
+          "cells": {
+            "arg": "safe"
+          }
+        },
+        "to": "rest"
+      },
+      {
+        "from": "cornered",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "pause"
+          }
+        },
+        "to": "fleeing"
       }
     ]
   },
@@ -3011,6 +3353,248 @@
     ]
   },
   {
+    "id": "guards-the-town",
+    "name": "Guards the town",
+    "hint": "Goes for the nearest foe it can see while it is within the leash of home, as long as that foe is rated no more than over above its own. Runs from a foe rated higher than that, and from anybody rated higher who hits it, players included, until they are safe cells away. Backed into a corner, it strikes, then tries to run again. A wanted player is the exception: the guards gang up on one however strong. A foe is any body that is not a player and whose tile is not tagged villager or harmless.",
+    "params": {
+      "fight": {
+        "kind": "state",
+        "band": "fight",
+        "label": "fights in"
+      },
+      "target": {
+        "kind": "slot",
+        "holds": "body",
+        "label": "target"
+      },
+      "seen": {
+        "kind": "cells",
+        "default": 8,
+        "label": "sees within"
+      },
+      "leash": {
+        "kind": "cells",
+        "default": 8,
+        "label": "takes on foes within"
+      },
+      "over": {
+        "kind": "rating",
+        "default": 20,
+        "label": "takes on up to this much over its own"
+      },
+      "safe": {
+        "kind": "cells",
+        "default": 10,
+        "label": "safe at"
+      },
+      "pause": {
+        "kind": "ms",
+        "default": 2000,
+        "label": "strikes for"
+      }
+    },
+    "slots": {
+      "spooked": "body"
+    },
+    "states": {
+      "fleeing": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "step_away_from",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            },
+            "allowDrops": true
+          },
+          {
+            "action": "hold"
+          }
+        ]
+      },
+      "cornered": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "attack",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            }
+          },
+          {
+            "action": "hold"
+          }
+        ]
+      }
+    },
+    "triggers": [
+      {
+        "retarget": true,
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "attacked"
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
+      {
+        "retarget": true,
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "in_los",
+              "of": {
+                "type": "foe"
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "foe"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "foe"
+          }
+        },
+        "to": "fleeing"
+      },
+      {
+        "band": "fight",
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": {
+                "arg": "leash"
+              }
+            },
+            {
+              "cond": "in_los",
+              "of": {
+                "type": "foe"
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "cond": "rated_at_most_self",
+              "of": {
+                "type": "foe"
+              },
+              "over": {
+                "arg": "over"
+              }
+            }
+          ]
+        },
+        "bind": {
+          "target": {
+            "type": "foe"
+          }
+        },
+        "to": "fight"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "fleeing",
+        "if": {
+          "cond": "stuck"
+        },
+        "to": "cornered"
+      },
+      {
+        "from": ["fleeing", "cornered"],
+        "if": {
+          "cond": "out_of_range",
+          "of": {
+            "type": "slot",
+            "data": {
+              "name": "spooked"
+            }
+          },
+          "cells": {
+            "arg": "safe"
+          }
+        },
+        "to": "rest"
+      },
+      {
+        "from": "cornered",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "pause"
+          }
+        },
+        "to": "fleeing"
+      }
+    ]
+  },
+  {
     "id": "shelters-from-rain",
     "name": "Shelters from rain",
     "hint": "Walks out of the rain when somewhere dry is within reach: under a roof or a bridge, down a hole, into a cave, or past where the rain stops. Stays there until the rain overhead ends. Only leaves what it does when idle or roaming.",
@@ -3019,11 +3603,19 @@
         "kind": "cells",
         "default": 12,
         "label": "looks within"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
       "sheltering": {
         "band": "errand",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "take_shelter",
@@ -3130,11 +3722,19 @@
         "kind": "ms",
         "default": 45000,
         "label": "walks to bed for at most"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
       "to-own-bed": {
         "band": "errand",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -3152,6 +3752,9 @@
       },
       "to-bed": {
         "band": "errand",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "step_toward",
@@ -3470,11 +4073,19 @@
         "kind": "cells",
         "default": 6,
         "label": "keeps still with a player within"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
       }
     },
     "states": {
       "pottering": {
         "band": "roam",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
         "do": [
           {
             "action": "walk_n_steps",

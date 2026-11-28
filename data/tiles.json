@@ -8354,6 +8354,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 0,
@@ -8375,6 +8378,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -8390,6 +8394,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -8407,6 +8412,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -8423,6 +8429,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -8448,6 +8455,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -8474,6 +8482,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -8611,7 +8620,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -8650,12 +8660,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -9508,6 +9521,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -9644,42 +9660,17 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
-            "trait": "hunts-on-sight",
+            "trait": "guards-the-town",
             "with": {
-              "prey": [
-                "wolf",
-                "rat",
-                "snake",
-                "bat",
-                "bog-imp",
-                "cave-troll",
-                "cyclops",
-                "skeleton",
-                "water-slime",
-                "small-water-slime",
-                "fire-slime",
-                "small-fire-slime",
-                "nature-slime",
-                "small-nature-slime",
-                "ember-wisp",
-                "tide-wisp",
-                "moss-wisp"
-              ],
-              "within": 7,
               "fight": "guarding",
               "target": "beast",
-              "calm": 10,
-              "when": {
-                "cond": "in_range",
-                "of": {
-                  "type": "home"
-                },
-                "cells": 8
-              }
+              "seen": 7,
+              "leash": 8
             }
           },
           {
@@ -9692,19 +9683,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -10486,6 +10481,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -10598,7 +10596,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -10606,7 +10605,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -10618,19 +10618,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -12589,6 +12593,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -12710,7 +12717,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -12718,7 +12726,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -12730,19 +12739,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -13506,6 +13519,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -13548,7 +13564,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "at_bar": {
             "onEnter": [
@@ -13574,7 +13591,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           }
         },
         "transitions": [
@@ -13747,7 +13765,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "chatting"
+              "talk": "chatting",
+              "pace": 700
             }
           },
           {
@@ -13755,7 +13774,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 700
             }
           }
         ]
@@ -14348,7 +14368,6 @@
         ]
       }
     },
-    "walkDurationMs": 700,
     "human": {
       "skin": "pale",
       "hair": "white",
@@ -14366,6 +14385,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -14478,7 +14500,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -14486,7 +14509,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -14498,19 +14522,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -15249,6 +15277,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -15403,7 +15434,8 @@
             "with": {
               "cry": "Please! I've nothing worth taking!",
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 600
             }
           },
           {
@@ -15411,14 +15443,16 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 1,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -16333,6 +16367,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -16341,7 +16378,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 700,
     "states": {
       "moving": {
         "sprites": {
@@ -16712,7 +16748,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "listening": {
             "do": [
@@ -16735,7 +16772,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "snacking": {
             "do": [
@@ -17069,7 +17107,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 7
+              "spell": 7,
+              "pace": 700
             }
           }
         ]
@@ -17536,6 +17575,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -17648,7 +17690,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -17656,7 +17699,8 @@
             "with": {
               "from": 23,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -17668,19 +17712,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -18746,6 +18794,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -18858,7 +18909,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -18866,7 +18918,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -18878,19 +18931,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -19703,6 +19760,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -19815,7 +19875,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -19823,7 +19884,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -19835,19 +19897,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -20716,6 +20782,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -20828,7 +20897,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -20836,7 +20906,8 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -20848,19 +20919,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -21814,6 +21889,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -21922,7 +22000,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -21930,7 +22009,8 @@
             "with": {
               "from": 14,
               "to": 21,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -21942,19 +22022,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -22718,6 +22802,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -22830,7 +22917,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -22838,7 +22926,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -22850,19 +22939,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -23587,6 +23680,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -23595,7 +23691,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 750,
     "interactions": {
       "brain": {
         "initial": "home",
@@ -23618,7 +23713,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "lighting": {
             "do": [
@@ -23643,7 +23739,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "dousing": {
             "do": [
@@ -23668,7 +23765,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           }
         },
         "transitions": [
@@ -23872,7 +23970,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 750
             }
           },
           {
@@ -23880,12 +23979,15 @@
             "with": {
               "from": 9,
               "to": 17,
-              "spell": 2
+              "spell": 2,
+              "pace": 750
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 750
+            }
           }
         ]
       },
@@ -24599,6 +24701,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -24711,7 +24816,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -24719,7 +24825,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -24731,19 +24838,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -25425,6 +25536,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -25433,7 +25547,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 650,
     "states": {
       "moving": {
         "sprites": {
@@ -25796,7 +25909,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "pausing": {
             "do": [
@@ -25826,7 +25940,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           }
         },
         "transitions": [
@@ -25966,7 +26081,8 @@
             "with": {
               "cry": "Corvin! Corvin, help!",
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 650
             }
           },
           {
@@ -25974,7 +26090,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 650
             }
           }
         ]
@@ -26271,6 +26388,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -26383,7 +26503,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -26391,7 +26512,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -26403,19 +26525,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -27020,6 +27146,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -27132,7 +27261,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -27140,7 +27270,8 @@
             "with": {
               "from": 20,
               "to": 8,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -27152,19 +27283,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -27821,6 +27956,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -27904,7 +28042,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -28171,79 +28310,6 @@
             "to": "watching"
           },
           {
-            "from": [
-              "watching",
-              "warned"
-            ],
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "watching",
             "if": {
               "combinator": "and",
@@ -28428,18 +28494,29 @@
             }
           },
           {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
+            }
+          },
+          {
             "trait": "keeps-hours",
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 5
+              "spell": 5,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -29254,6 +29331,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -29337,7 +29417,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -29584,76 +29665,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "any",
             "if": {
               "combinator": "and",
@@ -29770,11 +29781,21 @@
             }
           },
           {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
+            }
+          },
+          {
             "trait": "keeps-hours",
             "with": {
               "from": 8,
               "to": 16,
-              "spell": 5
+              "spell": 5,
+              "pace": 600
             }
           },
           {
@@ -29786,14 +29807,16 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 6,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -30508,6 +30531,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -30620,7 +30646,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -30633,7 +30660,8 @@
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -31269,6 +31297,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -31374,7 +31405,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -31382,7 +31414,8 @@
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -31394,19 +31427,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -32101,6 +32138,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -32206,7 +32246,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -32214,7 +32255,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -32226,19 +32268,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 2
+              "steps": 2,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 4,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -32901,6 +32947,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -33006,7 +33055,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -33014,7 +33064,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -33026,19 +33077,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -34357,6 +34412,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -34462,7 +34520,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -34470,7 +34529,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -34482,19 +34542,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -35305,6 +35369,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -35410,7 +35477,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -35418,7 +35486,8 @@
             "with": {
               "from": 23,
               "to": 7,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -35430,19 +35499,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -36466,6 +36539,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -36571,7 +36647,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -36579,7 +36656,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -36591,19 +36669,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -37597,6 +37679,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -37702,7 +37787,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -37710,7 +37796,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -37722,19 +37809,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -38512,6 +38603,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -38624,7 +38718,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -38632,7 +38727,8 @@
             "with": {
               "from": 23,
               "to": 9,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -38644,19 +38740,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -39580,6 +39680,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -39588,7 +39691,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 750,
     "interactions": {
       "brain": {
         "initial": "home",
@@ -39611,7 +39713,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "lighting": {
             "do": [
@@ -39636,7 +39739,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           },
           "dousing": {
             "do": [
@@ -39661,7 +39765,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 750
           }
         },
         "transitions": [
@@ -39865,7 +39970,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "listening"
+              "talk": "listening",
+              "pace": 750
             }
           },
           {
@@ -39873,12 +39979,15 @@
             "with": {
               "from": 8,
               "to": 16,
-              "spell": 2
+              "spell": 2,
+              "pace": 750
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 750
+            }
           }
         ]
       },
@@ -40588,6 +40697,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -40700,7 +40812,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -40708,7 +40821,8 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -40720,19 +40834,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -41441,6 +41559,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -41504,7 +41625,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -41751,79 +41873,6 @@
             "to": "watching"
           },
           {
-            "from": [
-              "watching",
-              "warned"
-            ],
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "watching",
             "if": {
               "combinator": "and",
@@ -42008,18 +42057,29 @@
             }
           },
           {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
+            }
+          },
+          {
             "trait": "keeps-hours",
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -42710,6 +42770,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -42822,7 +42885,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -42830,25 +42894,30 @@
             "with": {
               "from": 22,
               "to": 6,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -43444,6 +43513,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -43549,7 +43621,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -43557,7 +43630,8 @@
             "with": {
               "from": 21,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -43569,19 +43643,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -44243,6 +44321,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -44306,7 +44387,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -44533,76 +44615,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "any",
             "if": {
               "combinator": "and",
@@ -44719,11 +44731,21 @@
             }
           },
           {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
+            }
+          },
+          {
             "trait": "keeps-hours",
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -44735,14 +44757,16 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -45422,6 +45446,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -45430,7 +45457,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 700,
     "interactions": {
       "brain": {
         "initial": "off_duty",
@@ -45464,7 +45490,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "opening": {
             "do": [
@@ -45504,7 +45531,8 @@
                 "action": "walk_n_steps",
                 "steps": 4
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "pausing": {
             "do": [
@@ -45519,7 +45547,8 @@
                 "action": "walk_n_steps",
                 "steps": 4
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "reporting": {
             "onEnter": [
@@ -45548,7 +45577,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "fighting": {
             "do": [
@@ -45587,7 +45617,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "healing": {
             "do": [
@@ -45812,356 +45843,6 @@
               "ms": 20000
             },
             "to": "off_duty"
-          },
-          {
-            "from": "walking",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "pausing",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "walking2",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "reporting",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "homing",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
           },
           {
             "from": "any",
@@ -46634,6 +46315,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 10
             }
           }
         ]
@@ -47248,6 +46938,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -47353,7 +47046,8 @@
                 "hamid-sarraf",
                 "yeva-kostenko",
                 "runa-hask"
-              ]
+              ],
+              "pace": 600
             }
           },
           {
@@ -47361,7 +47055,8 @@
             "with": {
               "from": 2,
               "to": 9,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
@@ -47373,19 +47068,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -48158,6 +47857,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -48270,7 +47972,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -48278,7 +47981,8 @@
             "with": {
               "from": 1,
               "to": 8,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -48290,19 +47994,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -49010,6 +48718,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -49052,7 +48763,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           },
           "at_bar": {
             "onEnter": [
@@ -49078,7 +48790,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 700
           }
         },
         "transitions": [
@@ -49251,7 +48964,8 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "talk": "chatting"
+              "talk": "chatting",
+              "pace": 700
             }
           },
           {
@@ -49259,7 +48973,8 @@
             "with": {
               "from": 2,
               "to": 10,
-              "spell": 2
+              "spell": 2,
+              "pace": 700
             }
           }
         ]
@@ -49848,7 +49563,6 @@
         ]
       }
     },
-    "walkDurationMs": 700,
     "human": {
       "skin": "default",
       "hair": "black",
@@ -49866,6 +49580,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -49978,7 +49695,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -49986,7 +49704,8 @@
             "with": {
               "from": 7,
               "to": 15,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -49998,19 +49717,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 1
+              "steps": 1,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 3,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -50771,6 +50494,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -50883,7 +50609,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -50891,7 +50618,8 @@
             "with": {
               "from": 21,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -50903,19 +50631,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 3
+              "steps": 3,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 10,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -51568,6 +51300,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -51576,7 +51311,6 @@
     "lightPassing": true,
     "affectedByGravity": true,
     "walkable": false,
-    "walkDurationMs": 650,
     "interactions": {
       "brain": {
         "initial": "walk0",
@@ -51602,7 +51336,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "walk0": {
             "do": [
@@ -51610,7 +51345,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry0": {
             "onEnter": [
@@ -51631,7 +51367,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry1": {
             "onEnter": [
@@ -51652,7 +51389,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry2": {
             "onEnter": [
@@ -51673,7 +51411,8 @@
                 "action": "walk_n_steps",
                 "steps": 3
               }
-            ]
+            ],
+            "walkDurationMs": 900
           },
           "cry3": {
             "onEnter": [
@@ -51699,7 +51438,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "panicking": {
             "onEnter": [
@@ -51734,7 +51474,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 650
           },
           "snacking": {
             "do": [
@@ -52746,6 +52487,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -52858,7 +52602,8 @@
           {
             "trait": "townsfolk-flee",
             "with": {
-              "snack": 1
+              "snack": 1,
+              "pace": 600
             }
           },
           {
@@ -52866,7 +52611,8 @@
             "with": {
               "from": 22,
               "to": 5,
-              "spell": 2
+              "spell": 2,
+              "pace": 600
             }
           },
           {
@@ -52878,19 +52624,23 @@
           {
             "trait": "potters",
             "with": {
-              "steps": 3
+              "steps": 3,
+              "pace": 900
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 10,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -53495,6 +53245,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 0,
@@ -53516,6 +53269,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -53531,6 +53285,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -53548,6 +53303,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -53564,6 +53320,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -53589,6 +53346,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -53615,6 +53373,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -53752,7 +53511,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -53791,12 +53551,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -54204,6 +53967,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -54225,6 +53991,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -54240,6 +54007,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -54257,6 +54025,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -54273,6 +54042,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -54298,6 +54068,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -54324,6 +54095,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -54461,7 +54233,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -54500,12 +54273,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -54913,6 +54689,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -54934,6 +54713,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -54949,6 +54729,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -54966,6 +54747,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -54982,6 +54764,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -55007,6 +54790,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -55033,6 +54817,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -55170,7 +54955,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -55209,12 +54995,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -55622,6 +55411,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -55643,6 +55435,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -55658,6 +55451,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -55675,6 +55469,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -55691,6 +55486,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -55716,6 +55512,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -55742,6 +55539,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -55879,7 +55677,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -55918,12 +55717,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -56331,6 +56133,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -56352,6 +56157,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -56367,6 +56173,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -56384,6 +56191,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -56400,6 +56208,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -56425,6 +56234,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -56451,6 +56261,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -56588,7 +56399,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -56627,12 +56439,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -63414,6 +63229,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "deer",
       "x": 0,
@@ -63428,20 +63246,24 @@
         "traits": [
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "eats-when-hungry",
             "with": {
               "food": [
                 "apple"
-              ]
+              ],
+              "pace": 300
             }
           }
         ],
         "initial": "graze",
         "states": {
           "graze": {
+            "walkDurationMs": 340,
             "do": [
               {
                 "action": "wait",
@@ -63461,6 +63283,7 @@
             ]
           },
           "browsing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "extract",
@@ -68422,6 +68245,7 @@
         "initial": "scurry",
         "states": {
           "scurry": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -68430,6 +68254,7 @@
             ]
           },
           "sniffing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -68524,13 +68349,15 @@
           {
             "trait": "scavenges",
             "with": {
-              "cry": "squeak"
+              "cry": "squeak",
+              "pace": 220
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 10
+              "leash": 10,
+              "pace": 220
             }
           }
         ]
@@ -68839,6 +68666,7 @@
             ]
           },
           "slither": {
+            "walkDurationMs": 480,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -68917,7 +68745,8 @@
               "within": 7,
               "calm": 10,
               "leash": 10,
-              "target": "prey"
+              "target": "prey",
+              "pace": 480
             }
           }
         ]
@@ -69658,6 +69487,7 @@
         "initial": "prowling",
         "states": {
           "prowling": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -69666,6 +69496,7 @@
             ]
           },
           "following": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -69721,6 +69552,7 @@
                 "text": "hnnn"
               }
             ],
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "step_away_from",
@@ -69738,6 +69570,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -69746,6 +69579,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -69768,6 +69602,7 @@
                 "text": "sniff"
               }
             ],
+            "walkDurationMs": 200,
             "do": [
               {
                 "action": "step_toward",
@@ -69791,6 +69626,7 @@
                 "text": "snf"
               }
             ],
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "consume",
@@ -69816,6 +69652,7 @@
             ]
           },
           "seeking_den": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "take_shelter",
@@ -70946,6 +70783,7 @@
         "initial": "flitting",
         "states": {
           "flitting": {
+            "walkDurationMs": 140,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -71055,7 +70893,8 @@
               "calm": 12,
               "leash": 14,
               "drops": true,
-              "target": "prey"
+              "target": "prey",
+              "pace": 140
             }
           },
           {
@@ -71068,7 +70907,8 @@
                   "ms": 2000
                 }
               ],
-              "urge": "roam"
+              "urge": "roam",
+              "pace": 140
             }
           }
         ]
@@ -71412,9 +71252,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "animals",
+      "tilesetId": "trolls",
       "x": 0,
-      "y": 14
+      "y": 0
     },
     "lightPassing": true,
     "affectedByGravity": true,
@@ -71425,6 +71265,7 @@
         "initial": "lurking",
         "states": {
           "lurking": {
+            "walkDurationMs": 450,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -71480,6 +71321,7 @@
                 "text": "hnf"
               }
             ],
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -71497,6 +71339,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 450,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -71505,6 +71348,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 450,
             "do": [
               {
                 "action": "step_toward",
@@ -71794,37 +71638,131 @@
     "states": {
       "moving": {
         "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
           "n": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
-                    "x": 2,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
-                "durationMs": 160
+                "durationMs": 120
               },
               {
                 "sprite": {
                   "rect": {
-                    "x": 0,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
-                "durationMs": 160
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
               }
             ]
           },
@@ -71833,66 +71771,62 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 6,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 160
-              },
-              {
-                "sprite": {
-                  "rect": {
                     "x": 4,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
-                "durationMs": 160
-              }
-            ]
-          },
-          "s": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 160
+                "durationMs": 120
               },
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
-                "durationMs": 160
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
               }
             ]
           },
@@ -71901,32 +71835,62 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
-                "durationMs": 160
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
               },
               {
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
-                "durationMs": 160
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
               }
             ]
           }
@@ -71934,22 +71898,41 @@
       }
     },
     "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
       "n": {
         "frames": [
           {
             "sprite": {
               "rect": {
-                "x": 2,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 200
+            "durationMs": 240
           }
         ]
       },
@@ -71958,36 +71941,17 @@
           {
             "sprite": {
               "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 200
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 10,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 200
+            "durationMs": 240
           }
         ]
       },
@@ -71996,17 +71960,17 @@
           {
             "sprite": {
               "rect": {
-                "x": 14,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 200
+            "durationMs": 240
           }
         ]
       }
@@ -79002,6 +78966,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 4,
@@ -79016,6 +78983,7 @@
         "initial": "graze",
         "states": {
           "graze": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "wait",
@@ -79047,12 +79015,15 @@
                 {
                   "action": "hold"
                 }
-              ]
+              ],
+              "pace": 260
             }
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 200
+            }
           }
         ]
       },
@@ -81001,6 +80972,9 @@
     "type": "simple",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "tiny-ranch-tiles",
       "x": 12,
@@ -81358,6 +81332,7 @@
         "initial": "roaming",
         "states": {
           "roaming": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -81414,6 +81389,7 @@
                 "text": "slurp"
               }
             ],
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "consume",
@@ -81439,6 +81415,7 @@
             ]
           },
           "browsing": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "extract",
@@ -81475,6 +81452,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "step_toward",
@@ -81491,6 +81469,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -81499,6 +81478,7 @@
             ]
           },
           "to_fire": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -81521,6 +81501,7 @@
                 "text": "skrrt skrrt"
               }
             ],
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "cast",
@@ -81547,6 +81528,7 @@
             ]
           },
           "gathering": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -81565,6 +81547,7 @@
             ]
           },
           "escaping": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_random"
@@ -82944,6 +82927,7 @@
         "initial": "wandering",
         "states": {
           "wandering": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -82989,6 +82973,7 @@
                 "text": "crunch"
               }
             ],
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "consume",
@@ -83020,6 +83005,7 @@
                 "text": "hrmph"
               }
             ],
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -83037,6 +83023,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -83073,6 +83060,7 @@
             ]
           },
           "raging": {
+            "walkDurationMs": 200,
             "do": [
               {
                 "action": "cast",
@@ -84201,6 +84189,7 @@
         "initial": "shambling",
         "states": {
           "shambling": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -84259,7 +84248,8 @@
               "within": 8,
               "calm": 14,
               "leash": 14,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -84762,6 +84752,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 850,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -84893,7 +84884,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 850
             }
           }
         ]
@@ -85563,6 +85555,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -85619,7 +85612,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -86251,6 +86245,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 850,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -86382,7 +86377,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 850
             }
           }
         ]
@@ -87054,6 +87050,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -87110,7 +87107,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -87698,6 +87696,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 850,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -87829,7 +87828,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 850
             }
           }
         ]
@@ -88461,6 +88461,7 @@
         "initial": "oozing",
         "states": {
           "oozing": {
+            "walkDurationMs": 650,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -88517,7 +88518,8 @@
               "within": 8,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 650
             }
           }
         ]
@@ -98558,6 +98560,7 @@
         "initial": "drifting",
         "states": {
           "drifting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -98569,6 +98572,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -98627,6 +98631,7 @@
             ]
           },
           "backing": {
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "cast",
@@ -99176,6 +99181,7 @@
         "initial": "drifting",
         "states": {
           "drifting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -99187,6 +99193,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -99245,6 +99252,7 @@
             ]
           },
           "backing": {
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "cast",
@@ -99794,6 +99802,7 @@
         "initial": "drifting",
         "states": {
           "drifting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -99805,6 +99814,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -99863,6 +99873,7 @@
             ]
           },
           "backing": {
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "cast",
@@ -109729,6 +109740,7 @@
         "initial": "lumbering",
         "states": {
           "lumbering": {
+            "walkDurationMs": 420,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -109769,6 +109781,7 @@
           },
           "denning": {
             "band": "errand",
+            "walkDurationMs": 380,
             "do": [
               {
                 "action": "step_toward",
@@ -109807,6 +109820,7 @@
           },
           "charging": {
             "band": "danger",
+            "walkDurationMs": 160,
             "do": [
               {
                 "action": "cast",
@@ -110015,7 +110029,8 @@
               ],
               "full": 240000,
               "urge": "danger",
-              "cry": "snf"
+              "cry": "snf",
+              "pace": 380
             }
           },
           {
@@ -110034,7 +110049,8 @@
                     "id": "fed"
                   }
                 ]
-              }
+              },
+              "pace": 380
             }
           },
           {
@@ -110062,12 +110078,15 @@
           {
             "trait": "returns-home",
             "with": {
-              "leash": 24
+              "leash": 24,
+              "pace": 420
             }
           },
           {
             "trait": "unsticks",
-            "with": {}
+            "with": {
+              "pace": 420
+            }
           }
         ]
       },
@@ -114300,6 +114319,7 @@
         "initial": "prowling",
         "states": {
           "prowling": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -114308,6 +114328,7 @@
             ]
           },
           "following": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -114363,6 +114384,7 @@
                 "text": "hnnn"
               }
             ],
+            "walkDurationMs": 180,
             "do": [
               {
                 "action": "step_away_from",
@@ -114380,6 +114402,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -114388,6 +114411,7 @@
             ]
           },
           "homing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -114410,6 +114434,7 @@
                 "text": "sniff"
               }
             ],
+            "walkDurationMs": 200,
             "do": [
               {
                 "action": "step_toward",
@@ -114433,6 +114458,7 @@
                 "text": "snf"
               }
             ],
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "consume",
@@ -114458,6 +114484,7 @@
             ]
           },
           "seeking_den": {
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "take_shelter",
@@ -115606,6 +115633,7 @@
         "initial": "wandering",
         "states": {
           "wandering": {
+            "walkDurationMs": 360,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -115661,6 +115689,7 @@
                 "text": "crunch"
               }
             ],
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "consume",
@@ -115692,6 +115721,7 @@
                 "text": "hrmph"
               }
             ],
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "step_toward",
@@ -115709,6 +115739,7 @@
             ]
           },
           "casting": {
+            "walkDurationMs": 360,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -116428,6 +116459,9 @@
     "type": "simple",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "stalagmites",
       "x": 0,
@@ -190758,6 +190792,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -190779,6 +190816,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -190794,6 +190832,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -190811,6 +190850,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -190827,6 +190867,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -190852,6 +190893,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -190878,6 +190920,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -191015,7 +191058,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -191054,12 +191098,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -191466,6 +191513,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -191487,6 +191537,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -191502,6 +191553,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -191519,6 +191571,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -191535,6 +191588,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -191560,6 +191614,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -191586,6 +191641,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -191723,7 +191779,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -191762,12 +191819,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -192174,6 +192234,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -192195,6 +192258,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -192210,6 +192274,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -192227,6 +192292,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -192243,6 +192309,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -192268,6 +192335,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -192294,6 +192362,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -192431,7 +192500,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -192470,12 +192540,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -192882,6 +192955,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -192903,6 +192979,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -192918,6 +192995,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -192935,6 +193013,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -192951,6 +193030,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -192976,6 +193056,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -193002,6 +193083,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -193139,7 +193221,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -193178,12 +193261,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -193590,6 +193676,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -193611,6 +193700,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -193626,6 +193716,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -193643,6 +193734,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -193659,6 +193751,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -193684,6 +193777,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -193710,6 +193804,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -193847,7 +193942,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -193886,12 +193982,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -194298,6 +194397,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -194319,6 +194421,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -194334,6 +194437,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -194351,6 +194455,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -194367,6 +194472,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -194392,6 +194498,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -194418,6 +194525,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -194555,7 +194663,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -194594,12 +194703,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -195006,6 +195118,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -195027,6 +195142,7 @@
             ]
           },
           "roam": {
+            "walkDurationMs": 520,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -195042,6 +195158,7 @@
                 "text": "meow"
               }
             ],
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "step_toward",
@@ -195059,6 +195176,7 @@
           },
           "following": {
             "band": "need",
+            "walkDurationMs": 220,
             "do": [
               {
                 "action": "step_toward",
@@ -195075,6 +195193,7 @@
             ]
           },
           "fighting": {
+            "walkDurationMs": 300,
             "do": [
               {
                 "action": "attack",
@@ -195100,6 +195219,7 @@
             ]
           },
           "hunting": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "attack",
@@ -195126,6 +195246,7 @@
           },
           "pouncing": {
             "band": "danger",
+            "walkDurationMs": 150,
             "do": [
               {
                 "action": "cast",
@@ -195263,7 +195384,8 @@
               ],
               "sight": 0,
               "below": 14,
-              "cry": "hiss!"
+              "cry": "hiss!",
+              "pace": 200
             }
           },
           {
@@ -195302,12 +195424,15 @@
           },
           {
             "trait": "shelters-from-rain",
-            "with": {}
+            "with": {
+              "pace": 300
+            }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 520
             }
           }
         ]
@@ -204025,6 +204150,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -204088,7 +204216,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "walkDurationMs": 600
           },
           "healing": {
             "do": [
@@ -204340,146 +204469,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "practising",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "practising",
             "if": {
               "cond": "talking"
@@ -204667,18 +204656,29 @@
             }
           },
           {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 9,
+              "leash": 10
+            }
+          },
+          {
             "trait": "keeps-hours",
             "with": {
               "from": 23,
               "to": 6,
-              "spell": 3
+              "spell": 3,
+              "pace": 600
             }
           },
           {
             "trait": "returns-home",
             "with": {
               "leash": 2,
-              "near": 1
+              "near": 1,
+              "pace": 600
             }
           }
         ]
@@ -206114,6 +206114,7 @@
         "initial": "rooting",
         "states": {
           "rooting": {
+            "walkDurationMs": 320,
             "do": [
               {
                 "action": "wait",
@@ -206159,6 +206160,7 @@
           },
           "charging": {
             "band": "danger",
+            "walkDurationMs": 120,
             "do": [
               {
                 "action": "cast",
@@ -206264,7 +206266,8 @@
                 "rotten-apple",
                 "stale-berry"
               ],
-              "cry": "snf"
+              "cry": "snf",
+              "pace": 300
             }
           },
           {
@@ -206273,18 +206276,22 @@
               "bush": [
                 "bush"
               ],
-              "berry": "berry"
+              "berry": "berry",
+              "pace": 300
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 320
             }
           },
           {
             "trait": "unsticks",
-            "with": {}
+            "with": {
+              "pace": 320
+            }
           }
         ]
       },
@@ -206377,6 +206384,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "forest-beasts",
       "x": 0,
@@ -206733,6 +206743,7 @@
         "initial": "snuffling",
         "states": {
           "snuffling": {
+            "walkDurationMs": 240,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -206741,6 +206752,7 @@
             ]
           },
           "sniffing": {
+            "walkDurationMs": 260,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -206830,7 +206842,8 @@
           {
             "trait": "scavenges",
             "with": {
-              "cry": "chitter"
+              "cry": "chitter",
+              "pace": 240
             }
           },
           {
@@ -206839,13 +206852,15 @@
               "bush": [
                 "bush"
               ],
-              "berry": "berry"
+              "berry": "berry",
+              "pace": 240
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 12
+              "leash": 12,
+              "pace": 240
             }
           }
         ]
@@ -207281,6 +207296,7 @@
             ]
           },
           "slither": {
+            "walkDurationMs": 400,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -207360,7 +207376,8 @@
               "within": 6,
               "calm": 12,
               "leash": 12,
-              "target": "prey"
+              "target": "prey",
+              "pace": 400
             }
           }
         ]
@@ -207833,6 +207850,7 @@
             ]
           },
           "gliding": {
+            "walkDurationMs": 540,
             "do": [
               {
                 "action": "walk_n_steps",
@@ -207922,7 +207940,8 @@
               "within": 2,
               "calm": 9,
               "leash": 8,
-              "target": "prey"
+              "target": "prey",
+              "pace": 540
             }
           }
         ]
@@ -208007,6 +208026,2413 @@
       "respawn": {
         "fromMs": 240000,
         "toMs": 420000
+      }
+    }
+  },
+  {
+    "id": "troll",
+    "name": "Troll",
+    "height": 4,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "trolls",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "walkDurationMs": 300,
+    "interactions": {
+      "brain": {
+        "initial": "lurking",
+        "states": {
+          "lurking": {
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "say",
+                "text": "Mmm. Food."
+              }
+            ],
+            "do": [
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ],
+            "band": "fight"
+          },
+          "investigating": {
+            "onEnter": [
+              {
+                "effect": "say",
+                "text": "Who there?"
+              }
+            ],
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "quarry"
+                  }
+                }
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 1
+              }
+            ],
+            "band": "roam"
+          },
+          "casting": {
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 1
+              }
+            ],
+            "band": "roam"
+          },
+          "homing": {
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "home"
+                }
+              },
+              {
+                "action": "step_random"
+              },
+              {
+                "action": "hold"
+              }
+            ],
+            "band": "roam"
+          }
+        },
+        "transitions": [
+          {
+            "from": "any",
+            "if": {
+              "cond": "attacked"
+            },
+            "bind": {
+              "prey": {
+                "type": "attacker"
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "from": [
+              "lurking",
+              "hunting",
+              "investigating",
+              "casting",
+              "homing"
+            ],
+            "if": {
+              "cond": "in_los",
+              "of": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player",
+                    "rat",
+                    "rabbit",
+                    "deer"
+                  ]
+                }
+              },
+              "cells": 3
+            },
+            "bind": {
+              "prey": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player",
+                    "rat",
+                    "rabbit",
+                    "deer"
+                  ]
+                }
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "from": "hunting",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "prey"
+                }
+              },
+              "cells": 12
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 8
+            },
+            "to": "homing"
+          },
+          {
+            "from": "casting",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 8
+            },
+            "to": "homing"
+          },
+          {
+            "from": "homing",
+            "if": {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 2
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "heard_noise",
+              "cells": 12
+            },
+            "bind": {
+              "quarry": {
+                "type": "speaker"
+              }
+            },
+            "to": "investigating"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "quarry"
+                }
+              },
+              "cells": 14
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "after",
+              "ms": 12000
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "stuck"
+            },
+            "to": "casting"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "stuck"
+            },
+            "to": "casting"
+          },
+          {
+            "from": "casting",
+            "if": {
+              "cond": "after",
+              "ms": 900
+            },
+            "to": "lurking"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "sleeps",
+            "with": {
+              "while": {
+                "cond": "time_of_day",
+                "fromHour": 7,
+                "toHour": 19
+              },
+              "spell": 1
+            }
+          },
+          {
+            "trait": "flees-when-hurt",
+            "with": {
+              "threat": "prey",
+              "below": 25,
+              "near": 8,
+              "cry": "WAAAH"
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 85,
+        "masteries": {
+          "blunt": 54,
+          "toughness": 58,
+          "agility": 6
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Fists",
+          "damage": 8,
+          "def": 0,
+          "accuracy": 80,
+          "variance": 30,
+          "spd": 30,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "blunt"
+        },
+        "sight": {
+          "up": 1,
+          "down": 1
+        },
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "raw-meat",
+                "chance": 75
+              },
+              {
+                "tileId": "skull-player",
+                "chance": 100
+              },
+              {
+                "tileId": "troll-tusk",
+                "chance": 60
+              }
+            ]
+          },
+          {
+            "slot": "charm",
+            "tileId": "bone-charm",
+            "chance": 25
+          },
+          {
+            "slot": "weapon",
+            "tileId": "simple-hammer",
+            "chance": 50
+          }
+        ],
+        "remains": "skull-troll",
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Curl up",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "sleep",
+                  "chance": 100
+                }
+              ]
+            },
+            "cooldownMs": 1000,
+            "casterEffect": {
+              "durationMs": 600,
+              "particles": {
+                "ratePerSecond": 16,
+                "ttlFromMs": 600,
+                "ttlToMs": 1000,
+                "spawnRadiusCells": 0.3,
+                "spawnElevFrom": 1,
+                "spawnElevTo": 2,
+                "riseFrom": 0.5,
+                "riseTo": 1.5,
+                "driftCellsPerSecond": 0.3,
+                "lit": false,
+                "ownDepth": true,
+                "gravity": 0,
+                "offsetX": "",
+                "offsetY": "",
+                "offsetElev": "",
+                "shape": null,
+                "sizeFromPx": 5,
+                "sizeToPx": null,
+                "radiusFromPx": 1,
+                "radiusToPx": 1,
+                "alphaFrom": 1,
+                "alphaTo": 0,
+                "ramp": [
+                  {
+                    "at": 0,
+                    "color": "#ffffff"
+                  },
+                  {
+                    "at": 0.5,
+                    "color": "#c9d6ea"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#7d8fb3"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 180000,
+        "toMs": 300000
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 16,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 16,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 16,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 16,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 20,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 20,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 20,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 20,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 24,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 24,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 24,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 24,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 28,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 28,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 28,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 28,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 16,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 20,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 24,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 28,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "river-troll",
+    "name": "River Troll",
+    "height": 4,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "trolls",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "walkDurationMs": 300,
+    "interactions": {
+      "brain": {
+        "initial": "lurking",
+        "states": {
+          "lurking": {
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "SPLOOSH"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 1,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ],
+            "band": "fight"
+          },
+          "investigating": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "blub"
+              }
+            ],
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "quarry"
+                  }
+                }
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 1
+              }
+            ],
+            "band": "roam"
+          },
+          "casting": {
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 1
+              }
+            ],
+            "band": "roam"
+          },
+          "homing": {
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "home"
+                }
+              },
+              {
+                "action": "step_random"
+              },
+              {
+                "action": "hold"
+              }
+            ],
+            "band": "roam"
+          },
+          "icing": {
+            "band": "danger",
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "krrrk"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [
+          {
+            "from": "any",
+            "if": {
+              "cond": "attacked"
+            },
+            "bind": {
+              "prey": {
+                "type": "attacker"
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "from": [
+              "lurking",
+              "hunting",
+              "investigating",
+              "casting",
+              "homing"
+            ],
+            "if": {
+              "cond": "in_los",
+              "of": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player",
+                    "rat",
+                    "rabbit",
+                    "deer"
+                  ]
+                }
+              },
+              "cells": 3
+            },
+            "bind": {
+              "prey": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player",
+                    "rat",
+                    "rabbit",
+                    "deer"
+                  ]
+                }
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "from": "hunting",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "prey"
+                }
+              },
+              "cells": 12
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 8
+            },
+            "to": "homing"
+          },
+          {
+            "from": "casting",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 8
+            },
+            "to": "homing"
+          },
+          {
+            "from": "homing",
+            "if": {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 2
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "heard_noise",
+              "cells": 12
+            },
+            "bind": {
+              "quarry": {
+                "type": "speaker"
+              }
+            },
+            "to": "investigating"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "quarry"
+                }
+              },
+              "cells": 14
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "after",
+              "ms": 12000
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "stuck"
+            },
+            "to": "casting"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "stuck"
+            },
+            "to": "casting"
+          },
+          {
+            "from": "casting",
+            "if": {
+              "cond": "after",
+              "ms": 900
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "icing",
+            "if": {
+              "cond": "after",
+              "ms": 0
+            },
+            "to": "hunting"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          }
+        ],
+        "triggers": [
+          {
+            "band": "danger",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "health",
+                  "atMostPercent": 40
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "crystallised"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "icing"
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 100,
+        "masteries": {
+          "blunt": 60,
+          "arcane": 24,
+          "toughness": 66,
+          "agility": 6,
+          "water": 20
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Fists",
+          "damage": 9,
+          "def": 0,
+          "accuracy": 80,
+          "variance": 30,
+          "spd": 30,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "blunt"
+        },
+        "sight": {
+          "up": 1,
+          "down": 1
+        },
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-water",
+                "chance": 5
+              },
+              {
+                "tileId": "arcane-stone",
+                "chance": 10
+              },
+              {
+                "tileId": "raw-meat",
+                "chance": 75
+              },
+              {
+                "tileId": "skull-player",
+                "chance": 100
+              },
+              {
+                "tileId": "troll-tusk",
+                "chance": 60
+              }
+            ]
+          },
+          {
+            "slot": "charm",
+            "tileId": "bone-charm",
+            "chance": 25
+          },
+          {
+            "slot": "weapon",
+            "tileId": "simple-hammer",
+            "chance": 50
+          }
+        ],
+        "elements": [
+          "water"
+        ],
+        "remains": "skull-troll",
+        "spells": [
+          {
+            "type": "stone",
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 15,
+              "variance": 40,
+              "projectile": "frost-shard",
+              "statuses": [
+                {
+                  "id": "chilled",
+                  "chance": 50,
+                  "fromMs": 4000,
+                  "toMs": 7000
+                }
+              ]
+            },
+            "cooldownMs": 12000,
+            "castTimeMs": 3000,
+            "uninterruptible": true,
+            "sound": "ptooo",
+            "requirements": {
+              "arcane": 20,
+              "water": 10
+            },
+            "reach": {
+              "cells": 5.5,
+              "height": 3
+            },
+            "name": "River spit"
+          },
+          {
+            "type": "stone",
+            "name": "Ice over",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "crystallised",
+                  "chance": 100,
+                  "fromMs": 12000,
+                  "toMs": 12000
+                }
+              ]
+            },
+            "cooldownMs": 45000,
+            "casterEffect": {
+              "durationMs": 300,
+              "particles": {
+                "ratePerSecond": 120,
+                "ttlFromMs": 300,
+                "ttlToMs": 600,
+                "spawnRadiusCells": 0.25,
+                "spawnElevFrom": 0,
+                "spawnElevTo": 1,
+                "riseFrom": 2,
+                "riseTo": 5,
+                "driftCellsPerSecond": 1.2,
+                "lit": false,
+                "ownDepth": true,
+                "gravity": -20,
+                "offsetX": "",
+                "offsetY": "",
+                "offsetElev": "",
+                "shape": null,
+                "sizeFromPx": 5,
+                "sizeToPx": null,
+                "radiusFromPx": 1,
+                "radiusToPx": 2,
+                "alphaFrom": 1,
+                "alphaTo": 0,
+                "ramp": [
+                  {
+                    "at": 0,
+                    "color": "#e8d6b0"
+                  },
+                  {
+                    "at": 0.5,
+                    "color": "#c2a878"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#5a4630"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 180000,
+        "toMs": 300000
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 32,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 32,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 32,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 32,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 36,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 36,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 36,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 36,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 40,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 40,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 40,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 40,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 44,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 44,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 44,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 44,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 32,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 36,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 40,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 44,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      }
+    },
+    "swims": true
+  },
+  {
+    "id": "moss-troll",
+    "name": "Moss Troll",
+    "height": 4,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "trolls",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "walkDurationMs": 300,
+    "interactions": {
+      "brain": {
+        "initial": "lurking",
+        "states": {
+          "lurking": {
+            "do": [
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "GRROOAN"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 1,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ],
+            "band": "fight"
+          },
+          "investigating": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "creeeak"
+              }
+            ],
+            "do": [
+              {
+                "action": "hold"
+              }
+            ],
+            "band": "roam"
+          },
+          "homing": {
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "home"
+                }
+              },
+              {
+                "action": "step_random"
+              },
+              {
+                "action": "hold"
+              }
+            ],
+            "band": "roam"
+          },
+          "rooting": {
+            "band": "danger",
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "crrrk"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [
+          {
+            "from": "any",
+            "if": {
+              "cond": "attacked"
+            },
+            "bind": {
+              "prey": {
+                "type": "attacker"
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "from": [
+              "lurking",
+              "hunting",
+              "investigating",
+              "homing"
+            ],
+            "if": {
+              "cond": "in_los",
+              "of": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player",
+                    "rat",
+                    "rabbit",
+                    "deer"
+                  ]
+                }
+              },
+              "cells": 2
+            },
+            "bind": {
+              "prey": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player",
+                    "rat",
+                    "rabbit",
+                    "deer"
+                  ]
+                }
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "from": "hunting",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "prey"
+                }
+              },
+              "cells": 12
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 8
+            },
+            "to": "homing"
+          },
+          {
+            "from": "homing",
+            "if": {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 2
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "lurking",
+            "if": {
+              "cond": "heard_noise",
+              "cells": 28
+            },
+            "bind": {
+              "quarry": {
+                "type": "speaker"
+              }
+            },
+            "to": "investigating"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "quarry"
+                }
+              },
+              "cells": 30
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "investigating",
+            "if": {
+              "cond": "after",
+              "ms": 12000
+            },
+            "to": "lurking"
+          },
+          {
+            "from": "rooting",
+            "if": {
+              "cond": "after",
+              "ms": 0
+            },
+            "to": "hunting"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          }
+        ],
+        "triggers": [
+          {
+            "band": "danger",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "health",
+                  "atMostPercent": 35
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "blossoming"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "rooting"
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 100,
+        "masteries": {
+          "blunt": 60,
+          "arcane": 24,
+          "toughness": 66,
+          "agility": 6,
+          "nature": 20
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Fists",
+          "damage": 9,
+          "def": 0,
+          "accuracy": 80,
+          "variance": 30,
+          "spd": 30,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "blunt"
+        },
+        "sight": {
+          "up": 1,
+          "down": 1
+        },
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-nature",
+                "chance": 5
+              },
+              {
+                "tileId": "arcane-stone",
+                "chance": 10
+              },
+              {
+                "tileId": "raw-meat",
+                "chance": 75
+              },
+              {
+                "tileId": "skull-player",
+                "chance": 100
+              },
+              {
+                "tileId": "troll-tusk",
+                "chance": 60
+              }
+            ]
+          },
+          {
+            "slot": "charm",
+            "tileId": "bone-charm",
+            "chance": 25
+          },
+          {
+            "slot": "weapon",
+            "tileId": "simple-hammer",
+            "chance": 50
+          }
+        ],
+        "elements": [
+          "nature"
+        ],
+        "remains": "skull-troll",
+        "spells": [
+          {
+            "type": "stone",
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 15,
+              "variance": 40,
+              "projectile": "thorn-leaf",
+              "statuses": [
+                {
+                  "id": "poison",
+                  "chance": 50,
+                  "fromMs": 5000,
+                  "toMs": 15000
+                }
+              ]
+            },
+            "cooldownMs": 12000,
+            "castTimeMs": 3000,
+            "uninterruptible": true,
+            "sound": "pfffff",
+            "requirements": {
+              "arcane": 20,
+              "nature": 10
+            },
+            "reach": {
+              "cells": 5.5,
+              "height": 3
+            },
+            "name": "Spore breath"
+          },
+          {
+            "type": "stone",
+            "name": "Take root",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "blossoming",
+                  "chance": 100,
+                  "fromMs": 8000,
+                  "toMs": 8000
+                }
+              ]
+            },
+            "cooldownMs": 45000,
+            "casterEffect": {
+              "durationMs": 300,
+              "particles": {
+                "ratePerSecond": 120,
+                "ttlFromMs": 300,
+                "ttlToMs": 600,
+                "spawnRadiusCells": 0.25,
+                "spawnElevFrom": 0,
+                "spawnElevTo": 1,
+                "riseFrom": 2,
+                "riseTo": 5,
+                "driftCellsPerSecond": 1.2,
+                "lit": false,
+                "ownDepth": true,
+                "gravity": -20,
+                "offsetX": "",
+                "offsetY": "",
+                "offsetElev": "",
+                "shape": null,
+                "sizeFromPx": 5,
+                "sizeToPx": null,
+                "radiusFromPx": 1,
+                "radiusToPx": 2,
+                "alphaFrom": 1,
+                "alphaTo": 0,
+                "ramp": [
+                  {
+                    "at": 0,
+                    "color": "#e8d6b0"
+                  },
+                  {
+                    "at": 0.5,
+                    "color": "#c2a878"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#5a4630"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 180000,
+        "toMs": 300000
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 48,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 48,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 48,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 48,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 52,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 52,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 52,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 52,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 56,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 56,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 56,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 56,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 60,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 60,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 60,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 60,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 48,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 52,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 56,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 60,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
       }
     }
   },

@@ -2023,7 +2023,7 @@ sell.
 | boar | `boar-tusk` | 70% | Idris Kaya | 2 |
 | bog imp | `imp-horn` | 60% | Idris Kaya | 3 |
 | bear | `bear-claw` | 75% | Idris Kaya | 5 |
-| cave troll | `troll-tusk` | 60% | Idris Kaya | 6 |
+| cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Idris Kaya | 6 |
 | yeti | `yeti-fur` | 80% | Idris Kaya | 20 |
 | cyclops | `cyclops-eye` | 80% | Idris Kaya | 25 |
 | the three wyverns | `wyvern-horn` | 60% | Idris Kaya | 50 |
@@ -2056,7 +2056,8 @@ what the creature costs to kill, the way the spoil prices do:
 | ----------------------------------------------- | ----------------------- | ------ |
 | snake, the three slimes, snow wolf (8 hp)       | its element's           | 1%     |
 | the three wisps (24 hp)                         | its element's           | 2%     |
-| cave troll (100 hp), bear (160 hp)              | fire, nature            | 5%     |
+| cave troll, river troll, moss troll (100 hp)    | its element's           | 5%     |
+| bear (160 hp)                                   | nature                  | 5%     |
 | yeti (1400 hp, back every 30 to 45 minutes)     | water                   | 10%    |
 
 At 1% an essence takes about a hundred kills of the weakest creatures, and
@@ -4297,19 +4298,12 @@ the pack gets *worse*, because releasing earlier only means re-acquiring sooner
 that shuffles on the spot, halved instead. See `brain.test.ts`, "gathers without
 piling up".
 
-**It also broke how fast the browser drew the legs.** The server does not send
-a step's duration. The client computes it from the tile at the step's `from`
-cell (`RemoteSession.walkDurationAt`). A leg that starts on the same tick the
-previous one landed arrives in the same patch as the cells that put the body on
-`from`. The client applies events after cells but before `rebuildPredicted`,
-and `walkDurationAt` used to read `map`, which at that moment is still the
-previous frame's board, and to take the top tile of the stack as the body. On
-that board `from` held only grass, so every chase leg was timed at the default
-200ms: a troll, snake or cat crossed each cell in 200ms instead of 300–400ms and
-then stood at the far side until the server committed the step. A wander never
-showed it, because its next step waits for the next brain round and so arrives
-in a later patch. The fix reads `serverMap` and finds the body in the stack by
-its owner, which is the same question the server's `walkDurationOf` asks.
+**It also broke how fast the browser drew the legs,** back when the client
+worked out another body's step duration from the tile at `from`: a leg that
+started on the tick the previous one landed was timed against a board that did
+not hold the body yet. `walkStarted` now carries the server's `durationMs`, so
+there is nothing left to derive. See "A pace is a percentage, and the server
+sends every step's length".
 
 ## A blow used to wait for a decision as well
 
@@ -8947,7 +8941,8 @@ charm that spent itself the moment you were scratched was a charm that was never
 ready when it mattered, and pressing it is a decision. Nothing shipped is
 automatic now, and `automaticFires` stays for authors who want one.
 
-**Bodies.** The snake is nature and the cave troll is fire. Everything else —
+**Bodies.** The snake is nature, the cave troll is fire, the river troll is
+water and the moss troll is nature. Everything else —
 rat, wolf, deer, cat, shopkeeper, and the player — is neutral, which is the
 honest default: a rat is not weak to anything, and nothing here makes it so.
 
@@ -12158,6 +12153,32 @@ leaves time to. It is a fire spell because its *requirements* name Fire, which i
 a spell's element is written down — and the troll was given the Arcane and Fire
 to meet them, since an unmet requirement refuses the cast outright.
 
+**The other trolls are the cave troll with one thing changed each.** The
+`river-troll` (water) and the `moss-troll` (nature) have the cave troll's hit
+points, masteries, fists and kit, with its Fire mastery, element and essence
+swapped for their own, and its breath for a bolt of the same damage, bar and
+cooldown: `River spit` chills and `Spore breath` poisons. `verify ratings`
+gives all three the same rating. The `troll` has no element and no bolt, 85 hit
+points and lower Blunt and Toughness, so it rates a little under them.
+
+What differs is the brain. The `troll` sleeps from 7 to 19 (`sleeps`), speaks
+when it hunts, and backs away at a quarter of its health (`flees-when-hurt`).
+The `river-troll` has `swims`, and at 40% of its health casts `Ice over`, twelve
+seconds of `crystallised`. The `moss-troll` holds still where it was placed,
+does not walk towards a noise, hunts only what comes within 2 cells, and at 35%
+casts `Take root`, eight seconds of `blossoming`. Both last resorts are a
+`danger` trigger that holds while the status is absent, so the troll casts once
+and goes back to the fight; the status's default thirty seconds would mend the
+moss troll almost fully, which is why both carry their own duration.
+
+The `troll` and the `river-troll` walk towards a noise from 12 cells and give
+up at 14, where the cave troll's figures are 28 and 30. They live above
+ground, and with an 8-cell leash that keeps them within 20 cells of where
+they were placed, inside the 24 cells the scatters' road masks leave. Eight
+trolls are scattered by `north-wilds-trolls` and `west-wilds-trolls`, five
+moss trolls by `deep-woods-moss-trolls`, and five river trolls stand on the
+banks of `westwater` as `tile` nodes, each more than 40 cells from a road.
+
 **The snake constricts.** `Constrict` is a hold at arm's length, and it moves no
 health at all: what it leaves is `paralysed`, which takes a body to a tenth of
 its walking pace for two to three and a half seconds. A bolt with a status and no
@@ -12377,38 +12398,39 @@ A status override with only one of `fromMs`/`toMs` currently reports two
 lines, "give both ends" and "duration range is inverted", because both
 `v.check`s in `statusGrantSchema` run. The first is the real one.
 
-## A pace is a percentage, and it never travels
+## A pace is a percentage, and the server sends every step's length
 
 `walkDurationMs` on a tile is how fast a body walks when nothing is touching it.
 A status can now move that, as a **percentage of speed**: `-50` is half the pace
 and therefore twice the milliseconds, and sources sum before anything divides, so
 two chills at `-30` come to `-60` rather than to `-51`.
 
-**The constraint that shaped it is that a pace is derived on both sides of the
-wire and never sent.** `walkStarted` carries no duration — the browser knows
-which tile is walking and works it out for itself, which is cheaper than a field
-on every step and cannot disagree. Anything allowed to move a pace therefore has
-to be something the browser can read too, and that is the whole reason the
-percentage is a plain number rather than a formula like every other status
-modifier:
+**`walkStarted` carries the step's `durationMs`, and the browser draws another
+body's step for exactly that long.** It used to carry none: the browser worked
+the duration out from the walker's tile, its broadcast statuses and the ground.
+A brain state can now set its own `walkDurationMs` (see "A brain state sets its
+own pace" below), and the browser is never told which state a creature is in,
+so a derived duration would draw a hunting wolf at its prowling pace. One number
+per step is the price.
+
+**The viewer's own step is still derived, and that keeps the old constraint.**
+The browser predicts its own walk before the server has heard of it, so it has
+to compute the duration from what it holds: its tile, its own statuses and the
+ground. That is the reason the percentage is a plain number rather than a
+formula like every other status modifier:
 
 - A modifier is evaluated against a scope that includes how long the status has
-  left to run. The browser is broadcast other bodies' status **ids** and nothing
-  else — `applyStatusIds` builds every instance at `UNKNOWN_REMAINING_MS` — so a
-  pace that varied with the remainder would have the two sides drawing the same
-  step at two different speeds.
+  left to run. A pace that varied with the remainder would have the prediction
+  and the server timing the same step differently.
 - Modifiers are deltas to `FightingStats`, applied where those are read. The
-  browser cannot build `FightingStats` for **anybody else**: it does not know
-  what they are wearing or what they have practised. Walking pace it has to
-  know, for every body it draws taking a step. (It does build one block, for its
-  own body, because equipment and masteries arrive on the viewer's own channels
-  — see "The stats panel derives its own body's block" below. That is one body
-  and not the board.)
+  browser builds that block for its own body only (see "The stats panel derives
+  its own body's block" below); a pace has to be readable without it.
 
 So `walkSpeedPercent` sits beside `modifiers` rather than in it, and
 `walkSpeedPercentFrom` is reachable without going through `withStatusModifiers`.
 `RemoteSession` takes the status catalogue in its constructor for this one
-purpose, alongside the tiles — both are authored data a pace is derived from.
+purpose, alongside the tiles — both are authored data its own pace is derived
+from.
 `spd`, which is still a modifier, is how fast you **swing**.
 
 **The band is `-90` to `400`, and the floor is the load-bearing end.** The
@@ -12435,6 +12457,34 @@ reads `resolveWalkDurationMs` and not the moved figure: how long a swing costs i
 a fact about the swing, both ends already derive it from the tile alone, and
 tying it to whatever the swinger happened to be standing in would make the
 recovery depend on state the client may not hold at the moment of the blow.
+
+### A brain state sets its own pace
+
+A creature walks at its tile's `walkDurationMs` unless the brain state it holds
+names one: `walkDurationMs` on a `BrainStateDef` **replaces** the body's step
+while it is in that state, and statuses and the ground still scale the result.
+`GameSession.walkDurationOf` reads it when a step starts, so a state change
+mid-step takes effect on the next cell.
+
+**The tile's figure is the creature's top speed, and the states slow it down.**
+The shipped creatures keep their authored `walkDurationMs` as the chase pace and
+give their wandering, grazing, homing and feeding states a larger figure; a few
+bursts (a bear's or boar's charge, a cat's pounce) go below it. That direction
+is forced by three readers of the tile's figure that know nothing of brains:
+`strikeRecoveryMs` plants a swinger for `STRIKE_RECOVERY_STEPS` of it,
+`bots/homeRange.ts` decides a creature can be outrun by comparing it with the
+player's, and the `scripts/generate-*.ts` casters write it into `tiles.json`.
+Slowing the tile instead would change all three.
+
+**A trait's own states take a `pace` argument.** Traits that bring a state the
+body walks in (`returns-home`, `investigates-noises`, `eats-when-hungry`,
+`forages`, `scavenges`, `skittish`, `flees-the-stronger`, `flees-when-hurt`,
+`evades-the-unreachable`, `shelters-from-rain`, `follows-its-kind`, `unsticks`)
+write `walkDurationMs: {"arg": "pace"}` on it, and `predator` passes its own
+`pace` through to `returns-home`. Left out, the state walks at the body's pace.
+The flee traits are left unset on the shipped creatures on purpose: a rat that
+bolted faster than its chase pace outran Tove in `campDrill.test.ts`, and the
+base is already the creature's top speed.
 
 ### The stats panel derives its own body's block
 
@@ -12954,6 +13004,36 @@ it is not a crime.
 - **A hunt reaches further than a guard can see.** The leash is 40 cells, so
   `brainReach` keeps a guard attentive with a player within 40 cells. That is
   four bodies.
+- **`guards-the-town`** replaced each guard's hand-written list of monsters.
+  A guard goes for the nearest `foe` it can see within its leash of home when
+  that foe is rated no more than `over` (20) above the guard
+  (`rated_at_most_self`), and runs from one rated higher, and from anybody
+  rated higher who hits it, players included. A `foe` is any battler that is
+  not a player and whose tile carries neither `villager` nor `harmless` in its
+  `tags` (`app/lib/foes.ts`). The townsfolk, the cats and the training dummy
+  are `villager`; the deer, rabbit, raccoon and icicle are `harmless`. A new
+  creature is a foe unless it is tagged, so a new townsperson needs
+  `villager` or the guards will cut them down.
+- **A wanted player is never run from.** The flee on being hit asks
+  `wanted_player` of the attacker first, so guards hunting a culprit keep
+  ganging up on them however strong they are. A wanted creature does not
+  count: a cyclops that hit one of the town still sends the guards running.
+- **The nearest foe decides.** Like `hunts-the-weaker`, it asks about the one
+  nearest body only: a cyclops standing nearer than a rat sends the guard
+  running, and a rat nearer than the cyclops is fought until the cyclops
+  comes closer than the rat or lands a blow. The flee rows hold at `danger`,
+  above `fight`, so either ends the fight.
+- **`townsfolk-fight` runs from the same ratings.** Its first rows send it
+  to `fleeing` when the one who hit it, or hit one of the town in its sight,
+  is rated more than `over` above it; only then do its fight rows get asked.
+  A trigger cannot leave one `danger` state for another, so `fighting`,
+  `recovering` and `healing` carry the same check as a transition, placed
+  ahead of the row that re-points the fight at the last attacker. A wanted
+  player is never run from, as with the guards, so the townsfolk join in
+  against one.
+- **Tove Arnesdatter is a guard too.** She called `hunts-on-sight` with the
+  old monster list, the cyclops on it, and now calls `guards-the-town` with
+  her own `guarding` state.
 - **Iolanthe Sarno and the cats call neither trait.** Iolanthe already turns
   on whoever hits Rosalind Peake. None is a witness the guards hear from.
 - **A townsperson's cat is protected as its owner is.** Biscuit, Soot, Ghee,

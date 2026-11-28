@@ -16,12 +16,15 @@ export type Selector =
   | { type: "attacker" }
   | { type: "home" }
   | { type: "spot"; data: { name: string } }
-  | { type: "wanted" };
+  | { type: "wanted" }
+  /** The nearest body that is not a player and whose tile carries none of `SPARED_TAGS`. */
+  | { type: "foe" };
 
 export const SPEAKER_SELECTOR: Selector = { type: "speaker" };
 export const ATTACKER_SELECTOR: Selector = { type: "attacker" };
 export const HOME_SELECTOR: Selector = { type: "home" };
 export const WANTED_SELECTOR: Selector = { type: "wanted" };
+export const FOE_SELECTOR: Selector = { type: "foe" };
 
 export function nearest(...tileIds: string[]): Selector {
   return { type: "nearest", data: { tileIds } };
@@ -103,6 +106,8 @@ export type BrainConditionDef =
   | { cond: "below_level"; level: number }
   | { cond: "rated_below"; of: Selector; rating: number }
   | { cond: "rated_below_self"; of: Selector }
+  | { cond: "rated_at_most_self"; of: Selector; over: number }
+  | { cond: "wanted_player"; of: Selector }
   | ({ cond: "unreachable" } & Steering);
 
 export type BrainCondition = ConditionNode<BrainConditionDef>;
@@ -137,9 +142,15 @@ export type BrainSignalValue = "on" | "off";
 
 export type BrainEmitDef = { channel: string; value: BrainSignalValue };
 
+/**
+ * `walkDurationMs` replaces the body's own step time while it holds this
+ * state, so a creature can amble while it wanders and run once it hunts.
+ * Statuses and the ground still scale it, as they scale the body's own.
+ */
 export type BrainStateDef = {
   onEnter?: BrainEffectDef[];
   emit?: BrainEmitDef;
+  walkDurationMs?: number;
   do: BrainActionDef[];
 };
 
@@ -196,6 +207,7 @@ const selectorSchema = v.variant("type", [
     data: v.object({ name: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_]+$/)) }),
   }),
   v.object({ type: v.literal("wanted") }),
+  v.object({ type: v.literal("foe") }),
 ]);
 
 const cells = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -273,6 +285,12 @@ const leafSchema = v.variant("cond", [
     rating: v.pipe(v.number(), v.integer(), v.minValue(0)),
   }),
   v.object({ cond: v.literal("rated_below_self"), of: selectorSchema }),
+  v.object({
+    cond: v.literal("rated_at_most_self"),
+    of: selectorSchema,
+    over: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  }),
+  v.object({ cond: v.literal("wanted_player"), of: selectorSchema }),
   v.object({
     cond: v.literal("unreachable"),
     of: selectorSchema,
@@ -359,6 +377,7 @@ const brainSchema = v.object({
     v.object({
       onEnter: v.optional(v.array(effectSchema)),
       emit: v.optional(emitSchema),
+      walkDurationMs: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
       do: v.array(actionSchema),
     }),
   ),

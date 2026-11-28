@@ -265,6 +265,7 @@ import {
   stoneHitChance,
   aimedBlow,
 } from "../lib/battler";
+import { foeTileIds } from "../lib/foes";
 import {
   experienceMultiplier,
   masteryMultiplier,
@@ -423,6 +424,7 @@ import {
   wadesAt,
   walkDurationMsFor,
 } from "./movement";
+import { walkDurationFrom } from "../lib/walkSpeed";
 import {
   CHASE_MAX_NODES,
   detourSlackFor,
@@ -1090,6 +1092,7 @@ export class GameSession implements PlaySession {
   private readonly residentHomes = new Map<string, Coord>();
   private readonly walkingInto = new Map<string, ActorRuntime[]>();
   private tileIndex: Map<string, string[]> | null = null;
+  private foeTiles: string[] | null = null;
   private unclaimedOwners: Set<string> | null = null;
   /** Residents whose bodies are in a chunk that is out of memory, by chunk key. */
   private readonly frozenResidents = new Map<string, string>();
@@ -2719,6 +2722,8 @@ export class GameSession implements PlaySession {
       home: actor.home,
       spot: (name) => loc.placed.spots?.[name] ?? null,
       nearestOnTile: (tileIds, untagged) => this.nearestOnTile(actor.id, loc, tileIds, untagged),
+      nearestFoe: () =>
+        this.nearestOnTile(actor.id, loc, (this.foeTiles ??= foeTileIds(this.tilesById))),
       nearestThing: (tileIds) => {
         const key = tileIds.join("+");
         const known = thingsFound.get(key);
@@ -2754,6 +2759,10 @@ export class GameSession implements PlaySession {
         return body ? this.defFor(body).id : null;
       },
       nearestWanted: () => this.nearestWanted(actor.id, loc, sight),
+      isWantedPlayer: (id) => {
+        const body = this.actors.get(id);
+        return body !== undefined && this.wanted.has(id) && this.defFor(body).id === PLAYER_TILE_ID;
+      },
       report: (culpritId, cells) => this.reportCrime(actor, loc, culpritId, cells),
       attack: (id) => this.orderAttack(actor, id),
       cast: (spell, targetId) => this.castForBrain(actor, spell, targetId),
@@ -5699,11 +5708,19 @@ export class GameSession implements PlaySession {
   }
 
   private walkDurationOf(actor: ActorRuntime, from: ActorLocation): number {
-    return walkDurationMsFor(
-      this.defFor(actor),
+    const def = this.defFor(actor);
+    const speedPercent =
       walkSpeedPercentFrom(actor.statuses, this.statusDefs) +
-        groundWalkSpeedPercent(this.map, from, this.tilesById),
-    );
+      groundWalkSpeedPercent(this.map, from, this.tilesById);
+    const stateMs = this.brainStateWalkDurationMs(actor, def);
+    if (stateMs === undefined) return walkDurationMsFor(def, speedPercent);
+    return walkDurationFrom(stateMs, speedPercent);
+  }
+
+  private brainStateWalkDurationMs(actor: ActorRuntime, def: TileDef): number | undefined {
+    const state = actor.brain?.state;
+    if (state === undefined || actor.brainOff) return undefined;
+    return resolveBrain(def)?.states[state]?.walkDurationMs;
   }
 
   private hasStatus(actor: ActorRuntime, id: string, atLeastMs: number | undefined): boolean {
