@@ -92,6 +92,7 @@ export type BrainContext = {
   alerts(): readonly string[];
   tileOf(actorId: string): string | null;
   nearestWanted(): string | null;
+  isWantedPlayer(actorId: string): boolean;
   report(culpritId: string, cells: number): boolean;
   attack(actorId: string): boolean;
   cast(spell: number, targetId?: string | null): "cast" | "casting" | "no";
@@ -421,6 +422,10 @@ function leafHolds(condition: BrainConditionDef, memory: BrainMemory, ctx: Brain
       const id = boundBody(identify(condition.of, memory, ctx));
       const rated = id === null ? null : ctx.ratingOf(id);
       return rated !== null && rated <= own + condition.over;
+    }
+    case "wanted_player": {
+      const id = boundBody(identify(condition.of, memory, ctx));
+      return id !== null && ctx.isWantedPlayer(id);
     }
     case "unreachable": {
       const id = boundBody(identify(condition.of, memory, ctx));
