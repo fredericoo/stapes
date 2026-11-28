@@ -1130,4 +1130,73 @@ describe("guards-the-town", () => {
     run(game, LONG_ENOUGH_MS);
     expect(apart(game, "player")).toBeGreaterThan(OTHER_AT.x - GUARD_AT.x);
   });
+
+  it("stands its ground against a wanted player rated past the margin", () => {
+    const VICTIM_AT = { x: 0, y: 2 };
+    const peacekeeper = body("guard", GUARD_RATING, {
+      tags: ["villager"],
+      interactions: {
+        brain: {
+          initial: "watching",
+          states: {
+            watching: { do: [{ action: "hold" }] },
+            hunting: {
+              do: [
+                { action: "attack", of: slot("threat") },
+                { action: "step_toward", of: slot("threat") },
+                { action: "hold" },
+              ],
+            },
+          },
+          transitions: [],
+          traits: [
+            {
+              trait: "keeps-the-peace",
+              with: { hunt: "hunting", target: "threat", back: "watching", town: ["victim"] },
+            },
+            { trait: "guards-the-town", with: { fight: "hunting", target: "threat" } },
+          ],
+        },
+      },
+    });
+    const victim = body("victim", 1, { tags: ["villager"] });
+    const reaching = { ...fist, reach: { cells: OTHER_AT.x + 3, height: 2 } };
+    const player = body("player", GUARD_RATING + TAKES_ON_OVER + 1, {}, reaching);
+    let map = emptyMap();
+    for (let x = -16; x <= 16; x++) {
+      for (let y = -16; y <= 16; y++) map = replaceStack(map, x, y, 0, [{ tileId: "grass" }]);
+    }
+    const place = (at: { x: number; y: number }, tileId: string, owner?: string) => {
+      map = replaceStack(map, at.x, at.y, 0, [
+        { tileId: "grass" },
+        { tileId, direction: "w", ...(owner ? { owner } : {}) },
+      ]);
+    };
+    place(GUARD_AT, "guard");
+    place(VICTIM_AT, "victim");
+    place(OTHER_AT, "player", "alice");
+    const game = new GameSession(
+      map,
+      [tile({ id: "grass", height: 0 }), peacekeeper, victim, player],
+      {
+        actorIds: ["alice"],
+        spawnAt: { x: 16, y: 16, z: 0, stackIndex: 1 },
+        traits: shipped,
+      },
+    );
+
+    game.setTarget(find(game, "victim").id, "alice");
+    game.setAttackMode(true, "alice");
+    run(game, LONG_ENOUGH_MS);
+    expect(find(game, "victim").hp).toBeLessThan(find(game, "victim").maxHp!);
+    game.setTarget(find(game, "guard").id, "alice");
+    const guardBefore = find(game, "guard").hp!;
+    let furthest = 0;
+    for (let elapsed = 0; elapsed < LONG_ENOUGH_MS; elapsed += TICK_MS) {
+      game.tick(TICK_MS);
+      furthest = Math.max(furthest, apart(game, "player"));
+    }
+    expect(find(game, "guard").hp).toBeLessThan(guardBefore);
+    expect(furthest).toBeLessThanOrEqual(OTHER_AT.x - GUARD_AT.x);
+  });
 });

@@ -12896,6 +12896,10 @@ it is not a crime.
   are `villager`; the deer, rabbit, raccoon and icicle are `harmless`. A new
   creature is a foe unless it is tagged, so a new townsperson needs
   `villager` or the guards will cut them down.
+- **A wanted player is never run from.** The flee on being hit asks
+  `wanted_player` of the attacker first, so guards hunting a culprit keep
+  ganging up on them however strong they are. A wanted creature does not
+  count: a cyclops that hit one of the town still sends the guards running.
 - **The nearest foe decides.** Like `hunts-the-weaker`, it asks about the one
   nearest body only: a cyclops standing nearer than a rat sends the guard
   running, and a rat nearer than the cyclops is fought until the cyclops
