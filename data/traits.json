@@ -3126,6 +3126,236 @@
     ]
   },
   {
+    "id": "guards-the-town",
+    "name": "Guards the town",
+    "hint": "Goes for the nearest foe it can see while it is within the leash of home, as long as that foe is rated no more than over above its own. Runs from a foe rated higher than that, and from anybody rated higher who hits it, players included, until they are safe cells away. Backed into a corner, it strikes, then tries to run again. A foe is any body that is not a player and whose tile is not tagged villager or harmless.",
+    "params": {
+      "fight": {
+        "kind": "state",
+        "band": "fight",
+        "label": "fights in"
+      },
+      "target": {
+        "kind": "slot",
+        "holds": "body",
+        "label": "target"
+      },
+      "seen": {
+        "kind": "cells",
+        "default": 8,
+        "label": "sees within"
+      },
+      "leash": {
+        "kind": "cells",
+        "default": 8,
+        "label": "takes on foes within"
+      },
+      "over": {
+        "kind": "rating",
+        "default": 20,
+        "label": "takes on up to this much over its own"
+      },
+      "safe": {
+        "kind": "cells",
+        "default": 10,
+        "label": "safe at"
+      },
+      "pause": {
+        "kind": "ms",
+        "default": 2000,
+        "label": "strikes for"
+      }
+    },
+    "slots": {
+      "spooked": "body"
+    },
+    "states": {
+      "fleeing": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "step_away_from",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            },
+            "allowDrops": true
+          },
+          {
+            "action": "hold"
+          }
+        ]
+      },
+      "cornered": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "attack",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            }
+          },
+          {
+            "action": "hold"
+          }
+        ]
+      }
+    },
+    "triggers": [
+      {
+        "retarget": true,
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "attacked"
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
+      {
+        "retarget": true,
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "in_los",
+              "of": {
+                "type": "foe"
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "foe"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "foe"
+          }
+        },
+        "to": "fleeing"
+      },
+      {
+        "band": "fight",
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": {
+                "arg": "leash"
+              }
+            },
+            {
+              "cond": "in_los",
+              "of": {
+                "type": "foe"
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "cond": "rated_at_most_self",
+              "of": {
+                "type": "foe"
+              },
+              "over": {
+                "arg": "over"
+              }
+            }
+          ]
+        },
+        "bind": {
+          "target": {
+            "type": "foe"
+          }
+        },
+        "to": "fight"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "fleeing",
+        "if": {
+          "cond": "stuck"
+        },
+        "to": "cornered"
+      },
+      {
+        "from": ["fleeing", "cornered"],
+        "if": {
+          "cond": "out_of_range",
+          "of": {
+            "type": "slot",
+            "data": {
+              "name": "spooked"
+            }
+          },
+          "cells": {
+            "arg": "safe"
+          }
+        },
+        "to": "rest"
+      },
+      {
+        "from": "cornered",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "pause"
+          }
+        },
+        "to": "fleeing"
+      }
+    ]
+  },
+  {
     "id": "shelters-from-rain",
     "name": "Shelters from rain",
     "hint": "Walks out of the rain when somewhere dry is within reach: under a roof or a bridge, down a hole, into a cave, or past where the rain stops. Stays there until the rain overhead ends. Only leaves what it does when idle or roaming.",

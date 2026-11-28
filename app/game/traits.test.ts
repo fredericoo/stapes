@@ -1019,3 +1019,138 @@ describe("the troll and the wisp we ship", () => {
     expect(find(game, "ember-wisp").x).toBeLessThanOrEqual(LEASH);
   });
 });
+
+describe("guards-the-town", () => {
+  const shipped = traitsById(traitsJson as unknown[]);
+  const GUARD_RATING = 50;
+  const TAKES_ON_OVER = 20;
+  const GUARD_AT = { x: 0, y: 0 };
+  const OTHER_AT = { x: 3, y: 0 };
+  const LONG_ENOUGH_MS = BRAIN_TICK_MS * 40;
+
+  const fist = {
+    type: "weapon",
+    damage: 5,
+    def: 0,
+    accuracy: 100,
+    variance: 0,
+    spd: 50,
+    mastery: "sharp",
+  };
+
+  function body(
+    id: string,
+    rating: number,
+    extra: Record<string, unknown> = {},
+    weapon: Record<string, unknown> = fist,
+  ): TileDef {
+    return tile({
+      id,
+      height: 3,
+      kind: "battler",
+      directional: true,
+      walkable: false,
+      actor: true,
+      variants: { n: [FRAME], e: [FRAME], s: [FRAME], w: [FRAME] },
+      ...extra,
+      interactions: {
+        ...(extra.interactions as object | undefined),
+        battler: { baseHp: 500, masteries: { sharp: 10 }, naturalWeapon: weapon, rating },
+      },
+    });
+  }
+
+  const guard = body("guard", GUARD_RATING, {
+    tags: ["villager"],
+    interactions: {
+      brain: {
+        initial: "watching",
+        states: {
+          watching: { do: [{ action: "hold" }] },
+          fighting: {
+            band: "fight",
+            do: [
+              { action: "attack", of: slot("threat") },
+              { action: "step_toward", of: slot("threat") },
+              { action: "hold" },
+            ],
+          },
+        },
+        transitions: [],
+        traits: [{ trait: "guards-the-town", with: { fight: "fighting", target: "threat" } }],
+      },
+    },
+  });
+
+  function start(other: TileDef, owner?: string): GameSession {
+    let map = emptyMap();
+    for (let x = -16; x <= 16; x++) {
+      for (let y = -16; y <= 16; y++) map = replaceStack(map, x, y, 0, [{ tileId: "grass" }]);
+    }
+    map = replaceStack(map, GUARD_AT.x, GUARD_AT.y, 0, [{ tileId: "grass" }, { tileId: "guard" }]);
+    map = replaceStack(map, OTHER_AT.x, OTHER_AT.y, 0, [
+      { tileId: "grass" },
+      { tileId: other.id, direction: "w", ...(owner ? { owner } : {}) },
+    ]);
+    const tiles = [tile({ id: "grass", height: 0 }), guard, other];
+    if (other.id !== "player") tiles.push(body("player", 1));
+    return new GameSession(map, tiles, {
+      actorIds: ["alice"],
+      spawnAt: { x: 16, y: 16, z: 0, stackIndex: 1 },
+      traits: shipped,
+    });
+  }
+
+  const find = (game: GameSession, tileId: string) =>
+    game.actorSnapshots().find((actor) => actor.tileId === tileId)!;
+
+  const apart = (game: GameSession, tileId: string) =>
+    Math.abs(find(game, "guard").x - find(game, tileId).x) +
+    Math.abs(find(game, "guard").y - find(game, tileId).y);
+
+  function run(game: GameSession, ms: number) {
+    for (let elapsed = 0; elapsed < ms; elapsed += TICK_MS) game.tick(TICK_MS);
+  }
+
+  it("goes for a foe rated up to its own rating plus the margin", () => {
+    const game = start(body("ogre", GUARD_RATING + TAKES_ON_OVER));
+    const before = find(game, "ogre").hp!;
+    run(game, LONG_ENOUGH_MS);
+    expect(find(game, "ogre").hp).toBeLessThan(before);
+  });
+
+  it("runs from a foe rated past the margin instead of fighting it", () => {
+    const game = start(body("ogre", GUARD_RATING + TAKES_ON_OVER + 1));
+    const before = find(game, "ogre").hp!;
+    run(game, LONG_ENOUGH_MS);
+    expect(find(game, "ogre").hp).toBe(before);
+    expect(apart(game, "ogre")).toBeGreaterThan(OTHER_AT.x - GUARD_AT.x);
+  });
+
+  it.each(["villager", "harmless"])("leaves a body tagged %s alone", (tag) => {
+    const game = start(body("cat", 1, { tags: [tag] }));
+    const before = find(game, "cat").hp!;
+    run(game, LONG_ENOUGH_MS);
+    expect(find(game, "cat").hp).toBe(before);
+  });
+
+  it("does not take a player for a foe", () => {
+    const game = start(body("player", 1), "alice");
+    const before = find(game, "player").hp!;
+    run(game, LONG_ENOUGH_MS);
+    expect(find(game, "player").hp).toBe(before);
+  });
+
+  it("runs from a player rated past the margin who hits it", () => {
+    const reaching = { ...fist, reach: { cells: OTHER_AT.x + 1.5, height: 2 } };
+    const game = start(body("player", GUARD_RATING + TAKES_ON_OVER + 1, {}, reaching), "alice");
+    const guardBefore = find(game, "guard").hp!;
+    game.setTarget(find(game, "guard").id, "alice");
+    game.setAttackMode(true, "alice");
+    run(game, LONG_ENOUGH_MS);
+    game.setAttackMode(false, "alice");
+    expect(find(game, "guard").hp).toBeLessThan(guardBefore);
+    run(game, LONG_ENOUGH_MS);
+    expect(apart(game, "player")).toBeGreaterThan(OTHER_AT.x - GUARD_AT.x);
+  });
+});
