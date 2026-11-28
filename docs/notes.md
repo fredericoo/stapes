@@ -6182,6 +6182,15 @@ makes armour a choice rather than a ladder: with a flat number alone every piece
 is strictly better or worse than every other, and the only decision left is which
 one you have found.
 
+**A body can have a hide of its own** (`BattlerDef.resist`), on the same table
+and in the same units as armour. `effectiveBattler` adds it to whatever the body
+wears. Before it, a creature's only way to resist a kind of blow was to wear
+armour in its kit, and worn armour drops when it dies. A hide may be below
+zero, which armour may not: that is a kind of blow the body is weak to, taken
+off its flat defence. `defenceAgainst` never answers below zero, so a weakness
+larger than the whole defence leaves no guard and does not add damage. The
+wyverns are the bodies that use it.
+
 Resistance is **read, never rolled for**. A warded defender costs a swing exactly
 the same draws a bare one does — the same rule everything in a fight is under.
 The one draw defence *does* take is the guard below, and it is taken whether or

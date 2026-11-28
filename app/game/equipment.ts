@@ -307,8 +307,8 @@ export function effectiveBattler(
     encumbrance(armorShortfall(base.masteries, equipment, tilesById)),
   );
   const guard = wornDefence(base, equipment, tilesById) + bodyDefence(boosted);
-  const resist = armorResistances(equipment, tilesById, base.masteries);
-  if (guard === stats.def && resist === NO_RESISTANCES) return stats;
+  const resist = withHide(base.resist, armorResistances(equipment, tilesById, base.masteries));
+  if (guard === stats.def && resist === stats.resist) return stats;
   return { ...stats, def: guard, resist };
 }
 
@@ -372,6 +372,18 @@ function isProtective(item: ItemDef): item is ArmorItem | ShieldItem | CharmItem
 
 export function magicDormant(def: TileDef, masteries: Masteries): boolean {
   return !meetsMagicRequirements(masteries, itemRequirements(def));
+}
+
+/** What a body's own hide and what it wears turn aside together; either alone is handed back as it is. */
+function withHide(hide: WeaponResistances | undefined, worn: WeaponResistances): WeaponResistances {
+  if (!hide) return worn;
+  if (worn === NO_RESISTANCES) return hide;
+  const summed: WeaponResistances = { ...hide };
+  for (const mastery of WEAPON_MASTERIES) {
+    const against = worn[mastery];
+    if (against != null) summed[mastery] = (summed[mastery] ?? 0) + against;
+  }
+  return summed;
 }
 
 /**
