@@ -20919,4 +20919,6 @@ neither is a body wearing armour or holding a shield with `knockbackImmune`
 number of cells taken off. Gear counts under the rule its defence follows:
 armour in its own slot, a shield in a hand, and neither while its magical
 requirements are unmet. The blow is otherwise unchanged; only the move is
-refused. The cyclops is the one creature authored immune.
+refused. The cyclops is the one creature authored immune, and Heavy Boots
+(`heavy-boots`: Defence 4, Toughness 18 to wear, Agility −6) are the one piece
+of gear. Nothing sells, drops or crafts the boots yet.
