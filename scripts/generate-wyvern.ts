@@ -38,18 +38,23 @@ FACINGS.forEach((facing, f) => {
   });
 });
 
-/** The wyvern hovers, so it beats its wings standing still as it does moving. Only a body to look at: a brain, a battler and a respawn are authored in `tiles.json`, and a re-run leaves them alone. */
+/**
+ * The wyvern hovers, so it beats its wings standing still as it does moving.
+ * This is only what a new tile starts with: a body that flies and is low
+ * enough to stand in a cave. Its brain, battler and respawn are authored in
+ * `tiles.json`, and a re-run leaves them and these fields alone.
+ */
 const wyverns = COLOURWAYS.map(({ id, name }, c) => {
   const firstRow = c * FACINGS.length;
   return {
     id,
     name,
-    height: 8,
+    height: 6,
     type: "directional",
     attributes: {},
     anchor: { tilesetId: TILESET_ID, x: 0, y: 0 },
     lightPassing: true,
-    affectedByGravity: true,
+    affectedByGravity: false,
     walkable: false,
     sprites: facingFrames(firstRow, walkOf(WYVERN), WYVERN.stepMs, frame),
     states: {

@@ -432,8 +432,8 @@ an agent drives", lists every call.
   hanging, in a four-frame wing beat that plays standing still and moving.
   The wing membranes are the caster's `sheets` and their fold lines its
   one-pixel `strokes`. The model is cast once in codes and painted in each
-  colourway's palette. The tiles it writes are bodies with a drawing and no
-  brain or battler; whatever is authored on them afterwards survives a
+  colourway's palette. Only the drawing is generated: each tile's brain,
+  battler, spells and respawn are authored in `tiles.json` and survive a
   re-run. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
   takes about twenty minutes. `scripts/scenes/wyvern.json` shows every
   facing of all three beside the cyclops, the player and the wolf
