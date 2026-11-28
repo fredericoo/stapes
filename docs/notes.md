@@ -13903,6 +13903,37 @@ conjured sword in a bag is a sword. That is the same line `engraved` sits on the
 other side of, and it is fine: ownership here is a fact about a thing standing
 in the world, not about a thing in somebody's hand.
 
+## A trap is a step status that gives itself once
+
+The trap is two tiles in `data/tiles.json` with no trap code of its own: `trap`
+(the item) and `armed-trap`, a `switch` pair between them and an `addStatus`
+on the armed one. What it needed were four general fields.
+
+- **`switch.owner`.** `claim` writes the user's id into `castBy`; `release`
+  drops it. Arming is a claim, so a trap spares its owner and anybody they may
+  not harm through the same `sparesStander` a conjured flame uses — a player
+  with PvP off traps creatures and never another player. A switch with no
+  `owner` keeps whatever `castBy` was there, as it always has.
+- **`addStatus.hidden`.** `unsafeToStepOn` and the `in_harm` check skip the
+  tile. "Trapped" stays `bad`, because `bad` is what `sparesStander`,
+  `grantStatus`'s harm check and the death blame all read; marking it `good`
+  to stop creatures avoiding it would have made it catch its owner.
+- **`addStatus.becomes` and `breakPercent`.** A standing status is given again
+  every `STANDING_STATUS_EVERY_MS`, so a tile that roots whoever it catches
+  would hold them for ever. `GameSession.spring` turns it into `becomes` with
+  no owner, or removes it on the break roll, as soon as it has given its
+  status. A body it spares or that is immune does not spring it.
+- **On the status: `roots`, `durationMs` and `onset.hp`.** `roots` refuses the
+  step in `applyStepRequest` and in the client's prediction, after the turn,
+  so a held body still faces, swings, casts and uses things. `durationMs` is a
+  formula over the bearer's boosted `AGILITY` and `TOUGHNESS`, worked out once
+  in `landingRange`; a grant with its own range still wins. `onset.hp` is paid
+  on the first tick after the status lands, through the same damage path as a
+  poison tick, so it carries the trap's blame.
+
+`/tile armed-trap` places one with no owner, which catches everybody — the
+quickest way to try it.
+
 ## A bolt can reach an area
 
 `SpellArea` (`app/lib/item.ts`) is an optional block on a bolt: a shape, a

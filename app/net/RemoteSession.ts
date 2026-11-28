@@ -20,6 +20,7 @@ import {
 } from "../game/constants";
 import {
   incapacitated,
+  rooted,
   inCombat,
   UNKNOWN_REMAINING_MS,
   type StatusInstance,
@@ -1145,6 +1146,7 @@ export class RemoteSession implements PlaySession {
     this.face(loc, choice.facing);
     if (!choice.step) return;
     if (this.castingsById.get(this.selfId)) return;
+    if (rooted(this.statuses, this.statusDefs)) return;
 
     const seq = this.nextStepSeq++;
     const durationMs = walkDurationMsFor(

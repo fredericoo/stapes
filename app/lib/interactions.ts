@@ -36,9 +36,15 @@ export type PushInteraction = {
   moveOnTileIds: string[];
 };
 
+export const SWITCH_OWNERS = ["claim", "release"] as const;
+
+export type SwitchOwner = (typeof SWITCH_OWNERS)[number];
+
 export type SwitchInteraction = {
   targetTileId: string;
   actionName?: string;
+  /** `claim` makes whoever uses it the owner of what it turns into; `release` leaves it nobody's. */
+  owner?: SwitchOwner;
 };
 
 export type DecayInteraction = {
@@ -152,11 +158,19 @@ export type PlacedTeleport = {
   to: Coord;
 };
 
+export const MAX_BREAK_PERCENT = 100;
+
 export type AddStatusInteraction = {
   actionName?: string;
   trigger: ActivationTrigger;
   statusId: string;
   ground?: boolean;
+  /** Creatures and route-finding step onto it as if it were harmless: a trap. */
+  hidden?: boolean;
+  /** Once it has given its status on a step, it turns into this tile. */
+  becomes?: string;
+  /** The chance, out of 100, that it is removed rather than turning into `becomes`. */
+  breakPercent?: number;
 };
 
 export type RemoveStatusInteraction = {
@@ -450,6 +464,7 @@ export function resolvePush(def: TileDef): PushInteraction | null {
 const switchSchema = v.object({
   targetTileId: v.pipe(v.string(), v.minLength(1)),
   actionName: v.optional(v.string()),
+  owner: v.optional(v.picklist(SWITCH_OWNERS)),
 });
 
 const switchCache = new WeakMap<TileDef, SwitchInteraction | null>();
@@ -826,6 +841,11 @@ const addStatusSchema = v.object({
   trigger: v.picklist(ACTIVATION_TRIGGERS),
   statusId: v.pipe(v.string(), v.trim(), v.minLength(1)),
   ground: v.optional(v.boolean()),
+  hidden: v.optional(v.boolean()),
+  becomes: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))),
+  breakPercent: v.optional(
+    v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_BREAK_PERCENT)),
+  ),
 });
 
 const addStatusCache = new WeakMap<TileDef, AddStatusInteraction | null>();
@@ -1171,6 +1191,7 @@ export function interactionsForSave(
     ? {
         targetTileId: sw.targetTileId.trim(),
         ...(switchActionName ? { actionName: switchActionName } : {}),
+        ...(sw.owner ? { owner: sw.owner } : {}),
       }
     : undefined;
   const savedPlate = plate?.tileId.trim()
@@ -1234,6 +1255,9 @@ export function interactionsForSave(
         trigger: addStatus.trigger,
         statusId: addStatus.statusId.trim(),
         ...(addStatus.ground ? { ground: true } : {}),
+        ...(addStatus.hidden ? { hidden: true } : {}),
+        ...(addStatus.becomes?.trim() ? { becomes: addStatus.becomes.trim() } : {}),
+        ...(addStatus.breakPercent ? { breakPercent: addStatus.breakPercent } : {}),
       }
     : undefined;
   const removeStatus = interactions?.removeStatus;
