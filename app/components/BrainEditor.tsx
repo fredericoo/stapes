@@ -4,6 +4,7 @@ import {
   HOME_SELECTOR,
   SPEAKER_SELECTOR,
   WANTED_SELECTOR,
+  FOE_SELECTOR,
   fromStates,
   isSelector,
   isSpeakerFilter,
@@ -221,6 +222,7 @@ export function selectorVocabulary(
     { key: "home", label: "home", make: () => HOME_SELECTOR, tiles: [] },
     { key: "spot", label: "own bed", make: () => spot("bed"), tiles: [] },
     { key: "wanted", label: "wanted", make: () => WANTED_SELECTOR, tiles: [] },
+    { key: "foe", label: "nearest foe", make: () => FOE_SELECTOR, tiles: [] },
   ];
 
   const slots = new Set<string>(slotNames);

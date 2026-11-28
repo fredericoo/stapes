@@ -199,6 +199,8 @@ export type TileDef = StateSprites & {
    */
   description?: string;
   attributes: Record<string, never>;
+  /** Words other bodies' brains read this tile by, such as `villager`; see `./foes`. */
+  tags?: string[];
   connectsTo?: string[];
   /**
    * An autotile drawn from this many copies of its slices side by side on the

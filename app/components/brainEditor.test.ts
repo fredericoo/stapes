@@ -168,6 +168,7 @@ describe("offering selectors", () => {
       "home",
       "spot",
       "wanted",
+      "foe",
     ]);
   });
 
@@ -192,6 +193,7 @@ describe("offering selectors", () => {
       "home",
       "spot",
       "wanted",
+      "foe",
       "$spooked",
     ]);
   });
