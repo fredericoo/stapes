@@ -2225,7 +2225,7 @@
   {
     "id": "townsfolk-fight",
     "name": "Townsfolk who fight",
-    "hint": "Fights whoever hits it while they stay near and it stays within the leash of home, or for as long as the blows keep landing, heals itself with a spell of its own once it is down to a share of its health, then walks home. Snacks with another spell whenever it is not fed and nobody is talking to it. Turns on whoever it sees strike one of the town, and on anybody wanted that it can see.",
+    "hint": "Fights whoever hits it while they stay near and it stays within the leash of home, or for as long as the blows keep landing, heals itself with a spell of its own once it is down to a share of its health, then walks home. Snacks with another spell whenever it is not fed and nobody is talking to it. Turns on whoever it sees strike one of the town, and on anybody wanted that it can see. Runs instead from anybody rated more than over above its own who hits it or one of the town, players included, until they are safe cells away,. A wanted player is the exception: it fights one however strong. Backed into a corner, it strikes, then tries to run again.",
     "params": {
       "leash": {
         "kind": "cells",
@@ -2267,10 +2267,26 @@
         "kind": "cells",
         "default": 8,
         "label": "sees within"
+      },
+      "over": {
+        "kind": "rating",
+        "default": 20,
+        "label": "takes on up to this much over its own"
+      },
+      "safe": {
+        "kind": "cells",
+        "default": 10,
+        "label": "safe at"
+      },
+      "pause": {
+        "kind": "ms",
+        "default": 2000,
+        "label": "strikes for"
       }
     },
     "slots": {
-      "threat": "body"
+      "threat": "body",
+      "spooked": "body"
     },
     "let": {
       "hungry": {
@@ -2387,9 +2403,143 @@
             "action": "hold"
           }
         ]
+      },
+      "fleeing": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "step_away_from",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            },
+            "allowDrops": true
+          },
+          {
+            "action": "hold"
+          }
+        ]
+      },
+      "cornered": {
+        "band": "danger",
+        "do": [
+          {
+            "action": "attack",
+            "of": {
+              "type": "slot",
+              "data": {
+                "name": "spooked"
+              }
+            }
+          },
+          {
+            "action": "hold"
+          }
+        ]
       }
     },
     "triggers": [
+      {
+        "band": "danger",
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "attacked"
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
+      {
+        "band": "danger",
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "witnessed",
+              "of": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": {
+                    "arg": "town"
+                  }
+                }
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
       {
         "band": "danger",
         "if": {
@@ -2453,6 +2603,50 @@
       }
     ],
     "transitions": [
+      {
+        "from": ["fighting", "recovering", "healing"],
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "attacked"
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "rated_at_most_self",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "over": {
+                    "arg": "over"
+                  }
+                }
+              ]
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "wanted_player",
+                  "of": {
+                    "type": "attacker"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "bind": {
+          "spooked": {
+            "type": "attacker"
+          }
+        },
+        "to": "fleeing"
+      },
       {
         "from": "healing",
         "if": {
@@ -2625,6 +2819,39 @@
           "id": "fed"
         },
         "to": "rest"
+      },
+      {
+        "from": "fleeing",
+        "if": {
+          "cond": "stuck"
+        },
+        "to": "cornered"
+      },
+      {
+        "from": ["fleeing", "cornered"],
+        "if": {
+          "cond": "out_of_range",
+          "of": {
+            "type": "slot",
+            "data": {
+              "name": "spooked"
+            }
+          },
+          "cells": {
+            "arg": "safe"
+          }
+        },
+        "to": "rest"
+      },
+      {
+        "from": "cornered",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "pause"
+          }
+        },
+        "to": "fleeing"
       }
     ]
   },
