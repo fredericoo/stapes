@@ -20849,3 +20849,57 @@ string either.
   1.8 GB. On the 4 GB box that runs staging and every preview, with worlds on
   older code ticking every creature of the island, it ran out of RAM and
   stalled for over 40 minutes; with staging stopped it took 4 minutes.
+
+## A blow can knock its target back
+
+A weapon, a bolt and a bolt's area each take a `knockback`, a whole number of
+cells up to `MAX_KNOCKBACK_CELLS` (`app/lib/item.ts`). A creature's natural
+weapon is a weapon, so a creature can have one too. `GameSession.knockBack`
+applies it after the blow's damage and statuses, and only to a body still alive.
+
+**Which way.** Bodies move in four directions, so the direction is the axis on
+which the target is further from where the blow came from
+(`knockbackDirections` in `app/game/knockback.ts`). On an exact diagonal the
+two axes are equal: east or west is tried first, and north or south is tried
+only when that way is closed. An attacker at 0,0 sends a target at 1,1 to 2,1,
+or to 1,2 when 2,1 is a wall. A target that is not on an exact diagonal is
+never turned onto the other axis; it stops.
+
+**Where from.** A weapon knocks away from where the attacker stood when it
+swung, so an arrow in flight keeps the direction it was loosed in. A bolt
+knocks away from where the caster stood when it cast. An area knocks away from
+its own centre, not from the caster, and never moves the caster. A body
+standing in the centre cell is sent away from the caster instead.
+
+**How far.** Each cell is a step by the target's own walking rule (`canWalk`),
+so it stops at a wall, a body, a climb it could not make or a cell another
+body is walking into, and a flier is knocked as it flies. It stops early
+rather than going round. After each cell gravity is asked: a short drop is
+settled and the knockback carries on, and a real drop starts a fall and ends
+the knockback, so a body sent over a ledge lands at its foot. A body already
+falling is not moved, and neither is one with a multi-cell footprint, because
+nothing moves a footprint yet.
+
+**Who.** Knockback counts as harm. A bolt moves only a body its caster may
+harm, and an area with a knockback is a harmful area (`areaHarms`), so it
+skips bystanders the same way a damaging one does. An area whose only effect
+is knockback still tells the body it was attacked and flags both for combat.
+
+**What it interrupts.** The walk the body was on is dropped. A creature's walk
+order is kept and re-planned from the new cell. A player's client abandons its
+predicted steps on `teleported`, and a step it had already sent is refused
+unless the cell it names is still one step from where the body now stands. Arriving in the last cell runs
+what arriving on foot runs: a standing status, a spawn mark, a step teleport.
+
+**How it is drawn.** The move is instant on the server. The client draws it
+with a strike of kind `knockback`, which starts the sprite the knocked distance
+back and closes on its cell over `STRIKE_DURATION_MS`, fast at first. The
+camera, the name and the health bar follow that offset (`actorVisualWorld`),
+which they do not for a swing or a dodge. The body keeps the facing it had. A
+knockback is not replaced by the swing lean of a blow the body throws while it
+lasts (`outranksSwing`).
+
+**What it does not do.** There is no roll, so `rollAttack`'s draw order and
+the Arena's `Duel` are unchanged; the Arena has no positions and ignores
+knockback. Bots do not price it. A body has no resistance to it. Nothing
+shipped in `data/tiles.json` carries one yet.

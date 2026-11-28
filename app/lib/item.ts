@@ -56,6 +56,8 @@ export type WeaponItem = {
   masteryBonus?: Masteries;
   statuses?: WeaponStatus[];
   elements?: Element[];
+  /** Cells a blow that lands sends its target away from the wielder. */
+  knockback?: number;
   /** The human part it is drawn as in a hand; see `heldPartOf`. */
   humanPart?: string;
 };
@@ -142,6 +144,8 @@ export type StoneEffect =
       projectile?: string;
       statuses?: WeaponStatus[];
       cures?: string[];
+      /** Cells a bolt that lands sends its target away from the caster. */
+      knockback?: number;
       area?: SpellArea;
     }
   | ConjureEffect;
@@ -183,6 +187,8 @@ export type SpellArea = {
   variance?: number;
   statuses?: WeaponStatus[];
   cures?: string[];
+  /** Cells each body is sent away from the centre of the area. */
+  knockback?: number;
   burst?: AreaBurst;
 };
 
@@ -244,6 +250,8 @@ export const MAX_PERCENT_STAT = 100;
 export const MAX_WEAPON_DAMAGE = 999;
 
 export const MAX_REACH_CELLS = 64;
+
+export const MAX_KNOCKBACK_CELLS = 4;
 export const MAX_REACH_HEIGHT = 20;
 
 export const DEFAULT_WEAPON_STATUS_CHANCE = 10;
@@ -407,6 +415,13 @@ const reachEntries = v.pipe(
 
 const projectileSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
 
+const knockbackSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(1),
+  v.maxValue(MAX_KNOCKBACK_CELLS),
+);
+
 const elementsSchema = v.array(v.picklist(ELEMENTS));
 
 export const weaponSchema = v.object({
@@ -425,6 +440,7 @@ export const weaponSchema = v.object({
   masteryBonus: v.optional(masteriesSchema),
   statuses: v.optional(v.array(weaponStatusSchema)),
   elements: v.optional(elementsSchema),
+  knockback: v.optional(knockbackSchema),
   humanPart: v.optional(v.string()),
 });
 
@@ -498,9 +514,10 @@ const shieldSchema = v.object({
 });
 
 const EMPTY_BOLT_MESSAGE =
-  "A bolt has to move health, leave a status behind, cure one or reach an area.";
+  "A bolt has to move health, leave a status behind, cure one, knock back or reach an area.";
 
-const EMPTY_AREA_MESSAGE = "An area has to move health, leave a status behind or cure one.";
+const EMPTY_AREA_MESSAGE =
+  "An area has to move health, leave a status behind, cure one or knock back.";
 
 const spellDamage = v.pipe(
   v.number(),
@@ -540,11 +557,15 @@ const spellAreaSchema = v.pipe(
     variance: v.optional(percent),
     statuses: v.optional(v.array(weaponStatusSchema)),
     cures: v.optional(curesSchema),
+    knockback: v.optional(knockbackSchema),
     burst: v.optional(areaBurstSchema),
   }),
   v.check(
     (raw) =>
-      raw.damage !== undefined || (raw.statuses?.length ?? 0) > 0 || (raw.cures?.length ?? 0) > 0,
+      raw.damage !== undefined ||
+      (raw.statuses?.length ?? 0) > 0 ||
+      (raw.cures?.length ?? 0) > 0 ||
+      raw.knockback !== undefined,
     EMPTY_AREA_MESSAGE,
   ),
 );
@@ -564,6 +585,7 @@ const stoneEffectSchema = v.variant("kind", [
       projectile: v.optional(projectileSchema),
       statuses: v.optional(v.array(weaponStatusSchema)),
       cures: v.optional(curesSchema),
+      knockback: v.optional(knockbackSchema),
       area: v.optional(spellAreaSchema),
     }),
     v.check(
@@ -571,6 +593,7 @@ const stoneEffectSchema = v.variant("kind", [
         raw.damage !== undefined ||
         (raw.statuses?.length ?? 0) > 0 ||
         (raw.cures?.length ?? 0) > 0 ||
+        raw.knockback !== undefined ||
         raw.area !== undefined,
       EMPTY_BOLT_MESSAGE,
     ),
@@ -759,6 +782,7 @@ export function weaponForSave(weapon: WeaponItem): WeaponItem {
     ...masteryBonusForSave(weapon.masteryBonus),
     ...(statuses ? { statuses } : {}),
     ...elementsForSave(weapon.elements),
+    ...knockbackForSave(weapon.knockback),
     ...(weapon.humanPart ? { humanPart: weapon.humanPart } : {}),
   };
 }
@@ -933,8 +957,14 @@ function stoneEffectForSave(effect: StoneEffect): StoneEffect {
     ...(effect.projectile?.trim() ? { projectile: effect.projectile.trim() } : {}),
     ...(statuses ? { statuses } : {}),
     ...(cures ? { cures } : {}),
+    ...knockbackForSave(effect.knockback),
     ...(effect.area ? { area: areaForSave(effect.area) } : {}),
   };
+}
+
+function knockbackForSave(knockback: number | undefined): { knockback?: number } {
+  const cells = Math.min(MAX_KNOCKBACK_CELLS, Math.round(knockback ?? 0));
+  return cells > 0 ? { knockback: cells } : {};
 }
 
 function curesForSave(cures: string[] | undefined): string[] | undefined {
@@ -955,6 +985,7 @@ function areaForSave(area: SpellArea): SpellArea {
     ...(area.variance ? { variance: Math.round(area.variance) } : {}),
     ...(statuses ? { statuses } : {}),
     ...(cures ? { cures } : {}),
+    ...knockbackForSave(area.knockback),
     ...(area.burst ? { burst: area.burst } : {}),
   };
 }

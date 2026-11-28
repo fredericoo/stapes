@@ -65,6 +65,7 @@ export type FightingStats = {
   projectile: string | null;
   sight: { up: number; down: number };
   statuses: readonly WeaponStatus[];
+  knockback: number;
 };
 
 export const DEFAULT_BASE_HP = 8;
@@ -264,6 +265,7 @@ export function fightingStats(
     projectile: weapon.projectile ?? null,
     sight: battler.sight,
     statuses: weapon.statuses ?? NO_WEAPON_STATUSES,
+    knockback: weapon.knockback ?? 0,
   };
 }
 

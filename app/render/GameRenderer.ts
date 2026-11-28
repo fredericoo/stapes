@@ -138,6 +138,8 @@ import { DebugPanel } from "./debugPanel";
 import { withClaimedRewards } from "./claimedRewards";
 import { WornLooks } from "./wornLooks";
 
+const NO_OFFSET = { ox: 0, oy: 0 };
+
 function sameRef(a: ObjectRef | null, b: ObjectRef | null): boolean {
   if (!a || !b) return false;
   return a.x === b.x && a.y === b.y && a.z === b.z && a.stackIndex === b.stackIndex;
@@ -2863,6 +2865,7 @@ export class GameRenderer {
     const lean = actor.strike ? strikeOffset(actor.strike, actor.strikeProgress) : null;
 
     if (actor.walk) {
+      const onWalk = actor.strike?.kind === "knockback" ? null : lean;
       const { from, to } = actor.walk;
       const stackIndex = actor.stackIndex;
       const visual = this.actorVisualWorld(map, actor);
@@ -2880,8 +2883,8 @@ export class GameRenderer {
         y: from.y,
         z: from.z,
         stackIndex,
-        ox: visual.x - fromCenter.x + (lean?.ox ?? 0),
-        oy: visual.y - fromCenter.y + (lean?.oy ?? 0),
+        ox: visual.x - fromCenter.x + (onWalk?.ox ?? 0),
+        oy: visual.y - fromCenter.y + (onWalk?.oy ?? 0),
         alsoDrawAtZ: to.z < from.z ? to.z : undefined,
         box: {
           x: from.x + (to.x - from.x) * t,
@@ -2985,7 +2988,16 @@ export class GameRenderer {
     return z * HEIGHT_PER_LEVEL + stackHeight(getStack(map, x, y, z), this.tilesById);
   }
 
+  /**
+   * A knockback is part of where the body is, so the camera, its name and its
+   * bar travel with it. A swing or a dodge is a lean from a place the body has
+   * not left, and moves the sprite alone.
+   */
   private actorVisualWorld(map: MapFile, actor: ActorSnapshot): { x: number; y: number } {
+    const knock =
+      actor.strike?.kind === "knockback"
+        ? strikeOffset(actor.strike, actor.strikeProgress)
+        : NO_OFFSET;
     if (actor.walk) {
       const a = this.cellWorldCenter(
         actor.walk.from.x,
@@ -2997,17 +3009,17 @@ export class GameRenderer {
       const b = this.surfaceWorldCenter(actor.walk.to.x, actor.walk.to.y, actor.walk.to.z, map);
       const t = actor.walkProgress;
       return snapToWholePixels({
-        x: a.x + (b.x - a.x) * t,
-        y: a.y + (b.y - a.y) * t,
+        x: a.x + (b.x - a.x) * t + knock.ox,
+        y: a.y + (b.y - a.y) * t + knock.oy,
       });
     }
 
     const base = this.cellWorldCenter(actor.x, actor.y, actor.z, map, actor.stackIndex);
     if (actor.fall) {
       const drop = fallDropPx(map, this.tilesById, actor);
-      return snapToWholePixels({ x: base.x + drop, y: base.y + drop });
+      return snapToWholePixels({ x: base.x + drop + knock.ox, y: base.y + drop + knock.oy });
     }
-    return base;
+    return { x: base.x + knock.ox, y: base.y + knock.oy };
   }
 
   private surfaceWorldCenter(

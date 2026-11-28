@@ -11,9 +11,14 @@ export type StrikeState = {
   elapsedMs: number;
 };
 
-export type StrikeKind = "swing" | "dodge";
+/**
+ * A `knockback` is drawn the other way round from the other two: `dx`, `dy`
+ * and `dElev` are how far the body has already been moved, and it is drawn
+ * starting that far back and closing on the cell it is now in.
+ */
+export type StrikeKind = "swing" | "dodge" | "knockback";
 
-export const STRIKE_KINDS: StrikeKind[] = ["swing", "dodge"];
+export const STRIKE_KINDS: StrikeKind[] = ["swing", "dodge", "knockback"];
 
 export function swingToward(from: ReachPoint, to: ReachPoint, ranged: boolean): StrikeState | null {
   if (ranged) return null;
@@ -25,13 +30,21 @@ export function dodgeAway(defender: ReachPoint, attacker: ReachPoint): StrikeSta
   return leanBetween("dodge", attacker, defender);
 }
 
+export function knockedBack(from: ReachPoint, to: ReachPoint): StrikeState | null {
+  return leanBetween("knockback", from, to);
+}
+
 /**
  * Only a dodge with `elapsedMs` of zero, meaning it started this tick: leans
  * are aged before anything swings, so a dodge from an earlier tick has
- * already been drawn and has no claim on the next blow this body throws.
+ * already been drawn and has no claim on the next blow this body throws. A
+ * knockback outranks a swing for as long as it lasts, because replacing it
+ * draws the body in its new cell before it has been seen to travel there.
  */
 export function outranksSwing(state: StrikeState | null): boolean {
-  return state !== null && state.kind === "dodge" && state.elapsedMs === 0;
+  if (state === null) return false;
+  if (state.kind === "knockback") return true;
+  return state.kind === "dodge" && state.elapsedMs === 0;
 }
 
 function leanBetween(kind: StrikeKind, from: ReachPoint, to: ReachPoint): StrikeState | null {
