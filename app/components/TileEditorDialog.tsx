@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { HARMLESS_TAG, VILLAGER_TAG } from "../lib/foes";
 import { HumanTab } from "./HumanTab";
 import { WALK_DURATION_MS } from "../game/constants";
 import type {
@@ -140,6 +141,15 @@ function expandClimbFrom(tile: TileDef): NonNullable<TileDef["climbFrom"]> {
     out[key] = resolveClimbFrom(tile, key);
   }
   return out;
+}
+
+function hasTag(tile: TileDef, tag: string): boolean {
+  return tile.tags?.includes(tag) ?? false;
+}
+
+function withTag(tile: TileDef, tag: string, on: boolean): TileDef {
+  const others = (tile.tags ?? []).filter((held) => held !== tag);
+  return { ...tile, tags: on ? [...others, tag] : others };
 }
 
 function withLightingDefaults(tile: TileDef): TileDef {
@@ -604,6 +614,7 @@ export function TileEditorDialog({
       type: draft.type,
       kind: draft.kind,
       attributes: {},
+      tags: draft.tags?.length ? draft.tags : undefined,
       anchor: draft.anchor,
       lightPassing: draft.lightPassing || lightPassingForced(draft) ? true : undefined,
       intangible: draft.intangible ? true : undefined,
@@ -1639,6 +1650,34 @@ export function TileEditorDialog({
                 />
                 Wade
               </label>
+              {draft.kind === "battler" ? (
+                <>
+                  <label
+                    className="flex items-center gap-2 text-sm"
+                    title="One of the town: guards never take this body for a foe."
+                  >
+                    <input
+                      type="checkbox"
+                      checked={hasTag(draft, VILLAGER_TAG)}
+                      onChange={(e) => setDraft(withTag(draft, VILLAGER_TAG, e.target.checked))}
+                      className="hard-checkbox"
+                    />
+                    Villager
+                  </label>
+                  <label
+                    className="flex items-center gap-2 text-sm"
+                    title="Game nobody needs to put down, like a deer: guards leave it alone."
+                  >
+                    <input
+                      type="checkbox"
+                      checked={hasTag(draft, HARMLESS_TAG)}
+                      onChange={(e) => setDraft(withTag(draft, HARMLESS_TAG, e.target.checked))}
+                      className="hard-checkbox"
+                    />
+                    Harmless
+                  </label>
+                </>
+              ) : null}
               <label
                 className="flex items-center gap-2 text-sm"
                 title={

@@ -12908,6 +12908,36 @@ it is not a crime.
 - **A hunt reaches further than a guard can see.** The leash is 40 cells, so
   `brainReach` keeps a guard attentive with a player within 40 cells. That is
   four bodies.
+- **`guards-the-town`** replaced each guard's hand-written list of monsters.
+  A guard goes for the nearest `foe` it can see within its leash of home when
+  that foe is rated no more than `over` (20) above the guard
+  (`rated_at_most_self`), and runs from one rated higher, and from anybody
+  rated higher who hits it, players included. A `foe` is any battler that is
+  not a player and whose tile carries neither `villager` nor `harmless` in its
+  `tags` (`app/lib/foes.ts`). The townsfolk, the cats and the training dummy
+  are `villager`; the deer, rabbit, raccoon and icicle are `harmless`. A new
+  creature is a foe unless it is tagged, so a new townsperson needs
+  `villager` or the guards will cut them down.
+- **A wanted player is never run from.** The flee on being hit asks
+  `wanted_player` of the attacker first, so guards hunting a culprit keep
+  ganging up on them however strong they are. A wanted creature does not
+  count: a cyclops that hit one of the town still sends the guards running.
+- **The nearest foe decides.** Like `hunts-the-weaker`, it asks about the one
+  nearest body only: a cyclops standing nearer than a rat sends the guard
+  running, and a rat nearer than the cyclops is fought until the cyclops
+  comes closer than the rat or lands a blow. The flee rows hold at `danger`,
+  above `fight`, so either ends the fight.
+- **`townsfolk-fight` runs from the same ratings.** Its first rows send it
+  to `fleeing` when the one who hit it, or hit one of the town in its sight,
+  is rated more than `over` above it; only then do its fight rows get asked.
+  A trigger cannot leave one `danger` state for another, so `fighting`,
+  `recovering` and `healing` carry the same check as a transition, placed
+  ahead of the row that re-points the fight at the last attacker. A wanted
+  player is never run from, as with the guards, so the townsfolk join in
+  against one.
+- **Tove Arnesdatter is a guard too.** She called `hunts-on-sight` with the
+  old monster list, the cyclops on it, and now calls `guards-the-town` with
+  her own `guarding` state.
 - **Iolanthe Sarno and the cats call neither trait.** Iolanthe already turns
   on whoever hits Rosalind Peake. None is a witness the guards hear from.
 - **A townsperson's cat is protected as its owner is.** Biscuit, Soot, Ghee,

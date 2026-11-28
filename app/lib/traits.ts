@@ -267,6 +267,7 @@ const NUMBER_KINDS: Record<string, ParamKind> = {
   toHour: "hour",
   level: "level",
   rating: "rating",
+  over: "rating",
   steps: "steps",
 };
 
@@ -599,6 +600,7 @@ function selectorHolds(selector: unknown, visit: Visitor): SlotHolds | undefined
     case "speaker":
     case "nearest":
     case "wanted":
+    case "foe":
       return "body";
     case "thing":
       return "thing";

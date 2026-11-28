@@ -196,8 +196,8 @@ than in either town.
   plus a free `request_trade` that gives a cooked meal once, remembered with a
   `tag`. "Another one off the wreck! Over here, by the fire." is `greets-newcomers`: she says it every 10 to 20
   seconds while a player who has not talked to her is in sight, and the first
-  line of her dialog tags the player `tove-met`. Guarding the beach is `hunts-on-sight` with Runa's list of hostile
-  creatures, limited to eight cells from her spot, and a fight state that
+  line of her dialog tags the player `tove-met`. Guarding the beach is `guards-the-town`: she goes for any foe rated no more
+  than 20 above her within eight cells of her spot, runs from anything stronger, and a fight state that
   shoots with `attack_range` and strikes with `attack`. Her dawn walk to the beach is a brain state
   gated on `time_of_day`. Finding a *new* castaway on her own needs a trigger on
   a player who has just woken for the first time; nothing like that exists, so
@@ -772,8 +772,8 @@ get in each other's way. It is the only depot on the island.
   - "Twenty-seven times. Two of those were Absalom. He was right to; it was a bad
     year."
 - **Game support**: a dialog and a guard's brain: `keeps-the-peace` and
-  `raises-the-alarm` over the town's list, and `hunts-on-sight` over a named
-  list of monsters. Casting single-target spells as Lord Corvin does. "Where is
+  `raises-the-alarm` over the town's list, and `guards-the-town`, which fights
+  any foe rated up to 20 above it and runs from anything stronger. Casting single-target spells as Lord Corvin does. "Where is
   everything?" in his dialog says which shop sells what and where it stands, so
   it changes when a shop moves.
 
@@ -1190,8 +1190,7 @@ holds off magic.
   - "Forty-one. Six trolls. You never stop hearing the troll ones."
   - "Selin shoots past my ear. She hasn't hit me yet. Twice."
 - **Game support**: a guard's brain: `keeps-the-peace`, `raises-the-alarm` and
-  `hunts-on-sight` over a named list of fire creatures and trolls, with a leash
-  to the gate.
+  `guards-the-town`, with a leash to the gate.
 
 ### Liv Sandvik
 

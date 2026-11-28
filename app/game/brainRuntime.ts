@@ -64,6 +64,7 @@ export type BrainContext = {
   /** A cell this body's placement names, such as its `bed`. */
   spot(name: string): Coord | null;
   nearestOnTile(tileIds: readonly string[], untagged?: string): string | null;
+  nearestFoe(): string | null;
   nearestThing(tileIds: readonly string[]): FoundThing | null;
   positionOf(actorId: string): Coord | null;
   thingStillThere(at: Coord, tileId: string): boolean;
@@ -91,6 +92,7 @@ export type BrainContext = {
   alerts(): readonly string[];
   tileOf(actorId: string): string | null;
   nearestWanted(): string | null;
+  isWantedPlayer(actorId: string): boolean;
   report(culpritId: string, cells: number): boolean;
   attack(actorId: string): boolean;
   cast(spell: number, targetId?: string | null): "cast" | "casting" | "no";
@@ -207,6 +209,8 @@ function identify(selector: Selector, memory: BrainMemory, ctx: BrainContext): B
       return null;
     case "wanted":
       return asBody(ctx.nearestWanted());
+    case "foe":
+      return asBody(ctx.nearestFoe());
   }
 }
 
@@ -411,6 +415,17 @@ function leafHolds(condition: BrainConditionDef, memory: BrainMemory, ctx: Brain
       const id = boundBody(identify(condition.of, memory, ctx));
       const rated = id === null ? null : ctx.ratingOf(id);
       return rated !== null && rated < own;
+    }
+    case "rated_at_most_self": {
+      const own = ctx.ownRating();
+      if (own === null) return false;
+      const id = boundBody(identify(condition.of, memory, ctx));
+      const rated = id === null ? null : ctx.ratingOf(id);
+      return rated !== null && rated <= own + condition.over;
+    }
+    case "wanted_player": {
+      const id = boundBody(identify(condition.of, memory, ctx));
+      return id !== null && ctx.isWantedPlayer(id);
     }
     case "unreachable": {
       const id = boundBody(identify(condition.of, memory, ctx));
