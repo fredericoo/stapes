@@ -211215,7 +211215,37 @@
                     },
                     {
                       "cond": "status",
-                      "id": "fed"
+                      "id": "fed",
+                      "atLeastMs": 480000
+                    },
+                    {
+                      "combinator": "and",
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        },
+                        {
+                          "combinator": "and",
+                          "not": true,
+                          "rules": [
+                            {
+                              "cond": "in_range",
+                              "of": {
+                                "type": "nearest",
+                                "data": {
+                                  "tileIds": [
+                                    "deer",
+                                    "rabbit",
+                                    "sheep"
+                                  ]
+                                }
+                              },
+                              "cells": 120
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -211299,7 +211329,8 @@
                       "rules": [
                         {
                           "cond": "status",
-                          "id": "fed"
+                          "id": "fed",
+                          "atLeastMs": 480000
                         }
                       ]
                     }
@@ -211418,7 +211449,8 @@
                 },
                 {
                   "cond": "status",
-                  "id": "fed"
+                  "id": "fed",
+                  "atLeastMs": 480000
                 }
               ]
             },
@@ -211495,7 +211527,7 @@
                 "raw-meat",
                 "cooked-meat"
               ],
-              "full": 240000,
+              "full": 480000,
               "urge": "danger",
               "cry": "crunch"
             }
@@ -212365,7 +212397,37 @@
                     },
                     {
                       "cond": "status",
-                      "id": "fed"
+                      "id": "fed",
+                      "atLeastMs": 480000
+                    },
+                    {
+                      "combinator": "and",
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        },
+                        {
+                          "combinator": "and",
+                          "not": true,
+                          "rules": [
+                            {
+                              "cond": "in_range",
+                              "of": {
+                                "type": "nearest",
+                                "data": {
+                                  "tileIds": [
+                                    "deer",
+                                    "rabbit",
+                                    "sheep"
+                                  ]
+                                }
+                              },
+                              "cells": 120
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -212449,7 +212511,8 @@
                       "rules": [
                         {
                           "cond": "status",
-                          "id": "fed"
+                          "id": "fed",
+                          "atLeastMs": 480000
                         }
                       ]
                     }
@@ -212607,7 +212670,8 @@
                 },
                 {
                   "cond": "status",
-                  "id": "fed"
+                  "id": "fed",
+                  "atLeastMs": 480000
                 }
               ]
             },
@@ -212692,7 +212756,7 @@
                 "raw-meat",
                 "cooked-meat"
               ],
-              "full": 240000,
+              "full": 480000,
               "urge": "danger",
               "cry": "crunch"
             }
@@ -213704,7 +213768,37 @@
                     },
                     {
                       "cond": "status",
-                      "id": "fed"
+                      "id": "fed",
+                      "atLeastMs": 480000
+                    },
+                    {
+                      "combinator": "and",
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        },
+                        {
+                          "combinator": "and",
+                          "not": true,
+                          "rules": [
+                            {
+                              "cond": "in_range",
+                              "of": {
+                                "type": "nearest",
+                                "data": {
+                                  "tileIds": [
+                                    "deer",
+                                    "rabbit",
+                                    "sheep"
+                                  ]
+                                }
+                              },
+                              "cells": 120
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -213788,7 +213882,8 @@
                       "rules": [
                         {
                           "cond": "status",
-                          "id": "fed"
+                          "id": "fed",
+                          "atLeastMs": 480000
                         }
                       ]
                     }
@@ -213946,7 +214041,8 @@
                 },
                 {
                   "cond": "status",
-                  "id": "fed"
+                  "id": "fed",
+                  "atLeastMs": 480000
                 }
               ]
             },
@@ -214031,7 +214127,7 @@
                 "raw-meat",
                 "cooked-meat"
               ],
-              "full": 240000,
+              "full": 480000,
               "urge": "danger",
               "cry": "crunch"
             }

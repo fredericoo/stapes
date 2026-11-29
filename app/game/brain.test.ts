@@ -3776,6 +3776,14 @@ describe("the wyverns we ship", () => {
   }
 
   const FAR_CORNER: Coord = { x: 30, y: 12, z: 0 };
+  const FLOCK = [
+    [14, -5],
+    [16, -4],
+    [18, -5],
+    [15, -2],
+    [17, -1],
+    [19, -3],
+  ] as const;
 
   function wyvern(session: GameSession, tileId: string) {
     return session.actorSnapshots().find((a) => a.tileId === tileId)!;
@@ -3836,15 +3844,20 @@ describe("the wyverns we ship", () => {
     );
   });
 
-  it("flies to a sheep far from its den and eats it", () => {
+  it("hunts a flock of sheep until it is nearly full, then goes home to sleep", () => {
     const session = den("green-wyvern", () => NOON, FAR_CORNER);
-    session.runCommand("/tile sheep 28 3 0", "alice");
+    for (const [x, y] of FLOCK) session.runCommand(`/tile sheep ${x} ${y} 0`, "alice");
+    expect(session.setHidden(true, "alice")).toBe(true);
 
-    const heard = noisesOver(session, 60000);
+    const meals = noisesOver(session, 240000).filter((noise) => noise === "crunch").length;
 
-    expect(heard).toContain("crunch");
     const body = wyvern(session, "green-wyvern");
-    expect(session.statusesOf(body.id)?.map((status) => status.defId)).toContain("fed");
+    const at = session.actorPosition(body.id)!;
+    expect(meals).toBeGreaterThanOrEqual(2);
+    expect(Math.abs(at.x - LAIR.x) + Math.abs(at.y - LAIR.y)).toBeLessThanOrEqual(2);
+    expect(session.statusesOf(body.id)?.map((status) => status.defId)).toEqual(
+      expect.arrayContaining(["fed", "sleep"]),
+    );
   });
 
   it("has the grey wyvern set fire to the ground round it once somebody is close", () => {

@@ -12796,13 +12796,23 @@ one of each in the world, each in its own den.
   takes it far from the den: a random walk covers little ground. Within 10
   cells and in sight `hunts-on-sight` takes over, for a player as well, and
   only by day. Its leash (`returns-home`) is 160 cells.
-- **Fed or at night, it goes home and sleeps.** It eats `raw-meat` and
-  `cooked-meat` (`eats-when-hungry`), and `fed` heals it. `roosting` fires
-  while it is `fed` or it is night (20:00 to 06:00) and it is more than 2
-  cells from home, and `sleeps` casts Curl up within 2 cells for as long as
-  either holds. On the built map a green wyvern left its den, reached a deer
-  60 cells off in 20 seconds, ate it and was asleep at its lair 50 seconds
-  later.
+- **Nearly full or at night, it goes home and sleeps.** It eats `raw-meat`
+  and `cooked-meat` (`eats-when-hungry`, `full` 480000), and `fed` heals it.
+  `roosting` fires when it is more than 2 cells from home and it is night
+  (20:00 to 06:00), or it has 480 s of `fed` (80% of the status's 600 s
+  cap), or it has any `fed` and nothing to stalk within 120 cells. `sleeps`
+  casts Curl up within 2 cells for as long as it is night or it has any
+  `fed`, and `roosting` lets go only once `fed` is gone, so it sleeps off
+  the whole meal and does not turn back half way home. In a test with a
+  flock of six sheep a green wyvern ate five and then went home.
+- **Going home is not only "480 s of `fed`".** That condition holds for
+  only a few seconds after the last meal, and a fight (`hunting`, band
+  `fight`) outranks `roosting` (`errand`). A wyvern that filled up mid-fight
+  came out of it below 480 s and never went home. The "some `fed` and
+  nothing left to stalk" case catches it.
+- **The cap is why 480 s.** `hasRoomFor` refuses a meal that would land
+  more than `fromMs` (90 s for `raw-meat`) over `maxMs`, so a threshold over
+  510 s could never be reached by eating raw meat.
 - **`roosting` tries home, then the perch.** From far off the route into the
   cave is not found within the search's budget, and with home alone the
   wyvern stepped at random near its kill until `fed` ran out. The perch is
