@@ -126,7 +126,7 @@ function bite(damage: number, poisonChance: number) {
   };
 }
 
-/** A nature slime has 8 hp and 22 toughness; a spider is a step up from one, and a giant one is a fight for a party. */
+/** A nature slime has 8 hp and 22 toughness; a spider is a step up from one, and a giant one outlasts two trolls. */
 const SPIDER_BATTLER = {
   baseHp: 18,
   masteries: { sharp: 22, ranged: 18, arcane: 10, toughness: 24, agility: 24 },
@@ -147,7 +147,7 @@ const SPIDER_BATTLER = {
 };
 
 const GIANT_SPIDER_BATTLER = {
-  baseHp: 60,
+  baseHp: 180,
   masteries: { sharp: 40, ranged: 30, arcane: 14, toughness: 44, agility: 22 },
   naturalWeapon: bite(7, 30),
   sight: { up: 1, down: 1 },
@@ -318,7 +318,7 @@ const tiles = [
     ...creature,
     height: 2,
     walkable: false,
-    walkDurationMs: 380,
+    walkDurationMs: 260,
     interactions: {
       brain: spiderBrain([castAtPrey(WEB_NEST), castAtPrey(SPIT_WEB)], 700),
       battler: GIANT_SPIDER_BATTLER,

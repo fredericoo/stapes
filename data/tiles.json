@@ -216116,7 +216116,7 @@
     "affectedByGravity": true,
     "height": 2,
     "walkable": false,
-    "walkDurationMs": 380,
+    "walkDurationMs": 260,
     "interactions": {
       "brain": {
         "initial": "lurking",
@@ -216211,7 +216211,7 @@
         ]
       },
       "battler": {
-        "baseHp": 60,
+        "baseHp": 180,
         "masteries": {
           "sharp": 40,
           "ranged": 30,
