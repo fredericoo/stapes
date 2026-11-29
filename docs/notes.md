@@ -2032,6 +2032,7 @@ sell.
 | the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
 | the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
 | deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya | 2 |
+| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe | 2 |
 | wolf, snow wolf | `wolf-skin` | 100% | Idris Kaya | 3 |
 | skeleton | `bone` | 100% | Idris Kaya | 1 |
 
@@ -12821,18 +12822,28 @@ one of each in the world, each in its own den.
   the cave mouth. Hungry by day and not `under_sky`, its `emerging` state
   walks to the perch; a brain has no selector for "outside", and without the
   spot it wandered inside the cave all day.
-- **Hungry by day, it goes after the nearest deer or rabbit within 120
-  cells** (`stalking`, an `errand` trigger that binds `quarry`). That is what
+- **Hungry by day, it goes after the nearest deer, rabbit or sheep within
+  120 cells** (`stalking`, an `errand` trigger that binds `quarry`). That is what
   takes it far from the den: a random walk covers little ground. Within 10
   cells and in sight `hunts-on-sight` takes over, for a player as well, and
   only by day. Its leash (`returns-home`) is 160 cells.
-- **Fed or at night, it goes home and sleeps.** It eats `raw-meat` and
-  `cooked-meat` (`eats-when-hungry`), and `fed` heals it. `roosting` fires
-  while it is `fed` or it is night (20:00 to 06:00) and it is more than 2
-  cells from home, and `sleeps` casts Curl up within 2 cells for as long as
-  either holds. On the built map a green wyvern left its den, reached a deer
-  60 cells off in 20 seconds, ate it and was asleep at its lair 50 seconds
-  later.
+- **Nearly full or at night, it goes home and sleeps.** It eats `raw-meat`
+  and `cooked-meat` (`eats-when-hungry`, `full` 480000), and `fed` heals it.
+  `roosting` fires when it is more than 2 cells from home and it is night
+  (20:00 to 06:00), or it has 480 s of `fed` (80% of the status's 600 s
+  cap), or it has any `fed` and nothing to stalk within 120 cells. `sleeps`
+  casts Curl up within 2 cells for as long as it is night or it has any
+  `fed`, and `roosting` lets go only once `fed` is gone, so it sleeps off
+  the whole meal and does not turn back half way home. In a test with a
+  flock of six sheep a green wyvern ate five and then went home.
+- **Going home is not only "480 s of `fed`".** That condition holds for
+  only a few seconds after the last meal, and a fight (`hunting`, band
+  `fight`) outranks `roosting` (`errand`). A wyvern that filled up mid-fight
+  came out of it below 480 s and never went home. The "some `fed` and
+  nothing left to stalk" case catches it.
+- **The cap is why 480 s.** `hasRoomFor` refuses a meal that would land
+  more than `fromMs` (90 s for `raw-meat`) over `maxMs`, so a threshold over
+  510 s could never be reached by eating raw meat.
 - **`roosting` tries home, then the perch.** From far off the route into the
   cave is not found within the search's budget, and with home alone the
   wyvern stepped at random near its kill until `fed` ran out. The perch is
@@ -12854,6 +12865,28 @@ one of each in the world, each in its own den.
   with a battleaxe, a war maul and a war bow. The bow's figure is low because
   it hits 59% of the time, not because the arrows are turned.
 - **It is fire**, so water does half again to it, and it is immune to `burned`.
+
+### Sheep graze in flocks within reach of each wyvern den
+
+`sheep` is a harmless grazer, built from traits: `skittish` from players,
+wolves, bears and the wyverns, `follows-its-kind` towards the nearest sheep,
+`shelters-from-rain` and `unsticks`. It drops `raw-meat`, so a wyvern that
+catches one is `fed` and goes home to sleep. It also drops `wool`, which
+Amaru Quispe buys: wool is the one thing Amaru's Sell menu takes, as the
+weaver is the shop it belongs in rather than Idris's hides.
+
+- **There was no deer or rabbit within 120 cells of any den** on the built
+  map, so `stalking` never fired and a wyvern only ate what wandered within
+  10 cells of it. Each den now has a flock (`green-wyvern-flock`,
+  `grey-wyvern-flock`, `red-wyvern-flock` in `data/world.json`) on grass 60
+  to 90 cells away, and `farmsteads-flock` is north of the farm. The grey
+  and green flocks are both within reach of both those dens.
+- **Its `walkDurationMs` is 240, slower than a wyvern's 210.** `skittish`
+  sets no pace, so the sheep flees at that figure and the wyvern closes on
+  it. At 190 the sheep outran it and only the fire breath ever landed.
+- **`follows-its-kind` is what keeps a flock together.** It finds the nearest
+  sheep other than itself (`nearestOnTile` skips the asker), walks to within
+  3 cells and loiters there until the other strays past 6.
 
 ### A wyvern's den is a cave on a ledge nobody can climb yet
 
