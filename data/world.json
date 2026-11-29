@@ -2276,7 +2276,8 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "stockPercent": 30
                     }
                   },
                   {
@@ -2284,7 +2285,9 @@
                     "key": "druid-council-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 2
+                      "rooms": 2,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2319,7 +2322,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2420,7 +2425,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 5
                   },
@@ -2429,7 +2436,9 @@
                     "key": "druid-weaving-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 5
                   },
@@ -2465,7 +2474,8 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "stockPercent": 30
                     }
                   },
                   {
@@ -2473,7 +2483,9 @@
                     "key": "druid-ledger-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 3
+                      "rooms": 3,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2508,7 +2520,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2516,7 +2530,9 @@
                     "key": "druid-bakehouse-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2551,7 +2567,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 1
                   },
@@ -2560,7 +2578,9 @@
                     "key": "druid-apothecary-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 3
+                      "rooms": 3,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 1
                   },
@@ -2596,7 +2616,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2632,7 +2654,8 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "stockPercent": 30
                     }
                   },
                   {
@@ -2640,7 +2663,9 @@
                     "key": "druid-granary-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2678,7 +2703,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2686,7 +2713,9 @@
                     "key": "druid-long-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2820,7 +2849,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2856,7 +2887,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2892,7 +2925,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2928,7 +2963,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2964,7 +3001,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3000,7 +3039,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3036,7 +3077,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3072,7 +3115,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3108,7 +3153,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3144,7 +3191,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3180,7 +3229,9 @@
                           "pinX": "center",
                           "pinY": "top"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3224,7 +3275,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3260,7 +3313,9 @@
                           "pinX": "center",
                           "pinY": "top"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3296,7 +3351,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3332,7 +3389,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {

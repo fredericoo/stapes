@@ -824,10 +824,8 @@ const STOCK: Record<FloorUse, ReadonlyArray<readonly [string, number]>> = {
     ["gold", 20],
   ],
   library: [
-    ["rune-blank-bone", 3],
+    ["book", 1],
     ["empty-bottle", 2],
-    ["hand-lantern", 1],
-    ["gold", 6],
   ],
   storage: [
     ["apple", 8],
