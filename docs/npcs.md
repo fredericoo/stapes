@@ -406,9 +406,10 @@ the roof. Mirela Dobos stands behind a counter in the north-west of the room,
 and Abel Strand stands in the open corner facing the square, with his sign
 beside him, so the first person a player meets coming in from the square is
 the one who buys their spoils.
-Its three chests stand in booths along the south wall, and all carry the tag
+Its three rune chests stand in booths along the south wall, and all carry the tag
 `druid-town`, so each opens the same stash, and players at one chest do not
-get in each other's way. It is the only depot on the island.
+get in each other's way. The fourth rune chest on the island is in the camp's
+pub, with the same tag, so it opens on the same stash.
 
 ### Iolanthe Sarno
 

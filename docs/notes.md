@@ -14493,6 +14493,19 @@ with the tag `town` is a second door onto the same contents, and one tagged
 Time stops for what is in a depot: `DecayIndex` is armed only from the map and
 from kits, so nothing in a stash rots or burns out.
 
+The world's depot tile is the rune chest, still `silver-chest` by id because
+a rename would need an entry in `TILE_ID_RENAMES` and buy nothing. There are
+four, all tagged `druid-town`: three in the druids' depot and one in the
+camp's pub. In the lore (`docs/lore.md`, *Rune chests*) every rune chest opens
+on one room of its opener's own, which is why they share the tag; a chest with
+a tag of its own would contradict it. The tag keeps its name because the
+stash is stored under it, and renaming it would orphan every stash already
+kept. `scripts/generate-rune-chest.ts` draws it from the hand-drawn silver
+chest in `tiny-ranch-tiles.png`, so a change to that drawing reaches it on the
+next run. It cuts two cyan runes into the front and adds a glint that runs
+down the outline every few seconds, and a faint light that is the same on
+every frame, so the glint does not cost a light bake per frame.
+
 ## A sign is read to you; everything else waits to be asked
 
 A placement had one text on it, `description`, and two things read it: a look,
