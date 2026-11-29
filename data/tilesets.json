@@ -439,5 +439,12 @@
     "file": "sheep.png",
     "width": 96,
     "height": 128
+  },
+  {
+    "id": "manhole",
+    "name": "Manhole",
+    "file": "manhole.png",
+    "width": 8,
+    "height": 8
   }
 ]
