@@ -8,6 +8,7 @@ import {
 } from "../lib/area";
 import {
   type AreaBurst,
+  MAX_KNOCKBACK_CELLS,
   MAX_PERCENT_STAT,
   MAX_REACH_HEIGHT,
   MAX_SPELL_DAMAGE,
@@ -182,6 +183,14 @@ function AreaBody({
           min={MIN_PERCENT_STAT}
           max={MAX_PERCENT_STAT}
           onChange={(variance) => patch({ variance: variance || undefined })}
+        />
+        <StatField
+          label="Knockback"
+          info="Cells each body is sent away from the centre. The caster is never moved. A body stops at anything it could not walk into, and falls if it is sent over a ledge."
+          value={area.knockback ?? 0}
+          min={0}
+          max={MAX_KNOCKBACK_CELLS}
+          onChange={(knockback) => patch({ knockback: knockback || undefined })}
         />
       </div>
 

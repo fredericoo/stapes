@@ -12,6 +12,7 @@ import type { Reach, WeaponItem } from "../lib/item";
 import { projectileTiles, resolveProjectile } from "../lib/projectile";
 import {
   DEFAULT_WEAPON_STATUS_CHANCE,
+  MAX_KNOCKBACK_CELLS,
   MAX_PERCENT_STAT,
   MAX_REACH_CELLS,
   MAX_REACH_HEIGHT,
@@ -207,6 +208,14 @@ export function WeaponFields({
           step={0.5}
           onChange={(height) => patchReach({ height })}
           readout={describeReachHeight(reach.height)}
+        />
+        <StatField
+          label="Knockback"
+          info="Cells a blow that lands sends its target away from the wielder. The target stops at anything it could not walk into, and falls if it is sent over a ledge."
+          value={weapon.knockback ?? 0}
+          min={0}
+          max={MAX_KNOCKBACK_CELLS}
+          onChange={(knockback) => onChange({ knockback: knockback || undefined })}
         />
       </div>
 

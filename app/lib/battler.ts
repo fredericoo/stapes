@@ -45,6 +45,8 @@ export type BattlerDef = {
    */
   resist?: WeaponResistances;
   immuneTo?: string[];
+  /** No blow moves this body. */
+  knockbackImmune?: boolean;
   remains?: string;
   spells?: NaturalSpell[];
   pvp?: boolean;
@@ -72,6 +74,7 @@ export type FightingStats = {
   projectile: string | null;
   sight: { up: number; down: number };
   statuses: readonly WeaponStatus[];
+  knockback: number;
 };
 
 export const DEFAULT_BASE_HP = 8;
@@ -271,6 +274,7 @@ export function fightingStats(
     projectile: weapon.projectile ?? null,
     sight: battler.sight,
     statuses: weapon.statuses ?? NO_WEAPON_STATUSES,
+    knockback: weapon.knockback ?? 0,
   };
 }
 
@@ -378,6 +382,7 @@ const battlerSchema = v.object({
   elements: v.optional(v.array(v.picklist(ELEMENTS))),
   resist: v.optional(hideSchema),
   immuneTo: v.optional(v.array(v.pipe(v.string(), v.minLength(1)))),
+  knockbackImmune: v.optional(v.boolean()),
   remains: v.optional(v.pipe(v.string(), v.minLength(1))),
   pvp: v.optional(v.boolean()),
   spells: v.optional(

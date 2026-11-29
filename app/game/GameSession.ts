@@ -102,6 +102,8 @@ import {
   MAX_STACK_HEIGHT,
   MAX_LEVEL,
   MIN_LEVEL,
+  coversCells,
+  footprintOf,
   isDirectional,
   levelKey,
   resolveActor,
@@ -320,6 +322,7 @@ import {
   stoneLocked,
   weaponInHand,
   weaponSwungBy,
+  wornStopsKnockback,
 } from "./equipment";
 import {
   CAST_SQUARES,
@@ -360,7 +363,7 @@ import {
 } from "./experience";
 import { mintCellItemIds, mintItemIds, stackNeedsItemIds } from "./itemIds";
 import { isPooledStack } from "../lib/stackPool";
-import { dodgeAway, outranksSwing, swingToward, type StrikeState } from "./strike";
+import { dodgeAway, knockedBack, outranksSwing, swingToward, type StrikeState } from "./strike";
 import { planDistanceSq, type ReachPoint } from "./distance";
 import { type BodyBoard, nearestOnTiles, TileColumns } from "./nearestBody";
 import {
@@ -486,6 +489,7 @@ import {
   type WalkOrderState,
 } from "./brainRuntime";
 import type { ConsumeSource } from "./itemUse";
+import { knockbackDirections, knockbackStep } from "./knockback";
 import { canCraftFrom, craftableRecipe, runCraft } from "./craft";
 import type { Extraction, ExtractionProgress } from "./extract";
 import {
@@ -3418,6 +3422,7 @@ export class GameSession implements PlaySession {
     const struckId = target.id;
     const targetMaxHp = targetStats.maxHp;
     const projectile = attackerStats.projectile;
+    const knockback = attackerStats.knockback;
     this.queueBlow(flightMs, () =>
       this.landSwing({
         attackerId,
@@ -3429,6 +3434,7 @@ export class GameSession implements PlaySession {
         fromPoint,
         toPoint,
         projectile,
+        knockback,
       }),
     );
     return true;
@@ -3444,6 +3450,7 @@ export class GameSession implements PlaySession {
     fromPoint: ReachPoint;
     toPoint: ReachPoint;
     projectile: string | null | undefined;
+    knockback: number;
   }): void {
     const target = this.actors.get(blow.targetId);
     if (!target) return;
@@ -3479,6 +3486,44 @@ export class GameSession implements PlaySession {
         });
       }
     }
+    this.knockBack(target, blow.fromPoint, blow.knockback);
+  }
+
+  /**
+   * Moves a body up to `cells` away from `origin`, each cell by the rule a
+   * step of its own would follow, so it stops at whatever would stop it
+   * walking and falls from the first cell that does not hold it up. The move
+   * is written at once and reaches a client as `teleported`; the `knockback`
+   * strike is what draws the travel.
+   */
+  private knockBack(target: ActorRuntime, origin: { x: number; y: number }, cells: number) {
+    if (cells <= 0 || target.fall) return;
+    if (this.actors.get(target.id) !== target || (this.hpOf(target) ?? 0) <= 0) return;
+    const start = this.tryLocate(target);
+    if (!start) return;
+    const def = this.defFor(target);
+    if (coversCells(footprintOf(def, start.placed.direction))) return;
+    const body = this.bodyOf(target);
+    if (body?.knockbackImmune) return;
+    if (wornStopsKnockback(target.equipment, this.tilesById, body?.masteries ?? {})) return;
+    const away = knockbackDirections(origin, start);
+    const startPoint = this.reachPointOf(start);
+
+    let moved = false;
+    for (let cell = 0; cell < cells && !target.fall; cell++) {
+      const loc = this.locate(target);
+      const to = knockbackStep(this.map, loc, away, def, this.tilesById, (taken) =>
+        this.destinationTaken(taken, target),
+      );
+      if (!to) break;
+      this.moveThrough(target, to);
+      moved = true;
+      this.maybeStartFall(target);
+    }
+    if (!moved) return;
+
+    target.strike = knockedBack(startPoint, this.reachPointOf(this.locate(target)));
+    if (!target.fall) this.arriveIn(target);
   }
 
   private fireProjectile(
@@ -4447,6 +4492,8 @@ export class GameSession implements PlaySession {
         move,
         grants,
         cures: effect.cures ?? [],
+        knockback: landed && atSomebodyElse ? (effect.knockback ?? 0) : 0,
+        casterAt: this.tryLocate(actor),
         elements,
         spell,
         caster,
@@ -4477,6 +4524,8 @@ export class GameSession implements PlaySession {
     move: HealthMove | null;
     grants: readonly StatusGrant[];
     cures: readonly string[];
+    knockback: number;
+    casterAt: Coord | null;
     elements: readonly Element[];
     spell: string;
     caster: string | null;
@@ -4505,6 +4554,10 @@ export class GameSession implements PlaySession {
     }
 
     if (this.hpAfterHit(subject) > 0) this.afflict(subject, bolt.grants, bolt.cures, bolt);
+    const standing = this.actors.get(subject.id) === subject;
+    if (bolt.knockback > 0 && bolt.casterAt && actor && standing && this.mayHarm(actor, subject)) {
+      this.knockBack(subject, bolt.casterAt, bolt.knockback);
+    }
     if (bolt.area && centre) this.landArea(centre, bolt.area, bolt);
   }
 
@@ -4599,6 +4652,7 @@ export class GameSession implements PlaySession {
     const { area } = cast;
     const actor = this.actors.get(from.casterId);
     const harmful = this.areaHarms(area);
+    const casterAt = actor ? this.tryLocate(actor) : null;
 
     for (const body of this.actors.values()) {
       const isCaster = body.id === from.casterId;
@@ -4609,13 +4663,23 @@ export class GameSession implements PlaySession {
       const point = reachPointAt(this.map, this.tilesById, at);
       if (!reachesInArea(this.map, this.tilesById, centre, point, area)) continue;
       this.strikeInArea(body, actor, isCaster, cast, from);
+      if (isCaster || !area.knockback) continue;
+      /** A body in the centre cell is no further out one way than another, so it is sent away from the caster. */
+      const origin = at.x === centre.x && at.y === centre.y ? casterAt : centre;
+      if (!origin) continue;
+      if (actor && !area.damage) {
+        this.notePendingHurt(body.id, actor.id);
+        this.flagCombat(actor);
+        this.flagCombat(body);
+      }
+      this.knockBack(body, origin, area.knockback);
     }
 
     this.raiseAreaBurst(centre, area);
   }
 
   private areaHarms(area: SpellArea): boolean {
-    if ((area.damage ?? 0) > 0) return true;
+    if ((area.damage ?? 0) > 0 || (area.knockback ?? 0) > 0) return true;
     return (area.statuses ?? []).some((grant) => this.statusDefs[grant.id]?.tone === "bad");
   }
 

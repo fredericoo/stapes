@@ -13,6 +13,7 @@ import {
   type Masteries,
   MASTERIES,
   masteriesSchema,
+  masteryBonusSchema,
   WEAPON_MASTERIES,
   type WeaponMastery,
 } from "./mastery";
@@ -56,6 +57,8 @@ export type WeaponItem = {
   masteryBonus?: Masteries;
   statuses?: WeaponStatus[];
   elements?: Element[];
+  /** Cells a blow that lands sends its target away from the wielder. */
+  knockback?: number;
   /** The human part it is drawn as in a hand; see `heldPartOf`. */
   humanPart?: string;
 };
@@ -104,6 +107,8 @@ export type ArmorItem = {
   requirements?: Masteries;
   masteryBonus?: Masteries;
   elements?: Element[];
+  /** Worn, no blow moves its wearer. */
+  knockbackImmune?: boolean;
   /** The human part it is drawn as when worn; see `wornPartOf`. */
   humanPart?: string;
 };
@@ -130,6 +135,8 @@ export type ShieldItem = {
   requirements?: Masteries;
   masteryBonus?: Masteries;
   elements?: Element[];
+  /** Held, no blow moves its bearer. */
+  knockbackImmune?: boolean;
   humanPart?: string;
 };
 
@@ -142,6 +149,8 @@ export type StoneEffect =
       projectile?: string;
       statuses?: WeaponStatus[];
       cures?: string[];
+      /** Cells a bolt that lands sends its target away from the caster. */
+      knockback?: number;
       area?: SpellArea;
     }
   | ConjureEffect;
@@ -183,6 +192,8 @@ export type SpellArea = {
   variance?: number;
   statuses?: WeaponStatus[];
   cures?: string[];
+  /** Cells each body is sent away from the centre of the area. */
+  knockback?: number;
   burst?: AreaBurst;
 };
 
@@ -244,6 +255,8 @@ export const MAX_PERCENT_STAT = 100;
 export const MAX_WEAPON_DAMAGE = 999;
 
 export const MAX_REACH_CELLS = 64;
+
+export const MAX_KNOCKBACK_CELLS = 4;
 export const MAX_REACH_HEIGHT = 20;
 
 export const DEFAULT_WEAPON_STATUS_CHANCE = 10;
@@ -407,6 +420,13 @@ const reachEntries = v.pipe(
 
 const projectileSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
 
+const knockbackSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(1),
+  v.maxValue(MAX_KNOCKBACK_CELLS),
+);
+
 const elementsSchema = v.array(v.picklist(ELEMENTS));
 
 export const weaponSchema = v.object({
@@ -422,9 +442,10 @@ export const weaponSchema = v.object({
   mastery: v.picklist(WEAPON_MASTERIES),
   projectile: v.optional(projectileSchema),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   statuses: v.optional(v.array(weaponStatusSchema)),
   elements: v.optional(elementsSchema),
+  knockback: v.optional(knockbackSchema),
   humanPart: v.optional(v.string()),
 });
 
@@ -478,8 +499,9 @@ const armorSchema = v.object({
   def: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_ARMOR_DEF)),
   resist: v.optional(weaponResistancesSchema),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   elements: v.optional(elementsSchema),
+  knockbackImmune: v.optional(v.boolean()),
   humanPart: v.optional(v.string()),
 });
 
@@ -492,15 +514,17 @@ const shieldSchema = v.object({
   type: v.literal("shield"),
   def: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_ARMOR_DEF)),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   elements: v.optional(elementsSchema),
+  knockbackImmune: v.optional(v.boolean()),
   humanPart: v.optional(v.string()),
 });
 
 const EMPTY_BOLT_MESSAGE =
-  "A bolt has to move health, leave a status behind, cure one or reach an area.";
+  "A bolt has to move health, leave a status behind, cure one, knock back or reach an area.";
 
-const EMPTY_AREA_MESSAGE = "An area has to move health, leave a status behind or cure one.";
+const EMPTY_AREA_MESSAGE =
+  "An area has to move health, leave a status behind, cure one or knock back.";
 
 const spellDamage = v.pipe(
   v.number(),
@@ -540,11 +564,15 @@ const spellAreaSchema = v.pipe(
     variance: v.optional(percent),
     statuses: v.optional(v.array(weaponStatusSchema)),
     cures: v.optional(curesSchema),
+    knockback: v.optional(knockbackSchema),
     burst: v.optional(areaBurstSchema),
   }),
   v.check(
     (raw) =>
-      raw.damage !== undefined || (raw.statuses?.length ?? 0) > 0 || (raw.cures?.length ?? 0) > 0,
+      raw.damage !== undefined ||
+      (raw.statuses?.length ?? 0) > 0 ||
+      (raw.cures?.length ?? 0) > 0 ||
+      raw.knockback !== undefined,
     EMPTY_AREA_MESSAGE,
   ),
 );
@@ -564,6 +592,7 @@ const stoneEffectSchema = v.variant("kind", [
       projectile: v.optional(projectileSchema),
       statuses: v.optional(v.array(weaponStatusSchema)),
       cures: v.optional(curesSchema),
+      knockback: v.optional(knockbackSchema),
       area: v.optional(spellAreaSchema),
     }),
     v.check(
@@ -571,6 +600,7 @@ const stoneEffectSchema = v.variant("kind", [
         raw.damage !== undefined ||
         (raw.statuses?.length ?? 0) > 0 ||
         (raw.cures?.length ?? 0) > 0 ||
+        raw.knockback !== undefined ||
         raw.area !== undefined,
       EMPTY_BOLT_MESSAGE,
     ),
@@ -604,7 +634,7 @@ export const stoneSchema = v.object({
   sound: v.optional(v.pipe(v.string(), v.maxLength(MAX_SOUND_LENGTH))),
   soundStyle: v.optional(noiseStyleSchema),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   reach: v.optional(reachEntries),
   elements: v.optional(elementsSchema),
   casterEffect: v.optional(transitionSchema),
@@ -621,7 +651,7 @@ const charmSchema = v.object({
   hp: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_CHARM_HP))),
   statuses: v.optional(v.array(statusGrantSchema)),
   requirements: v.optional(masteriesSchema),
-  masteryBonus: v.optional(masteriesSchema),
+  masteryBonus: v.optional(masteryBonusSchema),
   elements: v.optional(elementsSchema),
 });
 
@@ -759,6 +789,7 @@ export function weaponForSave(weapon: WeaponItem): WeaponItem {
     ...masteryBonusForSave(weapon.masteryBonus),
     ...(statuses ? { statuses } : {}),
     ...elementsForSave(weapon.elements),
+    ...knockbackForSave(weapon.knockback),
     ...(weapon.humanPart ? { humanPart: weapon.humanPart } : {}),
   };
 }
@@ -799,6 +830,7 @@ function armorForSave(armor: ArmorItem): ArmorItem {
     ...requirementsForSave(armor.requirements),
     ...masteryBonusForSave(armor.masteryBonus),
     ...elementsForSave(armor.elements),
+    ...(armor.knockbackImmune ? { knockbackImmune: true } : {}),
     ...(armor.humanPart ? { humanPart: armor.humanPart } : {}),
   };
 }
@@ -840,6 +872,7 @@ function itemFieldsForSave(item: ItemDef): ItemDef {
       ...requirementsForSave(item.requirements),
       ...masteryBonusForSave(item.masteryBonus),
       ...elementsForSave(item.elements),
+      ...(item.knockbackImmune ? { knockbackImmune: true } : {}),
       ...(item.humanPart ? { humanPart: item.humanPart } : {}),
     };
   }
@@ -870,8 +903,13 @@ function requirementsForSave(requirements: Masteries | undefined): { requirement
 }
 
 function masteryBonusForSave(bonus: Masteries | undefined): { masteryBonus?: Masteries } {
-  const kept = positiveMasteries(bonus);
-  return kept ? { masteryBonus: kept } : {};
+  const kept = Object.fromEntries(
+    MASTERIES.filter((mastery) => (bonus?.[mastery] ?? 0) !== 0).map((mastery) => [
+      mastery,
+      bonus?.[mastery],
+    ]),
+  );
+  return Object.keys(kept).length > 0 ? { masteryBonus: kept } : {};
 }
 
 function positiveMasteries(masteries: Masteries | undefined): Masteries | undefined {
@@ -933,8 +971,14 @@ function stoneEffectForSave(effect: StoneEffect): StoneEffect {
     ...(effect.projectile?.trim() ? { projectile: effect.projectile.trim() } : {}),
     ...(statuses ? { statuses } : {}),
     ...(cures ? { cures } : {}),
+    ...knockbackForSave(effect.knockback),
     ...(effect.area ? { area: areaForSave(effect.area) } : {}),
   };
+}
+
+function knockbackForSave(knockback: number | undefined): { knockback?: number } {
+  const cells = Math.min(MAX_KNOCKBACK_CELLS, Math.round(knockback ?? 0));
+  return cells > 0 ? { knockback: cells } : {};
 }
 
 function curesForSave(cures: string[] | undefined): string[] | undefined {
@@ -955,6 +999,7 @@ function areaForSave(area: SpellArea): SpellArea {
     ...(area.variance ? { variance: Math.round(area.variance) } : {}),
     ...(statuses ? { statuses } : {}),
     ...(cures ? { cures } : {}),
+    ...knockbackForSave(area.knockback),
     ...(area.burst ? { burst: area.burst } : {}),
   };
 }

@@ -134,7 +134,7 @@ function WornRequirements({
 }
 
 const MASTERY_BONUS_INFO =
-  "Added to the wearer's masteries while this is worn or held, once its requirements are met. It raises damage, accuracy, defence, hit points, speed, resist, cast time and gathering speed as those levels would. It does not count towards any requirement, and earns no experience.";
+  "Added to the wearer's masteries while this is worn or held, once its requirements are met. It raises damage, accuracy, defence, hit points, speed, resist, cast time and gathering speed as those levels would. It does not count towards any requirement, and earns no experience. A negative number takes levels off instead, and does so whether the requirements are met or not.";
 
 function MasteryBonus({
   bonus,
@@ -152,7 +152,7 @@ function MasteryBonus({
             key={mastery}
             label={MASTERY_LABELS[mastery]}
             value={bonus?.[mastery] ?? 0}
-            min={MIN_MASTERY}
+            min={-MAX_MASTERY}
             max={MAX_MASTERY}
             onChange={(level) => onChange({ ...bonus, [mastery]: level })}
           />
@@ -329,6 +329,13 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
               readout={describeDefence(item.def)}
             />
 
+            <SwitchField
+              checked={item.knockbackImmune === true}
+              onCheckedChange={(on) => patchArmor({ knockbackImmune: on || undefined })}
+              label="Immune to knockback"
+              info="While this is worn, no weapon or spell moves its wearer. The blow still lands and does everything else it does."
+            />
+
             <div className="flex flex-col gap-2 border-t-2 border-border pt-3">
               <FieldLabel info="Extra defence against blows from weapons of that mastery, on top of Defence.">
                 Resists
@@ -495,6 +502,12 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
               max={MAX_ARMOR_DEF}
               onChange={(def) => patchShield({ def })}
               readout={describeDefence(item.def)}
+            />
+            <SwitchField
+              checked={item.knockbackImmune === true}
+              onCheckedChange={(on) => patchShield({ knockbackImmune: on || undefined })}
+              label="Immune to knockback"
+              info="While this is held, no weapon or spell moves its bearer. The blow still lands and does everything else it does."
             />
             <HeldPart item={item} onChange={(humanPart) => patchShield({ humanPart })} />
             <WornRequirements

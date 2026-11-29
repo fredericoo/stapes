@@ -61,9 +61,12 @@ export function withMasteryBonus(masteries: Masteries, bonus: Masteries): Master
   let boosted: Masteries | null = null;
   for (const mastery of MASTERIES) {
     const extra = bonus[mastery] ?? 0;
-    if (extra <= 0) continue;
+    if (extra === 0) continue;
     boosted ??= { ...masteries };
-    boosted[mastery] = Math.min(MAX_MASTERY, masteryLevel(masteries, mastery) + extra);
+    boosted[mastery] = Math.min(
+      MAX_MASTERY,
+      Math.max(MIN_MASTERY, masteryLevel(masteries, mastery) + extra),
+    );
   }
   return boosted ?? masteries;
 }
@@ -307,6 +310,20 @@ const masteryLevelSchema = v.pipe(
   v.integer(),
   v.minValue(MIN_MASTERY),
   v.maxValue(MAX_MASTERY),
+);
+
+const masteryShiftSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(-MAX_MASTERY),
+  v.maxValue(MAX_MASTERY),
+);
+
+/** A `masteryBonus`: unlike a level or a requirement, an entry may be negative. */
+export const masteryBonusSchema = v.object(
+  Object.fromEntries(
+    MASTERIES.map((mastery) => [mastery, v.optional(masteryShiftSchema)]),
+  ) as Record<Mastery, v.OptionalSchema<typeof masteryShiftSchema, undefined>>,
 );
 
 export const masteriesSchema = v.object(

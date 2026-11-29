@@ -315,7 +315,9 @@ export function effectiveBattler(
 /**
  * What worn and held gear adds to a body's masteries. It counts only gear whose
  * requirements are met by the trained masteries, so a bonus can never lift its
- * wearer into wearing it or anything else.
+ * wearer into wearing it or anything else. What a piece takes off is counted
+ * whether they are met or not, or falling short of a piece would be the way to
+ * wear it without its cost.
  */
 export function wornMasteryBonus(
   equipment: Equipment | null,
@@ -328,11 +330,12 @@ export function wornMasteryBonus(
     const instance = equipment[EQUIPMENT_SLOTS[i]!];
     const def = instance ? tilesById[instance.tileId] : undefined;
     const bonus = def ? itemMasteryBonus(def) : undefined;
-    if (!bonus || !meetsRequirements(masteries, itemRequirements(def!))) continue;
+    if (!bonus) continue;
+    const met = meetsRequirements(masteries, itemRequirements(def!));
     for (let j = 0; j < MASTERIES.length; j++) {
       const mastery = MASTERIES[j]!;
       const extra = bonus[mastery] ?? 0;
-      if (extra <= 0) continue;
+      if (extra === 0 || (extra > 0 && !met)) continue;
       summed ??= {};
       summed[mastery] = (summed[mastery] ?? 0) + extra;
     }
@@ -473,6 +476,23 @@ function wornArmor(
     if (armor && meetsMagicRequirements(masteries, armor.requirements)) out.push(armor);
   }
   return out;
+}
+
+/** Armour in its slot or a shield in a hand, under the dormancy rule its defence follows. */
+export function wornStopsKnockback(
+  equipment: Equipment | null,
+  tilesById: Record<string, TileDef>,
+  masteries: Masteries,
+): boolean {
+  if (!equipment) return false;
+  if (wornArmor(equipment, tilesById, masteries).some((armor) => armor.knockbackImmune))
+    return true;
+  return HANDS.some((hand) => {
+    const held = equipment[hand];
+    const def = held ? tilesById[held.tileId] : undefined;
+    if (!def || magicDormant(def, masteries)) return false;
+    return resolveShield(def)?.knockbackImmune === true;
+  });
 }
 
 export function armorForSlot(slot: ArmorSlot, def: TileDef): ArmorItem | null {

@@ -65636,6 +65636,56 @@
     }
   },
   {
+    "id": "heavy-boots",
+    "name": "Heavy Boots",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "equipment",
+      "x": 19,
+      "y": 3
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "armor",
+        "slot": "footwear",
+        "def": 4,
+        "requirements": {
+          "toughness": 18
+        },
+        "masteryBonus": {
+          "agility": -6
+        },
+        "knockbackImmune": true,
+        "humanPart": "dark-boots"
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
     "id": "copper-ring",
     "name": "Copper Ring",
     "height": 0,
@@ -83600,6 +83650,7 @@
           "paralysed",
           "food-poisoning"
         ],
+        "knockbackImmune": true,
         "spells": [
           {
             "type": "stone",
@@ -84306,6 +84357,11 @@
             "slot": "weapon",
             "tileId": "simple-bow",
             "chance": 50
+          },
+          {
+            "slot": "footwear",
+            "tileId": "heavy-boots",
+            "chance": 1
           },
           {
             "slot": "bag",

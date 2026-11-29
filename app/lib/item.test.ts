@@ -309,11 +309,13 @@ describe("itemForSave", () => {
     expect(itemForSave(draft)).not.toHaveProperty("resist");
   });
 
-  it("keeps only the masteries a bonus actually raises, and drops an empty one", () => {
-    expect(itemForSave({ type: "armor", def: 1, masteryBonus: { nature: 2, fist: 0 } })).toEqual({
+  it("keeps only the masteries a bonus actually moves, and drops an empty one", () => {
+    expect(
+      itemForSave({ type: "armor", def: 1, masteryBonus: { nature: 2, fist: 0, agility: -4 } }),
+    ).toEqual({
       type: "armor",
       def: 1,
-      masteryBonus: { nature: 2 },
+      masteryBonus: { agility: -4, nature: 2 },
     });
     expect(
       itemForSave({ type: "charm", everyMs: 1000, masteryBonus: { fist: 0 } }),

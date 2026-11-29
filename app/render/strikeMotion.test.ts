@@ -80,3 +80,22 @@ describe("where the sprite goes", () => {
     }
   });
 });
+
+describe("a body knocked back", () => {
+  const knocked = strike({ kind: "knockback", dx: 2, dy: 0 });
+
+  it("starts where it was hit and ends in the cell it was sent to", () => {
+    expect(strikeOffset(knocked, 0)).toEqual({ ox: -2 * CELL_SIZE, oy: 0 });
+    expect(strikeOffset(knocked, 1)).toEqual({ ox: 0, oy: 0 });
+  });
+
+  it("only ever closes on that cell", () => {
+    let last = strikeOffset(knocked, 0).ox;
+    for (let t = 0.05; t <= 1; t += 0.05) {
+      const { ox } = strikeOffset(knocked, t);
+      expect(ox).toBeGreaterThanOrEqual(last);
+      expect(ox).toBeLessThanOrEqual(0);
+      last = ox;
+    }
+  });
+});

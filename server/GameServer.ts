@@ -3208,11 +3208,16 @@ export class GameServer {
     this.followWakeful(session);
 
     const actors = session.actorSnapshots();
+    /**
+     * Before the motion events: a client clears a body's motion on
+     * `teleported`, and a fall or a knockback strike in this tick's snapshot
+     * began after the move that event reports.
+     */
+    this.collectTeleportEvents(session);
     this.collectMotionEvents(actors);
     this.collectDamageEvents(session);
     this.collectProjectileEvents(session);
     this.collectTransitionEvents(session);
-    this.collectTeleportEvents(session);
     this.collectSwingEvents(session);
     /**
      * In this order: `releaseLingerers` must not drop a lingering body before

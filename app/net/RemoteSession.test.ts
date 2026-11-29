@@ -768,6 +768,25 @@ describe("RemoteSession strikes", () => {
     expect(self.walk).toBe(predicted);
     expect(self.strike).not.toBeNull();
   });
+
+  it("draws a knockback as travel into the cell the body was moved to", () => {
+    const { socket, session } = connected();
+    session.setInput({ directions: ["e"] });
+    const from = session.getSnapshot().self.x;
+
+    socket.deliver(
+      patch(committedTo(from), [
+        { kind: "teleported", actorId: SELF },
+        { ...strikeStarted, strike: "knockback" },
+      ]),
+    );
+
+    const self = session.getSnapshot().self;
+    expect(self.x).toBe(from + 1);
+    expect(self.walk).toBeNull();
+    expect(self.strike).toMatchObject({ kind: "knockback", dx: 1, dy: 0 });
+    expect(self.strikeProgress).toBe(0);
+  });
 });
 
 describe("RemoteSession the wait before a blow", () => {

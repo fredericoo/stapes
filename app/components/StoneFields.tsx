@@ -12,6 +12,7 @@ import {
   DEFAULT_STONE_ACCURACY,
   MAX_CAST_TIME_MS,
   MAX_CONJURED_BODIES,
+  MAX_KNOCKBACK_CELLS,
   MAX_PERCENT_STAT,
   MAX_REACH_CELLS,
   MAX_REACH_HEIGHT,
@@ -173,6 +174,18 @@ export function StoneFields({
               onChange={(variance) =>
                 onChange({
                   effect: { ...effect, variance: variance || undefined },
+                })
+              }
+            />
+            <StatField
+              label="Knockback"
+              info="Cells a bolt that lands sends its target away from the caster. Does nothing on a bolt whose subject is the caster."
+              value={effect.knockback ?? 0}
+              min={0}
+              max={MAX_KNOCKBACK_CELLS}
+              onChange={(knockback) =>
+                onChange({
+                  effect: { ...effect, knockback: knockback || undefined },
                 })
               }
             />
