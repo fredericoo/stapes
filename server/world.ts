@@ -21,6 +21,7 @@ import { parseSharedMap } from "../app/lib/mapData";
 import { createAuth, seedAdmin, type Auth } from "./auth";
 import { resolveAuthSecret } from "./authSecret";
 import { Characters, type RosterEntry } from "./characters";
+import type { Refused } from "./guests";
 import { Maintenance, type MaintenanceState } from "./maintenance";
 import { CLOSE_MAINTENANCE, KEEPALIVE_INTERVAL_MS } from "../app/net/protocol";
 import type { Config } from "./config";
@@ -205,6 +206,17 @@ export class World {
     await this.server.join(socket, characterId, { admin, accountId });
     if (this.restartAtMs !== null) socket.send(restartNotice(this.restartAtMs - Date.now()));
     if (!socket.closed) await this.characters.markSeen(characterId, Date.now());
+  }
+
+  async deleteCharacter(characterId: string, userId: string): Promise<{ ok: true } | Refused> {
+    if (this.server.inWorld(characterId)) {
+      return { error: "This character is still in the world. Leave the game first." };
+    }
+    if (!(await this.characters.delete(characterId, userId))) {
+      return { error: "That character isn't on this account." };
+    }
+    await this.server.forgetActor(characterId);
+    return { ok: true };
   }
 
   async players(): Promise<PlayerEntry[]> {

@@ -1652,6 +1652,27 @@ export class GameServer {
     return [...this.socketsByActor.keys()];
   }
 
+  /** A body stays in the world for a while after its last socket closes in combat. */
+  inWorld(actorId: string): boolean {
+    return this.socketsByActor.has(actorId) || this.lingering.has(actorId);
+  }
+
+  /** Every saved key that names one character. The depot is the account's, so it stays. */
+  async forgetActor(actorId: string): Promise<void> {
+    await this.ctx.storage.delete([
+      this.positionKey(actorId),
+      this.spawnKey(actorId),
+      this.equipmentKey(actorId),
+      this.tagsKey(actorId),
+      this.masteriesKey(actorId),
+      this.statusesKey(actorId),
+      this.hpKey(actorId),
+      this.pvpKey(actorId),
+      this.hiddenKey(actorId),
+      this.diedAwayKey(actorId),
+    ]);
+  }
+
   private async lastStatusesOf(actorId: string): Promise<StatusInstance[] | undefined> {
     const saved = await this.ctx.storage.get<SavedStatuses>(this.statusesKey(actorId));
     if (!saved?.statuses) return undefined;
