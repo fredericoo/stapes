@@ -28,11 +28,14 @@ const WAYS = ["stairs", "ramp", "ladder"] as const;
 /** A ramp is laid as a flight is, in the ramp tile in place of the level's steps. */
 const RAMP_TILE = "ramp";
 
-const { mouths: _m, stairs: _s, ladders: _l, ...shared } = CaveSchema.entries;
+const { mouths: _m, ...shared } = CaveSchema.entries;
 
 const LevelSchema = v.object({
   ...shared,
-  /** Where the way up to the level above goes; the nearest place it fits is used. */
+  /**
+   * Where the way up to the level above goes; the nearest place it fits is
+   * used. `stairs`, `ladders` and `manholes` add more ways up beside it.
+   */
   up: v.optional(field.point(), { x: 0, y: 0, pinX: "center", pinY: "center" }),
   upBy: v.optional(v.picklist(WAYS), "stairs"),
 });
@@ -107,7 +110,8 @@ export const dungeon: Component<DungeonProps> = {
       const z = ctx.z - i;
       const way = i === 0 && z >= 0 ? "mouths" : upBy === "ladder" ? "ladders" : "stairs";
       const steps = upBy === "ramp" ? RAMP_TILE : own.steps;
-      const props = v.parse(CaveSchema, { ...own, steps, [way]: [up] });
+      const more = way === "mouths" ? [] : own[way];
+      const props = v.parse(CaveSchema, { ...own, steps, [way]: [up, ...more] });
       const current = map;
       const plan = cave.build(
         {

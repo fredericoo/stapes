@@ -376,6 +376,46 @@ describe("cave", () => {
       }
     });
 
+    it("climbs down through a manhole over each of its manholes' ladders", () => {
+      const built = buildTree(ground([below(-1, { manholes: [MIDDLE] })]));
+      expect(unreached(built, [-1])).toEqual([]);
+      const tops = Object.values(built.map.levels["0"] ?? {})
+        .flatMap((chunk) => Object.values(chunk))
+        .flatMap((stack) => stack.map((p) => p.tileId))
+        .filter((id) => id === "manhole" || id === "ladder-top");
+      expect(tops).toEqual(["manhole"]);
+    });
+
+    it("breaks natural cave into a rough crypt, its earth lying over the flagstones", () => {
+      const built = buildTree(ground([below(-1, { shape: "crypt", rough: 50, stairs: [MIDDLE] })]));
+      expect(unreached(built, [-1])).toEqual([]);
+      const floors = new Set(
+        floorCells(built, -1).map(({ x, y }) =>
+          getStack(built.map, x, y, -1)
+            .map((p) => p.tileId)
+            .join(" "),
+        ),
+      );
+      expect(floors).toEqual(new Set(["flagstone-floor", "flagstone-floor dirt"]));
+    });
+
+    it("floods its pools without cutting any dry floor off from the way in", () => {
+      const built = buildTree(
+        ground([
+          below(-1, { shape: "crypt", pools: 40, pool: ["water", "swamp"], stairs: [MIDDLE] }),
+        ]),
+      );
+      const wet = new Set<string>();
+      for (let y = 0; y < SIZE.h; y++) {
+        for (let x = 0; x < SIZE.w; x++) {
+          const top = getStack(built.map, x, y, -1).at(-1)?.tileId;
+          if (top === "water" || top === "swamp") wet.add(top);
+        }
+      }
+      expect(wet).toEqual(new Set(["water", "swamp"]));
+      expect(unreached(built, [-1])).toEqual([]);
+    });
+
     it("stacks under another cave, reached through the stairs of the one above", () => {
       const built = buildTree(
         ground([below(-1, { stairs: [MIDDLE] }), below(-2, { stairs: [MIDDLE] })]),

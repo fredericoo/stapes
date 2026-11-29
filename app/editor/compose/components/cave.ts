@@ -5,7 +5,7 @@ import type { Direction, PlacedTile } from "../../../lib/types";
 import { HEIGHT_PER_LEVEL } from "../../../lib/types";
 import { stackOcclusion } from "../../../lib/lighting";
 import { carveCave, type CaveConfig, type CaveShape } from "../../cave";
-import { hashCell, isOpen, placed, randomAt } from "../../generator";
+import { hashCell, isOpen, placed, randomAt, valueNoise, type Bounds } from "../../generator";
 import type { Component } from "../build";
 import { TILES, field } from "../field";
 import { isWet } from "./line";
@@ -13,6 +13,15 @@ import { carveCrypt } from "./crypt";
 import { STEP, type Cell } from "./ramp";
 
 const DEFAULT_MOUTH = "hill-cave-mouth";
+const SHALLOW_WATER = "water";
+/** Cells across the patches a crypt's natural cave and its pools come in. */
+const ROUGH_SCALE = 9;
+const POOL_SCALE = 6;
+/** Cells across the patches in which a pool is each of its tiles, so one pool is mostly one of them. */
+const POOL_TILE_SCALE = 11;
+const ROUGH_SALT = 0x2f0d1;
+const POOL_SALT = 0x7a3c5;
+const POOL_TILE_SALT = 0x51e9b;
 const HILL_WALL = "hill-wall";
 const CRYPT = "crypt";
 const SHAPES = ["caverns", "veins", "tunnels", CRYPT] as const satisfies ReadonlyArray<
@@ -46,6 +55,23 @@ export const CaveSchema = v.object({
   steps: v.optional(field.tile(TILES.stairs), "stone-stairs"),
   stairs: v.optional(field.points(), []),
   ladders: v.optional(field.points(), []),
+  /** Ladders whose top, on the level above, is `manhole` in place of a ladder's top: a grate in a street. */
+  manholes: v.optional(field.points(), []),
+  manhole: v.optional(field.tile(TILES.any), "manhole"),
+  /**
+   * How much of a crypt, in patches, is natural cave it was dug through: the
+   * caverns are dug there as well as the rooms, on the natural floor and
+   * walled in `rock` rather than `wall`.
+   */
+  rough: v.optional(field.percent(), 0),
+  /**
+   * How much of the floor, in patches, stands under water. A pool never
+   * covers a way in or the last dry way between two floors, so a creature
+   * that cannot swim still reaches every part of the cave.
+   */
+  pools: v.optional(field.percent(), 0),
+  /** What each patch of pool is, laid over shallow water as `swamp` is. */
+  pool: v.optional(field.tiles(TILES.any, 1), [SHALLOW_WATER]),
   prop: v.optional(v.nullable(field.tile(TILES.standing))),
   propEvery: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1)), 22),
   /** A crypt's cells of rock between two rooms, the length of its shortest corridor. */
@@ -393,7 +419,11 @@ export const cave: Component<CaveProps> = {
     const mouths = underground ? [] : found(props.mouths, mouthNear);
     const stairs = found(props.stairs, stairsNear);
     const ladders = found(props.ladders, ladderNear).map((l) => l.at);
-    if (mouths.length + stairs.length + ladders.length === 0) {
+    const manholes = found(props.manholes, ladderNear)
+      .map((l) => l.at)
+      .filter((m) => !ladders.some((l) => l.x === m.x && l.y === m.y));
+    const shafts = [...ladders, ...manholes];
+    if (mouths.length + stairs.length + shafts.length === 0) {
       return {
         ok: false,
         reason: underground
@@ -443,9 +473,23 @@ export const cave: Component<CaveProps> = {
         shape: props.shape as CaveShape,
         density: props.density,
       } as CaveConfig);
+    const natural =
+      crypt && props.rough > 0
+        ? patches(ctx.bounds, ctx.seed ^ ROUGH_SALT, ROUGH_SCALE, props.rough)
+        : new Set<string>();
+    const wild =
+      natural.size > 0
+        ? carveCave(ctx.bounds, {
+            seed: ctx.seed,
+            shape: "caverns",
+            density: props.density,
+          } as CaveConfig)
+        : null;
     for (let y = minY; y <= maxY; y++) {
       for (let x = minX; x <= maxX; x++) {
-        if (isOpen(carved, x, y) && diggable(x, y)) open.add(key(x, y));
+        const dug =
+          isOpen(carved, x, y) || (!!wild && natural.has(key(x, y)) && isOpen(wild, x, y));
+        if (dug && diggable(x, y)) open.add(key(x, y));
       }
     }
 
@@ -490,7 +534,7 @@ export const cave: Component<CaveProps> = {
       }
       join(flight(s, -2, 0));
     }
-    for (const ladder of ladders) {
+    for (const ladder of shafts) {
       for (const [dx, dy] of [[0, 0], ...N8] as const)
         pinned.add(key(ladder.x + dx, ladder.y + dy));
       join(ladder);
@@ -501,14 +545,14 @@ export const cave: Component<CaveProps> = {
      * A floor cell outside every two-by-two square of floor is a passage one
      * cell wide, which a prop or a creature blocks; filling those back can
      * cut a piece off, so the pieces no way in reaches go after it. A crypt's
-     * corridors are as wide as it asks, so it is left as it was dug.
+     * corridors are as wide as it asks, so only its natural cave is narrowed.
      */
     const square = (x: number, y: number) =>
       isOpenAt(x, y) && isOpenAt(x + 1, y) && isOpenAt(x, y + 1) && isOpenAt(x + 1, y + 1);
-    for (let changed = !crypt; changed;) {
+    for (let changed = !crypt || natural.size > 0; changed;) {
       changed = false;
       for (const k of [...open]) {
-        if (pinned.has(k)) continue;
+        if (pinned.has(k) || (crypt && !natural.has(k))) continue;
         const { x, y } = cellOf(k);
         if (square(x, y) || square(x - 1, y) || square(x, y - 1) || square(x - 1, y - 1)) continue;
         open.delete(k);
@@ -622,10 +666,20 @@ export const cave: Component<CaveProps> = {
       }
     }
     const commonest = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
-    const floorAt = (x: number, y: number): PlacedTile[] =>
+    const bedAt = (x: number, y: number): PlacedTile[] =>
       underground
         ? [tile(props.floor)]
         : [tile(commonest ?? ctx.rampAt(x, y)?.ground ?? "grass-2"), tile(props.floor)];
+    /**
+     * A crypt's natural ground lies over its floor, not beside it: its edge is
+     * drawn over whatever is under it, and with nothing under it the edge
+     * against the flagstones next door is a black gap. Walls stand on the bed
+     * alone, since the floor round a wall at the frame's edge is not whole.
+     */
+    const floorAt = (x: number, y: number): PlacedTile[] => [
+      ...bedAt(x, y),
+      ...(natural.has(key(x, y)) ? [tile(LOOK.natural.floor)] : []),
+    ];
     /**
      * A wall on the hill's face shows the ground at its foot past its edge, so
      * it keeps the ground it stood on, cover and all, as the cliff beside it
@@ -635,7 +689,7 @@ export const cave: Component<CaveProps> = {
       const onFace =
         !underground &&
         N8.some(([dx, dy]) => !isRock(x + dx, y + dy) && !reached.has(key(x + dx, y + dy)));
-      if (!onFace) return floorAt(x, y);
+      if (!onFace) return bedAt(x, y);
       return ctx
         .stackAt(x, y, z)
         .slice(0, -1)
@@ -698,11 +752,13 @@ export const cave: Component<CaveProps> = {
         }
       }
     }
+    const pooled = poolsIn(reached, pinned, props.pools, props.pool, ctx.seed);
     const propped = new Set<string>();
     for (const k of reached) {
       const { x, y } = cellOf(k);
       const stack = floorAt(x, y);
-      const water = seeping.get(k);
+      const water = pooled.get(k) ?? seeping.get(k);
+      if (pooled.has(k) && water !== SHALLOW_WATER) stack.push(tile(SHALLOW_WATER));
       if (water) stack.push(tile(water));
       const beside = N8.some(([dx, dy]) => propped.has(key(x + dx, y + dy)));
       if (!water && !beside && takesProp(x, y)) {
@@ -723,7 +779,7 @@ export const cave: Component<CaveProps> = {
         walls.add(wk);
         const wall =
           underground || props.shape === CRYPT
-            ? tile(props.wall)
+            ? tile(natural.has(wk) ? props.rock : props.wall)
             : ctx.stackAt(x + dx, y + dy, z).at(-1)!;
         edits.push({ x: x + dx, y: y + dy, z, stack: [...groundUnder(x + dx, y + dy), wall] });
       }
@@ -755,13 +811,13 @@ export const cave: Component<CaveProps> = {
           const k = key(x, y);
           if (outside.has(k) || reached.has(k) || walls.has(k) || !isRock(x, y)) continue;
           walls.add(k);
-          edits.push({ x, y, z, stack: [...floorAt(x, y), tile(props.rock)] });
+          edits.push({ x, y, z, stack: [...bedAt(x, y), tile(props.rock)] });
         }
       }
     }
     for (const doorway of props.door ? (crypt?.doorways ?? []) : []) {
       const k = key(doorway.x, doorway.y);
-      if (!reached.has(k) || pinned.has(k) || propped.has(k)) continue;
+      if (!reached.has(k) || pinned.has(k) || propped.has(k) || pooled.has(k)) continue;
       const side = doorway.facing === "e" ? { x: 0, y: 1 } : { x: 1, y: 0 };
       const shut = (x: number, y: number) =>
         walls.has(key(x, y)) ||
@@ -829,13 +885,90 @@ export const cave: Component<CaveProps> = {
         );
       }
     }
-    for (const ladder of ladders) {
+    for (const ladder of shafts) {
       const above = ctx.stackAt(ladder.x, ladder.y, z + 1);
+      const top = manholes.includes(ladder) ? props.manhole : LADDER_TOP;
       edits.push(
         { ...ladder, z, stack: [...floorAt(ladder.x, ladder.y), tile(LADDER_UP)] },
-        { ...ladder, z: z + 1, stack: [...above, tile(LADDER_TOP)] },
+        { ...ladder, z: z + 1, stack: [...above, tile(top)] },
       );
     }
     return { ok: true, edits };
   },
 };
+
+/**
+ * The cells of the frame that are the top `percent` of a smooth noise, so
+ * they come in patches about `scale` cells across and take that share of the
+ * frame however the noise happens to be spread.
+ */
+function patches(bounds: Bounds, seed: number, scale: number, percent: number): Set<string> {
+  const cells: Array<{ k: string; n: number }> = [];
+  for (let y = bounds.minY; y <= bounds.maxY; y++) {
+    for (let x = bounds.minX; x <= bounds.maxX; x++) {
+      cells.push({ k: key(x, y), n: valueNoise(x, y, seed, scale) });
+    }
+  }
+  cells.sort((a, b) => b.n - a.n);
+  return new Set(cells.slice(0, Math.round((cells.length * percent) / 100)).map((c) => c.k));
+}
+
+/**
+ * Floods up to `percent` of the floor, wettest patch first, one cell at a
+ * time. A cell is flooded only while the dry floor round it stays one piece,
+ * which keeps the whole dry floor joined: a pool can line a corridor or fill
+ * a room's corner, but never cross a corridor from wall to wall.
+ */
+function poolsIn(
+  floor: ReadonlySet<string>,
+  dry: ReadonlySet<string>,
+  percent: number,
+  tiles: readonly string[],
+  seed: number,
+): Map<string, string> {
+  const wet = new Map<string, string>();
+  const wanted = Math.round((floor.size * percent) / 100);
+  if (wanted === 0) return wet;
+  const isDry = (x: number, y: number) => floor.has(key(x, y)) && !wet.has(key(x, y));
+  const ranked = [...floor]
+    .filter((k) => !dry.has(k))
+    .map((k) => {
+      const [x, y] = k.split(",").map(Number) as [number, number];
+      return { k, x, y, n: valueNoise(x, y, seed ^ POOL_SALT, POOL_SCALE) };
+    })
+    .sort((a, b) => b.n - a.n);
+  for (const { k, x, y } of ranked) {
+    if (wet.size >= wanted) break;
+    if (!leavesDryJoined(x, y, isDry)) continue;
+    const pick = valueNoise(x, y, seed ^ POOL_TILE_SALT, POOL_TILE_SCALE);
+    wet.set(k, tiles[Math.min(tiles.length - 1, Math.floor(pick * tiles.length))]!);
+  }
+  /** Water alone in its cell draws as a sliver of shoreline, not a puddle. */
+  for (const k of [...wet.keys()]) {
+    const [x, y] = k.split(",").map(Number) as [number, number];
+    if (!N4.some(([dx, dy]) => wet.has(key(x + dx, y + dy)))) wet.delete(k);
+  }
+  return wet;
+}
+
+/**
+ * Whether the dry cells round a cell that it touches along a side are joined
+ * to each other without it, through the eight cells round it. If they are,
+ * flooding it cannot cut the dry floor in two.
+ */
+function leavesDryJoined(x: number, y: number, isDry: (x: number, y: number) => boolean) {
+  const ring = N8.filter(([dx, dy]) => isDry(x + dx, y + dy));
+  const sides = ring.filter(([dx, dy]) => dx === 0 || dy === 0);
+  if (sides.length === 0) return false;
+  const seen = new Set([sides[0]!]);
+  const queue = [sides[0]!];
+  for (let head = 0; head < queue.length; head++) {
+    const [ax, ay] = queue[head]!;
+    for (const cell of ring) {
+      if (seen.has(cell) || Math.abs(cell[0] - ax) + Math.abs(cell[1] - ay) !== 1) continue;
+      seen.add(cell);
+      queue.push(cell);
+    }
+  }
+  return sides.every((s) => seen.has(s));
+}
