@@ -9222,6 +9222,62 @@
           },
           {
             "type": "dungeon",
+            "key": "spider-hollow",
+            "frame": {
+              "x": 368,
+              "y": 312,
+              "w": 48,
+              "h": 40,
+              "z": -1
+            },
+            "children": [
+              {
+                "type": "level",
+                "key": "spider-hollow-mouth",
+                "props": {
+                  "shape": "tunnels",
+                  "density": 30,
+                  "floor": "dirt",
+                  "wall": "cave-wall-sloped-grey",
+                  "prop": "stalagmite-grey",
+                  "propEvery": 16,
+                  "up": {
+                    "x": 0,
+                    "y": 0,
+                    "pinX": "center",
+                    "pinY": "center"
+                  }
+                }
+              },
+              {
+                "type": "level",
+                "key": "spider-hollow-webs",
+                "props": {
+                  "shape": "caverns",
+                  "density": 40,
+                  "floor": "dirt",
+                  "wall": "cave-wall-sloped-grey",
+                  "prop": "stalagmite-grey",
+                  "propEvery": 14
+                }
+              },
+              {
+                "type": "level",
+                "key": "spider-hollow-nest",
+                "props": {
+                  "shape": "caverns",
+                  "density": 45,
+                  "floor": "dirt",
+                  "wall": "cave-wall-sloped-grey",
+                  "prop": "stalagmite-grey",
+                  "propEvery": 12,
+                  "upBy": "ladder"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dungeon",
             "key": "ice-caves",
             "frame": {
               "x": 480,
@@ -12438,6 +12494,162 @@
               "at": {
                 "x": 814,
                 "y": 287,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-0",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 372,
+                "y": 317,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-1",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 410,
+                "y": 320,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-2",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 380,
+                "y": 348,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-3",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 403,
+                "y": 341,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-4",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 396,
+                "y": 316,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-giant-spider",
+            "props": {
+              "tile": "giant-spider",
+              "at": {
+                "x": 404,
+                "y": 331,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-0",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 372,
+                "y": 325,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-1",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 372,
+                "y": 343,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-2",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 403,
+                "y": 343,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-3",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 396,
+                "y": 348,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-bones-0",
+            "props": {
+              "tile": "bleached-bones",
+              "at": {
+                "x": 407,
+                "y": 327,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-bones-1",
+            "props": {
+              "tile": "bleached-bones",
+              "at": {
+                "x": 402,
+                "y": 334,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-bones-2",
+            "props": {
+              "tile": "bleached-bones",
+              "at": {
+                "x": 408,
+                "y": 332,
                 "z": -3
               }
             }
