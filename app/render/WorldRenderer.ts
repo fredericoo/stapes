@@ -133,6 +133,7 @@ import {
   wadeRingsTurned,
   writeWadeRings,
 } from "./wadeRings";
+import { createFlightShadowUniforms, type FlightShadow, writeFlightShadows } from "./flightShadows";
 import {
   type LevelCutUniforms,
   type LevelLightUniforms,
@@ -445,6 +446,7 @@ export type WorldView = {
   viewerZ?: number;
   spriteTints?: ReadonlyMap<string, StatusTint>;
   wading?: ReadonlyMap<string, Wading>;
+  flightShadows?: readonly FlightShadow[];
   particleEmitters?: readonly ParticleEmitterSpec[];
   playSquare?: { x: number; y: number; sizePx: number };
 };
@@ -715,6 +717,7 @@ export class WorldRenderer {
     { box: DepthBox; stackBias: number; z: number; widthPx: number }
   >();
   private wadeRingUniforms = createWadeRingUniforms();
+  private flightShadowUniforms = createFlightShadowUniforms();
   private motionGhosts = new Map<string, THREE.Mesh>();
   private roofCut: RoofCut | undefined;
   private cutUniformsByZ = new Map<number, LevelCutUniforms>();
@@ -889,6 +892,7 @@ export class WorldRenderer {
     });
     this.time("motion", () => {
       this.applyTileMotions(view.tileMotions, view.wading);
+      this.applyFlightShadows(view.flightShadows);
       this.applyProjectiles(view.projectiles);
       this.particles.setEmitters(this.emittersFor(view));
     });
@@ -1630,6 +1634,13 @@ export class WorldRenderer {
     if (writeWadeRings(this.wadeRingUniforms, rings, camera.x, camera.y)) this.needsRender = true;
   }
 
+  private applyFlightShadows(shadows: readonly FlightShadow[] | undefined) {
+    const camera = this.view?.camera ?? { x: 0, y: 0 };
+    if (writeFlightShadows(this.flightShadowUniforms, shadows ?? [], camera.x, camera.y)) {
+      this.needsRender = true;
+    }
+  }
+
   private applyProjectiles(views: ProjectileView[] | undefined) {
     if (views === undefined && this.projectileMeshes.size === 0) return;
 
@@ -1991,6 +2002,7 @@ export class WorldRenderer {
           undefined,
           this.weatherUniforms,
           cycle && { ...cycle, ...this.wadeRingUniforms },
+          this.flightShadowUniforms,
         );
       };
       mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
@@ -2781,6 +2793,8 @@ export class WorldRenderer {
         this.depthUniforms,
         uniforms,
         this.weatherUniforms,
+        null,
+        this.flightShadowUniforms,
       );
     };
     mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;

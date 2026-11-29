@@ -3107,6 +3107,31 @@ every step taken from the water is slow, including the one back onto the bank.
 A route prices those steps the same way — see `legCost` under "A chase is a
 route" — so it walks round water when going round is quicker.
 
+### A flier casts a shadow on the surface under its cell
+
+Every body `flies` answers true for gets a dark disc on the highest standing
+surface below its feet (`app/render/flightShadows.ts`), so a bat a level up
+over a field shows where it is. The world shader draws it, the way it draws
+wade rings, so walls in front cover it as they cover the floor.
+
+- **It shades top faces only.** A pixel on a top face at height h is drawn
+  h × `PX_PER_HEIGHT` up-left of its cell, so the shader adds that back and
+  compares the result with the shadow's centre on the same ground plane. A
+  wall's side or a body is never shaded.
+- **One surface per shadow.** The surface is found on the CPU under the
+  middle of the body's cell, and only top faces within `SAME_SURFACE_ELEV` of
+  it are shaded. A disc hanging over a ledge is clipped there rather than
+  spilling down, and it jumps whole onto the next surface when its centre
+  crosses the edge.
+- **Height shrinks it, and nothing fades it.** The radius is a twelfth of the
+  sprite's width, less a fifth per level up. A soft edge and a Bayer fade
+  were both tried: the palette pass snapped a soft edge back to the ground's
+  own colour, and a Bayer share drew a small disc as a `#`.
+- **It follows the body's cell, not its art.** Mid-step its centre and foot
+  height come from the same blend `actorMotion` draws the sprite with, so it
+  slides and shrinks with the climb. A wyvern's art sits up-left of its cell,
+  so the shadow is under its feet, not its middle.
+
 ### An autotile varies from cell to cell through frames that never advance
 
 An autotile has one sprite per slice, so every cell with the same neighbours

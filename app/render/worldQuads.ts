@@ -25,6 +25,12 @@ import {
 import { FOG_EDGE_CELLS, FOG_EDGE_WOBBLE_CELLS } from "../lib/weatherAreas";
 import { ANIM_GLSL_FUNCTION, NO_ANIMATION } from "./animTable";
 import {
+  FLIGHT_SHADOW_GLSL_COMMON,
+  FLIGHT_SHADOW_GLSL_FRAGMENT,
+  type FlightShadowUniforms,
+  NO_FLIGHT_SHADOW_UNIFORMS,
+} from "./flightShadows";
+import {
   COLOR_CYCLE_GLSL_COMMON,
   COLOR_CYCLE_GLSL_FRAGMENT,
   COLOR_CYCLE_GLSL_VERTEX,
@@ -565,6 +571,7 @@ export function injectWorldShader(
   transition: TransitionUniforms = NO_TRANSITION_UNIFORMS,
   weather: WeatherUniforms = NO_WEATHER_UNIFORMS,
   cycle: ColorCycleUniforms | null = null,
+  flightShadows: FlightShadowUniforms = NO_FLIGHT_SHADOW_UNIFORMS,
 ) {
   Object.assign(
     shader.uniforms,
@@ -576,6 +583,7 @@ export function injectWorldShader(
     transition,
     weather,
     cycle ?? {},
+    flightShadows,
   );
   shader.vertexShader = shader.vertexShader
     .replace(
@@ -662,6 +670,7 @@ varying vec3 vWade;
 ${TINT_GLSL_COMMON}
 ${TRANSITION_GLSL_COMMON}
 ${COLOR_CYCLE_GLSL_COMMON}
+${FLIGHT_SHADOW_GLSL_COMMON}
 float weatherHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
@@ -767,6 +776,7 @@ if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
   }
 #endif
 }
+${FLIGHT_SHADOW_GLSL_FRAGMENT}
 #ifdef WEATHER_FOG
 if (uFog > 0.0) {
   float fogDrift = sin((depthPx.x + depthPx.y) * 0.05 + uWeatherStep * 0.02) * ${glsl(CELL_SIZE * 0.75)};

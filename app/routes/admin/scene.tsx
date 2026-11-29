@@ -7,6 +7,8 @@ import { baseCellWorldOrigin } from "../../lib/geometry";
 import { buildScene } from "../../lib/scene";
 import { CELL_SIZE } from "../../lib/types";
 import { tilesByIdFromList } from "../../lib/validation";
+import { standingFootAbs } from "../../render/fallAnchor";
+import { flightShadowFor } from "../../render/flightShadows";
 import { wadingFor } from "../../render/wadeDepth";
 import { WorldRenderer } from "../../render/WorldRenderer";
 
@@ -67,6 +69,17 @@ export default function ScenePage() {
             })),
             tilesById,
           ),
+          flightShadows: built.bodies.flatMap((body) => {
+            const footAbs = standingFootAbs(built.map, tilesById, body, body.stackIndex);
+            const origin = baseCellWorldOrigin(body.x, body.y, 0, footAbs);
+            const feet = { x: origin.x + CELL_SIZE / 2, y: origin.y + CELL_SIZE / 2 };
+            const shadow = flightShadowFor(built.map, tilesById, {
+              tileId: body.tileId,
+              feet,
+              footAbs,
+            });
+            return shadow ? [shadow] : [];
+          }),
         };
         world.setView(view);
         world.snapWeather();
