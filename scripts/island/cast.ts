@@ -35,10 +35,10 @@ const CATS: Record<string, string> = {
 };
 
 /**
- * Puts every character's tile on the board. A placement is the body's home:
- * `returns-home` walks it back there each morning, and `keeps-hours` walks
- * from there at bedtime to its `bed` spot, the floor beside its own bed,
- * which is placed last so that no body starts on it. It opens doors and
+ * Puts every character's tile on the board. A placement is the body's home,
+ * where `returns-home` walks it back. Its `bed` spot is the floor beside its
+ * own bed, which `keeps-hours` walks to at bedtime when a tile calls it, and
+ * is placed last so that no body starts on it. It opens doors and
  * climbs ladders on the way (`docs/notes.md`, *The cast
  * is placed at work*).
  */

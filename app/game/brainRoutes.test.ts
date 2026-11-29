@@ -4,6 +4,7 @@ import tilesJson from "../../data/tiles.json";
 import traitsJson from "../../data/traits.json";
 import { emptyMap, getStack, replaceStack } from "../lib/mapData";
 import { statusesById } from "../lib/status";
+import { withTraitsFirst } from "../lib/testTile";
 import { traitsById } from "../lib/traits";
 import type { MapFile, PlacedTile } from "../lib/types";
 import { normalizeTiles } from "../lib/types";
@@ -15,10 +16,21 @@ const tiles = normalizeTiles(tilesJson as unknown[]);
 const traits = traitsById(traitsJson as unknown[]);
 const statuses = statusesById(statusesJson as unknown[]);
 
+/**
+ * No shipped character keeps hours, so the bedtime tests give the trait back
+ * to Brannoc Hale; his third spell is still "Go to sleep".
+ */
+const BEDTIME = { trait: "keeps-hours", with: { from: 22, to: 6, spell: 3, pace: 600 } };
+const bedtimeTiles = tiles.map((def) =>
+  def.id === "brannoc-hale" ? withTraitsFirst(def, BEDTIME) : def,
+);
+
 const HALF = 8;
 const MORNING = 10 * 60;
 /** The walk home goes at the returns-home pace, a few times slower than the body's top speed. */
 const ROUTE_WALK_TICKS = 2700;
+/** Brannoc's `returns-home` call counts a cell beside his post as home. */
+const HOME_NEAR = 1;
 
 /** A field of grass on level 0 with the player in a corner, out of everybody's way. */
 function field(): MapFile {
@@ -51,6 +63,8 @@ function run(session: GameSession, ms: number) {
 
 const body = (session: GameSession, tileId: string) =>
   session.actorSnapshots().find((a) => a.tileId === tileId)!;
+const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /** A wall down the whole field at `x = 2`, with a closed door at `2, 0`. */
 function walledOff(map: MapFile): MapFile {
@@ -116,7 +130,7 @@ describe("a townsperson's bedtime", () => {
       { tileId: "grass" },
       { tileId: "brannoc-hale", direction: "s", spots: { bed: { x: 6, y: 0, z: 1 } } },
     );
-    const session = new GameSession(map, tiles, {
+    const session = new GameSession(map, bedtimeTiles, {
       actorIds: [LOCAL_ACTOR_ID],
       statuses,
       traits,
@@ -190,7 +204,7 @@ describe("a plan searched over several ticks", () => {
       session.tick(TICK_MS);
       const at = body(session, "brannoc-hale");
       seen.push(at);
-      if (slices.length > 0 && at.x === home.x && at.y === home.y) break;
+      if (slices.length > 0 && apart(at, home) <= HOME_NEAR) break;
     }
 
     const search = slices[0]!.search;
@@ -204,7 +218,7 @@ describe("a plan searched over several ticks", () => {
     for (const slice of own.slice(0, -1)) {
       expect(seen[slice.tick]).toMatchObject({ x: -1, y: half - 1 });
     }
-    expect(body(session, "brannoc-hale")).toMatchObject(home);
+    expect(apart(body(session, "brannoc-hale"), home)).toBeLessThanOrEqual(HOME_NEAR);
   });
 
   it("drops the search when bedtime gives the body a different goal", () => {
@@ -223,7 +237,7 @@ describe("a plan searched over several ticks", () => {
         spots: { bed: { x: -3, y: half - 1, z: 0 } },
       },
     );
-    const session = new GameSession(map, tiles, {
+    const session = new GameSession(map, bedtimeTiles, {
       actorIds: [LOCAL_ACTOR_ID],
       statuses,
       traits,

@@ -33,6 +33,11 @@ are collected in *What the game cannot do yet* at the end.
   `data/tiles.json`; the full names here are for writing their lines.
 - **Gold is the only money.** Towns buy bones, animal skulls, leather and the
   spoils of the hunt. Nobody buys a human skull.
+- **The cast is awake at every hour.** The profiles say where each character
+  sleeps and when, and their beds are placed, but nobody in the game goes to
+  bed: waiting for a shop to open was tedious, so no character calls
+  `keeps-hours`. The beds and the hours stay as who they are, and the trait
+  is still there for one character who should sleep.
 
 ## How the cast talks
 
@@ -486,7 +491,7 @@ get in each other's way. It is the only depot on the island.
 - **Where**: the druids' town, the rune temple, at the clerk's desk by the door.
 - **What she does**: temple clerk. She sells crude neutral runes the temple keeps
   ready-carved (Light, Spark and the like), and buys bone and crystal for the
-  forges. She keeps the temple's hours: open at dawn, closed at dusk.
+  forges. The temple never closes, and her desk is never empty.
 - **Before Wyrd**: aged 26. Born on the island. A clerk in the harbour master's
   office.
 - **Backstory**: she took to runes faster than anyone in the temple's history and
