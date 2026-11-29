@@ -5628,6 +5628,20 @@
               },
               {
                 "type": "tile",
+                "key": "druid-sign-collector",
+                "props": {
+                  "tile": "sign",
+                  "at": {
+                    "x": 29,
+                    "y": 40
+                  },
+                  "placement": {
+                    "inscription": "The collector"
+                  }
+                }
+              },
+              {
+                "type": "tile",
                 "key": "druid-sign-council-house",
                 "props": {
                   "tile": "sign",
@@ -6115,6 +6129,21 @@
                   "facing": "s",
                   "placement": {
                     "direction": "s"
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-abel-strand",
+                "props": {
+                  "tile": "abel-strand",
+                  "at": {
+                    "x": 27,
+                    "y": 41
+                  },
+                  "facing": "e",
+                  "placement": {
+                    "direction": "e"
                   }
                 }
               }

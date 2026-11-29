@@ -9637,6 +9637,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -10480,6 +10481,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -12601,6 +12603,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -13648,6 +13651,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -14427,6 +14431,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -15359,6 +15364,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -17617,6 +17623,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -18836,6 +18843,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -19802,6 +19810,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -20898,6 +20907,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -22001,6 +22011,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -22918,6 +22929,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -23970,6 +23982,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -24817,6 +24830,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -26080,6 +26094,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -26504,6 +26519,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -27262,6 +27278,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -28505,6 +28522,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -29792,6 +29810,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -30647,6 +30666,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -30766,6 +30786,19 @@
                   {
                     "kind": "say",
                     "text": "Not on this island. If you want something kept, bring it here."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "main"
+                  }
+                ]
+              },
+              {
+                "label": "Where can I sell my spoils?",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Abel, at the open corner. He buys everything you can carry, at the shops' own prices. Keep what you want in my chests and sell him the rest."
                   },
                   {
                     "kind": "goto",
@@ -31329,6 +31362,2537 @@
     }
   },
   {
+    "id": "abel-strand",
+    "name": "Collector Abel",
+    "height": 4,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "tags": [
+      "villager"
+    ],
+    "anchor": {
+      "tilesetId": "people",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "interactions": {
+      "brain": {
+        "initial": "idle",
+        "states": {
+          "idle": {
+            "do": [
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "serving": {
+            "do": [
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [
+          {
+            "from": "idle",
+            "if": {
+              "cond": "talking"
+            },
+            "to": "serving"
+          },
+          {
+            "from": "serving",
+            "if": {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "talking"
+                }
+              ]
+            },
+            "to": "idle"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "raises-the-alarm",
+            "with": {
+              "town": [
+                "tove-arnesdatter",
+                "idris-kaya",
+                "ifeoma-nwachukwu",
+                "peregrine-voss",
+                "wenna-pascoe",
+                "jory-thistlewood",
+                "iolanthe-sarno",
+                "hesper-vaun",
+                "dagny-rook",
+                "amaru-quispe",
+                "noor-halabi",
+                "pell-marrow",
+                "suvi-kallio",
+                "casimir-wren",
+                "mina-dross",
+                "rosalind-peake",
+                "orrin-fask",
+                "fen-achterberg",
+                "taavi-kask",
+                "nadia-ferreira",
+                "mirela-dobos",
+                "abel-strand",
+                "ragna-holt",
+                "absalom-grieve",
+                "brannoc-hale",
+                "selin-arslan",
+                "mateo-ferran",
+                "halina-brzeska",
+                "bertha-oyelaran",
+                "magda-fenwick",
+                "tobiah-marsh",
+                "rukmini-desai",
+                "edda-kell",
+                "aurelio-benedetti",
+                "sigrun-halde",
+                "gideon-okafor",
+                "liv-sandvik",
+                "margit-oslund",
+                "kofi-asante",
+                "rodrigo-vela",
+                "morwen-teague",
+                "anselm-quaye",
+                "hamid-sarraf",
+                "yeva-kostenko",
+                "runa-hask"
+              ],
+              "guards": [
+                "edda-kell",
+                "gideon-okafor",
+                "liv-sandvik",
+                "taavi-kask",
+                "nadia-ferreira",
+                "runa-hask"
+              ]
+            }
+          },
+          {
+            "trait": "townsfolk-flee",
+            "with": {
+              "snack": 1,
+              "pace": 600
+            }
+          },
+          {
+            "trait": "calls-out",
+            "with": {
+              "line": "Spoils, trophies, old blades! I buy the lot!"
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 2,
+              "near": 1,
+              "pace": 600
+            }
+          }
+        ]
+      },
+      "dialog": {
+        "script": [
+          {
+            "kind": "say",
+            "text": "Abel Strand, collector. Whatever you carry, I buy, and I pay what the shops pay, so you needn't walk to all of them. What's the first lot?"
+          },
+          {
+            "kind": "anchor",
+            "name": "main"
+          },
+          {
+            "kind": "choices",
+            "options": [
+              {
+                "label": "Sell small spoils",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Tails, wings, feet and fangs. Small lots, but they add up. What have you got?"
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "small"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:rat-tail} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:rat-tail}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "rat-tail",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:bat-wing} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:bat-wing}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "bat-wing",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:rabbit-foot} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:rabbit-foot}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "rabbit-foot",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:raccoon-tail} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:raccoon-tail}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "raccoon-tail",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:bone} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:bone}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "bone",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:skin} — 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:skin}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "skin",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:boar-tusk} — 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:boar-tusk}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "boar-tusk",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:snake-fang} — 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:snake-fang}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "snake-fang",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wool} — 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:wool}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wool",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolf-skin} — 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold for each {item:wolf-skin}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolf-skin",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:imp-horn} — 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold for each {item:imp-horn}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "imp-horn",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "small"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell trophies",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Now these are lots worth the walk. Claws, tusks, furs, scales. Lay them out."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "trophies"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:bear-claw} — 5 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "5 gold for each {item:bear-claw}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "bear-claw",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 5,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:troll-tusk} — 6 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "6 gold for each {item:troll-tusk}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "troll-tusk",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 6,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:skull-troll} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:skull-troll}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "skull-troll",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:yeti-fur} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:yeti-fur}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "yeti-fur",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:cyclops-eye} — 25 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "25 gold for each {item:cyclops-eye}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "cyclops-eye",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 25,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:green-wyvern-scale} — 40 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "40 gold for each {item:green-wyvern-scale}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "green-wyvern-scale",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 40,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wyvern-horn} — 50 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "50 gold for each {item:wyvern-horn}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wyvern-horn",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 50,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:red-wyvern-scale} — 60 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "60 gold for each {item:red-wyvern-scale}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "red-wyvern-scale",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 60,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:grey-wyvern-scale} — 90 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "90 gold for each {item:grey-wyvern-scale}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "grey-wyvern-scale",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 90,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "trophies"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell jellies, wisps and stones",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Jellies, wisp leavings, shards, bottles. Noor pays the same, but I'm nearer."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "odds"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:fire-slime-jelly} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:fire-slime-jelly}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "fire-slime-jelly",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:nature-slime-jelly} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:nature-slime-jelly}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "nature-slime-jelly",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:water-slime-jelly} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:water-slime-jelly}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "water-slime-jelly",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:empty-bottle} — 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:empty-bottle}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "empty-bottle",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:blue-mushroom} — 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:blue-mushroom}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "blue-mushroom",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wisp-ash} — 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold for each {item:wisp-ash}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wisp-ash",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wisp-dew} — 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold for each {item:wisp-dew}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wisp-dew",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wisp-spore} — 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold for each {item:wisp-spore}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wisp-spore",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:obsidian-shard} — 4 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "4 gold for each {item:obsidian-shard}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "obsidian-shard",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 4,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "odds"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell weapons",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Used blades, bows and hammers. I don't care whose blood is on them."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "weapons"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:simple-axe} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:simple-axe}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "simple-axe",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:simple-bow} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:simple-bow}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "simple-bow",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:simple-hammer} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:simple-hammer}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "simple-hammer",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:iron-sword} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:iron-sword}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "iron-sword",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:broad-axe} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:broad-axe}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "broad-axe",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:hunting-bow} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:hunting-bow}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "hunting-bow",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:iron-mace} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:iron-mace}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "iron-mace",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:knights-sword} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:knights-sword}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "knights-sword",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell food",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Fruit and meat, gold a lot. It goes straight to the bakehouse and the kitchens."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "food"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:apple} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:apple}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "apple",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "food"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "food"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:berry} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:berry}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "berry",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "food"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "food"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:raw-meat} — 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold for each {item:raw-meat}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "raw-meat",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "food"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "food"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Who are you?",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Before Wyrd I ran the auction house on the quay. Whatever a ship left behind, a cargo nobody claimed or a dead man's chest, went under my hammer by the afternoon."
+                  },
+                  {
+                    "kind": "say",
+                    "text": "No ships now, so I buy from you lot instead. Three deaths: two wolves and a fall off the granary roof. Don't ask what I was doing up there."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "main"
+                  }
+                ]
+              },
+              {
+                "label": "Goodbye",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Going, going, gone. Bring me more."
+                  },
+                  {
+                    "kind": "exit"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 25,
+        "masteries": {
+          "fist": 10,
+          "sharp": 5,
+          "blunt": 5,
+          "ranged": 5,
+          "arcane": 5,
+          "toughness": 20,
+          "agility": 30,
+          "fire": 1,
+          "water": 1,
+          "nature": 1
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Bare hands",
+          "damage": 2,
+          "def": 0,
+          "accuracy": 82,
+          "variance": 25,
+          "spd": 58,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "fist",
+          "requirements": {
+            "fist": 1
+          }
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "kit": [
+          {
+            "slot": "armor",
+            "tileId": "cloth-tunic",
+            "chance": 100
+          },
+          {
+            "slot": "footwear",
+            "tileId": "worn-boots",
+            "chance": 100
+          }
+        ],
+        "remains": "skull-player",
+        "pvp": true,
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Eat a snack",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "fed",
+                  "chance": 100,
+                  "fromMs": 300000,
+                  "toMs": 300000
+                }
+              ]
+            },
+            "cooldownMs": 60000,
+            "castTimeMs": 2000,
+            "casterEffect": {
+              "durationMs": 600,
+              "particles": {
+                "ratePerSecond": 30,
+                "ttlFromMs": 300,
+                "ttlToMs": 500,
+                "spawnRadiusCells": 0.25,
+                "spawnElevFrom": 0,
+                "spawnElevTo": 1,
+                "riseFrom": 2,
+                "riseTo": 4,
+                "driftCellsPerSecond": 0.4,
+                "lit": false,
+                "ownDepth": true,
+                "gravity": -14,
+                "offsetX": "",
+                "offsetY": "",
+                "offsetElev": "",
+                "shape": null,
+                "sizeFromPx": 5,
+                "sizeToPx": null,
+                "radiusFromPx": 1,
+                "radiusToPx": 1,
+                "alphaFrom": 1,
+                "alphaTo": 0,
+                "ramp": [
+                  {
+                    "at": 0,
+                    "color": "#f2dca8"
+                  },
+                  {
+                    "at": 0.5,
+                    "color": "#c79a5a"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#7a4f26"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 1800000,
+        "toMs": 3600000
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              }
+            ]
+          },
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 0,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 0,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 200
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sprites": {
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 2,
+                "y": 6,
+                "w": 2,
+                "h": 2
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 200
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 2,
+                "y": 2,
+                "w": 2,
+                "h": 2
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 200
+          }
+        ]
+      },
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 2,
+                "y": 0,
+                "w": 2,
+                "h": 2
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 200
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 2,
+                "y": 4,
+                "w": 2,
+                "h": 2
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 200
+          }
+        ]
+      }
+    },
+    "human": {
+      "skin": "default",
+      "hair": "ginger",
+      "head": "beard",
+      "outfit": {
+        "clothes": "blue-tunic",
+        "hat": "leather-cap",
+        "shoes": "dark-boots"
+      }
+    }
+  },
+  {
     "id": "ragna-holt",
     "name": "Chief Ragna",
     "height": 4,
@@ -31420,6 +33984,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -32261,6 +34826,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -33070,6 +35636,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -34535,6 +37102,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -35492,6 +38060,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -36662,6 +39231,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -37802,6 +40372,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -38719,6 +41290,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -39970,6 +42542,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -40813,6 +43386,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -42068,6 +44642,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -42886,6 +45461,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -43636,6 +46212,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -44742,6 +47319,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -46329,6 +48907,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -47061,6 +49640,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -47973,6 +50553,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -48964,6 +51545,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -49696,6 +52278,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -50610,6 +53193,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -51841,6 +54425,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -52603,6 +55188,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
@@ -204723,6 +207309,7 @@
                 "taavi-kask",
                 "nadia-ferreira",
                 "mirela-dobos",
+                "abel-strand",
                 "ragna-holt",
                 "absalom-grieve",
                 "brannoc-hale",
