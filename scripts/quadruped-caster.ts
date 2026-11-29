@@ -64,6 +64,17 @@ export type Tube<P extends string> = {
   group: (segment: number) => string;
 };
 
+/** A flat piece `r` thick each side: a fan of triangles from its first point round the rest. */
+export type Sheet<P extends string> = { points: Vec3[]; r: number; part: P; group: string };
+
+/**
+ * A line one pixel wide from `from` to `to`, for a feature thinner than a
+ * pixel: a tube that thin is drawn as dots where it crosses the pixel grid
+ * at a slant. It is drawn over the cast, where nothing nearer the viewer
+ * covers it.
+ */
+export type Stroke = { from: Vec3; to: Vec3; index: number };
+
 /**
  * `free` draws it over empty pixels too, for something thinner than the model
  * that sticks out of it: after the outline, or with `edged` before it, so the
@@ -116,6 +127,10 @@ export type Beast<P extends string> = {
   lines?: number;
   /** Bodies swept along a line for each frame, drawn under the trunk and over the legs. */
   tubes?: (pose: Pose) => Tube<P>[];
+  /** Flat pieces for each frame, drawn under the trunk and the tubes: a wing's membrane. */
+  sheets?: (pose: Pose) => Sheet<P>[];
+  /** Lines one pixel wide for each frame, drawn over the cast where it shows them. */
+  strokes?: (pose: Pose) => Stroke[];
   /** Its frame, `cells` square with the beast standing on cell `base` from the top left, in place of four with the third. */
   frame?: Frame;
 };
@@ -295,6 +310,42 @@ function tubeHit<P extends string>(p: Vec3, tube: Tube<P>): Hit<P> | null {
   return null;
 }
 
+type Triangle = { a: Vec3; ab: Vec3; ac: Vec3; normal: Vec3 };
+
+function trianglesOf<P extends string>({ points }: Sheet<P>): Triangle[] {
+  const a = points[0]!;
+  return points.slice(1, -1).map((b, i) => {
+    const c = points[i + 2]!;
+    const ab: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const ac: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const normal = normalise([
+      ab[1] * ac[2] - ab[2] * ac[1],
+      ab[2] * ac[0] - ab[0] * ac[2],
+      ab[0] * ac[1] - ab[1] * ac[0],
+    ]);
+    return { a, ab, ac, normal };
+  });
+}
+
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** The normal of the side `p` is on, where `p` is within `r` of the triangle's face. */
+function triangleHit(p: Vec3, { a, ab, ac, normal }: Triangle, r: number): Vec3 | null {
+  const rel: Vec3 = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+  const off = dot(rel, normal);
+  if (Math.abs(off) > r) return null;
+  const bb = dot(ab, ab);
+  const bc = dot(ab, ac);
+  const cc = dot(ac, ac);
+  const pb = dot(rel, ab);
+  const pc = dot(rel, ac);
+  const area = bb * cc - bc * bc;
+  const v = (cc * pb - bc * pc) / area;
+  const w = (bb * pc - bc * pb) / area;
+  if (v < 0 || w < 0 || v + w > 1) return null;
+  return off < 0 ? [-normal[0], -normal[1], -normal[2]] : normal;
+}
+
 export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose: Pose) {
   const [ax, ay] = AHEAD[facing];
   const centre = CELL_SIZE / 2;
@@ -308,6 +359,10 @@ export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose:
     : beast.hipUp;
   const trunk = trunkOf(beast, pose);
   const tubes = beast.tubes?.(pose) ?? [];
+  const sheets = (beast.sheets?.(pose) ?? []).map((sheet) => ({
+    sheet,
+    triangles: trianglesOf(sheet),
+  }));
   return (p: Vec3, scale: number): Hit<P> | null => {
     const x = (p[0] / scale - centre) / beast.size;
     const y = (p[1] / scale - centre) / beast.size;
@@ -333,6 +388,12 @@ export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose:
     for (const tube of tubes) {
       const hit = tubeHit([along, across, up], tube);
       if (hit) return { ...hit, normal: toWorld(hit.normal) };
+    }
+    for (const { sheet, triangles } of sheets) {
+      for (const triangle of triangles) {
+        const normal = triangleHit([along, across, up], triangle, sheet.r);
+        if (normal) return { part: sheet.part, normal: toWorld(normal), group: sheet.group };
+      }
     }
     const legUp = up - drop;
     if (legUp < 0 || legUp > legTop) return null;
@@ -383,6 +444,65 @@ function markPixels<P extends string>(beast: Beast<P>, facing: Facing, pose: Pos
       free: free ?? false,
       edged: edged ?? false,
     });
+  }
+  return seen;
+}
+
+/** Further than this under the surface of the cast, in pixels, a stroke is hidden. A stroke lying in a sheet is half the sheet's thickness under it. */
+const STROKE_COVER_PX = 1;
+
+/**
+ * The pixels of each stroke, walked with Bresenham's line so they join corner
+ * to corner with no gaps and no doubled steps. A pixel is left out when the
+ * model is met on its ray more than `STROKE_COVER_PX` above the stroke.
+ */
+function strokePixels<P extends string>(
+  beast: Beast<P>,
+  facing: Facing,
+  pose: Pose,
+  sample: (p: Vec3, scale: number) => Hit<P> | null,
+): { n: number; index: number }[] {
+  const [ax, ay] = AHEAD[facing];
+  const centre = CELL_SIZE / 2;
+  const { px, base } = frameOf(beast);
+  const ground = base * CELL_SIZE;
+  const stretch = beast.stretch?.[facing] ?? 1;
+  const project = ([along, across, raised]: Vec3): Vec3 => {
+    const up = raised * beast.size - pose.dropPx;
+    const ahead = along * stretch;
+    const x = centre + (ahead * ax - across * ay) * beast.size;
+    const y = centre + (ahead * ay + across * ax) * beast.size;
+    return [Math.floor(x + ground - up), Math.floor(y + ground - up), up];
+  };
+  const seen: { n: number; index: number }[] = [];
+  for (const { from, to, index } of beast.strokes?.(pose) ?? []) {
+    const a = project(from);
+    const b = project(to);
+    const du = Math.abs(b[0] - a[0]);
+    const dv = Math.abs(b[1] - a[1]);
+    const steps = Math.max(du, dv);
+    const stepU = Math.sign(b[0] - a[0]);
+    const stepV = Math.sign(b[1] - a[1]);
+    let u = a[0];
+    let v = a[1];
+    let error = du - dv;
+    for (let i = 0; i <= steps; i++) {
+      const up = a[2] + ((b[2] - a[2]) * i) / Math.max(steps, 1);
+      let covered = false;
+      for (let z = beast.topPx; z > up + STROKE_COVER_PX && !covered; z -= LINE_STEP_PX) {
+        covered = sample([u + 0.5 - ground + z, v + 0.5 - ground + z, z], 1) !== null;
+      }
+      if (!covered && u >= 0 && v >= 0 && u < px && v < px) seen.push({ n: v * px + u, index });
+      const doubled = error * 2;
+      if (doubled > -dv) {
+        error -= dv;
+        u += stepU;
+      }
+      if (doubled < du) {
+        error += du;
+        v += stepV;
+      }
+    }
   }
   return seen;
 }
@@ -460,6 +580,9 @@ export function cast<P extends string>(beast: Beast<P>, facing: Facing, pose: Po
     for (const n of lineAt(model.sample, projection(beast), pixels, beast.lines)) {
       pixels[n] = OUTLINE;
     }
+  }
+  for (const { n, index } of strokePixels(beast, facing, pose, model.sample)) {
+    if (pixels[n]! >= 0) pixels[n] = index;
   }
   const size = frameOf(beast).px;
   const marks = markPixels(beast, facing, pose);

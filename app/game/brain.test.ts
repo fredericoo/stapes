@@ -3732,6 +3732,118 @@ describe("the cobra and the anaconda we ship", () => {
   });
 });
 
+describe("the wyverns we ship", () => {
+  const authored = shippedTiles();
+  const statuses = statusesById(statusesJson as unknown[]);
+  const NOON = 12 * 60;
+  const MIDNIGHT = 0;
+  const LAIR = { x: 1, y: 3 };
+  const PERCH = { x: 10, y: 3, z: 0 };
+  /** The den is the cells from 0 to 6 each way, roofed two levels up as a wyvern is taller than one, with its mouth in the east wall. */
+  const DEN_EDGE = 7;
+
+  function den(creature: string, hour: () => number, alice: Coord): GameSession {
+    let map = emptyMap();
+    for (let x = -4; x <= 30; x++) {
+      for (let y = -6; y <= 12; y++) map = replaceStack(map, x, y, 0, [{ tileId: "dirt" }]);
+    }
+    for (let x = -1; x <= DEN_EDGE; x++) {
+      for (let y = -1; y <= DEN_EDGE; y++) {
+        const wall = x === -1 || x === DEN_EDGE || y === -1 || y === DEN_EDGE;
+        const mouth = x === DEN_EDGE && (y === 3 || y === 4);
+        if (wall && !mouth) {
+          map = replaceStack(map, x, y, 0, [{ tileId: "dirt" }, { tileId: "hill-wall" }]);
+          map = replaceStack(map, x, y, 1, [{ tileId: "hill-wall" }]);
+        }
+        map = replaceStack(map, x, y, 2, [{ tileId: "hill-wall" }]);
+      }
+    }
+    map = replaceStack(map, LAIR.x, LAIR.y, 0, [
+      { tileId: "dirt" },
+      { tileId: creature, spots: { perch: PERCH } },
+    ]);
+    map = replaceStack(map, alice.x, alice.y, 0, [
+      { tileId: "dirt" },
+      { tileId: "player", direction: "w", owner: "alice" },
+    ]);
+    return new GameSession(map, authored, {
+      actorIds: ["alice"],
+      spawnAt: { x: 30, y: 12, z: 0, stackIndex: 1 },
+      seed: 20261128,
+      clock: hour,
+      statuses,
+    });
+  }
+
+  const FAR_CORNER: Coord = { x: 30, y: 12, z: 0 };
+
+  function wyvern(session: GameSession, tileId: string) {
+    return session.actorSnapshots().find((a) => a.tileId === tileId)!;
+  }
+
+  function noisesOver(session: GameSession, ms: number): string[] {
+    const heard: string[] = [];
+    for (let elapsed = 0; elapsed < ms; elapsed += TICK_MS) {
+      session.tick(TICK_MS);
+      for (const noise of session.drainNoise()) heard.push(noise.text);
+    }
+    return heard;
+  }
+
+  it("leaves its den for the open air by day", () => {
+    const session = den("green-wyvern", () => NOON, FAR_CORNER);
+
+    noisesOver(session, 8000);
+
+    expect(session.actorPosition(wyvern(session, "green-wyvern").id)!.x).toBeGreaterThan(DEN_EDGE);
+  });
+
+  it("flies back to its lair at night and sleeps there", () => {
+    let minutes = NOON;
+    const session = den("green-wyvern", () => minutes, FAR_CORNER);
+    noisesOver(session, 8000);
+
+    minutes = MIDNIGHT;
+    noisesOver(session, 12000);
+
+    const body = wyvern(session, "green-wyvern");
+    const at = session.actorPosition(body.id)!;
+    expect(Math.abs(at.x - LAIR.x) + Math.abs(at.y - LAIR.y)).toBeLessThanOrEqual(2);
+    expect(session.statusesOf(body.id)?.some((status) => status.defId === "sleep")).toBe(true);
+  });
+
+  it("goes for somebody it sees by day and breathes fire at them", () => {
+    const session = den("green-wyvern", () => NOON, { x: 16, y: 3, z: 0 });
+
+    const heard = noisesOver(session, 12000);
+
+    expect(heard).toContain("SKREE");
+    expect(heard).toContain("FWOOSH");
+  });
+
+  it("flies to a deer far from its den, eats it, and goes home to sleep while it is fed", () => {
+    const session = den("green-wyvern", () => NOON, FAR_CORNER);
+    session.runCommand("/tile deer 28 3 0", "alice");
+
+    const heard = noisesOver(session, 60000);
+
+    expect(heard).toContain("crunch");
+    const body = wyvern(session, "green-wyvern");
+    const at = session.actorPosition(body.id)!;
+    expect(Math.abs(at.x - LAIR.x) + Math.abs(at.y - LAIR.y)).toBeLessThanOrEqual(2);
+    expect(session.statusesOf(body.id)?.map((status) => status.defId)).toEqual(
+      expect.arrayContaining(["fed", "sleep"]),
+    );
+  });
+
+  it("has the grey wyvern set fire to the ground round it once somebody is close", () => {
+    const session = den("grey-wyvern", () => NOON, { x: 16, y: 3, z: 0 });
+    session.runCommand("/health 9999", "alice");
+
+    expect(noisesOver(session, 20000)).toContain("FWOOOM");
+  });
+});
+
 describe("knowing where it belongs", () => {
   const HOME: Selector = { type: "home" };
   const BURROW = { x: 4, y: 0, z: 0 };

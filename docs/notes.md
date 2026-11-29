@@ -2026,6 +2026,9 @@ sell.
 | cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Idris Kaya | 6 |
 | yeti | `yeti-fur` | 80% | Idris Kaya | 20 |
 | cyclops | `cyclops-eye` | 80% | Idris Kaya | 25 |
+| the three wyverns | `wyvern-horn` | 60% | Idris Kaya | 50 |
+| green, red, grey wyvern | `green-wyvern-scale`, `red-wyvern-scale`, `grey-wyvern-scale`, one always and a second half the time | 100%, 50% | Idris Kaya | 40, 60, 90 |
+| the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Idris Kaya | 1 |
 | the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
 | the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
 | deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya | 2 |
@@ -2035,8 +2038,9 @@ sell.
 Prices follow what the creature costs to kill and how often it comes back:
 an apple sells for one gold, so a rat's tail does too. The yeti (1400 hp)
 and the cyclops (1800 hp) have more hit points than any other monster and
-come back only every 30 to 45 minutes, so theirs are the only spoils worth a
-trip on their own. Each shop's Sell menu is one
+come back only every 30 to 45 minutes, so theirs were the only spoils worth a
+trip on their own until the wyverns, which have more hit points again (2000 to
+3000 before Toughness) and come back every 45 to 90 minutes. Each shop's Sell menu is one
 `request_trade` per spoil that takes one and pays its price as `giveCash`,
 1 to 99 at a time, like Pell Marrow's apples. Selling `skin` and `wolf-skin` for cash
 does not undercut Idris's leather prices: five skins sell for ten
@@ -6175,6 +6179,15 @@ reading a fight could hold both. The most a piece of armour can do is
 makes armour a choice rather than a ladder: with a flat number alone every piece
 is strictly better or worse than every other, and the only decision left is which
 one you have found.
+
+**A body can have a hide of its own** (`BattlerDef.resist`), on the same table
+and in the same units as armour. `effectiveBattler` adds it to whatever the body
+wears. Before it, a creature's only way to resist a kind of blow was to wear
+armour in its kit, and worn armour drops when it dies. A hide may be below
+zero, which armour may not: that is a kind of blow the body is weak to, taken
+off its flat defence. `defenceAgainst` never answers below zero, so a weakness
+larger than the whole defence leaves no guard and does not add damage. The
+wyverns are the bodies that use it.
 
 Resistance is **read, never rolled for**. A warded defender costs a swing exactly
 the same draws a bare one does — the same rule everything in a fight is under.
@@ -12753,6 +12766,89 @@ bat in it and a bat hunts only players, so neither starts on the other.
   `scripts/generate-bear.ts` are inside the standing cell, so what the bear
   blocks is what its feet are drawn on.
 
+### A wyvern hunts far by day and sleeps on its hoard when fed
+
+`green-wyvern`, `red-wyvern` and `grey-wyvern` are one body at three strengths,
+rated 190, 222 and 246 against the cyclops's 165 (`verify ratings`). There is
+one of each in the world, each in its own den.
+
+- **It flies, and it is six units tall.** `affectedByGravity` is off, so
+  `flies` is true and it crosses its den's cliff on its own. A level is four
+  units, so it fits nowhere with a roof one level up: its den is a cave of
+  three `storeys`, and a test den for it needs its roof at least two levels
+  up.
+- **Its lair is its `home`, and the ledge outside is a spot called `perch`.**
+  The placement in `data/world.json` carries `spots.perch`, two cells out from
+  the cave mouth. Hungry by day and not `under_sky`, its `emerging` state
+  walks to the perch; a brain has no selector for "outside", and without the
+  spot it wandered inside the cave all day.
+- **Hungry by day, it goes after the nearest deer or rabbit within 120
+  cells** (`stalking`, an `errand` trigger that binds `quarry`). That is what
+  takes it far from the den: a random walk covers little ground. Within 10
+  cells and in sight `hunts-on-sight` takes over, for a player as well, and
+  only by day. Its leash (`returns-home`) is 160 cells.
+- **Fed or at night, it goes home and sleeps.** It eats `raw-meat` and
+  `cooked-meat` (`eats-when-hungry`), and `fed` heals it. `roosting` fires
+  while it is `fed` or it is night (20:00 to 06:00) and it is more than 2
+  cells from home, and `sleeps` casts Curl up within 2 cells for as long as
+  either holds. On the built map a green wyvern left its den, reached a deer
+  60 cells off in 20 seconds, ate it and was asleep at its lair 50 seconds
+  later.
+- **`roosting` tries home, then the perch.** From far off the route into the
+  cave is not found within the search's budget, and with home alone the
+  wyvern stepped at random near its kill until `fed` ran out. The perch is
+  in the open, so it is reached, and home is found from there.
+- **Fire breath is spell 2 on all three**, a magic bolt carried by the cave
+  troll's `ember-breath`, tried before the swing on every round of a fight.
+  The red and the grey breath also splash the cells round the target.
+- **Firestorm is spell 3 on the red and the grey**, an area centred on the
+  caster with a windup a player can walk out of. It is entered by a `danger`
+  trigger and not by a row out of `hunting`, for the reason the bear's charge
+  is: `hunts-on-sight` retargets, so a row from the fight state never fires.
+  The spell grants its caster `winded`, and the trigger asks for no `winded`,
+  which is what stops it firing on every round of the cooldown.
+- **Scales turn a blade and stop no arrow.** The hide (`resist`) is sharp
+  +24, +36 and +50 and ranged −20, −20 and −26, on a flat defence of 20 (26
+  for the grey). Blunt meets the flat defence alone. Measured with `verify
+  battle` and no spells, a player at 100 in the weapon's mastery, Toughness
+  and Agility does 23.9, 31.8 and 22.2 damage a second to the green wyvern
+  with a battleaxe, a war maul and a war bow. The bow's figure is low because
+  it hits 59% of the time, not because the arrows are turned.
+- **It is fire**, so water does half again to it, and it is immune to `burned`.
+
+### A wyvern's den is a cave on a ledge nobody can climb yet
+
+Each den is a `group` in `data/world.json` (`green-wyvern-den`,
+`red-wyvern-den`, `grey-wyvern-den`): a one-level `hill` with no ramps, a
+sheer four-level `hill` on it, and a `cave` three `storeys` high dug into the
+second at the ledge's level, with three bare mouths side by side facing south
+onto the ledge.
+
+- **A level is 4 units and a body climbs 2**, so the ledge cannot be walked
+  onto and there is nothing beside it to climb. That is deliberate: a player
+  meets the wyvern when it comes out to hunt, or finds a way up. Anything two
+  units tall at the foot of the cliff would be one, which is what a rune that
+  summons an object is expected to give. Getting down is a drop, which
+  `verify stranded` allows.
+- **The cave is three storeys high and its way in is a hole.** A wyvern is
+  six units, a level and a half, and its wings are drawn higher than that, so
+  two storeys held the body and clipped the wings on the roof. The mouths are
+  `bareMouths`: three cells wide and three levels tall, with no mouth tile.
+- **A `clear` runs first and takes the creatures as well as the plants.** A
+  hill does not raise a cell a creature stands on, which left three-cell
+  notches in the ledge and a pit in the rock where a slime or a wolf had been
+  scattered.
+- **What is in the cave is placed with `z: -4`.** A tile's `z` counts from the
+  top of its column, and the top of the rock is four levels over the cave
+  floor.
+- **The hoard is piles of `gold` and the bones are `bleached-bones`, `bone`
+  and `skull-troll`**, 120, 220 and 360 gold in all, and a `gold-bar` in the
+  grey den. They are map placements, so a hoard that has been taken comes
+  back when the world is next built, at a restart.
+- **A `scatter` of `bleached-bones` and `bone` lies round each den**, ten
+  cells out from the hill on every side. A `mask` takes the rock out of it,
+  so none lie on top of the cave.
+
 ### A brain `cast` can name no target
 
 `of` is optional on the `cast` action. Absent, the line casts at nobody, and
@@ -16733,6 +16829,15 @@ refused, so a tree never holds a cave nobody can walk into.
   climb to flat floor on the level above: the surface, or the floor of a cave
   built earlier in the tree. So caves are stacked top down, each with a way
   up to the one before it, and the build order is what makes that work.
+- **`storeys` digs that many levels over the floor and over each mouth.** The
+  roof is then that many levels up, which is what a body taller than a level
+  needs to stand in the cave and pass its mouth. Above ground only, from 1 to
+  3. A cell is dug only with a further level of rock over it for the roof,
+  and in practice the hill is sheer: a cell under a lower terrace cannot be
+  dug this high, and the tunnel from the face has to cross the terraces.
+- **`bareMouths` leaves each mouth a hole in the cliff**, with the ground at
+  the cliff's foot in it and no mouth tile. Several mouths side by side then
+  read as one wide opening, where their tiles drew as a row of slits.
 - **The `crypt` shape is rooms and corridors** (`components/crypt.ts`):
   rectangles `spacing` cells apart joined along a tree of corridors
   `corridor` cells wide, where one room in four also gets a corridor to a

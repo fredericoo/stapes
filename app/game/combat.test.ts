@@ -410,6 +410,14 @@ describe("resisting a kind of blow", () => {
     expect(defenceAgainst(mailed, battler({ mastery: "sharp" }))).toBe(7);
   });
 
+  it("takes a weakness off the flat defence, and never below nothing", () => {
+    const scaled = battler({ def: 8, resist: { ranged: -6 } });
+    expect(defenceAgainst(scaled, battler({ mastery: "ranged" }))).toBe(2);
+
+    const thin = battler({ def: 4, resist: { ranged: -6 } });
+    expect(defenceAgainst(thin, battler({ mastery: "ranged" }))).toBe(0);
+  });
+
   it("charges the flat defence alone for anything else", () => {
     expect(defenceAgainst(mailed, battler({ mastery: "blunt" }))).toBe(2);
     expect(defenceAgainst(mailed, battler({ mastery: "arcane" }))).toBe(2);

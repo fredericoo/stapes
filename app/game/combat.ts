@@ -302,8 +302,9 @@ export function rollCastLanding(hitChance: number, dodge: number, rng: Rng): Cas
   return "landed";
 }
 
+/** Never below nothing: a hide can be weak to a kind of blow by more than the body's whole defence. */
 export function defenceAgainst(defender: Guarded, attacker: Striking): number {
-  return defender.def + (defender.resist[attacker.mastery] ?? 0);
+  return Math.max(0, defender.def + (defender.resist[attacker.mastery] ?? 0));
 }
 
 /** An absent `chance` is certain, not a default to fall back on. */

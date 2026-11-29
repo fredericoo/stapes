@@ -4,6 +4,7 @@ import {
   type ArcaneStoneItem,
   DEFAULT_STONE_ACCURACY,
   DEFAULT_WEAPON,
+  MAX_ARMOR_DEF,
   MAX_PERCENT_STAT,
   MELEE_REACH,
   type PhysicalBlow,
@@ -25,6 +26,7 @@ import {
   requirementShare,
   requirementShortfall,
   spellElements,
+  WEAPON_MASTERIES,
   type WeaponMastery,
 } from "./mastery";
 import { type AnchoredSprite, defaultBase, type TileDef } from "./types";
@@ -37,6 +39,11 @@ export type BattlerDef = {
   sight: { up: number; down: number };
   kit?: Kit;
   elements?: Element[];
+  /**
+   * The body's own hide, added to whatever it wears: a kind of blow it turns
+   * aside, or below zero one that finds a way through its guard.
+   */
+  resist?: WeaponResistances;
   immuneTo?: string[];
   remains?: string;
   spells?: NaturalSpell[];
@@ -253,7 +260,7 @@ export function fightingStats(
     canDodge: true,
     damage: Math.round(damage),
     def: weapon.def + bodyDefence(boosted),
-    resist: NO_RESISTANCES,
+    resist: battler.resist ?? NO_RESISTANCES,
     mastery: weapon.mastery,
     accuracy: Math.round(accuracy),
     hitChance: hitChanceFrom(accuracy),
@@ -348,6 +355,17 @@ const iconSchema = v.pipe(
   })),
 );
 
+const hideSchema = v.object(
+  Object.fromEntries(
+    WEAPON_MASTERIES.map((mastery) => [
+      mastery,
+      v.optional(
+        v.pipe(v.number(), v.integer(), v.minValue(-MAX_ARMOR_DEF), v.maxValue(MAX_ARMOR_DEF)),
+      ),
+    ]),
+  ),
+) as v.GenericSchema<WeaponResistances>;
+
 const battlerSchema = v.object({
   baseHp: v.pipe(v.number(), v.integer(), v.minValue(MIN_BASE_HP), v.maxValue(MAX_BASE_HP)),
   rating: v.optional(
@@ -358,6 +376,7 @@ const battlerSchema = v.object({
   sight: v.optional(v.object({ up: levelSlack, down: levelSlack }), () => ({ up: 0, down: 0 })),
   kit: v.optional(kitSchema, () => []),
   elements: v.optional(v.array(v.picklist(ELEMENTS))),
+  resist: v.optional(hideSchema),
   immuneTo: v.optional(v.array(v.pipe(v.string(), v.minLength(1)))),
   remains: v.optional(v.pipe(v.string(), v.minLength(1))),
   pvp: v.optional(v.boolean()),

@@ -413,6 +413,13 @@
     "height": 160
   },
   {
+    "id": "wyvern",
+    "name": "Wyvern",
+    "file": "wyvern.png",
+    "width": 224,
+    "height": 672
+  },
+  {
     "id": "trolls",
     "name": "Trolls",
     "file": "trolls.png",
