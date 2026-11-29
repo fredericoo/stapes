@@ -270,6 +270,18 @@ export function rejoinsBatch(mesh: { copy: boolean; moves: boolean }): boolean {
   return !mesh.copy && !mesh.moves;
 }
 
+/**
+ * A pile is drawn as a single sprite while it forms, so a mover that keeps its
+ * own mesh still has to be built again to spread the pile once it has formed.
+ */
+export function rebuildsWhenFormed(mesh: {
+  copy: boolean;
+  moves: boolean;
+  heldAsOne: boolean;
+}): boolean {
+  return rejoinsBatch(mesh) || (!mesh.copy && mesh.heldAsOne);
+}
+
 export function isFinished(live: LiveTransition, clockMs: number): boolean {
   return clockMs - live.startMs >= live.transition.durationMs;
 }
