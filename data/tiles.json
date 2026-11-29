@@ -79480,7 +79480,7 @@
     "type": "autotile",
     "kind": "prop",
     "attributes": {},
-    "walkSpeedPercent": -35,
+    "walkSpeedPercent": -15,
     "anchor": {
       "tilesetId": "floors",
       "x": 8,
