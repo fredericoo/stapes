@@ -20,6 +20,7 @@ import {
   isFinished,
   liveShown,
   pixelSnappedQuad,
+  rebuildsWhenFormed,
   rejoinsBatch,
   resolveTransitionSlot,
   formerSlot,
@@ -632,6 +633,25 @@ describe("placementIdentity", () => {
 
   it("has nothing to say about an anonymous tile, which is found by its cell", () => {
     expect(placementIdentity({})).toBeUndefined();
+  });
+});
+
+describe("rebuildsWhenFormed", () => {
+  it("builds a tossed pile again, so it is drawn spread once it lands", () => {
+    expect(rebuildsWhenFormed({ copy: false, moves: true, heldAsOne: true })).toBe(true);
+  });
+
+  it("leaves a mover that formed as a single item its own mesh", () => {
+    expect(rebuildsWhenFormed({ copy: false, moves: true, heldAsOne: false })).toBe(false);
+  });
+
+  it("builds a still tile's chunk whether or not it is a pile", () => {
+    expect(rebuildsWhenFormed({ copy: false, moves: false, heldAsOne: false })).toBe(true);
+    expect(rebuildsWhenFormed({ copy: false, moves: false, heldAsOne: true })).toBe(true);
+  });
+
+  it("has nothing to build for a copy of a tile the map has dropped", () => {
+    expect(rebuildsWhenFormed({ copy: true, moves: true, heldAsOne: true })).toBe(false);
   });
 });
 

@@ -57,6 +57,7 @@ import {
   isFinished,
   liveShown,
   pixelSnappedQuad,
+  rebuildsWhenFormed,
   rejoinsBatch,
   resolveTransitionSlot,
   formerSlot,
@@ -296,6 +297,7 @@ type BuildItem = Quad & {
   pivotY: number;
   tileKey?: string;
   moves?: boolean;
+  heldAsOne?: boolean;
   anim?: Omit<AnimatedInstance, "mesh" | "key">;
   mergedAnim?: { frames: Frame[]; tileset: TilesetDef; phaseMs: number };
   emitter?: ParticleEmitterSpec;
@@ -327,6 +329,7 @@ type TransitionMesh = {
   box: DepthBox;
   stackBias: number;
   moves: boolean;
+  heldAsOne: boolean;
   tileKey?: string;
 };
 
@@ -2606,6 +2609,7 @@ export class WorldRenderer {
           unlit: tileCanEmitLight(def),
           tileKey: separate ? instanceKey : undefined,
           moves,
+          heldAsOne: forming !== undefined && countOf(placed) > 1,
           stackIndex,
           transitionId: forming,
           pivotX: baseOrigin.x + CELL_SIZE / 2 + offset.dx,
@@ -2761,6 +2765,7 @@ export class WorldRenderer {
       box: item.box,
       stackBias: item.stackBias,
       moves: !copy && item.moves === true,
+      heldAsOne: !copy && item.heldAsOne === true,
       tileKey: copy ? undefined : item.tileKey,
     };
     state.meshes.push(held);
@@ -2841,8 +2846,8 @@ export class WorldRenderer {
     }
     for (const held of state.meshes) this.retireMesh(state, held);
     state.material?.dispose();
-    const merged = state.meshes.some(rejoinsBatch);
-    if (state.live.note.side === "appear" && merged) {
+    const rebuilds = state.meshes.some(rebuildsWhenFormed);
+    if (state.live.note.side === "appear" && rebuilds) {
       const { x, y, z } = state.live.note;
       this.queueChunkRebuild(x, y, z);
     }
