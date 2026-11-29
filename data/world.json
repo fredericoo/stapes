@@ -9237,7 +9237,7 @@
                 "props": {
                   "shape": "tunnels",
                   "density": 30,
-                  "floor": "dirt",
+                  "floor": "mud",
                   "wall": "cave-wall-sloped-grey",
                   "prop": "stalagmite-grey",
                   "propEvery": 16,
@@ -9255,7 +9255,7 @@
                 "props": {
                   "shape": "caverns",
                   "density": 40,
-                  "floor": "dirt",
+                  "floor": "mud",
                   "wall": "cave-wall-sloped-grey",
                   "prop": "stalagmite-grey",
                   "propEvery": 14
@@ -9267,7 +9267,7 @@
                 "props": {
                   "shape": "caverns",
                   "density": 45,
-                  "floor": "dirt",
+                  "floor": "mud",
                   "wall": "cave-wall-sloped-grey",
                   "prop": "stalagmite-grey",
                   "propEvery": 12,
