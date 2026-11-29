@@ -86,7 +86,7 @@ export function panelRows(zoomOut: number, r: DebugReading | null): Record<Row, 
     title: `debug ×${zoomOut}   [ ] to zoom`,
     play: `play    ${VIEW_CELLS}×${VIEW_CELLS} cells`,
     mesh: `meshed  ${r.meshColumns} cols · ${r.meshChunks} chunks · +${r.meshReachCells}c`,
-    light: `lit     ${r.lightChunks} chunks · ${r.lightStale} stale · +${r.lightReachCells}c`,
+    light: `lit     ${r.lightChunks} chunks · ${r.lightPhases} phases · ${r.lightBands} bands · ${r.lightStale} stale · +${r.lightReachCells}c`,
     held: `sent    ${r.heldColumns} cols${reach(r.heldReachCells)}`,
     draws: `draws   ${r.drawCalls} calls · ${r.triangles} tris`,
   };

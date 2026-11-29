@@ -583,6 +583,8 @@ export type DebugReading = {
   meshColumns: number;
   meshReachCells: number;
   lightChunks: number;
+  lightPhases: number;
+  lightBands: number;
   lightStale: number;
   lightReachCells: number;
   heldColumns: number;
@@ -1089,6 +1091,8 @@ export class WorldRenderer {
       meshColumns: columns.length,
       meshReachCells: mesh ? reachInCells(mesh, square) : 0,
       lightChunks: this.lighting.cachedChunks,
+      lightPhases: this.lighting.cachedPhases,
+      lightBands: this.lighting.levelBandsSeen,
       lightStale: this.lighting.staleChunks,
       lightReachCells: reachInCells(light, square),
       heldColumns: this.debugHeldColumns.length,

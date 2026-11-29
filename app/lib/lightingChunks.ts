@@ -375,6 +375,14 @@ export class ChunkedLighting {
     return this.cache.size;
   }
 
+  get cachedPhases(): number {
+    return this.cachedVariants();
+  }
+
+  get levelBandsSeen(): number {
+    return this.levelsSeen.size;
+  }
+
   private key(cx: number, cy: number): string {
     return chunkCacheKey(cx, cy, this.levels);
   }

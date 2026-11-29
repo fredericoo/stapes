@@ -7,6 +7,8 @@ const READING: DebugReading = {
   meshColumns: 9,
   meshReachCells: 13,
   lightChunks: 7,
+  lightPhases: 11,
+  lightBands: 3,
   lightStale: 2,
   lightReachCells: 12,
   heldColumns: 109,
@@ -22,6 +24,8 @@ describe("the debug panel", () => {
     expect(rows.mesh).toContain("9 cols");
     expect(rows.mesh).toContain("38 chunks");
     expect(rows.mesh).toContain("+13c");
+    expect(rows.light).toContain("11 phases");
+    expect(rows.light).toContain("3 bands");
     expect(rows.light).toContain("2 stale");
     expect(rows.held).toContain("109 cols");
     expect(rows.held).toContain("+124c");
