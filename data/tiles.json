@@ -9516,7 +9516,7 @@
   },
   {
     "id": "tove-arnesdatter",
-    "name": "Tove Arnesdatter",
+    "name": "Hunter Tove",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -10476,7 +10476,7 @@
   },
   {
     "id": "idris-kaya",
-    "name": "Idris Kaya",
+    "name": "Leatherworker Idris",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -12588,7 +12588,7 @@
   },
   {
     "id": "ifeoma-nwachukwu",
-    "name": "Ifeoma Nwachukwu",
+    "name": "Cook Ifeoma",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -13514,7 +13514,7 @@
   },
   {
     "id": "peregrine-voss",
-    "name": "Peregrine Voss",
+    "name": "Trapmaker Peregrine",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -14423,7 +14423,7 @@
   },
   {
     "id": "wenna-pascoe",
-    "name": "Wenna Pascoe",
+    "name": "Salvager Wenna",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -15315,7 +15315,7 @@
   },
   {
     "id": "jory-thistlewood",
-    "name": "Jory Thistlewood",
+    "name": "Ragman Jory",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -16405,7 +16405,7 @@
   },
   {
     "id": "iolanthe-sarno",
-    "name": "Iolanthe Sarno",
+    "name": "Speaker Iolanthe",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -17613,7 +17613,7 @@
   },
   {
     "id": "hesper-vaun",
-    "name": "Hesper Vaun",
+    "name": "Runemaster Hesper",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -18832,7 +18832,7 @@
   },
   {
     "id": "dagny-rook",
-    "name": "Dagny Rook",
+    "name": "Clerk Dagny",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -19798,7 +19798,7 @@
   },
   {
     "id": "amaru-quispe",
-    "name": "Amaru Quispe",
+    "name": "Weaver Amaru",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -20894,7 +20894,7 @@
   },
   {
     "id": "noor-halabi",
-    "name": "Noor Halabi",
+    "name": "Apothecary Noor",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -22001,7 +22001,7 @@
   },
   {
     "id": "pell-marrow",
-    "name": "Pell Marrow",
+    "name": "Baker Pell",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -22914,7 +22914,7 @@
   },
   {
     "id": "suvi-kallio",
-    "name": "Suvi Kallio",
+    "name": "Grower Suvi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -23792,7 +23792,7 @@
   },
   {
     "id": "casimir-wren",
-    "name": "Casimir Wren",
+    "name": "Lamplighter Casimir",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -24813,7 +24813,7 @@
   },
   {
     "id": "mina-dross",
-    "name": "Mina Dross",
+    "name": "Granary Keeper Mina",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -25648,7 +25648,7 @@
   },
   {
     "id": "rosalind-peake",
-    "name": "Rosalind Peake",
+    "name": "Ledger Keeper Rosalind",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -26500,7 +26500,7 @@
   },
   {
     "id": "orrin-fask",
-    "name": "Orrin Fask",
+    "name": "Builder Orrin",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -27258,7 +27258,7 @@
   },
   {
     "id": "fen-achterberg",
-    "name": "Fen Achterberg",
+    "name": "Old Adventurer Fen",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -28068,7 +28068,7 @@
   },
   {
     "id": "taavi-kask",
-    "name": "Taavi Kask",
+    "name": "Day Warden Taavi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -29443,7 +29443,7 @@
   },
   {
     "id": "nadia-ferreira",
-    "name": "Nadia Ferreira",
+    "name": "Night Warden Nadia",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -30643,7 +30643,7 @@
   },
   {
     "id": "mirela-dobos",
-    "name": "Mirela Dobos",
+    "name": "Depot Keeper Mirela",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -31409,7 +31409,7 @@
   },
   {
     "id": "ragna-holt",
-    "name": "Ragna Holt",
+    "name": "Chief Ragna",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -32250,7 +32250,7 @@
   },
   {
     "id": "absalom-grieve",
-    "name": "Absalom Grieve",
+    "name": "Drillmaster Absalom",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -33059,7 +33059,7 @@
   },
   {
     "id": "brannoc-hale",
-    "name": "Brannoc Hale",
+    "name": "Blacksmith Brannoc",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -34524,7 +34524,7 @@
   },
   {
     "id": "selin-arslan",
-    "name": "Selin Arslan",
+    "name": "Bowyer Selin",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -35481,7 +35481,7 @@
   },
   {
     "id": "mateo-ferran",
-    "name": "Mateo Ferran",
+    "name": "Spear-maker Mateo",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -36651,7 +36651,7 @@
   },
   {
     "id": "halina-brzeska",
-    "name": "Halina Brzeska",
+    "name": "Armourer Halina",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -37791,7 +37791,7 @@
   },
   {
     "id": "bertha-oyelaran",
-    "name": "Bertha Oyelaran",
+    "name": "Butcher Bertha",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -38715,7 +38715,7 @@
   },
   {
     "id": "magda-fenwick",
-    "name": "Magda Fenwick",
+    "name": "Trophy Dealer Magda",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -39792,7 +39792,7 @@
   },
   {
     "id": "tobiah-marsh",
-    "name": "Tobiah Marsh",
+    "name": "Lamplighter Tobiah",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -40809,7 +40809,7 @@
   },
   {
     "id": "rukmini-desai",
-    "name": "Rukmini Desai",
+    "name": "Storekeeper Rukmini",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -41671,7 +41671,7 @@
   },
   {
     "id": "edda-kell",
-    "name": "Edda Kell",
+    "name": "Gatekeeper Edda",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -42882,7 +42882,7 @@
   },
   {
     "id": "aurelio-benedetti",
-    "name": "Aurelio Benedetti",
+    "name": "Cooper Aurelio",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -43625,7 +43625,7 @@
   },
   {
     "id": "sigrun-halde",
-    "name": "Sigrun Halde",
+    "name": "Old Adventurer Sigrun",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -44433,7 +44433,7 @@
   },
   {
     "id": "gideon-okafor",
-    "name": "Gideon Okafor",
+    "name": "Gate Guard Gideon",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -45558,7 +45558,7 @@
   },
   {
     "id": "liv-sandvik",
-    "name": "Liv Sandvik",
+    "name": "Night Watch Liv",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -47050,7 +47050,7 @@
   },
   {
     "id": "margit-oslund",
-    "name": "Margit Oslund",
+    "name": "Innkeeper Margit",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -47969,7 +47969,7 @@
   },
   {
     "id": "kofi-asante",
-    "name": "Kofi Asante",
+    "name": "Brewer Kofi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -48830,7 +48830,7 @@
   },
   {
     "id": "rodrigo-vela",
-    "name": "Rodrigo Vela",
+    "name": "Old Adventurer Rodrigo",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -49692,7 +49692,7 @@
   },
   {
     "id": "morwen-teague",
-    "name": "Morwen Teague",
+    "name": "Witch Morwen",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -50606,7 +50606,7 @@
   },
   {
     "id": "anselm-quaye",
-    "name": "Anselm Quaye",
+    "name": "Pilgrim Anselm",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -51412,7 +51412,7 @@
   },
   {
     "id": "hamid-sarraf",
-    "name": "Hamid Sarraf",
+    "name": "Pedlar Hamid",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -52599,7 +52599,7 @@
   },
   {
     "id": "yeva-kostenko",
-    "name": "Yeva Kostenko",
+    "name": "Courier Yeva",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -204318,7 +204318,7 @@
   },
   {
     "id": "runa-hask",
-    "name": "Runa Hask",
+    "name": "Archer Runa",
     "height": 4,
     "type": "directional",
     "kind": "battler",
