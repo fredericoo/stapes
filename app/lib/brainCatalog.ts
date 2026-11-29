@@ -397,7 +397,7 @@ export const ACTIONS: Record<BrainActionDef["action"], CatalogEntry<BrainActionD
   },
   switch: {
     label: "switch",
-    hint: "Flip a thing beside it to the tile its switch names, as a player opening a door or lighting a lamp does. Fails on anything that is not a thing, has no switch, is not straight beside it, or would not fit once flipped.",
+    hint: "Flip a thing next to it to the tile its switch names, as a player opening a door or lighting a lamp does. Fails on anything that is not a thing, has no switch, is not in one of the eight cells around it, or would not fit once flipped.",
     params: [{ key: "of", kind: "selector", label: "of" }],
     make: () => ({ action: "switch", of: DEFAULT_THING }),
   },

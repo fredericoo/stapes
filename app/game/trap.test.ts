@@ -6,6 +6,7 @@ import { tilesByIdFromList } from "../lib/validation";
 import { FRAME, tile } from "../lib/testTile";
 import { TICK_MS, WALK_DURATION_MS } from "./constants";
 import { GameSession } from "./GameSession";
+import { listInteractionOptions, rankedInteractionsAt } from "./interactionOptions";
 import { unsafeToStepOn } from "./pathfinding";
 import { residentAt } from "./testResidents";
 
@@ -54,7 +55,11 @@ function trapTiles(breakPercent: number): TileDef[] {
     body("hare", { agility: MASTERED_AGILITY }),
     tile({
       id: "trap",
-      interactions: { switch: { targetTileId: "armed-trap", actionName: "Arm", owner: "claim" } },
+      kind: "item",
+      interactions: {
+        item: { type: "artifact" },
+        switch: { targetTileId: "armed-trap", actionName: "Arm", owner: "claim" },
+      },
     }),
     tile({
       id: "armed-trap",
@@ -131,7 +136,8 @@ describe("arming a trap", () => {
   it("is undone by disarming, which leaves the trap nobody's", () => {
     const { play } = armedWorld();
     expect(play.activateSwitch(TRAP_CELL)).toBe(true);
-    expect(trapAt(play)).toEqual({ tileId: "trap" });
+    expect(trapAt(play)).toMatchObject({ tileId: "trap" });
+    expect(trapAt(play)?.castBy).toBeUndefined();
   });
 });
 
@@ -168,7 +174,8 @@ describe("walking onto an armed trap", () => {
   it("springs shut into the unarmed trap, which belongs to nobody", () => {
     const { play, creature } = armedWorld();
     walkOnto(play, creature);
-    expect(trapAt(play)).toEqual({ tileId: "trap" });
+    expect(trapAt(play)).toMatchObject({ tileId: "trap" });
+    expect(trapAt(play)?.castBy).toBeUndefined();
   });
 
   it("sometimes breaks, leaving nothing behind and telling its owner", () => {
@@ -184,5 +191,35 @@ describe("walking onto an armed trap", () => {
     expect(
       unsafeToStepOn(play.getMap(), TRAP_CELL, tilesById, catalogue, tilesById.deer!, "deer-1"),
     ).toBe(false);
+  });
+});
+
+describe("the buttons on a disarmed trap", () => {
+  /** The player stands at the origin facing east, and the trap is placed at `at`. */
+  function buttonsWithTrapAt(at: { x: number; y: number }) {
+    let map = replaceStack(emptyMap(), 0, 0, 0, [
+      { tileId: "grass" },
+      { tileId: "player", direction: "e" },
+    ]);
+    map = replaceStack(map, at.x, at.y, 0, [{ tileId: "grass" }, { tileId: "trap" }]);
+    const play = new GameSession(map, trapTiles(0), { statuses: catalogue });
+    const snap = play.getSnapshot();
+    const options = listInteractionOptions(
+      snap.map,
+      tilesByIdFromList(trapTiles(0)),
+      snap.self,
+      [snap.self],
+      null,
+      snap.equipment,
+    );
+    return rankedInteractionsAt(options, { ...at, z: 0, stackIndex: 1 }).map((o) => o.label);
+  }
+
+  it("picks it up with the left button and arms it with the right, from beside it", () => {
+    expect(buttonsWithTrapAt({ x: 1, y: 0 })).toEqual(["Hold", "Arm"]);
+  });
+
+  it("offers the same two from a corner", () => {
+    expect(buttonsWithTrapAt({ x: 1, y: 1 })).toEqual(["Hold", "Arm"]);
   });
 });

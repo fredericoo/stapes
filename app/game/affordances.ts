@@ -123,6 +123,12 @@ export function pushDirectionFrom(actor: Actor, ref: ObjectRef): Direction | nul
   return dy === 1 ? "s" : "n";
 }
 
+function besideOrCorner(actor: Actor, ref: ObjectRef): boolean {
+  const dx = Math.abs(ref.x - actor.x);
+  const dy = Math.abs(ref.y - actor.y);
+  return Math.max(dx, dy) === 1;
+}
+
 export function pushTargetFrom(
   map: MapFile,
   tilesById: Record<string, TileDef>,
@@ -194,7 +200,8 @@ export function canSwitchFrom(
 ): boolean {
   const def = interactiveDefAt(map, tilesById, actor, ref);
   const sw = def && resolveSwitch(def);
-  if (!def || !sw || !pushDirectionFrom(actor, ref)) return false;
+  if (!def || !sw) return false;
+  if (!besideOrCorner(actor, ref)) return false;
   return switchWouldFit(map, tilesById, ref, sw.targetTileId, actor);
 }
 
