@@ -8354,6 +8354,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 0,
@@ -9518,6 +9521,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -9659,41 +9665,12 @@
             }
           },
           {
-            "trait": "hunts-on-sight",
+            "trait": "guards-the-town",
             "with": {
-              "prey": [
-                "wolf",
-                "rat",
-                "snake",
-                "bat",
-                "bog-imp",
-                "cave-troll",
-                "troll",
-                "river-troll",
-                "moss-troll",
-                "cyclops",
-                "skeleton",
-                "water-slime",
-                "small-water-slime",
-                "fire-slime",
-                "small-fire-slime",
-                "nature-slime",
-                "small-nature-slime",
-                "ember-wisp",
-                "tide-wisp",
-                "moss-wisp"
-              ],
-              "within": 7,
               "fight": "guarding",
               "target": "beast",
-              "calm": 10,
-              "when": {
-                "cond": "in_range",
-                "of": {
-                  "type": "home"
-                },
-                "cells": 8
-              }
+              "seen": 7,
+              "leash": 8
             }
           },
           {
@@ -10504,6 +10481,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -11858,6 +11838,178 @@
                         ]
                       },
                       {
+                        "label": "{item:wyvern-horn} — 50 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "50 gold for each {item:wyvern-horn}, my friend. Count them out, and I'll count them again."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wyvern-horn",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 50,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Counted, and paid. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:green-wyvern-scale} — 40 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "40 gold for each {item:green-wyvern-scale}, my friend. Count them out, and I'll count them again."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "green-wyvern-scale",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 40,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Counted, and paid. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:red-wyvern-scale} — 60 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "60 gold for each {item:red-wyvern-scale}, my friend. Count them out, and I'll count them again."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "red-wyvern-scale",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 60,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Counted, and paid. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:grey-wyvern-scale} — 90 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "90 gold for each {item:grey-wyvern-scale}, my friend. Count them out, and I'll count them again."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "grey-wyvern-scale",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 90,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Counted, and paid. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "label": "Back",
                         "then": [
                           {
@@ -12441,6 +12593,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -13364,6 +13519,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -14227,6 +14385,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -15116,6 +15277,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -16203,6 +16367,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -17408,6 +17575,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -18624,6 +18794,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -19587,6 +19760,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -20606,6 +20782,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -21710,6 +21889,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -22620,6 +22802,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -23495,6 +23680,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -24513,6 +24701,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -25345,6 +25536,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -26194,6 +26388,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -26949,6 +27146,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -27756,6 +27956,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -28107,85 +28310,6 @@
             "to": "watching"
           },
           {
-            "from": [
-              "watching",
-              "warned"
-            ],
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "watching",
             "if": {
               "combinator": "and",
@@ -28367,6 +28491,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -29198,6 +29331,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -29529,82 +29665,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "any",
             "if": {
               "combinator": "and",
@@ -29718,6 +29778,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -30462,6 +30531,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -31225,6 +31297,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -32063,6 +32138,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -32869,6 +32947,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -34331,6 +34412,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -35285,6 +35369,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -36452,6 +36539,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -37589,6 +37679,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -38510,6 +38603,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -39584,6 +39680,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -40598,6 +40697,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -41457,6 +41559,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -41768,85 +41873,6 @@
             "to": "watching"
           },
           {
-            "from": [
-              "watching",
-              "warned"
-            ],
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "watching",
             "if": {
               "combinator": "and",
@@ -42028,6 +42054,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -42735,6 +42770,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -43475,6 +43513,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -44280,6 +44321,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -44571,82 +44615,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 8
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "any",
             "if": {
               "combinator": "and",
@@ -44760,6 +44728,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 8
             }
           },
           {
@@ -45469,6 +45446,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -45863,386 +45843,6 @@
               "ms": 20000
             },
             "to": "off_duty"
-          },
-          {
-            "from": "walking",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "pausing",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "walking2",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "reporting",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "homing",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 8
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
           },
           {
             "from": "any",
@@ -46715,6 +46315,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 8,
+              "leash": 10
             }
           }
         ]
@@ -47329,6 +46938,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -48245,6 +47857,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -49103,6 +48718,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -49962,6 +49580,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -50873,6 +50494,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -51676,6 +51300,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -52860,6 +52487,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -53615,6 +53245,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 0,
@@ -54334,6 +53967,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -55053,6 +54689,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -55772,6 +55411,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -56491,6 +56133,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -63584,6 +63229,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "deer",
       "x": 0,
@@ -79368,6 +79016,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "animals",
       "x": 4,
@@ -81371,6 +81022,9 @@
     "type": "simple",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "tiny-ranch-tiles",
       "x": 12,
@@ -116861,6 +116515,9 @@
     "type": "simple",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "stalagmites",
       "x": 0,
@@ -191191,6 +190848,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -191909,6 +191569,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -192627,6 +192290,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -193345,6 +193011,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -194063,6 +193732,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -194781,6 +194453,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -195499,6 +195174,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "cats",
       "x": 0,
@@ -204528,6 +204206,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "villager"
+    ],
     "anchor": {
       "tilesetId": "people",
       "x": 0,
@@ -204844,158 +204525,6 @@
             "to": "watching"
           },
           {
-            "from": "watching",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "from": "practising",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "home"
-                  },
-                  "cells": 10
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rat",
-                        "snake",
-                        "bat",
-                        "bog-imp",
-                        "cave-troll",
-                        "troll",
-                        "river-troll",
-                        "moss-troll",
-                        "cyclops",
-                        "skeleton",
-                        "water-slime",
-                        "small-water-slime",
-                        "fire-slime",
-                        "small-fire-slime",
-                        "nature-slime",
-                        "small-nature-slime",
-                        "ember-wisp",
-                        "tide-wisp",
-                        "moss-wisp"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                }
-              ]
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "wolf",
-                    "rat",
-                    "snake",
-                    "bat",
-                    "bog-imp",
-                    "cave-troll",
-                    "troll",
-                    "river-troll",
-                    "moss-troll",
-                    "cyclops",
-                    "skeleton",
-                    "water-slime",
-                    "small-water-slime",
-                    "fire-slime",
-                    "small-fire-slime",
-                    "nature-slime",
-                    "small-nature-slime",
-                    "ember-wisp",
-                    "tide-wisp",
-                    "moss-wisp"
-                  ]
-                }
-              }
-            }
-          },
-          {
             "from": "practising",
             "if": {
               "cond": "talking"
@@ -205180,6 +204709,15 @@
                 "yeva-kostenko",
                 "runa-hask"
               ]
+            }
+          },
+          {
+            "trait": "guards-the-town",
+            "with": {
+              "fight": "fighting",
+              "target": "threat",
+              "seen": 9,
+              "leash": 10
             }
           },
           {
@@ -206902,6 +206440,9 @@
     "type": "directional",
     "kind": "battler",
     "attributes": {},
+    "tags": [
+      "harmless"
+    ],
     "anchor": {
       "tilesetId": "forest-beasts",
       "x": 0,
@@ -210949,6 +210490,3977 @@
           }
         ]
       }
+    }
+  },
+  {
+    "id": "green-wyvern",
+    "name": "Green Wyvern",
+    "height": 6,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "wyvern",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": false,
+    "walkable": false,
+    "walkDurationMs": 210,
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 0,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 7,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 14,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 21,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 0,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 7,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 14,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 21,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    },
+    "interactions": {
+      "brain": {
+        "initial": "soaring",
+        "states": {
+          "soaring": {
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 8
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "SKREE"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "roosting": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "home"
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "spot",
+                  "data": {
+                    "name": "perch"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "emerging": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "spot",
+                  "data": {
+                    "name": "perch"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "stalking": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "quarry"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "triggers": [
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 20,
+                      "toHour": 6
+                    },
+                    {
+                      "cond": "status",
+                      "id": "fed"
+                    }
+                  ]
+                },
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "home"
+                  },
+                  "cells": 2
+                }
+              ]
+            },
+            "to": "roosting"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 20,
+                          "toHour": 6
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "under_sky"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "emerging"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 20,
+                          "toHour": 6
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cond": "under_sky"
+                },
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "deer",
+                        "rabbit"
+                      ]
+                    }
+                  },
+                  "cells": 120
+                }
+              ]
+            },
+            "bind": {
+              "quarry": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "deer",
+                    "rabbit"
+                  ]
+                }
+              }
+            },
+            "to": "stalking"
+          }
+        ],
+        "transitions": [
+          {
+            "from": "roosting",
+            "if": {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 2
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "roosting",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 20,
+                      "toHour": 6
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "emerging",
+            "if": {
+              "cond": "under_sky"
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "emerging",
+            "if": {
+              "combinator": "or",
+              "rules": [
+                {
+                  "cond": "time_of_day",
+                  "fromHour": 20,
+                  "toHour": 6
+                },
+                {
+                  "cond": "status",
+                  "id": "fed"
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "combinator": "or",
+              "rules": [
+                {
+                  "cond": "time_of_day",
+                  "fromHour": 20,
+                  "toHour": 6
+                },
+                {
+                  "cond": "status",
+                  "id": "fed"
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "quarry"
+                }
+              },
+              "cells": 130
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "cond": "after",
+              "ms": 90000
+            },
+            "to": "soaring"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {
+              "drops": true
+            }
+          },
+          {
+            "trait": "fights-back",
+            "with": {
+              "fight": "hunting",
+              "target": "prey",
+              "calm": 16
+            }
+          },
+          {
+            "trait": "hunts-on-sight",
+            "with": {
+              "prey": [
+                "player",
+                "deer",
+                "rabbit"
+              ],
+              "within": 10,
+              "fight": "hunting",
+              "target": "prey",
+              "calm": 16,
+              "when": {
+                "combinator": "and",
+                "not": true,
+                "rules": [
+                  {
+                    "cond": "time_of_day",
+                    "fromHour": 20,
+                    "toHour": 6
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trait": "eats-when-hungry",
+            "with": {
+              "food": [
+                "raw-meat",
+                "cooked-meat"
+              ],
+              "full": 240000,
+              "urge": "danger",
+              "cry": "crunch"
+            }
+          },
+          {
+            "trait": "sleeps",
+            "with": {
+              "while": {
+                "combinator": "and",
+                "rules": [
+                  {
+                    "combinator": "or",
+                    "rules": [
+                      {
+                        "cond": "time_of_day",
+                        "fromHour": 20,
+                        "toHour": 6
+                      },
+                      {
+                        "cond": "status",
+                        "id": "fed"
+                      }
+                    ]
+                  },
+                  {
+                    "cond": "in_range",
+                    "of": {
+                      "type": "home"
+                    },
+                    "cells": 2
+                  }
+                ]
+              },
+              "spell": 1
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 160,
+              "drops": true
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {}
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 2000,
+        "masteries": {
+          "sharp": 60,
+          "arcane": 60,
+          "fire": 30,
+          "toughness": 100,
+          "agility": 20
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Talons",
+          "damage": 24,
+          "def": 0,
+          "accuracy": 82,
+          "variance": 30,
+          "spd": 30,
+          "reach": {
+            "cells": 1.5,
+            "height": 3
+          },
+          "mastery": "sharp"
+        },
+        "sight": {
+          "up": 2,
+          "down": 2
+        },
+        "elements": [
+          "fire"
+        ],
+        "resist": {
+          "sharp": 24,
+          "ranged": -20
+        },
+        "immuneTo": [
+          "burned",
+          "food-poisoning"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "leather-backpack",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "green-wyvern-scale",
+                "chance": 100
+              },
+              {
+                "tileId": "green-wyvern-scale",
+                "chance": 50
+              },
+              {
+                "tileId": "wyvern-horn",
+                "chance": 60
+              },
+              {
+                "tileId": "bone",
+                "chance": 100
+              },
+              {
+                "tileId": "bone",
+                "chance": 50
+              },
+              {
+                "tileId": "essence-fire",
+                "chance": 15
+              },
+              {
+                "tileId": "raw-meat",
+                "chance": 100
+              }
+            ]
+          }
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Curl up",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "sleep",
+                  "chance": 100
+                }
+              ]
+            },
+            "cooldownMs": 1000
+          },
+          {
+            "type": "stone",
+            "name": "Fire breath",
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 20,
+              "variance": 30,
+              "projectile": "ember-breath",
+              "statuses": [
+                {
+                  "id": "burned",
+                  "chance": 60
+                }
+              ]
+            },
+            "cooldownMs": 7000,
+            "castTimeMs": 1500,
+            "uninterruptible": true,
+            "sound": "FWOOSH",
+            "requirements": {
+              "arcane": 20,
+              "fire": 10
+            },
+            "reach": {
+              "cells": 6.5,
+              "height": 4
+            }
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 2700000,
+        "toMs": 3600000
+      }
+    }
+  },
+  {
+    "id": "red-wyvern",
+    "name": "Red Wyvern",
+    "height": 6,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "wyvern",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": false,
+    "walkable": false,
+    "walkDurationMs": 195,
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 28,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 35,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 42,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 49,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 28,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 35,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 42,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 49,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    },
+    "interactions": {
+      "brain": {
+        "initial": "soaring",
+        "states": {
+          "soaring": {
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 8
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "SKRAAA"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "roosting": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "home"
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "spot",
+                  "data": {
+                    "name": "perch"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "emerging": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "spot",
+                  "data": {
+                    "name": "perch"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "stalking": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "quarry"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "scorching": {
+            "band": "danger",
+            "do": [
+              {
+                "action": "cast",
+                "spell": 3
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "triggers": [
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 20,
+                      "toHour": 6
+                    },
+                    {
+                      "cond": "status",
+                      "id": "fed"
+                    }
+                  ]
+                },
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "home"
+                  },
+                  "cells": 2
+                }
+              ]
+            },
+            "to": "roosting"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 20,
+                          "toHour": 6
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "under_sky"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "emerging"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 20,
+                          "toHour": 6
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cond": "under_sky"
+                },
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "deer",
+                        "rabbit"
+                      ]
+                    }
+                  },
+                  "cells": 120
+                }
+              ]
+            },
+            "bind": {
+              "quarry": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "deer",
+                    "rabbit"
+                  ]
+                }
+              }
+            },
+            "to": "stalking"
+          },
+          {
+            "band": "danger",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 2
+                },
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 5
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "winded"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "scorching"
+          }
+        ],
+        "transitions": [
+          {
+            "from": "roosting",
+            "if": {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 2
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "roosting",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 20,
+                      "toHour": 6
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "emerging",
+            "if": {
+              "cond": "under_sky"
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "emerging",
+            "if": {
+              "combinator": "or",
+              "rules": [
+                {
+                  "cond": "time_of_day",
+                  "fromHour": 20,
+                  "toHour": 6
+                },
+                {
+                  "cond": "status",
+                  "id": "fed"
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "combinator": "or",
+              "rules": [
+                {
+                  "cond": "time_of_day",
+                  "fromHour": 20,
+                  "toHour": 6
+                },
+                {
+                  "cond": "status",
+                  "id": "fed"
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "quarry"
+                }
+              },
+              "cells": 130
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "cond": "after",
+              "ms": 90000
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "scorching",
+            "if": {
+              "cond": "after",
+              "ms": 2200
+            },
+            "to": "hunting"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {
+              "drops": true
+            }
+          },
+          {
+            "trait": "fights-back",
+            "with": {
+              "fight": "hunting",
+              "target": "prey",
+              "calm": 16
+            }
+          },
+          {
+            "trait": "hunts-on-sight",
+            "with": {
+              "prey": [
+                "player",
+                "deer",
+                "rabbit"
+              ],
+              "within": 10,
+              "fight": "hunting",
+              "target": "prey",
+              "calm": 16,
+              "when": {
+                "combinator": "and",
+                "not": true,
+                "rules": [
+                  {
+                    "cond": "time_of_day",
+                    "fromHour": 20,
+                    "toHour": 6
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trait": "eats-when-hungry",
+            "with": {
+              "food": [
+                "raw-meat",
+                "cooked-meat"
+              ],
+              "full": 240000,
+              "urge": "danger",
+              "cry": "crunch"
+            }
+          },
+          {
+            "trait": "sleeps",
+            "with": {
+              "while": {
+                "combinator": "and",
+                "rules": [
+                  {
+                    "combinator": "or",
+                    "rules": [
+                      {
+                        "cond": "time_of_day",
+                        "fromHour": 20,
+                        "toHour": 6
+                      },
+                      {
+                        "cond": "status",
+                        "id": "fed"
+                      }
+                    ]
+                  },
+                  {
+                    "cond": "in_range",
+                    "of": {
+                      "type": "home"
+                    },
+                    "cells": 2
+                  }
+                ]
+              },
+              "spell": 1
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 160,
+              "drops": true
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {}
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 2600,
+        "masteries": {
+          "sharp": 70,
+          "arcane": 75,
+          "fire": 45,
+          "toughness": 100,
+          "agility": 25
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Talons",
+          "damage": 28,
+          "def": 0,
+          "accuracy": 82,
+          "variance": 30,
+          "spd": 32,
+          "reach": {
+            "cells": 1.5,
+            "height": 3
+          },
+          "mastery": "sharp"
+        },
+        "sight": {
+          "up": 2,
+          "down": 2
+        },
+        "elements": [
+          "fire"
+        ],
+        "resist": {
+          "sharp": 36,
+          "ranged": -20
+        },
+        "immuneTo": [
+          "burned",
+          "food-poisoning"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "leather-backpack",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "red-wyvern-scale",
+                "chance": 100
+              },
+              {
+                "tileId": "red-wyvern-scale",
+                "chance": 50
+              },
+              {
+                "tileId": "wyvern-horn",
+                "chance": 60
+              },
+              {
+                "tileId": "bone",
+                "chance": 100
+              },
+              {
+                "tileId": "bone",
+                "chance": 50
+              },
+              {
+                "tileId": "essence-fire",
+                "chance": 15
+              },
+              {
+                "tileId": "raw-meat",
+                "chance": 100
+              }
+            ]
+          }
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Curl up",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "sleep",
+                  "chance": 100
+                }
+              ]
+            },
+            "cooldownMs": 1000
+          },
+          {
+            "type": "stone",
+            "name": "Fire breath",
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 26,
+              "variance": 30,
+              "projectile": "ember-breath",
+              "statuses": [
+                {
+                  "id": "burned",
+                  "chance": 70
+                }
+              ],
+              "area": {
+                "shape": "circle",
+                "radius": 1,
+                "height": 4,
+                "affects": "others",
+                "throughWalls": false,
+                "damage": 10,
+                "variance": 30,
+                "statuses": [
+                  {
+                    "id": "burned",
+                    "chance": 35
+                  }
+                ]
+              }
+            },
+            "cooldownMs": 6500,
+            "castTimeMs": 1500,
+            "uninterruptible": true,
+            "sound": "FWOOSH",
+            "requirements": {
+              "arcane": 20,
+              "fire": 10
+            },
+            "reach": {
+              "cells": 6.5,
+              "height": 4
+            }
+          },
+          {
+            "type": "stone",
+            "name": "Firestorm",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "area": {
+                "shape": "circle",
+                "radius": 3,
+                "height": 4,
+                "affects": "others",
+                "throughWalls": false,
+                "damage": 24,
+                "variance": 25,
+                "statuses": [
+                  {
+                    "id": "burned",
+                    "chance": 100
+                  }
+                ],
+                "burst": {
+                  "durationMs": 800,
+                  "particles": {
+                    "ratePerSecond": 200,
+                    "ttlFromMs": 300,
+                    "ttlToMs": 700,
+                    "spawnRadiusCells": 0.5,
+                    "spawnElevFrom": 0,
+                    "spawnElevTo": 0.5,
+                    "riseFrom": 1,
+                    "riseTo": 3,
+                    "driftCellsPerSecond": 0.4,
+                    "lit": true,
+                    "ownDepth": false,
+                    "gravity": -4,
+                    "offsetX": "",
+                    "offsetY": "",
+                    "offsetElev": "",
+                    "shape": null,
+                    "sizeFromPx": 5,
+                    "sizeToPx": null,
+                    "radiusFromPx": 1,
+                    "radiusToPx": 1,
+                    "alphaFrom": 0.9,
+                    "alphaTo": 0,
+                    "ramp": [
+                      {
+                        "at": 0,
+                        "color": "#ffe0a0"
+                      },
+                      {
+                        "at": 0.3,
+                        "color": "#fbb954"
+                      },
+                      {
+                        "at": 0.6,
+                        "color": "#fb6b1d"
+                      },
+                      {
+                        "at": 1,
+                        "color": "#6e2727"
+                      }
+                    ]
+                  }
+                }
+              },
+              "statuses": [
+                {
+                  "id": "winded",
+                  "chance": 100
+                }
+              ]
+            },
+            "cooldownMs": 12000,
+            "castTimeMs": 1800,
+            "uninterruptible": true,
+            "sound": "FWOOOM",
+            "casterEffect": {
+              "durationMs": 400,
+              "particles": {
+                "ratePerSecond": 120,
+                "ttlFromMs": 300,
+                "ttlToMs": 600,
+                "spawnRadiusCells": 0.25,
+                "spawnElevFrom": 0,
+                "spawnElevTo": 1,
+                "riseFrom": 2,
+                "riseTo": 5,
+                "driftCellsPerSecond": 1.2,
+                "lit": true,
+                "ownDepth": true,
+                "gravity": -20,
+                "offsetX": "",
+                "offsetY": "",
+                "offsetElev": "",
+                "shape": null,
+                "sizeFromPx": 5,
+                "sizeToPx": null,
+                "radiusFromPx": 1,
+                "radiusToPx": 2,
+                "alphaFrom": 1,
+                "alphaTo": 0,
+                "ramp": [
+                  {
+                    "at": 0,
+                    "color": "#ffe0a0"
+                  },
+                  {
+                    "at": 0.3,
+                    "color": "#fbb954"
+                  },
+                  {
+                    "at": 0.6,
+                    "color": "#fb6b1d"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#6e2727"
+                  }
+                ]
+              }
+            },
+            "requirements": {
+              "arcane": 20,
+              "fire": 10
+            }
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 3600000,
+        "toMs": 4500000
+      }
+    }
+  },
+  {
+    "id": "grey-wyvern",
+    "name": "Grey Wyvern",
+    "height": 6,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "wyvern",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": false,
+    "walkable": false,
+    "walkDurationMs": 180,
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 56,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 63,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 70,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 7,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 14,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 21,
+                "y": 77,
+                "w": 7,
+                "h": 7
+              },
+              "base": {
+                "x": 4,
+                "y": 4
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 56,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 63,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 70,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 7,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 14,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 21,
+                    "y": 77,
+                    "w": 7,
+                    "h": 7
+                  },
+                  "base": {
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    },
+    "interactions": {
+      "brain": {
+        "initial": "soaring",
+        "states": {
+          "soaring": {
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 8
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "GRRAAAH"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "roosting": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "home"
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "spot",
+                  "data": {
+                    "name": "perch"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "emerging": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "spot",
+                  "data": {
+                    "name": "perch"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "stalking": {
+            "band": "errand",
+            "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "quarry"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "step_random",
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "scorching": {
+            "band": "danger",
+            "do": [
+              {
+                "action": "cast",
+                "spell": 3
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "triggers": [
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 20,
+                      "toHour": 6
+                    },
+                    {
+                      "cond": "status",
+                      "id": "fed"
+                    }
+                  ]
+                },
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "home"
+                  },
+                  "cells": 2
+                }
+              ]
+            },
+            "to": "roosting"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 20,
+                          "toHour": 6
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "under_sky"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "emerging"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "rules": [
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 20,
+                          "toHour": 6
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "cond": "under_sky"
+                },
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "deer",
+                        "rabbit"
+                      ]
+                    }
+                  },
+                  "cells": 120
+                }
+              ]
+            },
+            "bind": {
+              "quarry": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "deer",
+                    "rabbit"
+                  ]
+                }
+              }
+            },
+            "to": "stalking"
+          },
+          {
+            "band": "danger",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 3
+                },
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 6
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "winded"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "scorching"
+          }
+        ],
+        "transitions": [
+          {
+            "from": "roosting",
+            "if": {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 2
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "roosting",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 20,
+                      "toHour": 6
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "emerging",
+            "if": {
+              "cond": "under_sky"
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "emerging",
+            "if": {
+              "combinator": "or",
+              "rules": [
+                {
+                  "cond": "time_of_day",
+                  "fromHour": 20,
+                  "toHour": 6
+                },
+                {
+                  "cond": "status",
+                  "id": "fed"
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "combinator": "or",
+              "rules": [
+                {
+                  "cond": "time_of_day",
+                  "fromHour": 20,
+                  "toHour": 6
+                },
+                {
+                  "cond": "status",
+                  "id": "fed"
+                }
+              ]
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "quarry"
+                }
+              },
+              "cells": 130
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "stalking",
+            "if": {
+              "cond": "after",
+              "ms": 90000
+            },
+            "to": "soaring"
+          },
+          {
+            "from": "scorching",
+            "if": {
+              "cond": "after",
+              "ms": 2200
+            },
+            "to": "hunting"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {
+              "drops": true
+            }
+          },
+          {
+            "trait": "fights-back",
+            "with": {
+              "fight": "hunting",
+              "target": "prey",
+              "calm": 16
+            }
+          },
+          {
+            "trait": "hunts-on-sight",
+            "with": {
+              "prey": [
+                "player",
+                "deer",
+                "rabbit"
+              ],
+              "within": 10,
+              "fight": "hunting",
+              "target": "prey",
+              "calm": 16,
+              "when": {
+                "combinator": "and",
+                "not": true,
+                "rules": [
+                  {
+                    "cond": "time_of_day",
+                    "fromHour": 20,
+                    "toHour": 6
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trait": "eats-when-hungry",
+            "with": {
+              "food": [
+                "raw-meat",
+                "cooked-meat"
+              ],
+              "full": 240000,
+              "urge": "danger",
+              "cry": "crunch"
+            }
+          },
+          {
+            "trait": "sleeps",
+            "with": {
+              "while": {
+                "combinator": "and",
+                "rules": [
+                  {
+                    "combinator": "or",
+                    "rules": [
+                      {
+                        "cond": "time_of_day",
+                        "fromHour": 20,
+                        "toHour": 6
+                      },
+                      {
+                        "cond": "status",
+                        "id": "fed"
+                      }
+                    ]
+                  },
+                  {
+                    "cond": "in_range",
+                    "of": {
+                      "type": "home"
+                    },
+                    "cells": 2
+                  }
+                ]
+              },
+              "spell": 1
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 160,
+              "drops": true
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {}
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 3000,
+        "masteries": {
+          "sharp": 80,
+          "arcane": 90,
+          "fire": 60,
+          "toughness": 100,
+          "agility": 30
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Talons",
+          "damage": 30,
+          "def": 6,
+          "accuracy": 82,
+          "variance": 30,
+          "spd": 32,
+          "reach": {
+            "cells": 1.5,
+            "height": 3
+          },
+          "mastery": "sharp"
+        },
+        "sight": {
+          "up": 2,
+          "down": 2
+        },
+        "elements": [
+          "fire"
+        ],
+        "resist": {
+          "sharp": 50,
+          "ranged": -26
+        },
+        "immuneTo": [
+          "burned",
+          "food-poisoning"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "leather-backpack",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "grey-wyvern-scale",
+                "chance": 100
+              },
+              {
+                "tileId": "grey-wyvern-scale",
+                "chance": 50
+              },
+              {
+                "tileId": "wyvern-horn",
+                "chance": 60
+              },
+              {
+                "tileId": "bone",
+                "chance": 100
+              },
+              {
+                "tileId": "bone",
+                "chance": 50
+              },
+              {
+                "tileId": "essence-fire",
+                "chance": 15
+              },
+              {
+                "tileId": "raw-meat",
+                "chance": 100
+              }
+            ]
+          }
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Curl up",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "sleep",
+                  "chance": 100
+                }
+              ]
+            },
+            "cooldownMs": 1000
+          },
+          {
+            "type": "stone",
+            "name": "Fire breath",
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 32,
+              "variance": 30,
+              "projectile": "ember-breath",
+              "statuses": [
+                {
+                  "id": "burned",
+                  "chance": 80
+                }
+              ],
+              "area": {
+                "shape": "circle",
+                "radius": 2,
+                "height": 4,
+                "affects": "others",
+                "throughWalls": false,
+                "damage": 14,
+                "variance": 30,
+                "statuses": [
+                  {
+                    "id": "burned",
+                    "chance": 40
+                  }
+                ]
+              }
+            },
+            "cooldownMs": 6000,
+            "castTimeMs": 1500,
+            "uninterruptible": true,
+            "sound": "FWOOSH",
+            "requirements": {
+              "arcane": 20,
+              "fire": 10
+            },
+            "reach": {
+              "cells": 6.5,
+              "height": 4
+            }
+          },
+          {
+            "type": "stone",
+            "name": "Firestorm",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "area": {
+                "shape": "circle",
+                "radius": 4,
+                "height": 4,
+                "affects": "others",
+                "throughWalls": false,
+                "damage": 32,
+                "variance": 25,
+                "statuses": [
+                  {
+                    "id": "burned",
+                    "chance": 100
+                  }
+                ],
+                "burst": {
+                  "durationMs": 800,
+                  "particles": {
+                    "ratePerSecond": 200,
+                    "ttlFromMs": 300,
+                    "ttlToMs": 700,
+                    "spawnRadiusCells": 0.5,
+                    "spawnElevFrom": 0,
+                    "spawnElevTo": 0.5,
+                    "riseFrom": 1,
+                    "riseTo": 3,
+                    "driftCellsPerSecond": 0.4,
+                    "lit": true,
+                    "ownDepth": false,
+                    "gravity": -4,
+                    "offsetX": "",
+                    "offsetY": "",
+                    "offsetElev": "",
+                    "shape": null,
+                    "sizeFromPx": 5,
+                    "sizeToPx": null,
+                    "radiusFromPx": 1,
+                    "radiusToPx": 1,
+                    "alphaFrom": 0.9,
+                    "alphaTo": 0,
+                    "ramp": [
+                      {
+                        "at": 0,
+                        "color": "#ffe0a0"
+                      },
+                      {
+                        "at": 0.3,
+                        "color": "#fbb954"
+                      },
+                      {
+                        "at": 0.6,
+                        "color": "#fb6b1d"
+                      },
+                      {
+                        "at": 1,
+                        "color": "#6e2727"
+                      }
+                    ]
+                  }
+                }
+              },
+              "statuses": [
+                {
+                  "id": "winded",
+                  "chance": 100
+                }
+              ]
+            },
+            "cooldownMs": 11000,
+            "castTimeMs": 1800,
+            "uninterruptible": true,
+            "sound": "FWOOOM",
+            "casterEffect": {
+              "durationMs": 400,
+              "particles": {
+                "ratePerSecond": 120,
+                "ttlFromMs": 300,
+                "ttlToMs": 600,
+                "spawnRadiusCells": 0.25,
+                "spawnElevFrom": 0,
+                "spawnElevTo": 1,
+                "riseFrom": 2,
+                "riseTo": 5,
+                "driftCellsPerSecond": 1.2,
+                "lit": true,
+                "ownDepth": true,
+                "gravity": -20,
+                "offsetX": "",
+                "offsetY": "",
+                "offsetElev": "",
+                "shape": null,
+                "sizeFromPx": 5,
+                "sizeToPx": null,
+                "radiusFromPx": 1,
+                "radiusToPx": 2,
+                "alphaFrom": 1,
+                "alphaTo": 0,
+                "ramp": [
+                  {
+                    "at": 0,
+                    "color": "#ffe0a0"
+                  },
+                  {
+                    "at": 0.3,
+                    "color": "#fbb954"
+                  },
+                  {
+                    "at": 0.6,
+                    "color": "#fb6b1d"
+                  },
+                  {
+                    "at": 1,
+                    "color": "#6e2727"
+                  }
+                ]
+              }
+            },
+            "requirements": {
+              "arcane": 20,
+              "fire": 10
+            }
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 4500000,
+        "toMs": 5400000
+      }
+    }
+  },
+  {
+    "id": "green-wyvern-scale",
+    "name": "Green Wyvern Scale",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spoils",
+      "x": 1,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "artifact",
+        "pile": 25
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "red-wyvern-scale",
+    "name": "Red Wyvern Scale",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spoils",
+      "x": 2,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "artifact",
+        "pile": 25
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "grey-wyvern-scale",
+    "name": "Grey Wyvern Scale",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spoils",
+      "x": 3,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "artifact",
+        "pile": 25
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "wyvern-horn",
+    "name": "Wyvern Horn",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spoils",
+      "x": 4,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "artifact",
+        "pile": 25
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
     }
   }
 ]

@@ -15,7 +15,7 @@ import {
   resolveItem,
   weaponForSave,
 } from "./item";
-import { MASTERIES, MIN_RATING, type Mastery } from "./mastery";
+import { MASTERIES, MIN_RATING, type Mastery, WEAPON_MASTERIES } from "./mastery";
 import { MAX_PROJECTILE_SPEED, MIN_PROJECTILE_SPEED, type ProjectileBlock } from "./projectile";
 import { type CraftOutcome, resolveTransition, type Transition } from "./tileTransition";
 import type { Coord, PlacedTile, RewardRequirements, SpriteState, TileDef } from "./types";
@@ -1317,6 +1317,10 @@ export function interactionsForSave(
   const savedDialog = interactions?.dialog;
   const battler = interactions?.battler;
   const savedKit = kitForSave(battler?.kit);
+  const savedHide = WEAPON_MASTERIES.flatMap((mastery) => {
+    const against = battler?.resist?.[mastery] ?? 0;
+    return against === 0 ? [] : [[mastery, against] as const];
+  });
   const savedImmunities = (battler?.immuneTo ?? []).map((id) => id.trim()).filter(Boolean);
   const savedSpells = (battler?.spells ?? []).flatMap((spell) => {
     const name = spell.name?.trim();
@@ -1353,6 +1357,7 @@ export function interactionsForSave(
               elements: ELEMENTS.filter((element) => battler.elements?.includes(element)),
             }
           : {}),
+        ...(savedHide.length ? { resist: Object.fromEntries(savedHide) } : {}),
         ...(savedImmunities.length ? { immuneTo: savedImmunities } : {}),
         ...(battler.knockbackImmune ? { knockbackImmune: true } : {}),
         ...(battler.remains?.trim() ? { remains: battler.remains.trim() } : {}),
