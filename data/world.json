@@ -11485,15 +11485,11 @@
                   "weight": 3
                 },
                 {
-                  "tile": "nature-slime",
-                  "weight": 2
-                },
-                {
                   "tile": "moss-wisp",
                   "weight": 1
                 }
               ],
-              "density": 0.12,
+              "density": 0.096,
               "clumping": 0,
               "spacing": 4,
               "onlyOn": [
@@ -11550,15 +11546,11 @@
                   "weight": 2
                 },
                 {
-                  "tile": "nature-slime",
-                  "weight": 2
-                },
-                {
                   "tile": "moss-wisp",
                   "weight": 1
                 }
               ],
-              "density": 0.12,
+              "density": 0.0933,
               "clumping": 0,
               "spacing": 4,
               "onlyOn": [
@@ -11814,10 +11806,6 @@
             "props": {
               "tiles": [
                 {
-                  "tile": "nature-slime",
-                  "weight": 3
-                },
-                {
                   "tile": "moss-wisp",
                   "weight": 3
                 },
@@ -11838,7 +11826,7 @@
                   "weight": 2
                 }
               ],
-              "density": 0.09,
+              "density": 0.072,
               "clumping": 0,
               "spacing": 4,
               "onlyOn": [
@@ -11887,10 +11875,6 @@
                   "weight": 4
                 },
                 {
-                  "tile": "nature-slime",
-                  "weight": 2
-                },
-                {
                   "tile": "skeleton",
                   "weight": 2
                 },
@@ -11903,7 +11887,7 @@
                   "weight": 0.5
                 }
               ],
-              "density": 0.12,
+              "density": 0.1055,
               "clumping": 60,
               "spacing": 2,
               "onlyOn": [
