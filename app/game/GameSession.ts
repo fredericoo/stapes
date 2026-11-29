@@ -185,6 +185,7 @@ import {
   despawnNotice,
   faceNotice,
   invisibleNotice,
+  whereNotice,
   statusAcquiredNotice,
   otherStatusNotice,
   otherStatusRemovedNotice,
@@ -220,7 +221,9 @@ import {
   TILE_COMMAND,
   TIME_COMMAND,
   WEATHER_COMMAND,
+  WHERE_COMMAND,
   type WeatherCommand,
+  type WhereCommand,
   type BrainCommand,
   type FaceCommand,
   type InvisibleCommand,
@@ -6625,7 +6628,27 @@ export class GameSession implements PlaySession {
         return this.runFaceCommand(command, id);
       case INVISIBLE_COMMAND:
         return this.runInvisibleCommand(command, id);
+      case WHERE_COMMAND:
+        return this.runWhereCommand(command, id);
     }
+  }
+
+  private runWhereCommand(command: WhereCommand, id: string): CommandOutcome {
+    const targetId = command.target ?? id;
+    const actor = this.actors.get(targetId);
+    const loc = actor ? this.tryLocate(actor) : null;
+    if (!actor || !loc) {
+      const refusal: CommandRefusal =
+        command.target === null
+          ? { kind: "nowhereToPlace" }
+          : { kind: "noSuchTarget", typed: targetId };
+      return { ok: false, refusal };
+    }
+
+    const at = { x: loc.x, y: loc.y, z: loc.z };
+    const name = actor.id === id ? null : (this.bodyName(actor.id) ?? actor.id);
+    this.say(id, whereNotice(name, at));
+    return { ok: true, data: { command: WHERE_COMMAND, target: actor.id, at } };
   }
 
   private runInvisibleCommand(command: InvisibleCommand, id: string): CommandOutcome {

@@ -227,6 +227,11 @@ export function otherArrivalNotice(name: string, at: Coord): string {
   return `${name} is now at ${cellName(at)}`;
 }
 
+/** `name` is null when the author asked where they themselves are. */
+export function whereNotice(name: string | null, at: Coord): string {
+  return name === null ? `You are at ${cellName(at)}` : `${name} is at ${cellName(at)}`;
+}
+
 export function invisibleNotice(on: boolean): string {
   return on
     ? "You are invisible: nobody sees you and no creature notices you"

@@ -30,6 +30,7 @@ export const BRAIN_COMMAND = "brain";
 export const FIRE_COMMAND = "fire";
 export const FACE_COMMAND = "face";
 export const INVISIBLE_COMMAND = "invisible";
+export const WHERE_COMMAND = "where";
 
 export const STATUS_CLEAR_ARGUMENT = "clear";
 export const STATUS_OFF_ARGUMENT = "off";
@@ -54,7 +55,8 @@ export type CommandName =
   | typeof BRAIN_COMMAND
   | typeof FIRE_COMMAND
   | typeof FACE_COMMAND
-  | typeof INVISIBLE_COMMAND;
+  | typeof INVISIBLE_COMMAND
+  | typeof WHERE_COMMAND;
 
 export const COMMAND_USAGE: Record<CommandName, string> = {
   [MASTERY_COMMAND]: `${COMMAND_PREFIX}${MASTERY_COMMAND} <mastery> <${MIN_EARNED_MASTERY}-${MAX_MASTERY}> [player id]`,
@@ -72,6 +74,7 @@ export const COMMAND_USAGE: Record<CommandName, string> = {
   [FIRE_COMMAND]: `${COMMAND_PREFIX}${FIRE_COMMAND} <projectile> <body | x,y[,z]> <body | x,y[,z]>`,
   [FACE_COMMAND]: `${COMMAND_PREFIX}${FACE_COMMAND} <body> <n | e | s | w>`,
   [INVISIBLE_COMMAND]: `${COMMAND_PREFIX}${INVISIBLE_COMMAND} [${INVISIBLE_ON_ARGUMENT} | ${INVISIBLE_OFF_ARGUMENT}]`,
+  [WHERE_COMMAND]: `${COMMAND_PREFIX}${WHERE_COMMAND} [body]`,
 };
 
 export type Coordinate = { kind: "absolute"; value: number } | { kind: "relative"; offset: number };
@@ -159,7 +162,8 @@ export type Command =
       target: string | null;
       direction: Direction;
     }
-  | { name: typeof INVISIBLE_COMMAND; on: boolean };
+  | { name: typeof INVISIBLE_COMMAND; on: boolean }
+  | { name: typeof WHERE_COMMAND; target: string | null };
 
 export type MasteryCommand = Extract<Command, { name: typeof MASTERY_COMMAND }>;
 export type TileCommand = Extract<Command, { name: typeof TILE_COMMAND }>;
@@ -173,6 +177,7 @@ export type GiveCommand = Extract<Command, { name: typeof GIVE_COMMAND }>;
 export type BrainCommand = Extract<Command, { name: typeof BRAIN_COMMAND }>;
 export type FaceCommand = Extract<Command, { name: typeof FACE_COMMAND }>;
 export type InvisibleCommand = Extract<Command, { name: typeof INVISIBLE_COMMAND }>;
+export type WhereCommand = Extract<Command, { name: typeof WHERE_COMMAND }>;
 
 export type BrainChange = { kind: "off" } | { kind: "on" } | { kind: "state"; state: string };
 
@@ -254,7 +259,8 @@ export type CommandData =
       flightMs: number;
     }
   | { command: typeof FACE_COMMAND; target: string; direction: Direction }
-  | { command: typeof INVISIBLE_COMMAND; on: boolean };
+  | { command: typeof INVISIBLE_COMMAND; on: boolean }
+  | { command: typeof WHERE_COMMAND; target: string; at: Coord };
 
 export type CommandOutcome =
   | { ok: true; data: CommandData; ids?: readonly string[] }
@@ -306,6 +312,8 @@ export function parseCommand(raw: string): CommandParse {
       return parseInvisibleArguments(args);
     case FIRE_COMMAND:
       return parseFireArguments(args);
+    case WHERE_COMMAND:
+      return parseWhereArguments(args);
     default:
       return {
         ok: false,
@@ -621,6 +629,13 @@ function parseInvisibleArguments(args: string[]): CommandParse {
     return { ok: false, refusal: { kind: "badArguments", command: INVISIBLE_COMMAND } };
   }
   return { ok: true, command: { name: INVISIBLE_COMMAND, on: choice === INVISIBLE_ON_ARGUMENT } };
+}
+
+function parseWhereArguments(args: string[]): CommandParse {
+  if (args.length > 1) {
+    return { ok: false, refusal: { kind: "badArguments", command: WHERE_COMMAND } };
+  }
+  return { ok: true, command: { name: WHERE_COMMAND, target: targetOf(args[0]) } };
 }
 
 /** The cell a command names outright, which the server has to have in memory before it runs. */

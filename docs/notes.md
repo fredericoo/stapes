@@ -10524,7 +10524,7 @@ A line beginning with `/` is an instruction rather than something to say.
 `GameSession.runCommand` is the only place it changes anything, and
 `app/game/notices.ts` turns every refusal into the sentence the player reads.
 The verbs are `/mastery`, `/tile`, `/spawn`, `/despawn`, `/give`, `/status`,
-`/health`, `/brain`, `/face`, `/fire`, `/goto`, `/move`, `/time` and `/weather`; `COMMAND_USAGE` in
+`/health`, `/brain`, `/face`, `/fire`, `/goto`, `/move`, `/where`, `/time` and `/weather`; `COMMAND_USAGE` in
 `app/game/commands.ts` is the grammar of each, and is the line a player is shown
 when they get one wrong.
 
@@ -10686,6 +10686,9 @@ is synchronous and cannot wait for the store, so `GameServer.webSocketMessage`
 awaits `loadViewAround` on the cell `destinationOf` names before handing the
 line to `runCommand`. `/move` is not covered: its destination depends on where
 the body stands, and it is used for short steps that stay in loaded chunks.
+
+**`/where [body]` says the cell a body stands in**, "You are at 494, 864, 0",
+in the same `x, y, z` that `/goto` takes, so the answer can be typed back.
 
 **Both are reachable in `/admin/play`**, which they were not while that page ran
 a session of its own: commands are typed into the chat field, the field is
