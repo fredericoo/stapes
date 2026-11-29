@@ -12070,8 +12070,8 @@ player already uses rather than a parallel set for animals.
   stepping and ending the pull it is under.
 - **`switch` is the player's door handle.** It calls `GameSession.activateSwitch`
   with the creature's own id, so a brain flips only what a player standing in
-  the same cell could: straight beside it (`pushDirectionFrom`, never a
-  diagonal), with the flipped tile still fitting. It answers `success` and
+  the same cell could: one of the eight cells around it, with the flipped tile
+  still fitting. It answers `success` and
   never `running`, because a flip is instant. The bound `thing` reads as gone
   the moment it flips, since the cell no longer holds that tile id, so
   `out_of_range $lamp` is how a brain notices it has finished. The lamplighter
@@ -13939,6 +13939,13 @@ on the armed one. What it needed were four general fields.
   in `landingRange`; a grant with its own range still wins. `onset.hp` is paid
   on the first tick after the status lands, through the same damage path as a
   poison tick, so it carries the trap's blame.
+- **A switch works from all eight cells, and ranks after `pickUp`.** Doors,
+  lamps and traps alike, as pickup does; shutting a door across a corner is
+  unrealistic but is what players expect. The primary verb is the first
+  `objectAction` finds, and `switch` comes before carrying, so `addCarryVerb`
+  offers Pick up (or Hold) next to it, and `ACTION_ORDER` puts `switch` after
+  `pickUp`: left picks a trap up, right arms it. Only the traps are both an
+  item and a switch, so no other tile's buttons moved.
 
 `/tile armed-trap` places one with no owner, which catches everybody — the
 quickest way to try it.

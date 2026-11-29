@@ -1084,17 +1084,16 @@ describe("listInteractionOptions — picking things up", () => {
     ]);
   });
 
-  it("lets a switch win over a pick-up on the same tile", () => {
+  it("ranks carrying an item ahead of switching it", () => {
     let map = field();
     map = place(map, 1, 0, ["grass", "switch_sword"]);
     const me = playerAt(map);
 
     const options = listInteractionOptions(map, tilesById, me, [me], null, KIT);
-    const kinds = options.filter((o) => o.action !== "open");
+    const ranked = rankedInteractionsAt(options, { x: 1, y: 0, z: 0, stackIndex: 1 });
 
-    expect(kinds).toHaveLength(1);
-    expect(kinds[0]!.action).toBe("switch");
-    expect(kinds[0]!.label).toBe("Pull");
+    expect(ranked.map((o) => o.action)).toEqual(["pickUp", "switch"]);
+    expect(ranked[1]!.label).toBe("Pull");
   });
 });
 

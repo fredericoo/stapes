@@ -14,7 +14,13 @@ import {
 } from "../lib/interactions";
 import type { StatusDef } from "../lib/status";
 import { overLimitFor } from "./statuses";
-import { consumeVerb, EQUIP_FALLBACK_VERB, equipVerb, resolveConsumable } from "../lib/item";
+import {
+  consumeVerb,
+  EQUIP_FALLBACK_VERB,
+  equipVerb,
+  resolveConsumable,
+  resolveItem,
+} from "../lib/item";
 import type { Coord, MapFile, TileDef } from "../lib/types";
 import { MAX_LEVEL, MIN_LEVEL } from "../lib/types";
 import type { Progress } from "./progress";
@@ -156,15 +162,15 @@ const ACTION_ORDER: Record<InteractionAction, number> = {
   follow: 3,
   reward: 4,
   teleport: 5,
-  switch: 6,
-  addStatus: 7,
-  removeStatus: 8,
-  setSpawn: 9,
-  craft: 10,
-  extract: 11,
-  equip: 12,
-  open: 13,
-  pickUp: 14,
+  addStatus: 6,
+  removeStatus: 7,
+  setSpawn: 8,
+  craft: 9,
+  extract: 10,
+  equip: 11,
+  open: 12,
+  pickUp: 13,
+  switch: 14,
   consume: 15,
   push: 16,
 };
@@ -651,6 +657,7 @@ function slotOptions(
   }
 
   if (action === "equip" && stow) add("pickUp", LABELS.pickUp);
+  if (action === "switch") addCarryVerb(add, tilesById[placed.tileId]!, stow, equipSlot);
 
   if (canOpenFrom(map, tilesById, self, ref) || depotAt(map, tilesById, self, ref)) {
     const isOpen = openedRef != null && refKey(openedRef) === refKey(ref);
@@ -676,6 +683,25 @@ function slotOptions(
   }
 
   return out;
+}
+
+type AddOption = (
+  action: InteractionAction,
+  label: string,
+  active?: boolean,
+  blocked?: OptionBlock | null,
+) => void;
+
+/**
+ * An item that is also a switch, such as a trap, leads with the switch, so the
+ * way to carry it is offered beside it, ranked ahead. With no room it is still
+ * offered, blocked, so the left button keeps meaning Pick up.
+ */
+function addCarryVerb(add: AddOption, def: TileDef, stow: boolean, equipSlot: EquipSlot | null) {
+  if (!resolveItem(def)) return;
+  if (stow) return add("pickUp", LABELS.pickUp);
+  if (equipSlot) return add("equip", equipVerb(def));
+  if (carriable(def)) add("pickUp", LABELS.pickUp, false, { kind: "noRoom" });
 }
 
 function actionBlock(
