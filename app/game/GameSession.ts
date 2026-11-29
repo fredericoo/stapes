@@ -48,6 +48,8 @@ import {
   UNLOADED_TILE,
 } from "./residency";
 import {
+  type AddStatusInteraction,
+  MAX_BREAK_PERCENT,
   resolveRespawn,
   type EndureInteraction,
   type ExtractInteraction,
@@ -278,6 +280,7 @@ import {
   type Masteries,
   masteriesFromXp,
   type MasteryXp,
+  masteryLevel,
   MIN_RATING,
   spellElements,
   xpForLevel,
@@ -564,12 +567,13 @@ import {
   endsInAnyWeather,
   applyStatus,
   overLimitFor,
-  grantRange,
+  landingRange,
   endOnDamage,
   enterCombat,
   incapacitated,
   inCombat,
   NO_STATUSES,
+  rooted,
   type StatusInstance,
   statusReading,
   walkSpeedPercentFrom,
@@ -1026,6 +1030,24 @@ type ActorRuntime = {
 };
 
 const STANDING_STATUS_EVERY_MS = 1000;
+
+type StandingGrant = {
+  placed: PlacedTile;
+  def: TileDef;
+  statusId: string;
+  addStatus: AddStatusInteraction;
+  at: number;
+};
+
+/** `castBy` is what makes a placement somebody's: who it spares, and whom it blames. */
+function ownedAs(placed: PlacedTile, tileId: string, owner: string | undefined): PlacedTile {
+  const { castBy: _was, castElements: _wereElements, ...rest } = placed;
+  return { ...rest, tileId, ...(owner ? { castBy: owner } : {}) };
+}
+
+function brokeNotice(name: string): string {
+  return `The ${name.toLowerCase()} breaks.`;
+}
 const FIRE_SPREAD_EVERY_MS = 1000;
 
 const SELF_SPELL_MULTIPLIER = 1;
@@ -4126,7 +4148,11 @@ export class GameSession implements PlaySession {
       if (causer && !this.mayHarm(causer, actor)) return "refused";
     }
     const already = actor.statuses.some((instance) => instance.defId === def.id);
-    const range = grantRange(grant, def);
+    const masteries = this.boostedMasteriesOf(actor);
+    const range = landingRange(grant, def, {
+      AGILITY: masteryLevel(masteries, "agility"),
+      TOUGHNESS: masteryLevel(masteries, "toughness"),
+    });
     actor.statuses = applyStatus(actor.statuses, def, this.rng, range, causedBy, elements, blame);
     if (!already) this.say(actor.id, statusAcquiredNotice(def.name));
     this.noteStatusReading(actor);
@@ -7191,8 +7217,13 @@ export class GameSession implements PlaySession {
     if (!def || !sw) return false;
 
     const before = getStack(this.map, ref.x, ref.y, ref.z);
+    const owner = sw.owner === "claim" ? id : undefined;
     const swap = (stack: PlacedTile[], at: number) =>
-      stack.map((placed, i) => (i === at ? { ...placed, tileId: sw.targetTileId } : placed));
+      stack.map((placed, i) => {
+        if (i !== at) return placed;
+        if (sw.owner === undefined) return { ...placed, tileId: sw.targetTileId };
+        return ownedAs(placed, sw.targetTileId, owner);
+      });
     const evicted = this.makeRoom(ref, swap(before, ref.stackIndex), loc);
     if (evicted === null) return false;
 
@@ -7374,20 +7405,43 @@ export class GameSession implements PlaySession {
   private grantStandingStatus(actor: ActorRuntime) {
     if (this.hpOf(actor) === null) return;
 
-    const grant = this.standingGrant(actor, this.locate(actor));
+    const loc = this.locate(actor);
+    const grant = this.standingGrant(actor, loc);
     if (!grant) return;
     const { placed, def, statusId } = grant;
-    this.grantStatus(actor, { id: statusId }, placed.castBy, placed.castElements, {
+    const outcome = this.grantStatus(actor, { id: statusId }, placed.castBy, placed.castElements, {
       source: this.statusName(statusId),
       by: conjuredName(def.name, placed, (id) => this.bodyName(id)),
       ...(placed.castBy ? { byId: placed.castBy } : {}),
     });
+    if (outcome !== "refused") this.spring(actor, loc, grant);
   }
 
-  private standingGrant(
-    actor: ActorRuntime,
-    loc: ActorLocation,
-  ): { placed: PlacedTile; def: TileDef; statusId: string } | null {
+  /**
+   * A tile that gives its status once, a trap, turns into its `becomes` tile
+   * with nobody owning it, or breaks and is gone. Without this the standing
+   * status would be given again every second to a body it holds in place.
+   */
+  private spring(actor: ActorRuntime, loc: ActorLocation, grant: StandingGrant) {
+    const { addStatus, placed, at } = grant;
+    if (addStatus.becomes === undefined && addStatus.breakPercent === undefined) return;
+    const breaks = this.rng.int(MAX_BREAK_PERCENT) < (addStatus.breakPercent ?? 0);
+    const becomes = addStatus.becomes;
+    const stack = getStack(this.map, loc.x, loc.y, loc.z);
+    const next =
+      breaks || becomes === undefined
+        ? stack.filter((_, i) => i !== at)
+        : stack.map((one, i) => (i === at ? ownedAs(one, becomes, undefined) : one));
+    this.map = replaceStack(this.map, loc.x, loc.y, loc.z, next);
+    this.reindexCells([{ x: loc.x, y: loc.y, z: loc.z }]);
+    if (!breaks) return;
+    const name = (becomes && this.tilesById[becomes]?.name) || grant.def.name;
+    const notice = brokeNotice(name);
+    this.say(actor.id, notice);
+    if (placed.castBy && placed.castBy !== actor.id) this.say(placed.castBy, notice);
+  }
+
+  private standingGrant(actor: ActorRuntime, loc: ActorLocation): StandingGrant | null {
     const stack = getStack(this.map, loc.x, loc.y, loc.z);
     for (let i = Math.min(loc.stackIndex, stack.length) - 1; i >= 0; i--) {
       const placed = stack[i]!;
@@ -7399,7 +7453,7 @@ export class GameSession implements PlaySession {
         const caster = this.actors.get(castBy);
         return caster ? this.mayHarm(caster, actor) : true;
       });
-      if (!spared) return { placed, def, statusId: addStatus.statusId };
+      if (!spared) return { placed, def, statusId: addStatus.statusId, addStatus, at: i };
     }
     return null;
   }
@@ -7407,7 +7461,8 @@ export class GameSession implements PlaySession {
   private standsInHarm(actor: ActorRuntime, loc: ActorLocation): boolean {
     if (this.hpOf(actor) === null) return false;
     const grant = this.standingGrant(actor, loc);
-    if (!grant || this.statusDefs[grant.statusId]?.tone !== "bad") return false;
+    if (!grant || grant.addStatus.hidden) return false;
+    if (this.statusDefs[grant.statusId]?.tone !== "bad") return false;
     return !isImmune(resolveBattler(this.defFor(actor)), grant.statusId);
   }
 
@@ -7799,6 +7854,7 @@ export class GameSession implements PlaySession {
 
     if (!choice.step) return false;
     if (actor.casting) return false;
+    if (rooted(actor.statuses, this.statusDefs)) return false;
     if (landing && walkKey(choice.step.to) !== walkKey(landing)) return false;
 
     this.forgetWalk(actor);

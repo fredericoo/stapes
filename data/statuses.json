@@ -696,5 +696,33 @@
       "light": null,
       "taperMs": 0
     }
+  },
+  {
+    "id": "trapped",
+    "name": "Trapped",
+    "description": "Caught in a trap. You cannot walk until it lets go.",
+    "tone": "bad",
+    "icon": {
+      "tilesetId": "traps",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "base": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "fromMs": 6000,
+    "toMs": 6000,
+    "stacks": false,
+    "everyMs": 0,
+    "durationMs": "max(1000, 6000 - 50 * AGILITY)",
+    "onset": {
+      "hp": "0 - 10"
+    },
+    "roots": true
   }
 ]

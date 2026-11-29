@@ -1,0 +1,17 @@
+{
+  "time": "12:00",
+  "zoom": 8,
+  "look": [4, 3],
+  "cells": [
+    { "from": [-4, -4], "to": [12, 10], "tiles": ["grass-2"] },
+    { "from": [5, 1], "to": [9, 5], "tiles": ["dirt"] },
+    { "at": [1, 2], "tiles": ["grass-2", "trap"] },
+    { "at": [3, 2], "tiles": ["grass-2", "armed-trap"] },
+    { "at": [1, 4], "tiles": ["grass-2", "apple"] },
+    { "at": [3, 4], "tiles": ["grass-2", "gold"] },
+    { "at": [6, 2], "tiles": ["dirt", "trap"] },
+    { "at": [8, 2], "tiles": ["dirt", "armed-trap"] },
+    { "at": [6, 4], "tiles": ["dirt", "sack"] },
+    { "at": [8, 4], "tiles": ["dirt", "gold"] }
+  ]
+}

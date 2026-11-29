@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { parseFormula, type FormulaScope } from "../lib/formula";
+import { type BodyScope, parseBodyFormula, parseFormula, type FormulaScope } from "../lib/formula";
 import {
   completeSprite,
   MAX_STATUS_DESCRIPTION_LENGTH,
@@ -44,18 +44,33 @@ function previewOf(source: string): { ok: boolean; text: string } {
   return { ok: true, text: `= ${formula.evaluate(SAMPLE_SCOPE)}` };
 }
 
+const UNTRAINED_BODY: BodyScope = { AGILITY: 0, TOUGHNESS: 0 };
+
+const MASTERED_BODY: BodyScope = { AGILITY: 100, TOUGHNESS: 100 };
+
+function bodyPreviewOf(source: string): { ok: boolean; text: string } {
+  if (!source.trim()) return { ok: true, text: "— uses From and To" };
+  const formula = parseBodyFormula(source);
+  if (!formula) return { ok: false, text: "not a formula" };
+  const untrained = formula.evaluate(UNTRAINED_BODY);
+  const mastered = formula.evaluate(MASTERED_BODY);
+  return { ok: true, text: `= ${untrained} at 0, ${mastered} at 100` };
+}
+
 function FormulaField({
   label,
   hint,
   value,
   onChange,
+  preview: previewer = previewOf,
 }: {
   label: string;
   hint?: string;
   value: string;
   onChange: (next: string) => void;
+  preview?: (source: string) => { ok: boolean; text: string };
 }) {
-  const preview = previewOf(value);
+  const preview = previewer(value);
   return (
     <label className="flex flex-col gap-0.5">
       <span className="text-[11px] font-bold uppercase text-muted">{label}</span>
@@ -284,6 +299,21 @@ export function StatusEditorDialog({
           />
         </div>
 
+        <div className="flex flex-col gap-2 border-t-2 border-border pt-3">
+          <FieldLabel info="Worked out once, from the body it lands on, in place of From and To. Variables: AGILITY and TOUGHNESS, the bearer's masteries with their gear. A grant that names its own range, such as a potion's, still uses that. Clamped to between 0 and an hour.">
+            Duration on the body (ms)
+          </FieldLabel>
+          <FormulaField
+            label="Duration"
+            value={status.durationMs ?? ""}
+            onChange={(source) => {
+              const { durationMs: _was, ...rest } = status;
+              setStatus(source.trim() ? { ...rest, durationMs: source } : rest);
+            }}
+            preview={bodyPreviewOf}
+          />
+        </div>
+
         <div className="border-t-2 border-border pt-3">
           <FieldLabel info="Every is milliseconds between periods, as a number or a formula over the same variables as the effect — so a cadence can depend on MAX_HP, or on has_status('combat'). Hit points are signed. Positive heals and clamps at max HP; negative goes through the same damage path as a blow — shows a number, wakes the brains, and can kill.">
             Per period
@@ -300,6 +330,15 @@ export function StatusEditorDialog({
             label="Hit points"
             value={status.effects?.hp ?? ""}
             onChange={(hp) => patch({ effects: hp ? { hp } : {} })}
+          />
+          <FormulaField
+            label="Hit points on landing"
+            hint="once, as it lands"
+            value={status.onset?.hp ?? ""}
+            onChange={(hp) => {
+              const { onset: _was, ...rest } = status;
+              setStatus(hp.trim() ? { ...rest, onset: { hp } } : rest);
+            }}
           />
         </div>
 
@@ -361,6 +400,19 @@ export function StatusEditorDialog({
               {status.incapacitates
                 ? "No walking, turning, attacking, casting, using or talking. Creatures stop thinking."
                 : "The bearer acts as usual."}
+            </span>
+          </label>
+          <label className="flex flex-col gap-0.5">
+            <span className="text-[11px] font-bold uppercase text-muted">Roots</span>
+            <Switch
+              checked={status.roots ?? false}
+              onCheckedChange={(roots) => patch({ roots })}
+              ariaLabel="The bearer cannot walk while this runs"
+            />
+            <span className="text-[11px] text-muted">
+              {status.roots
+                ? "No walking. Turning, attacking, casting, using and talking still work."
+                : "The bearer walks as usual."}
             </span>
           </label>
           <label className="flex flex-col gap-0.5">

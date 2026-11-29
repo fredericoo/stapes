@@ -1,11 +1,12 @@
 import type { FightingStats } from "../lib/battler";
 import type { Element } from "../lib/element";
-import type { FormulaScope } from "../lib/formula";
+import type { BodyScope, FormulaScope } from "../lib/formula";
 import { MAX_PERCENT_STAT, type StatusGrant } from "../lib/item";
 import type { WeatherKind } from "../lib/weather";
 import {
   COMBAT_DURATION_MS,
   COMBAT_STATUS_ID,
+  MAX_STATUS_DURATION_MS,
   MODIFIER_KEYS,
   overLimitWords,
   type StatusDef,
@@ -23,6 +24,7 @@ export type StatusInstance = {
   causedBy?: string;
   elements?: readonly Element[];
   blame?: Blame;
+  onsetDue?: true;
 };
 
 export type StatusBearer = {
@@ -83,6 +85,7 @@ export function applyStatus(
         ...(causedBy ? { causedBy } : {}),
         ...(elements?.length ? { elements } : {}),
         ...(blame ? { blame } : {}),
+        ...(def.onset?.hp ? { onsetDue: true as const } : {}),
       },
     ];
   }
@@ -114,6 +117,17 @@ export function hasRoomFor(
   const existing = current.find((instance) => instance.defId === def.id);
   if (!existing) return true;
   return existing.remainingMs + range.fromMs <= def.maxMs + TICK_SLACK_MS;
+}
+
+/**
+ * The range a grant lands with: its own when it names one, else what the
+ * status works out from the body it lands on, else the status's own range.
+ */
+export function landingRange(grant: StatusGrant, def: StatusDef, body: BodyScope): DurationRange {
+  if (grant.fromMs !== undefined && grant.toMs !== undefined) return grantRange(grant, def);
+  if (!def.durationMs) return def;
+  const ms = Math.max(0, Math.min(MAX_STATUS_DURATION_MS, def.durationMs.evaluate(body)));
+  return { fromMs: ms, toMs: ms };
 }
 
 export function grantRange(grant: StatusGrant, def: StatusDef): DurationRange {
@@ -198,6 +212,11 @@ export function advanceStatuses(
 
     const remainingMs = instance.remainingMs - tickMs;
     let sinceEffectMs = instance.sinceEffectMs + tickMs;
+    if (instance.onsetDue && def.onset?.hp) {
+      hpChanges.push(
+        statusHpChange(instance, def.onset.hp.evaluate(scopeFor(instance, remainingMs, bearer))),
+      );
+    }
     if (def.effects.hp) {
       const scope = scopeFor(instance, remainingMs, bearer);
       const everyMs = snapToTick(def.everyMs.evaluate(scope));
@@ -208,12 +227,7 @@ export function advanceStatuses(
        */
       while (everyMs > 0 && reached(sinceEffectMs, everyMs)) {
         sinceEffectMs -= everyMs;
-        hpChanges.push({
-          amount: def.effects.hp.evaluate(scope),
-          ...(instance.causedBy ? { causedBy: instance.causedBy } : {}),
-          ...(instance.elements?.length ? { elements: instance.elements } : {}),
-          ...(instance.blame ? { blame: instance.blame } : {}),
-        });
+        hpChanges.push(statusHpChange(instance, def.effects.hp.evaluate(scope)));
       }
     }
 
@@ -222,10 +236,20 @@ export function advanceStatuses(
       continue;
     }
 
-    next.push({ ...instance, remainingMs, sinceEffectMs });
+    const { onsetDue: _paid, ...kept } = instance;
+    next.push({ ...kept, remainingMs, sinceEffectMs });
   }
 
   return { statuses: next, hpChanges, expired };
+}
+
+function statusHpChange(instance: StatusInstance, amount: number): StatusHpChange {
+  return {
+    amount,
+    ...(instance.causedBy ? { causedBy: instance.causedBy } : {}),
+    ...(instance.elements?.length ? { elements: instance.elements } : {}),
+    ...(instance.blame ? { blame: instance.blame } : {}),
+  };
 }
 
 function scopeFor(
@@ -307,6 +331,13 @@ export function walkSpeedPercentFrom(
     percent += catalogue[instance.defId]?.walkSpeedPercent ?? 0;
   }
   return percent;
+}
+
+export function rooted(
+  statuses: readonly StatusInstance[],
+  catalogue: Record<string, StatusDef>,
+): boolean {
+  return statuses.some((instance) => catalogue[instance.defId]?.roots === true);
 }
 
 export function incapacitated(
