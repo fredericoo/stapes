@@ -1,0 +1,14 @@
+{
+  "time": "12:00",
+  "zoom": 8,
+  "look": [4, 3],
+  "cells": [
+    { "from": [-4, -4], "to": [12, 10], "tiles": ["sand", "grass-2"] },
+    { "from": [-4, 2], "to": [12, 3], "tiles": ["sand", "moss-flagstone"] },
+    { "from": [3, -4], "to": [4, 10], "tiles": ["sand", "moss-flagstone"] },
+    { "at": [6, 2], "tiles": ["sand", "moss-flagstone", "manhole"] },
+    { "at": [3, 6], "tiles": ["sand", "moss-flagstone", "manhole"] },
+    { "at": [0, 3], "tiles": ["sand", "moss-flagstone", "lamppost-off"] },
+    { "at": [9, 5], "tiles": ["sand", "grass-2", "wooden-floor", "ladder-top"] }
+  ]
+}

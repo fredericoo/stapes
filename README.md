@@ -307,6 +307,10 @@ an agent drives", lists every call.
   launches; `PREVIEW=<dir>` also writes a 4× copy there. One frame of the same
   crystal becomes `public/favicon.ico` (32 and 64 px) and
   `public/apple-touch-icon.png` (180 px, on the ink background)
+- `bun run generate:manhole` — draw `data/tilesets/manhole.png` and the
+  `manhole` tile: a square iron grate lying flat in the paving, drawn top
+  down. It climbs down a level as `ladder-top` does, and a cave's `manholes`
+  put one over each of their ladders
 - `bun run build:map <tree.json> [--out map.json] [--scene scene.json]` — build
   a map from a map tree (`app/editor/compose/`): a JSON tree of components such
   as an island, a forest, a house, a road and a river, each in a frame relative

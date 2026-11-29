@@ -16993,13 +16993,37 @@ refused, so a tree never holds a cave nobody can walk into.
   could not be climbed out of. On the level above, floor beside the shaft has
   to be floor anyway or rock: a flight already there leaves a cell between
   the two that only the shaft reaches.
+- **`manholes` are ladders with a `manhole` on top.** Each finds its place as
+  a ladder does, and the level above gets the `manhole` tile (a flat grate,
+  `scripts/generate-manhole.ts`) where a ladder would get `ladder-top`. It
+  climbs down the same way, so a grate in a street and a ladder in a cellar
+  are the same way in drawn two ways.
+- **`rough` breaks natural cave into a crypt.** In patches of that share of
+  the frame the caverns are dug as well as the rooms, those cells are narrowed
+  to two wide as a natural cave's are, and they are walled in `rock`. Their
+  `dirt` lies over the crypt's floor rather than in place of it: an autotile's
+  edge is drawn over whatever is under it, and with nothing under it the edge
+  against the flagstones next door is a black gap (`verify content` warns).
+  Walls in a patch stand on the crypt's floor alone, since one at the frame's
+  edge has empty cells round it and its earth's edge would have nothing
+  whole under it either.
+- **`pools` never take the last dry way.** Up to that share of the floor is
+  flooded, wettest patch of a noise first, and a cell is flooded only while
+  the dry floor round it, among its eight neighbours, stays one piece. That
+  local test keeps the whole dry floor joined, so a creature that cannot swim
+  (see "A creature that cannot swim does not walk into water")
+  still reaches every part of the cave; in a two-wide corridor it makes a
+  channel down one side. Ways in stay dry. Each `pool` tile other than
+  `water` is laid over `water`, as `swamp` is on the surface, and a pool left
+  one cell on its own is dried again, since it draws as a sliver of shore.
 
 ### A dungeon is caves stacked one level apart
 
 `dungeon` (`components/dungeon.ts`) builds its `level` children itself, the
 way a house builds its floors: the first on the dungeon's frame level, each
 one after it a level deeper, each built by `cave.build` against the map the
-levels above it left, with stairs, a ramp or a ladder (`upBy`) at its `up` point. A ramp is the
+levels above it left, with stairs, a ramp or a ladder (`upBy`) at its `up` point, and
+any further `stairs`, `ladders` or `manholes` its props list. A ramp is the
 same flight as stairs, built from `ramp` instead of `stone-stairs`. A
 first level on level 0 or above is inside a hill, and its `up` is a mouth
 instead. `dungeonLevels` is what both the dungeon and `/admin/compose` read,
