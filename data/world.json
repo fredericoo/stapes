@@ -3686,7 +3686,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 19,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -3695,7 +3695,18 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0--1-7",
+                "key": "druid-depot-booth-0--1-5",
+                "props": {
+                  "tile": "counter-top",
+                  "at": {
+                    "x": 18,
+                    "y": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-depot-booth-0--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
@@ -3706,34 +3717,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0--1-8",
+                "key": "druid-depot-booth-0-1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
-                    "x": 18,
-                    "y": 47
+                    "x": 20,
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0-1-7",
+                "key": "druid-depot-booth-0-1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 20,
                     "y": 46
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "druid-depot-booth-0-1-8",
-                "props": {
-                  "tile": "counter-top",
-                  "at": {
-                    "x": 20,
-                    "y": 47
                   }
                 }
               },
@@ -3744,7 +3744,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 23,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -3753,7 +3753,18 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1--1-7",
+                "key": "druid-depot-booth-1--1-5",
+                "props": {
+                  "tile": "counter-top",
+                  "at": {
+                    "x": 22,
+                    "y": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-depot-booth-1--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
@@ -3764,34 +3775,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1--1-8",
+                "key": "druid-depot-booth-1-1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
-                    "x": 22,
-                    "y": 47
+                    "x": 24,
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1-1-7",
+                "key": "druid-depot-booth-1-1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 24,
                     "y": 46
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "druid-depot-booth-1-1-8",
-                "props": {
-                  "tile": "counter-top",
-                  "at": {
-                    "x": 24,
-                    "y": 47
                   }
                 }
               },
@@ -3802,7 +3802,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 27,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -3811,23 +3811,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-2--1-7",
+                "key": "druid-depot-booth-2--1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 26,
-                    "y": 46
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-2--1-8",
+                "key": "druid-depot-booth-2--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 26,
-                    "y": 47
+                    "y": 46
                   }
                 }
               },

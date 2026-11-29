@@ -30569,7 +30569,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Welcome to the depot, {partner}. The rune chests along the back wall are yours."
+            "text": "Welcome to the depot, {partner}. The rune chests in the booths are yours."
           },
           {
             "kind": "anchor",
