@@ -10761,6 +10761,102 @@
           },
           {
             "type": "scatter",
+            "key": "farmsteads-flock",
+            "frame": {
+              "x": 736,
+              "y": 636,
+              "w": 40,
+              "h": 18
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.8,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "green-wyvern-flock",
+            "frame": {
+              "x": 780,
+              "y": 80,
+              "w": 40,
+              "h": 40
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.4,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "grey-wyvern-flock",
+            "frame": {
+              "x": 720,
+              "y": 80,
+              "w": 30,
+              "h": 60
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.4,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "red-wyvern-flock",
+            "frame": {
+              "x": 996,
+              "y": 516,
+              "w": 30,
+              "h": 50
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.6,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
             "key": "wood-wolves",
             "frame": {
               "x": 120,

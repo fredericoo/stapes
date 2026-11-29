@@ -3836,6 +3836,17 @@ describe("the wyverns we ship", () => {
     );
   });
 
+  it("flies to a sheep far from its den and eats it", () => {
+    const session = den("green-wyvern", () => NOON, FAR_CORNER);
+    session.runCommand("/tile sheep 28 3 0", "alice");
+
+    const heard = noisesOver(session, 60000);
+
+    expect(heard).toContain("crunch");
+    const body = wyvern(session, "green-wyvern");
+    expect(session.statusesOf(body.id)?.map((status) => status.defId)).toContain("fed");
+  });
+
   it("has the grey wyvern set fire to the ground round it once somebody is close", () => {
     const session = den("grey-wyvern", () => NOON, { x: 16, y: 3, z: 0 });
     session.runCommand("/health 9999", "alice");

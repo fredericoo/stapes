@@ -211315,7 +211315,8 @@
                     "data": {
                       "tileIds": [
                         "deer",
-                        "rabbit"
+                        "rabbit",
+                        "sheep"
                       ]
                     }
                   },
@@ -211329,7 +211330,8 @@
                 "data": {
                   "tileIds": [
                     "deer",
-                    "rabbit"
+                    "rabbit",
+                    "sheep"
                   ]
                 }
               }
@@ -211466,7 +211468,8 @@
               "prey": [
                 "player",
                 "deer",
-                "rabbit"
+                "rabbit",
+                "sheep"
               ],
               "within": 10,
               "fight": "hunting",
@@ -212462,7 +212465,8 @@
                     "data": {
                       "tileIds": [
                         "deer",
-                        "rabbit"
+                        "rabbit",
+                        "sheep"
                       ]
                     }
                   },
@@ -212476,7 +212480,8 @@
                 "data": {
                   "tileIds": [
                     "deer",
-                    "rabbit"
+                    "rabbit",
+                    "sheep"
                   ]
                 }
               }
@@ -212660,7 +212665,8 @@
               "prey": [
                 "player",
                 "deer",
-                "rabbit"
+                "rabbit",
+                "sheep"
               ],
               "within": 10,
               "fight": "hunting",
@@ -213798,7 +213804,8 @@
                     "data": {
                       "tileIds": [
                         "deer",
-                        "rabbit"
+                        "rabbit",
+                        "sheep"
                       ]
                     }
                   },
@@ -213812,7 +213819,8 @@
                 "data": {
                   "tileIds": [
                     "deer",
-                    "rabbit"
+                    "rabbit",
+                    "sheep"
                   ]
                 }
               }
@@ -213996,7 +214004,8 @@
               "prey": [
                 "player",
                 "deer",
-                "rabbit"
+                "rabbit",
+                "sheep"
               ],
               "within": 10,
               "fight": "hunting",
