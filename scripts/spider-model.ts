@@ -119,16 +119,22 @@ function eyes(index: number): Mark[] {
   }));
 }
 
-/** A walk of four frames after the standing one, each a quarter of the way further through the step. */
-const POSES: Pose[] = [
-  { swing: [0, 0, 0, 0], dropPx: 0, lifts: false },
-  ...Array.from({ length: WALK_FRAMES }, (_, i): Pose => ({
-    swing: [0, 0, 0, 0],
-    dropPx: i % 2,
-    lifts: true,
-    phase: i / WALK_FRAMES,
-  })),
-];
+/**
+ * A walk of four frames after the standing one, each a quarter of the way
+ * further through the step. The body dips by `bobPx` on every other frame; a
+ * pixel is a large share of the small spider, so its body stays level.
+ */
+function walkPoses(bobPx: number): Pose[] {
+  return [
+    { swing: [0, 0, 0, 0], dropPx: 0, lifts: false },
+    ...Array.from({ length: WALK_FRAMES }, (_, i): Pose => ({
+      swing: [0, 0, 0, 0],
+      dropPx: (i % 2) * bobPx,
+      lifts: true,
+      phase: i / WALK_FRAMES,
+    })),
+  ];
+}
 
 type SpiderSpec = {
   id: string;
@@ -140,6 +146,7 @@ type SpiderSpec = {
   shade: (part: SpiderPart, band: number) => number;
   eye: number;
   stepMs: number;
+  bobPx: number;
 };
 
 function spider(spec: SpiderSpec): Beast<SpiderPart> {
@@ -161,7 +168,7 @@ function spider(spec: SpiderSpec): Beast<SpiderPart> {
     shade: spec.shade,
     marks: eyes(spec.eye),
     stepMs: spec.stepMs,
-    poses: POSES,
+    poses: walkPoses(spec.bobPx),
     walk: [1, 2, 3, 4],
     tubes: (pose) => legTubes(pose, spec.size),
     lines: 2,
@@ -188,6 +195,7 @@ export const SPIDER = spider({
   },
   eye: 10,
   stepMs: 90,
+  bobPx: 0,
 });
 
 /**
@@ -209,4 +217,5 @@ export const GIANT_SPIDER = spider({
   },
   eye: 10,
   stepMs: 110,
+  bobPx: 1,
 });
