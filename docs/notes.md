@@ -5247,13 +5247,17 @@ client already has — so it is not sent. A creature's step is two such cells, a
 that is the traffic.
 
 **What a client holds is exact inside its subscription — bodies aside — and
-frozen outside it.**
-A chunk that falls out of reach keeps whatever cells it last had; it is dropped
-from the record of what that client holds on the way out, so coming back into
-reach hands it over whole rather than patching a board nobody kept current. So
-a stale cell is only ever one the client cannot see — the reach is 79 cells and
-the view is a fraction of that — and the thing that makes it current again is
-the same handover a chunk it has never held gets.
+gone outside it.**
+A chunk that falls out of reach is dropped from the server's record of what
+that client holds, so coming back into reach hands it over whole rather than
+patching a board nobody kept current. A tab drops it from its own board too
+(`RemoteSession.setDropsGroundOutOfReach`, `chunksOutOfReach`): before it did,
+a walk from the camp to the druids' town and back left the whole route on the
+board until a reload, frozen, with nothing drawing or baking it.
+It keeps `KEPT_PAST_REACH_CHUNKS` past the reach, because the server can be a
+step ahead of the position the client last heard, and a chunk the server still
+counts as sent is never sent again. Bots keep everything: they route to places
+they remember, and a dropped chunk reads as ground with no floor.
 
 **The shared serialization is kept where the patch survives the cut whole.**
 One `JSON.stringify` per tick regardless of player count was the standing

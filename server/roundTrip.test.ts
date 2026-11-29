@@ -7,7 +7,14 @@ import traitsJson from "../data/traits.json";
 import { RemoteSession } from "../app/net/RemoteSession";
 import { MAP_FILE_VERSION, normalizeTileDef } from "../app/lib/types";
 import { getStack, listCoords, replaceStack } from "../app/lib/mapData";
-import { covers, visibleStack, withinBodyReach, BODY_REACH_ON_LEVEL } from "../app/net/interest";
+import {
+  covers,
+  visibleStack,
+  withinBodyReach,
+  BODY_REACH_ON_LEVEL,
+  INTEREST_REACH_CHUNKS,
+  KEPT_PAST_REACH_CHUNKS,
+} from "../app/net/interest";
 import { MIN_LEVEL, MAX_LEVEL } from "../app/lib/types";
 import type { MapFile } from "../app/lib/types";
 import type { ActorPosition } from "../app/game/GameSession";
@@ -49,7 +56,7 @@ afterEach(async () => {
   await harness.dispose();
 });
 
-async function play(actorId: string) {
+async function play(actorId: string, dropsGroundOutOfReach = false) {
   const pair = new Pair();
   const socket = pair.client();
   pair.onClientMessage = (data) => {
@@ -61,6 +68,7 @@ async function play(actorId: string) {
   };
   let clock = 0;
   const remote = new RemoteSession(socket as unknown as WebSocket, tiles, statuses, () => clock);
+  remote.setDropsGroundOutOfReach(dropsGroundOutOfReach);
   await harness.server.join(pair.server, actorId, { admin: true });
   expect(remote.isReady()).toBe(true);
 
@@ -266,6 +274,46 @@ describe("walking about with a creature in the world", () => {
     expect(wentBack).toEqual([]);
     expect(walked).toBeGreaterThan(CHUNK_SIZE);
   });
+});
+
+describe("leaving ground behind", () => {
+  const FAR_CHUNKS = INTEREST_REACH_CHUNKS + KEPT_PAST_REACH_CHUNKS + 3;
+  const FAR_X = SPAWN_X + FAR_CHUNKS * CHUNK_SIZE;
+
+  function longStrip(): FlatMapFile {
+    const map = strip();
+    const cells = map.levels["0"]!;
+    for (let x = 0; x <= FAR_X + CHUNK_SIZE; x++) cells[`${x},0`] ??= [{ tileId: "grass" }];
+    return map;
+  }
+
+  async function goto(session: Awaited<ReturnType<typeof play>>, x: number) {
+    const reply = session.remote.command(`/goto ${x} 0`);
+    await session.advance(100);
+    expect((await reply).ok).toBe(true);
+    await session.advance(1500);
+  }
+
+  it(
+    "drops the chunks out of reach, and is handed them whole on the way back",
+    async () => {
+      await harness.blobs.put("map.json", JSON.stringify(longStrip()), JSON_TYPE);
+      const session = await play("alice", true);
+      await session.advance(300);
+      expect(getStack(session.remote.getSnapshot().map, SPAWN_X + 1, 0, 0)).not.toEqual([]);
+
+      await goto(session, FAR_X);
+      expect(getStack(session.remote.getSnapshot().map, SPAWN_X + 1, 0, 0)).toEqual([]);
+      expect(session.remote.getSnapshot().actors.map((a) => a.id)).not.toContain(DEER_ID);
+      expect(divergence(session.remote, "alice")).toEqual([]);
+
+      await goto(session, SPAWN_X);
+      expect(getStack(session.remote.getSnapshot().map, SPAWN_X + 1, 0, 0)).not.toEqual([]);
+      expect(session.remote.getSnapshot().actors.map((a) => a.id)).toContain(DEER_ID);
+      expect(divergence(session.remote, "alice")).toEqual([]);
+    },
+    WALKING_TEST_MS,
+  );
 });
 
 describe("somebody joining out of reach", () => {
