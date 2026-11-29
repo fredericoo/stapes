@@ -425,6 +425,12 @@ an agent drives", lists every call.
   as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
   takes about four minutes. `scripts/scenes/deer.json` shows every facing
   beside the wolf, the boar and the rabbit
+- `bun run generate:sheep` — draw `data/tilesets/sheep.png` and write the
+  `sheep` tile's drawing, cast through `scripts/quadruped-caster.ts` from
+  `scripts/sheep-model.ts`: a lumpy white fleece on short grey-brown legs
+  with a dark face. Its brain, battler and respawn are authored in
+  `tiles.json` and survive a re-run. `PREVIEW=<dir>` writes the sheet enlarged instead.
+  `scripts/scenes/sheep.json` shows every facing beside the deer and a flock
 - `bun run generate:wyvern` — draw `data/tilesets/wyvern.png` and write the
   `green-wyvern`, `red-wyvern` and `grey-wyvern` tiles, cast through
   `scripts/quadruped-caster.ts` from `scripts/wyvern-model.ts`: a wyvern

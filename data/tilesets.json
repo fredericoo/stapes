@@ -432,5 +432,12 @@
     "file": "traps.png",
     "width": 16,
     "height": 8
+  },
+  {
+    "id": "sheep",
+    "name": "Sheep",
+    "file": "sheep.png",
+    "width": 96,
+    "height": 128
   }
 ]
