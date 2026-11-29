@@ -623,6 +623,12 @@ function parseInvisibleArguments(args: string[]): CommandParse {
   return { ok: true, command: { name: INVISIBLE_COMMAND, on: choice === INVISIBLE_ON_ARGUMENT } };
 }
 
+/** The cell a command names outright, which the server has to have in memory before it runs. */
+export function destinationOf(command: Command): { x: number; y: number } | null {
+  if (command.name === GOTO_COMMAND || command.name === SPAWN_COMMAND) return command.at;
+  return null;
+}
+
 function parseFireArguments(args: string[]): CommandParse {
   const [tileToken, fromToken, toToken] = args;
   if (args.length !== 3 || !tileToken || !fromToken || !toToken) {

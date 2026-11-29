@@ -41,6 +41,7 @@ type Internals = {
 };
 
 const opened: Harness[] = [];
+const playerSockets = new WeakMap<Harness, Pair>();
 
 afterEach(async () => {
   for (const harness of opened.splice(0)) await harness.dispose();
@@ -66,7 +67,16 @@ async function world(reachChunks = 0, { ticking = false } = {}): Promise<Harness
   pair.client();
   pair.onClientMessage = (data) => void harness.server.webSocketMessage(pair.server, data);
   await harness.server.join(pair.server, "player-1", { admin: true });
+  playerSockets.set(harness, pair);
   return harness;
+}
+
+function typeCommand(harness: Harness, text: string): Promise<void> {
+  const pair = playerSockets.get(harness)!;
+  return harness.server.webSocketMessage(
+    pair.server,
+    JSON.stringify({ type: "command", text, requestId: 0 }),
+  );
 }
 
 /** A world whose far chunk has been read in, as it is once a player has gone near. */
@@ -119,6 +129,20 @@ describe("a world that unloads chunks far from players", () => {
 
     expect(ratCell(harness)).toEqual(["grass", "rat"]);
     expect(internals(harness).session.hasActor(RAT_ID)).toBe(true);
+  });
+
+  it("reads the chunk a /goto names before the body is put there", async () => {
+    const harness = await worldWithFarChunk();
+    unloadFarChunks(harness);
+    expect(ratCell(harness)).toEqual([UNLOADED_TILE_ID]);
+
+    await typeCommand(harness, `/goto ${RAT_X - 1} 0 0`);
+
+    expect(internals(harness).session.actorPosition("player-1")).toMatchObject({
+      x: RAT_X - 1,
+      y: 0,
+      z: 0,
+    });
   });
 
   it("brings a chunk back on the ticks after a player comes within reach of it", async () => {

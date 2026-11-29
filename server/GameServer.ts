@@ -37,7 +37,7 @@ import { type Equipment, emptyEquipment, restoredEquipment } from "../app/game/e
 import { DepotLedger, restoredDepots, type Depots } from "../app/game/depot";
 import type { CastProgress, CastSlot } from "../app/game/casting";
 import type { Progress } from "../app/game/progress";
-import type { CommandReply } from "../app/game/commands";
+import { destinationOf, parseCommand, type CommandReply } from "../app/game/commands";
 import { resolveRespawn } from "../app/lib/interactions";
 import { battlerIssues } from "../app/lib/battler";
 import { minutesOfDayAt, wrapMinutes, type MinutesOfDay } from "../app/lib/clock";
@@ -2047,8 +2047,9 @@ export class GameServer {
     const message = parseClientMessage(raw);
     if (!message) return;
 
-    const session = this.session!;
     const { actorId, admin } = attachment;
+    if (message.type === "command" && admin) await this.loadDestinationOf(message.text);
+    const session = this.session!;
 
     if (message.type === "rebirth") {
       await this.rebirth(actorId);
@@ -3418,6 +3419,16 @@ export class GameServer {
       ...(spawnAt ? { spawnAt } : {}),
     });
     this.collectTransitionEvents(this.session!);
+  }
+
+  /**
+   * A cell in a chunk nobody is near reads as a wall until it is loaded, so a
+   * `/goto` or `/spawn` there would be refused as having no room.
+   */
+  private async loadDestinationOf(text: string) {
+    const parsed = parseCommand(text);
+    const at = parsed.ok ? destinationOf(parsed.command) : null;
+    if (at) await this.loadViewAround({ x: at.x, y: at.y, z: 0 });
   }
 
   /** The rest of `loadedReach` follows on ticks, once `followWakeful` sees the body there. */

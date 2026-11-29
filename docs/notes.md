@@ -10677,6 +10677,16 @@ is told where the body went, "Wolf is now at 5, 5, 0", because unlike their own
 arrival it may land where they cannot see it; sending themselves stays silent.
 `/move` still moves only the author.
 
+**The server reads the destination's chunks before a `/goto` or `/spawn`
+runs.** A chunk nobody is near is out of memory, and every cell of it reads as
+a wall (`UNLOADED_CHUNK`), so `canStandIn` refused every far destination with
+"Nothing will fit" — on the live server that was nearly every `/goto` worth
+typing, while the headless tests, whose boards are whole, passed. The session
+is synchronous and cannot wait for the store, so `GameServer.webSocketMessage`
+awaits `loadViewAround` on the cell `destinationOf` names before handing the
+line to `runCommand`. `/move` is not covered: its destination depends on where
+the body stands, and it is used for short steps that stay in loaded chunks.
+
 **Both are reachable in `/admin/play`**, which they were not while that page ran
 a session of its own: commands are typed into the chat field, the field is
 `onSay`, and a page with nothing to send to never drew one. The world in the tab
