@@ -650,6 +650,72 @@ describe("making a character", () => {
   });
 });
 
+describe("deleting a character", () => {
+  function remove(characterId: string, from: string): Promise<Response> {
+    return api.handle(
+      new Request(`http://localhost/api/characters/${characterId}`, {
+        method: "DELETE",
+        headers: { cookie: from },
+      }),
+    );
+  }
+
+  async function make(name: string): Promise<string> {
+    const response = await call("/characters", { name }, cookie);
+    expect(response.status).toBe(200);
+    return ((await response.json()) as { character: { id: string } }).character.id;
+  }
+
+  async function playOnce(characterId: string): Promise<void> {
+    const socket = openSocket();
+    await world.join(socket, characterId, { admin: false });
+    await world.leave(socket);
+    await world.store.flush();
+  }
+
+  it("takes it off the account with what it saved, and frees its name", async () => {
+    const characterId = await make("Ada Lark");
+    await playOnce(characterId);
+    expect(await world.store.get(`pos:${characterId}`)).toBeDefined();
+
+    expect((await remove(characterId, cookie)).status).toBe(200);
+
+    expect((await me(cookie)).characters.map((one) => one.id)).not.toContain(characterId);
+    await world.store.flush();
+    expect(await world.store.get(`pos:${characterId}`)).toBeUndefined();
+    expect((await call("/characters", { name: "Ada Lark" }, cookie)).status).toBe(200);
+  });
+
+  it("refuses a character that is in the world", async () => {
+    const characterId = await make("Ada Lark");
+    const socket = openSocket();
+    await world.join(socket, characterId, { admin: false });
+
+    expect((await remove(characterId, cookie)).status).toBe(409);
+
+    await world.leave(socket);
+    expect((await me(cookie)).characters.map((one) => one.id)).toContain(characterId);
+  });
+
+  it("refuses a character on another account", async () => {
+    const guest = await startGuest("Maren Ormstead");
+    const [character] = (await me(guest)).characters;
+
+    expect((await remove(character!.id, cookie)).status).toBe(409);
+
+    expect((await me(guest)).characters).toEqual([character]);
+  });
+
+  it("refuses a guest, whose one character is all it has", async () => {
+    const guest = await startGuest("Maren Ormstead");
+    const [character] = (await me(guest)).characters;
+
+    expect((await remove(character!.id, guest)).status).toBe(403);
+
+    expect((await me(guest)).characters).toEqual([character]);
+  });
+});
+
 describe("tileset sheets", () => {
   const FILE = "basic.png";
 
