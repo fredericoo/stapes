@@ -5,11 +5,17 @@ import type { Coord, MapFile, PlacedTile, TileDef } from "../lib/types";
 import { coordKey, physicalHeight } from "../lib/types";
 import { canReplaceStack } from "../lib/validation";
 import { ChunkedCells } from "./chunkedCells";
+import { flies } from "./movement";
 
 export function cellKey(cell: Coord): string {
   return `${cell.z}:${coordKey(cell.x, cell.y)}`;
 }
 
+/**
+ * A flying body puts no weight on a plate. `flies` rather than
+ * `!affectedByGravity`, because a wall or a crate on a plate usually leaves
+ * that field unset and still has to press it.
+ */
 export function loadAbove(
   stack: PlacedTile[],
   stackIndex: number,
@@ -18,7 +24,7 @@ export function loadAbove(
   let load = 0;
   for (let i = stackIndex + 1; i < stack.length; i++) {
     const def = tilesById[stack[i]!.tileId];
-    if (def) load += physicalHeight(def);
+    if (def && !flies(def)) load += physicalHeight(def);
   }
   return load;
 }

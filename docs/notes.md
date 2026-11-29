@@ -2597,6 +2597,11 @@ a threshold at the boundary between "nothing solid" and "something solid", so
 stopped a stool tripping a plate. `BattlerDef.sight.up`/`down` count **floors**,
 not units. Both were left alone on purpose.
 
+**A body that flies weighs nothing on a plate.** `loadAbove` skips any tile
+`flies` answers true for, so a bat or a wyvern hovering in a plate's cell does
+not press it. It asks `flies` rather than reading `affectedByGravity` itself:
+a wall or a crate usually leaves that field unset and must still press a plate.
+
 **A full-height stack tops out on the floor plane of the level above, and the
 level above owns that plane.** Two stacks can claim one elevation: a
 `height: 4` tile at level z tops out at exactly `(z + 1) * HEIGHT_PER_LEVEL`,

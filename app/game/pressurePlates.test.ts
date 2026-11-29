@@ -41,6 +41,7 @@ const tiles: TileDef[] = [
   tile({ id: "ghost", height: 4, intangible: true }),
   tile({ id: "wall", height: 4 }),
   directionalTile("player", { affectedByGravity: true, walkable: false }),
+  directionalTile("bat", { actor: true, affectedByGravity: false, walkable: false }),
   tile({
     id: "crate",
     height: 2,
@@ -118,6 +119,11 @@ describe("loadAbove", () => {
     const stack = [{ tileId: "grass" }, { tileId: "plate" }, { tileId: "crate" }];
     expect(loadAbove(stack, 1, tilesById)).toBe(2);
     expect(loadAbove(stack, 2, tilesById)).toBe(0);
+  });
+
+  it("ignores a body that flies, but not a walker of the same height", () => {
+    expect(loadAbove([{ tileId: "plate" }, { tileId: "bat" }], 0, tilesById)).toBe(0);
+    expect(loadAbove([{ tileId: "plate" }, { tileId: "player" }], 0, tilesById)).toBe(4);
   });
 
   it("ignores flat and intangible tiles", () => {
