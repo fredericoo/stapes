@@ -152,6 +152,8 @@ export type StoneEffect =
       /** Cells a bolt that lands sends its target away from the caster. */
       knockback?: number;
       area?: SpellArea;
+      /** How long its statuses, and its area's, run on the tiles where it lands. Absent leaves the ground alone. */
+      groundMs?: number;
     }
   | ConjureEffect;
 
@@ -257,6 +259,8 @@ export const MAX_WEAPON_DAMAGE = 999;
 export const MAX_REACH_CELLS = 64;
 
 export const MAX_KNOCKBACK_CELLS = 4;
+
+export const MAX_GROUND_MS = 60 * 1000;
 export const MAX_REACH_HEIGHT = 20;
 
 export const DEFAULT_WEAPON_STATUS_CHANCE = 10;
@@ -594,6 +598,9 @@ const stoneEffectSchema = v.variant("kind", [
       cures: v.optional(curesSchema),
       knockback: v.optional(knockbackSchema),
       area: v.optional(spellAreaSchema),
+      groundMs: v.optional(
+        v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_GROUND_MS)),
+      ),
     }),
     v.check(
       (raw) =>
@@ -973,7 +980,13 @@ function stoneEffectForSave(effect: StoneEffect): StoneEffect {
     ...(cures ? { cures } : {}),
     ...knockbackForSave(effect.knockback),
     ...(effect.area ? { area: areaForSave(effect.area) } : {}),
+    ...groundForSave(effect.groundMs),
   };
+}
+
+function groundForSave(groundMs: number | undefined): { groundMs?: number } {
+  const ms = Math.min(MAX_GROUND_MS, Math.round(groundMs ?? 0));
+  return ms > 0 ? { groundMs: ms } : {};
 }
 
 function knockbackForSave(knockback: number | undefined): { knockback?: number } {
