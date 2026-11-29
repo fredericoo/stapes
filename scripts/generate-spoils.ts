@@ -278,6 +278,21 @@ const SPOILS: Spoil[] = [
     ],
     key: { W: 28, w: 27, s: 25, r: 22 },
   },
+  {
+    id: "wool",
+    name: "Wool",
+    pixels: [
+      "........",
+      ".ww..ww.",
+      "wWWwwWWw",
+      "wWWrRWWs",
+      ".wWrRWs.",
+      "wWWrRWWs",
+      ".ss..ss.",
+      "........",
+    ],
+    key: { W: 28, w: 27, s: 25, r: 13, R: 11 },
+  },
 ];
 
 const sheet = new PNG({ width: COLUMNS * CELL, height: Math.ceil(SPOILS.length / COLUMNS) * CELL });

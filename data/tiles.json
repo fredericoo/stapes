@@ -20251,6 +20251,80 @@
                 ]
               },
               {
+                "label": "Sell",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "You have wool? Bring it here, slowly. Sheep's wool is the only thing I buy, but I always buy it."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "sell"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:wool} - 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:wool}. Let me feel it first. Yes, good, it will spin."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wool",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Thank you. This will be a robe by winter. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. Wool keeps. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Of course. What else?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
                 "label": "Who are you?",
                 "then": [
                   {
@@ -214900,8 +214974,12 @@
             "chance": 100,
             "contents": [
               {
-                "tileId": "skin",
-                "chance": 60
+                "tileId": "wool",
+                "chance": 100
+              },
+              {
+                "tileId": "wool",
+                "chance": 50
               }
             ]
           }
@@ -215173,6 +215251,48 @@
           }
         }
       }
+    }
+  },
+  {
+    "id": "wool",
+    "name": "Wool",
+    "description": "A sheep's fleece, tied in a bundle. Amaru Quispe buys it to weave.",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spoils",
+      "x": 5,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "artifact",
+        "pile": 25
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
     }
   }
 ]

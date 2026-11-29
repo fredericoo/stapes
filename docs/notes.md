@@ -2031,7 +2031,8 @@ sell.
 | the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Idris Kaya | 1 |
 | the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
 | the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
-| deer, rabbit, bear, boar, raccoon, sheep | `skin` | 80%, 25%, 80%, 50%, 20%, 60% | Idris Kaya | 2 |
+| deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya | 2 |
+| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe | 2 |
 | wolf, snow wolf | `wolf-skin` | 100% | Idris Kaya | 3 |
 | skeleton | `bone` | 100% | Idris Kaya | 1 |
 
@@ -12840,7 +12841,9 @@ one of each in the world, each in its own den.
 `sheep` is a harmless grazer, built from traits: `skittish` from players,
 wolves, bears and the wyverns, `follows-its-kind` towards the nearest sheep,
 `shelters-from-rain` and `unsticks`. It drops `raw-meat`, so a wyvern that
-catches one is `fed` and goes home to sleep.
+catches one is `fed` and goes home to sleep. It also drops `wool`, which
+Amaru Quispe buys: wool is the one thing Amaru's Sell menu takes, as the
+weaver is the shop it belongs in rather than Idris's hides.
 
 - **There was no deer or rabbit within 120 cells of any den** on the built
   map, so `stalking` never fired and a wyvern only ate what wandered within
