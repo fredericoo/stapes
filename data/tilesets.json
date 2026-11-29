@@ -446,5 +446,12 @@
     "file": "spiders.png",
     "width": 200,
     "height": 264
+  },
+  {
+    "id": "rune-chest",
+    "name": "Rune chest",
+    "file": "rune-chest.png",
+    "width": 96,
+    "height": 16
   }
 ]

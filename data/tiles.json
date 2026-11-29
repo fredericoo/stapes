@@ -70510,15 +70510,15 @@
   },
   {
     "id": "silver-chest",
-    "name": "Depot Chest",
+    "name": "Rune Chest",
     "height": 2,
     "type": "simple",
     "kind": "prop",
     "attributes": {},
     "anchor": {
-      "tilesetId": "tiny-ranch-tiles",
-      "x": 16,
-      "y": 12
+      "tilesetId": "rune-chest",
+      "x": 0,
+      "y": 0
     },
     "lightPassing": true,
     "affectedByGravity": true,
@@ -70542,7 +70542,112 @@
               "y": 1
             }
           },
-          "durationMs": 200
+          "durationMs": 2600,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 2,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 4,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 6,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 10,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
         }
       ]
     }
