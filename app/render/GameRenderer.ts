@@ -73,6 +73,7 @@ import {
 } from "./projectileMotion";
 import { strikeOffset } from "./strikeMotion";
 import { wadingFor } from "./wadeDepth";
+import { type FlightShadow, flightShadowFor } from "./flightShadows";
 import { isCellVisible } from "./cameraSight";
 import { labelHeadroomPx } from "./labelHeadroom";
 import { sceneryStack } from "../game/movement";
@@ -2208,6 +2209,7 @@ export class GameRenderer {
       emitterOverrides: this.withFlightLights(snap, this.emitterOverridesFor(seen)),
       spriteTints: this.withHitFlash(snap, seen.actors, vfx.tints),
       wading: wadingFor(worn.map, seen.actors, worn.tilesById),
+      flightShadows: this.flightShadowsFor(worn.map, seen.actors, worn.tilesById),
       particleEmitters: this.withFlightEffects(snap, vfx.emitters),
       roofCut: cut,
       viewerZ: snap.self.z,
@@ -2504,6 +2506,34 @@ export class GameRenderer {
       ...this.lineBetween(snap.map, `attack:${self.id}`, self, target, false),
       attack: true,
     };
+  }
+
+  private flightShadowsFor(
+    map: MapFile,
+    actors: readonly ActorSnapshot[],
+    tilesById: Record<string, TileDef>,
+  ): FlightShadow[] {
+    const shadows: FlightShadow[] = [];
+    for (const actor of actors) {
+      const placed = {
+        tileId: actor.tileId,
+        feet: this.actorVisualWorld(map, actor),
+        footAbs: this.visualFootAbs(map, actor),
+      };
+      const shadow = flightShadowFor(map, tilesById, placed);
+      if (shadow) shadows.push(shadow);
+    }
+    return shadows;
+  }
+
+  /** The height of the feet `actorVisualWorld` draws, mid-step included. */
+  private visualFootAbs(map: MapFile, actor: ActorSnapshot): number {
+    if (actor.fall) return fallFootAbs(actor);
+    if (!actor.walk) return this.standingFootAbs(map, actor, actor.stackIndex);
+    const { from, to } = actor.walk;
+    const a = this.standingFootAbs(map, from, actor.stackIndex);
+    const b = this.surfaceFootAbs(map, to.x, to.y, to.z);
+    return a + (b - a) * actor.walkProgress;
   }
 
   private shotEnd(map: MapFile, actor: ActorSnapshot): ShotEnd {

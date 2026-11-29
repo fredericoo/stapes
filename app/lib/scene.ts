@@ -54,7 +54,7 @@ export type BuiltScene = {
   bodies: SceneBody[];
 };
 
-type SceneBody = { x: number; y: number; z: number; stackIndex: number };
+type SceneBody = { x: number; y: number; z: number; stackIndex: number; tileId: string };
 
 export const DEFAULT_SCENE_ZOOM = 6;
 const NOON = 12 * 60;
@@ -84,7 +84,13 @@ export function buildScene(scene: Scene, tilesById: Record<string, TileDef>): Bu
       lowestZ = Math.min(lowestZ, z);
       bodiesByCell.set(
         `${x},${y},${z}`,
-        bodyIndices.map((stackIndex) => ({ x, y, z, stackIndex })),
+        bodyIndices.map((stackIndex) => ({
+          x,
+          y,
+          z,
+          stackIndex,
+          tileId: stack[stackIndex]!.tileId,
+        })),
       );
     }
   }

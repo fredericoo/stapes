@@ -1,0 +1,21 @@
+{
+  "time": "12:00",
+  "zoom": 4,
+  "look": [13, 8],
+  "cells": [
+    { "from": [-6, -6], "to": [34, 22], "tiles": ["grass-2"] },
+    { "from": [16, 2], "to": [19, 4], "tiles": ["grass-2", "stone-wall"] },
+    { "at": [2, 4], "tiles": ["grass-2", { "tile": "bat", "facing": "s" }] },
+    { "at": [5, 4, 1], "tiles": [{ "tile": "bat", "facing": "s" }] },
+    { "at": [8, 4, 2], "tiles": [{ "tile": "bat", "facing": "s" }] },
+    { "at": [17, 3, 1], "tiles": [{ "tile": "bat", "facing": "s" }] },
+    { "at": [2, 8], "tiles": ["grass-2", "ember-wisp"] },
+    { "at": [5, 8, 1], "tiles": ["tide-wisp"] },
+    { "at": [8, 8, 2], "tiles": ["moss-wisp"] },
+    { "at": [3, 15], "tiles": ["grass-2", { "tile": "green-wyvern", "facing": "s" }] },
+    { "at": [10, 15, 1], "tiles": [{ "tile": "red-wyvern", "facing": "s" }] },
+    { "at": [17, 15, 2], "tiles": [{ "tile": "grey-wyvern", "facing": "s" }] },
+    { "at": [24, 15, 3], "tiles": [{ "tile": "green-wyvern", "facing": "s" }] },
+    { "at": [31, 15, 4], "tiles": [{ "tile": "red-wyvern", "facing": "s" }] }
+  ]
+}

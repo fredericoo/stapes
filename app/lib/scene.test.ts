@@ -42,7 +42,7 @@ describe("buildScene", () => {
       tiles,
     );
 
-    expect(bodies).toEqual([{ x: 0, y: 0, z: 0, stackIndex: 1 }]);
+    expect(bodies).toEqual([{ x: 0, y: 0, z: 0, stackIndex: 1, tileId: "rat" }]);
   });
 
   it("looks at the middle of the scene unless told where to look", () => {
