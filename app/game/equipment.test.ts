@@ -1211,6 +1211,20 @@ describe("resisting a kind of blow", () => {
     expect(mailed.resist.blunt).toBeUndefined();
   });
 
+  it("adds a body's own hide to what it wears, weakness included", () => {
+    const scaled: BattlerDef = { ...player, resist: { sharp: 12, ranged: -6 } };
+    const bare = effectiveBattler(scaled, emptyEquipment(), shipped, null);
+    expect(bare.resist).toEqual({ sharp: 12, ranged: -6 });
+
+    const mailed = effectiveBattler(
+      scaled,
+      wearing("chain-mail"),
+      shipped,
+      firstHand(wearing("chain-mail"), shipped),
+    );
+    expect(mailed.resist).toEqual({ sharp: 12 + 4, ranged: -6 });
+  });
+
   it("says nothing for a bare chest or for armour with no opinion", () => {
     expect(armorResistances(null, shipped, MASTERED)).toEqual({});
     expect(armorResistances(emptyEquipment(), shipped, MASTERED)).toEqual({});

@@ -2017,23 +2017,30 @@ sell.
 | rat | `rat-tail` | 75% | Idris Kaya | 1 |
 | bat | `bat-wing` | 70% | Idris Kaya | 1 |
 | rabbit | `rabbit-foot` | 60% | Idris Kaya | 1 |
+| raccoon | `raccoon-tail` | 70% | Idris Kaya | 1 |
 | snake | `snake-fang` | 70% | Idris Kaya | 2 |
+| cobra, anaconda | `snake-fang` ×2 | 90% each | Idris Kaya | 2 |
+| boar | `boar-tusk` | 70% | Idris Kaya | 2 |
 | bog imp | `imp-horn` | 60% | Idris Kaya | 3 |
 | bear | `bear-claw` | 75% | Idris Kaya | 5 |
-| cave troll | `troll-tusk` | 60% | Idris Kaya | 6 |
+| cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Idris Kaya | 6 |
 | yeti | `yeti-fur` | 80% | Idris Kaya | 20 |
 | cyclops | `cyclops-eye` | 80% | Idris Kaya | 25 |
+| the three wyverns | `wyvern-horn` | 60% | Idris Kaya | 50 |
+| green, red, grey wyvern | `green-wyvern-scale`, `red-wyvern-scale`, `grey-wyvern-scale`, one always and a second half the time | 100%, 50% | Idris Kaya | 40, 60, 90 |
+| the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Idris Kaya | 1 |
 | the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
 | the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
-| deer, rabbit, bear | `skin` | 80%, 25%, 80% | Idris Kaya | 2 |
+| deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya | 2 |
 | wolf, snow wolf | `wolf-skin` | 100% | Idris Kaya | 3 |
 | skeleton | `bone` | 100% | Idris Kaya | 1 |
 
 Prices follow what the creature costs to kill and how often it comes back:
 an apple sells for one gold, so a rat's tail does too. The yeti (1400 hp)
 and the cyclops (1800 hp) have more hit points than any other monster and
-come back only every 30 to 45 minutes, so theirs are the only spoils worth a
-trip on their own. Each shop's Sell menu is one
+come back only every 30 to 45 minutes, so theirs were the only spoils worth a
+trip on their own until the wyverns, which have more hit points again (2000 to
+3000 before Toughness) and come back every 45 to 90 minutes. Each shop's Sell menu is one
 `request_trade` per spoil that takes one and pays its price as `giveCash`,
 1 to 99 at a time, like Pell Marrow's apples. Selling `skin` and `wolf-skin` for cash
 does not undercut Idris's leather prices: five skins sell for ten
@@ -2049,7 +2056,8 @@ what the creature costs to kill, the way the spoil prices do:
 | ----------------------------------------------- | ----------------------- | ------ |
 | snake, the three slimes, snow wolf (8 hp)       | its element's           | 1%     |
 | the three wisps (24 hp)                         | its element's           | 2%     |
-| cave troll (100 hp), bear (160 hp)              | fire, nature            | 5%     |
+| cave troll, river troll, moss troll (100 hp)    | its element's           | 5%     |
+| bear (160 hp)                                   | nature                  | 5%     |
 | yeti (1400 hp, back every 30 to 45 minutes)     | water                   | 10%    |
 
 At 1% an essence takes about a hundred kills of the weakest creatures, and
@@ -4290,19 +4298,12 @@ the pack gets *worse*, because releasing earlier only means re-acquiring sooner
 that shuffles on the spot, halved instead. See `brain.test.ts`, "gathers without
 piling up".
 
-**It also broke how fast the browser drew the legs.** The server does not send
-a step's duration. The client computes it from the tile at the step's `from`
-cell (`RemoteSession.walkDurationAt`). A leg that starts on the same tick the
-previous one landed arrives in the same patch as the cells that put the body on
-`from`. The client applies events after cells but before `rebuildPredicted`,
-and `walkDurationAt` used to read `map`, which at that moment is still the
-previous frame's board, and to take the top tile of the stack as the body. On
-that board `from` held only grass, so every chase leg was timed at the default
-200ms: a troll, snake or cat crossed each cell in 200ms instead of 300–400ms and
-then stood at the far side until the server committed the step. A wander never
-showed it, because its next step waits for the next brain round and so arrives
-in a later patch. The fix reads `serverMap` and finds the body in the stack by
-its owner, which is the same question the server's `walkDurationOf` asks.
+**It also broke how fast the browser drew the legs,** back when the client
+worked out another body's step duration from the tile at `from`: a leg that
+started on the tick the previous one landed was timed against a board that did
+not hold the body yet. `walkStarted` now carries the server's `durationMs`, so
+there is nothing left to derive. See "A pace is a percentage, and the server
+sends every step's length".
 
 ## A blow used to wait for a decision as well
 
@@ -6178,6 +6179,15 @@ reading a fight could hold both. The most a piece of armour can do is
 makes armour a choice rather than a ladder: with a flat number alone every piece
 is strictly better or worse than every other, and the only decision left is which
 one you have found.
+
+**A body can have a hide of its own** (`BattlerDef.resist`), on the same table
+and in the same units as armour. `effectiveBattler` adds it to whatever the body
+wears. Before it, a creature's only way to resist a kind of blow was to wear
+armour in its kit, and worn armour drops when it dies. A hide may be below
+zero, which armour may not: that is a kind of blow the body is weak to, taken
+off its flat defence. `defenceAgainst` never answers below zero, so a weakness
+larger than the whole defence leaves no guard and does not add damage. The
+wyverns are the bodies that use it.
 
 Resistance is **read, never rolled for**. A warded defender costs a swing exactly
 the same draws a bare one does — the same rule everything in a fight is under.
@@ -8391,8 +8401,19 @@ far" below
   stroked, dashed SVG line drew dashes turned to the line's angle and
   antialiased at screen resolution, which no other pixel in the world is. The
   march is `castLinePhase` on the frame clock, a pixel every 100ms, and holds
-  still under `prefers-reduced-motion`. It is the one place a
-  target leaves its owner, and only while a spell is being cast at it.
+  still under `prefers-reduced-motion`. Each dot's shadow is drawn on the
+  floor rather than a pixel under it. `shotShadow` takes the point a fraction
+  of the way along the shot in cells and height, finds the highest standing
+  surface in that column at or below it (`standingSurfacesBetween`) and
+  projects that; `castLineDots` with `onto` asks it once per dot. Between two
+  bodies of height 4 on flat ground the shadow is 4 pixels down and right of
+  the line; a shot off a cliff casts it on the cliff top up to the edge and
+  on the ground beneath after it. The line runs at mid-body height, so it
+  often passes just inside a half-height block, below its top; there the
+  shadow is put at the shot itself rather than on the block's top, which
+  would draw it above the line it belongs to. A line that runs down and to the right lies
+  along its own shadow, which is what the projection does to anything in that
+  direction.
   `advanceCasting` keeps it in step with the caster's target, because a bolt
   lands on whoever is targeted when the bar fills. It replaces the progress
   object when the target changes, since the broadcast is diffed on identity;
@@ -8405,13 +8426,21 @@ far" below
   `combat.rangedWeaponReaches`, which is `canReach` on the same `reachPointAt`
   points `tryAttack` measures with. So a bow's `Reach.min` keeps the line off a
   neighbour, and a wall between the two takes it away, exactly when the shot
-  stops going. It is the viewer's alone because a target is not broadcast;
-  showing somebody else's shots would mean putting their target on the wire the
-  way `CastProgress.targetId` is. Skipped while the viewer is casting at
-  somebody, so one target does not get two lines.
+  stops going. The viewer's own line is worked out in the tab, not read from
+  the broadcast below, so it appears the frame the target is chosen. Skipped
+  while the viewer is casting at somebody, so one target does not get two lines.
   It is drawn at half opacity (`.cast-line--attack`) where a cast line is at
   full strength: the attack line stays up for a whole fight, and at full
   strength it drew more attention than the fight did.
+- **Everybody else's bow draws it too, from `ActorSnapshot.aiming`.** The
+  session sets `windup.ranged` in `tryAttack` from the blow it is winding up,
+  and `aimingOf` reports the windup's target while that blow is ranged, in
+  reach and `nextBlow` is set: the same conditions under which the arrow
+  leaves. The server sends it as the `aims` list, diffed by value, so it costs
+  one entry when an archer draws on somebody and one when it stops. An archer
+  aiming at the viewer is drawn red at full strength, because it is the
+  warning that an arrow is coming; one aiming at somebody else is white at
+  half strength, like the viewer's own attack line.
 - **`advanceCastings` runs late in the tick**, directly after
   `advanceExtractions`, so a cast is resolved against the board the rest of the
   tick left behind: a crate dropped in front of the caster this tick is in the
@@ -8912,7 +8941,8 @@ charm that spent itself the moment you were scratched was a charm that was never
 ready when it mattered, and pressing it is a decision. Nothing shipped is
 automatic now, and `automaticFires` stays for authors who want one.
 
-**Bodies.** The snake is nature and the cave troll is fire. Everything else —
+**Bodies.** The snake is nature, the cave troll is fire, the river troll is
+water and the moss troll is nature. Everything else —
 rat, wolf, deer, cat, shopkeeper, and the player — is neutral, which is the
 honest default: a rat is not weak to anything, and nothing here makes it so.
 
@@ -12123,6 +12153,32 @@ leaves time to. It is a fire spell because its *requirements* name Fire, which i
 a spell's element is written down — and the troll was given the Arcane and Fire
 to meet them, since an unmet requirement refuses the cast outright.
 
+**The other trolls are the cave troll with one thing changed each.** The
+`river-troll` (water) and the `moss-troll` (nature) have the cave troll's hit
+points, masteries, fists and kit, with its Fire mastery, element and essence
+swapped for their own, and its breath for a bolt of the same damage, bar and
+cooldown: `River spit` chills and `Spore breath` poisons. `verify ratings`
+gives all three the same rating. The `troll` has no element and no bolt, 85 hit
+points and lower Blunt and Toughness, so it rates a little under them.
+
+What differs is the brain. The `troll` sleeps from 7 to 19 (`sleeps`), speaks
+when it hunts, and backs away at a quarter of its health (`flees-when-hurt`).
+The `river-troll` has `swims`, and at 40% of its health casts `Ice over`, twelve
+seconds of `crystallised`. The `moss-troll` holds still where it was placed,
+does not walk towards a noise, hunts only what comes within 2 cells, and at 35%
+casts `Take root`, eight seconds of `blossoming`. Both last resorts are a
+`danger` trigger that holds while the status is absent, so the troll casts once
+and goes back to the fight; the status's default thirty seconds would mend the
+moss troll almost fully, which is why both carry their own duration.
+
+The `troll` and the `river-troll` walk towards a noise from 12 cells and give
+up at 14, where the cave troll's figures are 28 and 30. They live above
+ground, and with an 8-cell leash that keeps them within 20 cells of where
+they were placed, inside the 24 cells the scatters' road masks leave. Eight
+trolls are scattered by `north-wilds-trolls` and `west-wilds-trolls`, five
+moss trolls by `deep-woods-moss-trolls`, and five river trolls stand on the
+banks of `westwater` as `tile` nodes, each more than 40 cells from a road.
+
 **The snake constricts.** `Constrict` is a hold at arm's length, and it moves no
 health at all: what it leaves is `paralysed`, which takes a body to a tenth of
 its walking pace for two to three and a half seconds. A bolt with a status and no
@@ -12342,38 +12398,39 @@ A status override with only one of `fromMs`/`toMs` currently reports two
 lines, "give both ends" and "duration range is inverted", because both
 `v.check`s in `statusGrantSchema` run. The first is the real one.
 
-## A pace is a percentage, and it never travels
+## A pace is a percentage, and the server sends every step's length
 
 `walkDurationMs` on a tile is how fast a body walks when nothing is touching it.
 A status can now move that, as a **percentage of speed**: `-50` is half the pace
 and therefore twice the milliseconds, and sources sum before anything divides, so
 two chills at `-30` come to `-60` rather than to `-51`.
 
-**The constraint that shaped it is that a pace is derived on both sides of the
-wire and never sent.** `walkStarted` carries no duration — the browser knows
-which tile is walking and works it out for itself, which is cheaper than a field
-on every step and cannot disagree. Anything allowed to move a pace therefore has
-to be something the browser can read too, and that is the whole reason the
-percentage is a plain number rather than a formula like every other status
-modifier:
+**`walkStarted` carries the step's `durationMs`, and the browser draws another
+body's step for exactly that long.** It used to carry none: the browser worked
+the duration out from the walker's tile, its broadcast statuses and the ground.
+A brain state can now set its own `walkDurationMs` (see "A brain state sets its
+own pace" below), and the browser is never told which state a creature is in,
+so a derived duration would draw a hunting wolf at its prowling pace. One number
+per step is the price.
+
+**The viewer's own step is still derived, and that keeps the old constraint.**
+The browser predicts its own walk before the server has heard of it, so it has
+to compute the duration from what it holds: its tile, its own statuses and the
+ground. That is the reason the percentage is a plain number rather than a
+formula like every other status modifier:
 
 - A modifier is evaluated against a scope that includes how long the status has
-  left to run. The browser is broadcast other bodies' status **ids** and nothing
-  else — `applyStatusIds` builds every instance at `UNKNOWN_REMAINING_MS` — so a
-  pace that varied with the remainder would have the two sides drawing the same
-  step at two different speeds.
+  left to run. A pace that varied with the remainder would have the prediction
+  and the server timing the same step differently.
 - Modifiers are deltas to `FightingStats`, applied where those are read. The
-  browser cannot build `FightingStats` for **anybody else**: it does not know
-  what they are wearing or what they have practised. Walking pace it has to
-  know, for every body it draws taking a step. (It does build one block, for its
-  own body, because equipment and masteries arrive on the viewer's own channels
-  — see "The stats panel derives its own body's block" below. That is one body
-  and not the board.)
+  browser builds that block for its own body only (see "The stats panel derives
+  its own body's block" below); a pace has to be readable without it.
 
 So `walkSpeedPercent` sits beside `modifiers` rather than in it, and
 `walkSpeedPercentFrom` is reachable without going through `withStatusModifiers`.
 `RemoteSession` takes the status catalogue in its constructor for this one
-purpose, alongside the tiles — both are authored data a pace is derived from.
+purpose, alongside the tiles — both are authored data its own pace is derived
+from.
 `spd`, which is still a modifier, is how fast you **swing**.
 
 **The band is `-90` to `400`, and the floor is the load-bearing end.** The
@@ -12400,6 +12457,34 @@ reads `resolveWalkDurationMs` and not the moved figure: how long a swing costs i
 a fact about the swing, both ends already derive it from the tile alone, and
 tying it to whatever the swinger happened to be standing in would make the
 recovery depend on state the client may not hold at the moment of the blow.
+
+### A brain state sets its own pace
+
+A creature walks at its tile's `walkDurationMs` unless the brain state it holds
+names one: `walkDurationMs` on a `BrainStateDef` **replaces** the body's step
+while it is in that state, and statuses and the ground still scale the result.
+`GameSession.walkDurationOf` reads it when a step starts, so a state change
+mid-step takes effect on the next cell.
+
+**The tile's figure is the creature's top speed, and the states slow it down.**
+The shipped creatures keep their authored `walkDurationMs` as the chase pace and
+give their wandering, grazing, homing and feeding states a larger figure; a few
+bursts (a bear's or boar's charge, a cat's pounce) go below it. That direction
+is forced by three readers of the tile's figure that know nothing of brains:
+`strikeRecoveryMs` plants a swinger for `STRIKE_RECOVERY_STEPS` of it,
+`bots/homeRange.ts` decides a creature can be outrun by comparing it with the
+player's, and the `scripts/generate-*.ts` casters write it into `tiles.json`.
+Slowing the tile instead would change all three.
+
+**A trait's own states take a `pace` argument.** Traits that bring a state the
+body walks in (`returns-home`, `investigates-noises`, `eats-when-hungry`,
+`forages`, `scavenges`, `skittish`, `flees-the-stronger`, `flees-when-hurt`,
+`evades-the-unreachable`, `shelters-from-rain`, `follows-its-kind`, `unsticks`)
+write `walkDurationMs: {"arg": "pace"}` on it, and `predator` passes its own
+`pace` through to `returns-home`. Left out, the state walks at the body's pace.
+The flee traits are left unset on the shipped creatures on purpose: a rat that
+bolted faster than its chase pace outran Tove in `campDrill.test.ts`, and the
+base is already the creature's top speed.
 
 ### The stats panel derives its own body's block
 
@@ -12681,6 +12766,89 @@ bat in it and a bat hunts only players, so neither starts on the other.
   `scripts/generate-bear.ts` are inside the standing cell, so what the bear
   blocks is what its feet are drawn on.
 
+### A wyvern hunts far by day and sleeps on its hoard when fed
+
+`green-wyvern`, `red-wyvern` and `grey-wyvern` are one body at three strengths,
+rated 190, 222 and 246 against the cyclops's 165 (`verify ratings`). There is
+one of each in the world, each in its own den.
+
+- **It flies, and it is six units tall.** `affectedByGravity` is off, so
+  `flies` is true and it crosses its den's cliff on its own. A level is four
+  units, so it fits nowhere with a roof one level up: its den is a cave of
+  three `storeys`, and a test den for it needs its roof at least two levels
+  up.
+- **Its lair is its `home`, and the ledge outside is a spot called `perch`.**
+  The placement in `data/world.json` carries `spots.perch`, two cells out from
+  the cave mouth. Hungry by day and not `under_sky`, its `emerging` state
+  walks to the perch; a brain has no selector for "outside", and without the
+  spot it wandered inside the cave all day.
+- **Hungry by day, it goes after the nearest deer or rabbit within 120
+  cells** (`stalking`, an `errand` trigger that binds `quarry`). That is what
+  takes it far from the den: a random walk covers little ground. Within 10
+  cells and in sight `hunts-on-sight` takes over, for a player as well, and
+  only by day. Its leash (`returns-home`) is 160 cells.
+- **Fed or at night, it goes home and sleeps.** It eats `raw-meat` and
+  `cooked-meat` (`eats-when-hungry`), and `fed` heals it. `roosting` fires
+  while it is `fed` or it is night (20:00 to 06:00) and it is more than 2
+  cells from home, and `sleeps` casts Curl up within 2 cells for as long as
+  either holds. On the built map a green wyvern left its den, reached a deer
+  60 cells off in 20 seconds, ate it and was asleep at its lair 50 seconds
+  later.
+- **`roosting` tries home, then the perch.** From far off the route into the
+  cave is not found within the search's budget, and with home alone the
+  wyvern stepped at random near its kill until `fed` ran out. The perch is
+  in the open, so it is reached, and home is found from there.
+- **Fire breath is spell 2 on all three**, a magic bolt carried by the cave
+  troll's `ember-breath`, tried before the swing on every round of a fight.
+  The red and the grey breath also splash the cells round the target.
+- **Firestorm is spell 3 on the red and the grey**, an area centred on the
+  caster with a windup a player can walk out of. It is entered by a `danger`
+  trigger and not by a row out of `hunting`, for the reason the bear's charge
+  is: `hunts-on-sight` retargets, so a row from the fight state never fires.
+  The spell grants its caster `winded`, and the trigger asks for no `winded`,
+  which is what stops it firing on every round of the cooldown.
+- **Scales turn a blade and stop no arrow.** The hide (`resist`) is sharp
+  +24, +36 and +50 and ranged −20, −20 and −26, on a flat defence of 20 (26
+  for the grey). Blunt meets the flat defence alone. Measured with `verify
+  battle` and no spells, a player at 100 in the weapon's mastery, Toughness
+  and Agility does 23.9, 31.8 and 22.2 damage a second to the green wyvern
+  with a battleaxe, a war maul and a war bow. The bow's figure is low because
+  it hits 59% of the time, not because the arrows are turned.
+- **It is fire**, so water does half again to it, and it is immune to `burned`.
+
+### A wyvern's den is a cave on a ledge nobody can climb yet
+
+Each den is a `group` in `data/world.json` (`green-wyvern-den`,
+`red-wyvern-den`, `grey-wyvern-den`): a one-level `hill` with no ramps, a
+sheer four-level `hill` on it, and a `cave` three `storeys` high dug into the
+second at the ledge's level, with three bare mouths side by side facing south
+onto the ledge.
+
+- **A level is 4 units and a body climbs 2**, so the ledge cannot be walked
+  onto and there is nothing beside it to climb. That is deliberate: a player
+  meets the wyvern when it comes out to hunt, or finds a way up. Anything two
+  units tall at the foot of the cliff would be one, which is what a rune that
+  summons an object is expected to give. Getting down is a drop, which
+  `verify stranded` allows.
+- **The cave is three storeys high and its way in is a hole.** A wyvern is
+  six units, a level and a half, and its wings are drawn higher than that, so
+  two storeys held the body and clipped the wings on the roof. The mouths are
+  `bareMouths`: three cells wide and three levels tall, with no mouth tile.
+- **A `clear` runs first and takes the creatures as well as the plants.** A
+  hill does not raise a cell a creature stands on, which left three-cell
+  notches in the ledge and a pit in the rock where a slime or a wolf had been
+  scattered.
+- **What is in the cave is placed with `z: -4`.** A tile's `z` counts from the
+  top of its column, and the top of the rock is four levels over the cave
+  floor.
+- **The hoard is piles of `gold` and the bones are `bleached-bones`, `bone`
+  and `skull-troll`**, 120, 220 and 360 gold in all, and a `gold-bar` in the
+  grey den. They are map placements, so a hoard that has been taken comes
+  back when the world is next built, at a restart.
+- **A `scatter` of `bleached-bones` and `bone` lies round each den**, ten
+  cells out from the hill on every side. A `mask` takes the rock out of it,
+  so none lie on top of the cave.
+
 ### A brain `cast` can name no target
 
 `of` is optional on the `cast` action. Absent, the line casts at nobody, and
@@ -12836,6 +13004,36 @@ it is not a crime.
 - **A hunt reaches further than a guard can see.** The leash is 40 cells, so
   `brainReach` keeps a guard attentive with a player within 40 cells. That is
   four bodies.
+- **`guards-the-town`** replaced each guard's hand-written list of monsters.
+  A guard goes for the nearest `foe` it can see within its leash of home when
+  that foe is rated no more than `over` (20) above the guard
+  (`rated_at_most_self`), and runs from one rated higher, and from anybody
+  rated higher who hits it, players included. A `foe` is any battler that is
+  not a player and whose tile carries neither `villager` nor `harmless` in its
+  `tags` (`app/lib/foes.ts`). The townsfolk, the cats and the training dummy
+  are `villager`; the deer, rabbit, raccoon and icicle are `harmless`. A new
+  creature is a foe unless it is tagged, so a new townsperson needs
+  `villager` or the guards will cut them down.
+- **A wanted player is never run from.** The flee on being hit asks
+  `wanted_player` of the attacker first, so guards hunting a culprit keep
+  ganging up on them however strong they are. A wanted creature does not
+  count: a cyclops that hit one of the town still sends the guards running.
+- **The nearest foe decides.** Like `hunts-the-weaker`, it asks about the one
+  nearest body only: a cyclops standing nearer than a rat sends the guard
+  running, and a rat nearer than the cyclops is fought until the cyclops
+  comes closer than the rat or lands a blow. The flee rows hold at `danger`,
+  above `fight`, so either ends the fight.
+- **`townsfolk-fight` runs from the same ratings.** Its first rows send it
+  to `fleeing` when the one who hit it, or hit one of the town in its sight,
+  is rated more than `over` above it; only then do its fight rows get asked.
+  A trigger cannot leave one `danger` state for another, so `fighting`,
+  `recovering` and `healing` carry the same check as a transition, placed
+  ahead of the row that re-points the fight at the last attacker. A wanted
+  player is never run from, as with the guards, so the townsfolk join in
+  against one.
+- **Tove Arnesdatter is a guard too.** She called `hunts-on-sight` with the
+  old monster list, the cyclops on it, and now calls `guards-the-town` with
+  her own `guarding` state.
 - **Iolanthe Sarno and the cats call neither trait.** Iolanthe already turns
   on whoever hits Rosalind Peake. None is a witness the guards hear from.
 - **A townsperson's cat is protected as its owner is.** Biscuit, Soot, Ghee,
@@ -13372,6 +13570,15 @@ apart from rows that could never be the first to hold.
   tick and returns to `mauling`. The charge cannot be a line in `mauling`'s
   list ahead of `step_toward`: `attack` fails between swings as well as out of
   reach, so the bear charged at somebody standing beside it.
+- **The cat pounces the same way, and only at what it hunts.** Its
+  `hunts-on-sight` fights in `hunting` over the slot `prey`, apart from
+  `fights-back`'s `fighting` over `foe`, so the `danger` trigger into
+  `pouncing` names `prey` and a cat turning on a player never pounces at them.
+  It fires with the prey more than 2 cells off and in sight within 6, unless
+  the cat is `winded`. Pounce grants `pouncing` (walk +200% for 2 s, 133 ms a
+  step against the rat's 150) and `winded`. The twelve cat variants carry
+  copies of this brain and spell; `generate:cats` does not rewrite a variant
+  that already exists, so a change to the cat's brain is copied to them by hand.
 - **The rat** calls `flees-the-stronger`, `fights-back`, `hunts-the-weaker`,
   `scavenges` and `returns-home`. Its pack-following and its sniffing when stuck are still its
   own rows. See *A creature can hunt only what is rated below a number, and scavenge*.
@@ -16622,6 +16829,15 @@ refused, so a tree never holds a cave nobody can walk into.
   climb to flat floor on the level above: the surface, or the floor of a cave
   built earlier in the tree. So caves are stacked top down, each with a way
   up to the one before it, and the build order is what makes that work.
+- **`storeys` digs that many levels over the floor and over each mouth.** The
+  roof is then that many levels up, which is what a body taller than a level
+  needs to stand in the cave and pass its mouth. Above ground only, from 1 to
+  3. A cell is dug only with a further level of rock over it for the roof,
+  and in practice the hill is sheer: a cell under a lower terrace cannot be
+  dug this high, and the tunnel from the face has to cross the terraces.
+- **`bareMouths` leaves each mouth a hole in the cliff**, with the ground at
+  the cliff's foot in it and no mouth tile. Several mouths side by side then
+  read as one wide opening, where their tiles drew as a row of slits.
 - **The `crypt` shape is rooms and corridors** (`components/crypt.ts`):
   rectangles `spacing` cells apart joined along a tree of corridors
   `corridor` cells wide, where one room in four also gets a corridor to a

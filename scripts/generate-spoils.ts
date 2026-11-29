@@ -49,6 +49,21 @@ const dust = (dark: number, mid: number, light: number, spark: number) => ({
   floating: "h",
 });
 
+/** One plate of a wyvern's hide: a rounded shield with a ridge down it, lit from the south-west. */
+const scale = (edge: number, dark: number, mid: number, light: number) => ({
+  pixels: [
+    "........",
+    "..eeee..",
+    ".eLLMMe.",
+    ".eLMRMd.",
+    ".eMMRdd.",
+    "..eMRd..",
+    "...edd..",
+    "........",
+  ] as const,
+  key: { e: edge, d: dark, M: mid, L: light, R: dark },
+});
+
 const SPOILS: Spoil[] = [
   {
     id: "rat-tail",
@@ -214,6 +229,54 @@ const SPOILS: Spoil[] = [
     id: "wisp-spore",
     name: "Wisp Spore",
     ...dust(6, 15, 20, 21),
+  },
+  {
+    id: "boar-tusk",
+    name: "Boar Tusk",
+    pixels: [
+      "........",
+      "..W.....",
+      ".WWs....",
+      ".Ws.....",
+      ".Ws.....",
+      "..Ws..T.",
+      "...WWsT.",
+      "....ss..",
+    ],
+    key: { W: 27, s: 25, T: 11 },
+  },
+  {
+    id: "raccoon-tail",
+    name: "Raccoon Tail",
+    pixels: [
+      "........",
+      "......gg",
+      ".....kgk",
+      "....gkg.",
+      "...kgk..",
+      "..gkg...",
+      ".kgk....",
+      ".gg.....",
+    ],
+    key: { g: 25, k: 1 },
+  },
+  { id: "green-wyvern-scale", name: "Green Wyvern Scale", ...scale(1, 6, 16, 20) },
+  { id: "red-wyvern-scale", name: "Red Wyvern Scale", ...scale(2, 3, 9, 10) },
+  { id: "grey-wyvern-scale", name: "Grey Wyvern Scale", ...scale(1, 4, 22, 25) },
+  {
+    id: "wyvern-horn",
+    name: "Wyvern Horn",
+    pixels: [
+      "......W.",
+      ".....Ww.",
+      "....WWs.",
+      "...WWs..",
+      "..WWws..",
+      ".WWws...",
+      ".rrs....",
+      "........",
+    ],
+    key: { W: 28, w: 27, s: 25, r: 22 },
   },
 ];
 

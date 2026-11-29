@@ -11740,6 +11740,238 @@
           },
           {
             "type": "scatter",
+            "key": "deep-woods-anacondas",
+            "frame": {
+              "x": 120,
+              "y": 144,
+              "w": 400,
+              "h": 464
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "anaconda",
+                  "weight": 1
+                }
+              ],
+              "density": 0.012,
+              "spacing": 6,
+              "clumping": 0,
+              "onlyOn": [
+                "grass",
+                "grass-2"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "anacondas-off-druids",
+                "frame": {
+                  "x": 148,
+                  "y": 240,
+                  "w": 96,
+                  "h": 72
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
+                }
+              },
+              {
+                "type": "mask",
+                "key": "anacondas-off-camp-road",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "camp-to-druids",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "anacondas-off-inn-road",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "druids-to-inn",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "anacondas-off-hamlet-road",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "hamlet-road",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "anacondas-off-druid-town",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "druid-town",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "anacondas-off-west-hamlet",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "west-hamlet",
+                  "grow": 24
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "deep-woods-moss-trolls",
+            "frame": {
+              "x": 120,
+              "y": 144,
+              "w": 400,
+              "h": 464
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "moss-troll",
+                  "weight": 1
+                }
+              ],
+              "density": 0.006,
+              "spacing": 6,
+              "clumping": 0,
+              "onlyOn": [
+                "grass",
+                "grass-2"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "moss-trolls-off-druids",
+                "frame": {
+                  "x": 148,
+                  "y": 240,
+                  "w": 96,
+                  "h": 72
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
+                }
+              },
+              {
+                "type": "mask",
+                "key": "moss-trolls-off-camp-road",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "camp-to-druids",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "moss-trolls-off-inn-road",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "druids-to-inn",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "moss-trolls-off-hamlet-road",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "hamlet-road",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "moss-trolls-off-druid-town",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "druid-town",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "moss-trolls-off-west-hamlet",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "west-hamlet",
+                  "grow": 24
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
             "key": "bog-imps",
             "frame": {
               "x": 64,
@@ -11760,6 +11992,10 @@
                 {
                   "tile": "moss-wisp",
                   "weight": 0.5
+                },
+                {
+                  "tile": "anaconda",
+                  "weight": 0.3
                 }
               ],
               "density": 0.6,
@@ -11812,6 +12048,10 @@
                 {
                   "tile": "ember-wisp",
                   "weight": 0.5
+                },
+                {
+                  "tile": "cobra",
+                  "weight": 1.5
                 }
               ],
               "density": 0.3,
@@ -12287,9 +12527,17 @@
                 {
                   "tile": "rat",
                   "weight": 2
+                },
+                {
+                  "tile": "raccoon",
+                  "weight": 3
+                },
+                {
+                  "tile": "boar",
+                  "weight": 2
                 }
               ],
-              "density": 0.06,
+              "density": 0.09,
               "clumping": 0,
               "spacing": 4,
               "onlyOn": [
@@ -12304,6 +12552,15 @@
                 "props": {
                   "op": "subtract",
                   "from": "druid-town",
+                  "grow": 8
+                }
+              },
+              {
+                "type": "mask",
+                "key": "woodland-wilds-off-west-hamlet",
+                "props": {
+                  "op": "subtract",
+                  "from": "west-hamlet",
                   "grow": 8
                 }
               }
@@ -12412,6 +12669,87 @@
           },
           {
             "type": "scatter",
+            "key": "north-wilds-trolls",
+            "frame": {
+              "x": 380,
+              "y": 50,
+              "w": 550,
+              "h": 390
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "troll",
+                  "weight": 1
+                }
+              ],
+              "density": 0.006,
+              "clumping": 60,
+              "spacing": 6,
+              "onlyOn": [
+                "grass",
+                "grass-2"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "north-trolls-off-mountain-road",
+                "props": {
+                  "op": "subtract",
+                  "from": "mountain-road",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "north-trolls-off-north-road",
+                "props": {
+                  "op": "subtract",
+                  "from": "north-road",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "north-trolls-off-inn-to-warriors",
+                "props": {
+                  "op": "subtract",
+                  "from": "inn-to-warriors",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "north-trolls-off-druids-to-inn",
+                "props": {
+                  "op": "subtract",
+                  "from": "druids-to-inn",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "north-trolls-off-warrior-town",
+                "props": {
+                  "op": "subtract",
+                  "from": "warrior-town",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "north-trolls-off-crossroads",
+                "props": {
+                  "op": "subtract",
+                  "from": "crossroads",
+                  "grow": 24
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
             "key": "west-wilds",
             "frame": {
               "x": 20,
@@ -12463,6 +12801,51 @@
               {
                 "type": "mask",
                 "key": "west-wilds-off-west-hamlet",
+                "props": {
+                  "op": "subtract",
+                  "from": "west-hamlet",
+                  "grow": 24
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "west-wilds-trolls",
+            "frame": {
+              "x": 20,
+              "y": 100,
+              "w": 140,
+              "h": 480
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "troll",
+                  "weight": 1
+                }
+              ],
+              "density": 0.008,
+              "clumping": 60,
+              "spacing": 6,
+              "onlyOn": [
+                "grass",
+                "grass-2"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "west-trolls-off-hamlet-road",
+                "props": {
+                  "op": "subtract",
+                  "from": "hamlet-road",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "west-trolls-off-west-hamlet",
                 "props": {
                   "op": "subtract",
                   "from": "west-hamlet",
@@ -12893,6 +13276,66 @@
           },
           {
             "type": "tile",
+            "key": "westwater-river-troll-0",
+            "props": {
+              "tile": "river-troll",
+              "at": {
+                "x": 406,
+                "y": 238,
+                "z": 0
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "westwater-river-troll-1",
+            "props": {
+              "tile": "river-troll",
+              "at": {
+                "x": 350,
+                "y": 280,
+                "z": 0
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "westwater-river-troll-2",
+            "props": {
+              "tile": "river-troll",
+              "at": {
+                "x": 313,
+                "y": 337,
+                "z": 0
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "westwater-river-troll-3",
+            "props": {
+              "tile": "river-troll",
+              "at": {
+                "x": 195,
+                "y": 379,
+                "z": 0
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "westwater-river-troll-4",
+            "props": {
+              "tile": "river-troll",
+              "at": {
+                "x": 140,
+                "y": 402,
+                "z": 0
+              }
+            }
+          },
+          {
+            "type": "tile",
             "key": "deeps-lake-fire-slime-1",
             "props": {
               "tile": "fire-slime",
@@ -13144,6 +13587,1713 @@
                   "placement": {
                     "inscription": "The camp"
                   }
+                }
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "key": "green-wyvern-den",
+            "frame": {
+              "x": 826,
+              "y": 128,
+              "w": 48,
+              "h": 40
+            },
+            "props": {},
+            "children": [
+              {
+                "type": "clear",
+                "key": "green-wyvern-den-clearing",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 48,
+                  "h": 40
+                },
+                "props": {
+                  "remove": [
+                    "tree",
+                    "apple-tree",
+                    "dead-tree",
+                    "bush",
+                    "small-bush",
+                    "fern",
+                    "undergrowth",
+                    "tuft",
+                    "red-flowers",
+                    "yellow-flowers",
+                    "sand-dune",
+                    "sand-dune-crescent",
+                    "saguaro",
+                    "barrel-cactus",
+                    "prickly-pear",
+                    "bleached-bones",
+                    "snowy-pine",
+                    "snowy-rock",
+                    "anaconda",
+                    "bat",
+                    "bear",
+                    "boar",
+                    "bog-imp",
+                    "cobra",
+                    "deer",
+                    "ember-wisp",
+                    "fire-slime",
+                    "small-fire-slime",
+                    "moss-wisp",
+                    "nature-slime",
+                    "small-nature-slime",
+                    "rabbit",
+                    "raccoon",
+                    "rat",
+                    "skeleton",
+                    "snake",
+                    "snow-wolf",
+                    "tide-wisp",
+                    "water-slime",
+                    "small-water-slime",
+                    "wolf"
+                  ]
+                }
+              },
+              {
+                "type": "hill",
+                "key": "green-wyvern-den-ledge",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 48,
+                  "h": 40
+                },
+                "props": {
+                  "levels": 1,
+                  "terrace": 0,
+                  "roughness": 25,
+                  "ground": "sand",
+                  "wall": "hill-wall",
+                  "brink": "grass-brink",
+                  "cover": "grass"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "green-wyvern-den-ledge-shape",
+                    "frame": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 48,
+                      "h": 40
+                    },
+                    "props": {
+                      "shape": "oval",
+                      "op": "intersect",
+                      "ragged": 20
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "hill",
+                "key": "green-wyvern-den-crag",
+                "frame": {
+                  "x": 7,
+                  "y": 5,
+                  "w": 34,
+                  "h": 27
+                },
+                "props": {
+                  "levels": 4,
+                  "terrace": 0,
+                  "roughness": 25,
+                  "ground": "sand",
+                  "wall": "hill-wall",
+                  "brink": "grass-brink",
+                  "cover": "grass"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "green-wyvern-den-crag-shape",
+                    "frame": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 34,
+                      "h": 27
+                    },
+                    "props": {
+                      "shape": "oval",
+                      "op": "intersect",
+                      "ragged": 20
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "cave",
+                "key": "green-wyvern-den-cave",
+                "frame": {
+                  "x": 9,
+                  "y": 7,
+                  "w": 30,
+                  "h": 23,
+                  "z": 1
+                },
+                "props": {
+                  "shape": "caverns",
+                  "density": 45,
+                  "floor": "dirt",
+                  "prop": null,
+                  "mouth": "hill-cave-mouth",
+                  "storeys": 3,
+                  "bareMouths": true,
+                  "mouths": [
+                    {
+                      "x": -1,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    },
+                    {
+                      "x": 0,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    },
+                    {
+                      "x": 1,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-wyvern",
+                "props": {
+                  "tile": "green-wyvern",
+                  "at": {
+                    "x": 18,
+                    "y": 16,
+                    "z": -4
+                  },
+                  "facing": "s",
+                  "placement": {
+                    "spots": {
+                      "perch": {
+                        "x": 889,
+                        "y": 197,
+                        "z": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-gold-0",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 16,
+                    "y": 20,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 30
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-gold-1",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 15,
+                    "y": 19,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 25
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-gold-2",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 18,
+                    "y": 14,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 20
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-gold-3",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 22,
+                    "y": 15,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 20
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-gold-4",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 14,
+                    "y": 18,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 15
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-gold-5",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 16,
+                    "y": 19,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 10
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-0",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 26,
+                    "y": 16,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-1",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 27,
+                    "y": 24,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-2",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 20,
+                    "y": 15,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-3",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 30,
+                    "y": 19,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-4",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 29,
+                    "y": 16,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-5",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 24,
+                    "y": 15,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-6",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 31,
+                    "y": 17,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-7",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 26,
+                    "y": 25,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-8",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 27,
+                    "y": 18,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bones-9",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 26,
+                    "y": 21,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bone-0",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 24,
+                    "y": 23,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 2
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bone-1",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 26,
+                    "y": 23,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 3
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bone-2",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 22,
+                    "y": 23,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-bone-3",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 33,
+                    "y": 16,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 5
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-skull-0",
+                "props": {
+                  "tile": "skull-troll",
+                  "at": {
+                    "x": 30,
+                    "y": 14,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "green-wyvern-den-skull-1",
+                "props": {
+                  "tile": "skull-troll",
+                  "at": {
+                    "x": 30,
+                    "y": 17,
+                    "z": -4
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "green-wyvern-den-bones",
+            "frame": {
+              "x": 816,
+              "y": 118,
+              "w": 68,
+              "h": 62
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "bleached-bones",
+                  "weight": 4
+                },
+                {
+                  "tile": "bone",
+                  "weight": 1
+                }
+              ],
+              "density": 2.5,
+              "clumping": 55,
+              "clumpSize": 5,
+              "spacing": 1,
+              "onlyOn": [
+                "grass",
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "green-wyvern-den-bones-off-the-rock",
+                "frame": {
+                  "x": 17,
+                  "y": 15,
+                  "w": 34,
+                  "h": 27
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
+                }
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "key": "red-wyvern-den",
+            "frame": {
+              "x": 916,
+              "y": 486,
+              "w": 48,
+              "h": 40
+            },
+            "props": {},
+            "children": [
+              {
+                "type": "clear",
+                "key": "red-wyvern-den-clearing",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 48,
+                  "h": 40
+                },
+                "props": {
+                  "remove": [
+                    "tree",
+                    "apple-tree",
+                    "dead-tree",
+                    "bush",
+                    "small-bush",
+                    "fern",
+                    "undergrowth",
+                    "tuft",
+                    "red-flowers",
+                    "yellow-flowers",
+                    "sand-dune",
+                    "sand-dune-crescent",
+                    "saguaro",
+                    "barrel-cactus",
+                    "prickly-pear",
+                    "bleached-bones",
+                    "snowy-pine",
+                    "snowy-rock",
+                    "anaconda",
+                    "bat",
+                    "bear",
+                    "boar",
+                    "bog-imp",
+                    "cobra",
+                    "deer",
+                    "ember-wisp",
+                    "fire-slime",
+                    "small-fire-slime",
+                    "moss-wisp",
+                    "nature-slime",
+                    "small-nature-slime",
+                    "rabbit",
+                    "raccoon",
+                    "rat",
+                    "skeleton",
+                    "snake",
+                    "snow-wolf",
+                    "tide-wisp",
+                    "water-slime",
+                    "small-water-slime",
+                    "wolf"
+                  ]
+                }
+              },
+              {
+                "type": "hill",
+                "key": "red-wyvern-den-ledge",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 48,
+                  "h": 40
+                },
+                "props": {
+                  "levels": 1,
+                  "terrace": 0,
+                  "roughness": 25,
+                  "ground": "sand",
+                  "wall": "hill-wall-sandstone",
+                  "brink": "sand-brink"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "red-wyvern-den-ledge-shape",
+                    "frame": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 48,
+                      "h": 40
+                    },
+                    "props": {
+                      "shape": "oval",
+                      "op": "intersect",
+                      "ragged": 20
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "hill",
+                "key": "red-wyvern-den-crag",
+                "frame": {
+                  "x": 7,
+                  "y": 5,
+                  "w": 34,
+                  "h": 27
+                },
+                "props": {
+                  "levels": 4,
+                  "terrace": 0,
+                  "roughness": 25,
+                  "ground": "sand",
+                  "wall": "hill-wall-sandstone",
+                  "brink": "sand-brink"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "red-wyvern-den-crag-shape",
+                    "frame": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 34,
+                      "h": 27
+                    },
+                    "props": {
+                      "shape": "oval",
+                      "op": "intersect",
+                      "ragged": 20
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "cave",
+                "key": "red-wyvern-den-cave",
+                "frame": {
+                  "x": 9,
+                  "y": 7,
+                  "w": 30,
+                  "h": 23,
+                  "z": 1
+                },
+                "props": {
+                  "shape": "caverns",
+                  "density": 45,
+                  "floor": "dirt",
+                  "prop": null,
+                  "mouth": "hill-cave-mouth-sandstone",
+                  "storeys": 3,
+                  "bareMouths": true,
+                  "mouths": [
+                    {
+                      "x": -1,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    },
+                    {
+                      "x": 0,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    },
+                    {
+                      "x": 1,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-wyvern",
+                "props": {
+                  "tile": "red-wyvern",
+                  "at": {
+                    "x": 32,
+                    "y": 18,
+                    "z": -4
+                  },
+                  "facing": "s",
+                  "placement": {
+                    "spots": {
+                      "perch": {
+                        "x": 979,
+                        "y": 555,
+                        "z": 1
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-0",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 30,
+                    "y": 18,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-1",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 28,
+                    "y": 22,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 40
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-2",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 30,
+                    "y": 20,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 35
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-3",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 31,
+                    "y": 16,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 30
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-4",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 29,
+                    "y": 21,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 25
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-5",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 28,
+                    "y": 21,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 20
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-6",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 28,
+                    "y": 17,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 15
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-gold-7",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 30,
+                    "y": 19,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 10
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-0",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 21,
+                    "y": 23,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-1",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 19,
+                    "y": 19,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-2",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 32,
+                    "y": 16,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-3",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 20,
+                    "y": 22,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-4",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 19,
+                    "y": 17,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-5",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 28,
+                    "y": 24,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-6",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 17,
+                    "y": 22,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-7",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 25,
+                    "y": 20,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-8",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 31,
+                    "y": 21,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bones-9",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 26,
+                    "y": 24,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bone-0",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 20,
+                    "y": 20,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 2
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bone-1",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 27,
+                    "y": 24,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 3
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bone-2",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 23,
+                    "y": 19,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-bone-3",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 26,
+                    "y": 20,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 5
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-skull-0",
+                "props": {
+                  "tile": "skull-troll",
+                  "at": {
+                    "x": 21,
+                    "y": 21,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "red-wyvern-den-skull-1",
+                "props": {
+                  "tile": "skull-troll",
+                  "at": {
+                    "x": 18,
+                    "y": 20,
+                    "z": -4
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "red-wyvern-den-bones",
+            "frame": {
+              "x": 906,
+              "y": 476,
+              "w": 68,
+              "h": 62
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "bleached-bones",
+                  "weight": 4
+                },
+                {
+                  "tile": "bone",
+                  "weight": 1
+                }
+              ],
+              "density": 2.5,
+              "clumping": 55,
+              "clumpSize": 5,
+              "spacing": 1,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "red-wyvern-den-bones-off-the-rock",
+                "frame": {
+                  "x": 17,
+                  "y": 15,
+                  "w": 34,
+                  "h": 27
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
+                }
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "key": "grey-wyvern-den",
+            "frame": {
+              "x": 662,
+              "y": 168,
+              "w": 44,
+              "h": 36
+            },
+            "props": {},
+            "children": [
+              {
+                "type": "clear",
+                "key": "grey-wyvern-den-clearing",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 44,
+                  "h": 36
+                },
+                "props": {
+                  "remove": [
+                    "tree",
+                    "apple-tree",
+                    "dead-tree",
+                    "bush",
+                    "small-bush",
+                    "fern",
+                    "undergrowth",
+                    "tuft",
+                    "red-flowers",
+                    "yellow-flowers",
+                    "sand-dune",
+                    "sand-dune-crescent",
+                    "saguaro",
+                    "barrel-cactus",
+                    "prickly-pear",
+                    "bleached-bones",
+                    "snowy-pine",
+                    "snowy-rock",
+                    "anaconda",
+                    "bat",
+                    "bear",
+                    "boar",
+                    "bog-imp",
+                    "cobra",
+                    "deer",
+                    "ember-wisp",
+                    "fire-slime",
+                    "small-fire-slime",
+                    "moss-wisp",
+                    "nature-slime",
+                    "small-nature-slime",
+                    "rabbit",
+                    "raccoon",
+                    "rat",
+                    "skeleton",
+                    "snake",
+                    "snow-wolf",
+                    "tide-wisp",
+                    "water-slime",
+                    "small-water-slime",
+                    "wolf"
+                  ]
+                }
+              },
+              {
+                "type": "hill",
+                "key": "grey-wyvern-den-ledge",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 44,
+                  "h": 36
+                },
+                "props": {
+                  "levels": 1,
+                  "terrace": 0,
+                  "roughness": 25,
+                  "ground": "snow",
+                  "wall": "hill-wall-frost",
+                  "brink": "snow-brink"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "grey-wyvern-den-ledge-shape",
+                    "frame": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 44,
+                      "h": 36
+                    },
+                    "props": {
+                      "shape": "oval",
+                      "op": "intersect",
+                      "ragged": 20
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "hill",
+                "key": "grey-wyvern-den-crag",
+                "frame": {
+                  "x": 7,
+                  "y": 5,
+                  "w": 30,
+                  "h": 23
+                },
+                "props": {
+                  "levels": 4,
+                  "terrace": 0,
+                  "roughness": 25,
+                  "ground": "snow",
+                  "wall": "hill-wall-frost",
+                  "brink": "snow-brink"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "grey-wyvern-den-crag-shape",
+                    "frame": {
+                      "x": 0,
+                      "y": 0,
+                      "w": 30,
+                      "h": 23
+                    },
+                    "props": {
+                      "shape": "oval",
+                      "op": "intersect",
+                      "ragged": 20
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "cave",
+                "key": "grey-wyvern-den-cave",
+                "frame": {
+                  "x": 9,
+                  "y": 7,
+                  "w": 26,
+                  "h": 19,
+                  "z": 6
+                },
+                "props": {
+                  "shape": "caverns",
+                  "density": 45,
+                  "floor": "dirt",
+                  "prop": null,
+                  "mouth": "hill-cave-mouth-frost",
+                  "storeys": 3,
+                  "bareMouths": true,
+                  "mouths": [
+                    {
+                      "x": -1,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    },
+                    {
+                      "x": 0,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    },
+                    {
+                      "x": 1,
+                      "y": 0,
+                      "pinX": "center",
+                      "pinY": "bottom"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-wyvern",
+                "props": {
+                  "tile": "grey-wyvern",
+                  "at": {
+                    "x": 23,
+                    "y": 14,
+                    "z": -4
+                  },
+                  "facing": "s",
+                  "placement": {
+                    "spots": {
+                      "perch": {
+                        "x": 723,
+                        "y": 233,
+                        "z": 6
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-0",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 24,
+                    "y": 16,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 60
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-1",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 23,
+                    "y": 15,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 55
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-2",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 24,
+                    "y": 12,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 50
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-3",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 25,
+                    "y": 15,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-4",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 24,
+                    "y": 14,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 40
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-5",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 23,
+                    "y": 16,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 35
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-6",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 25,
+                    "y": 16,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 30
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-7",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 23,
+                    "y": 13,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 25
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-8",
+                "props": {
+                  "tile": "gold",
+                  "at": {
+                    "x": 24,
+                    "y": 15,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 20
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-gold-bar",
+                "props": {
+                  "tile": "gold-bar",
+                  "at": {
+                    "x": 24,
+                    "y": 13,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-0",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 26,
+                    "y": 18,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-1",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 26,
+                    "y": 15,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-2",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 24,
+                    "y": 17,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-3",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 25,
+                    "y": 12,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-4",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 24,
+                    "y": 18,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-5",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 23,
+                    "y": 17,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-6",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 25,
+                    "y": 13,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-7",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 28,
+                    "y": 16,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-8",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 25,
+                    "y": 20,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bones-9",
+                "props": {
+                  "tile": "bleached-bones",
+                  "at": {
+                    "x": 29,
+                    "y": 17,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bone-0",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 25,
+                    "y": 18,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 2
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bone-1",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 25,
+                    "y": 14,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 3
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bone-2",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 26,
+                    "y": 16,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-bone-3",
+                "props": {
+                  "tile": "bone",
+                  "at": {
+                    "x": 28,
+                    "y": 18,
+                    "z": -4
+                  },
+                  "placement": {
+                    "count": 5
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-skull-0",
+                "props": {
+                  "tile": "skull-troll",
+                  "at": {
+                    "x": 28,
+                    "y": 17,
+                    "z": -4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "grey-wyvern-den-skull-1",
+                "props": {
+                  "tile": "skull-troll",
+                  "at": {
+                    "x": 26,
+                    "y": 19,
+                    "z": -4
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "grey-wyvern-den-bones",
+            "frame": {
+              "x": 652,
+              "y": 158,
+              "w": 64,
+              "h": 58
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "bleached-bones",
+                  "weight": 4
+                },
+                {
+                  "tile": "bone",
+                  "weight": 1
+                }
+              ],
+              "density": 2.5,
+              "clumping": 55,
+              "clumpSize": 5,
+              "spacing": 1,
+              "onlyOn": [
+                "snow"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "grey-wyvern-den-bones-off-the-rock",
+                "frame": {
+                  "x": 17,
+                  "y": 15,
+                  "w": 30,
+                  "h": 23
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
                 }
               }
             ]

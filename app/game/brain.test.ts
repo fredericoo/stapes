@@ -1754,6 +1754,23 @@ describe("walking at its own pace", () => {
       },
     }),
     tile({
+      id: "hurried-plodder",
+      height: 2,
+      actor: true,
+      affectedByGravity: true,
+      walkable: false,
+      walkDurationMs: WALK_DURATION_MS * 2,
+      interactions: {
+        brain: {
+          initial: "hurry",
+          states: {
+            hurry: { walkDurationMs: WALK_DURATION_MS / 2, do: [{ action: "step_random" }] },
+          },
+          transitions: [],
+        },
+      },
+    }),
+    tile({
       id: "sprinter",
       height: 2,
       actor: true,
@@ -1798,6 +1815,16 @@ describe("walking at its own pace", () => {
 
     const walk = session.actorSnapshots().find((a) => a.tileId === "plodder")!.walk;
     expect(walk?.durationMs).toBe(WALK_DURATION_MS * 2);
+  });
+
+  it("times a step by the brain state's pace over the body's own", () => {
+    const session = new GameSession(withDeer(field(9), 0, 0, "hurried-plodder"), paced, {
+      actorIds: ["alice"],
+    });
+    advance(session, BRAIN_TICK_MS);
+
+    const walk = session.actorSnapshots().find((a) => a.tileId === "hurried-plodder")!.walk;
+    expect(walk?.durationMs).toBe(WALK_DURATION_MS / 2);
   });
 
   it("leaves a body that authored no pace walking like a player", () => {
@@ -1951,6 +1978,8 @@ describe("a deer that yelps", () => {
       alerts: () => [],
       tileOf: () => null,
       nearestWanted: () => null,
+      isWantedPlayer: () => false,
+      nearestFoe: () => null,
       report: () => false,
       attack: () => false,
       cast: (): "cast" | "casting" | "no" => "no",
@@ -3335,7 +3364,7 @@ describe("the bog imp, the cyclops and the bear we ship", () => {
   function field(
     creature: string,
     minutes: number,
-    extras: { flameX?: number; aliceX?: number; twinX?: number; seed?: number } = {},
+    extras: { flameX?: number; aliceX?: number; twinX?: number; ratX?: number; seed?: number } = {},
     tiles: TileDef[] = authored,
   ): GameSession {
     let map = emptyMap();
@@ -3350,6 +3379,9 @@ describe("the bog imp, the cyclops and the bear we ship", () => {
     }
     if (extras.flameX !== undefined) {
       map = replaceStack(map, extras.flameX, 0, 0, [{ tileId: "dirt" }, { tileId: "flame" }]);
+    }
+    if (extras.ratX !== undefined) {
+      map = replaceStack(map, extras.ratX, 0, 0, [{ tileId: "dirt" }, { tileId: "rat" }]);
     }
     if (extras.aliceX !== undefined) {
       map = replaceStack(map, extras.aliceX, 0, 0, [
@@ -3545,6 +3577,14 @@ describe("the bog imp, the cyclops and the bear we ship", () => {
     expect(noisesOver(session, BRAIN_TICK_MS * 4)).not.toContain("*snort*");
   });
 
+  it("has the cat pounce at a rat it spots across the room", () => {
+    const session = field("cat", NOON, { ratX: 5 });
+    const cat = body(session, "cat").id;
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("*mrrow*");
+    expect(hasStatus(session, cat, "pouncing")).toBe(true);
+  });
+
   it("enrages the bear once it is down to a third of its health", () => {
     const session = field("bear", NOON, { aliceX: 1 });
     const bear = body(session, "bear").id;
@@ -3554,6 +3594,253 @@ describe("the bog imp, the cyclops and the bear we ship", () => {
     noisesOver(session, BRAIN_TICK_MS * 4);
 
     expect(hasStatus(session, bear, "enraged")).toBe(true);
+  });
+});
+
+describe("the boar and the raccoon we ship", () => {
+  const authored = shippedTiles();
+  const statuses = statusesById(statusesJson as unknown[]);
+  const NOON = 12 * 60;
+
+  function field(creature: string, aliceX: number): GameSession {
+    let map = emptyMap();
+    for (let x = -20; x <= 20; x++) {
+      for (let y = -20; y <= 20; y++) {
+        map = replaceStack(map, x, y, 0, [{ tileId: "dirt" }]);
+      }
+    }
+    map = replaceStack(map, 0, 0, 0, [{ tileId: "dirt" }, { tileId: creature }]);
+    map = replaceStack(map, aliceX, 0, 0, [
+      { tileId: "dirt" },
+      { tileId: "player", direction: "w", owner: "alice" },
+    ]);
+    const session = new GameSession(map, authored, {
+      actorIds: ["alice"],
+      spawnAt: { x: 20, y: 20, z: 0, stackIndex: 1 },
+      seed: 20261127,
+      clock: () => NOON,
+      statuses,
+    });
+    session.runCommand("/health 999", "alice");
+    return session;
+  }
+
+  function body(session: GameSession, tileId: string) {
+    return session.actorSnapshots().find((a) => a.tileId === tileId)!;
+  }
+
+  function noisesOver(session: GameSession, ms: number): string[] {
+    const heard: string[] = [];
+    for (let elapsed = 0; elapsed < ms; elapsed += TICK_MS) {
+      session.tick(TICK_MS);
+      for (const noise of session.drainNoise()) heard.push(noise.text);
+    }
+    return heard;
+  }
+
+  it("leaves somebody alone outside the boar's three cells", () => {
+    const session = field("boar", 8);
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).not.toContain("GRUNT");
+  });
+
+  it("has the boar go for somebody who walks within three cells", () => {
+    const session = field("boar", 2);
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("GRUNT");
+  });
+
+  it("has the boar charge somebody it is fighting who backs off", () => {
+    const session = field("boar", 2);
+    noisesOver(session, BRAIN_TICK_MS * 4);
+    const boar = body(session, "boar");
+    session.runCommand(`/goto ${boar.x + 6} ${boar.y} 0`, "alice");
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("snort");
+    expect(session.statusesOf(boar.id)?.some((s) => s.defId === "charging")).toBe(true);
+  });
+
+  it("has the raccoon bolt from a player rated past it", () => {
+    const session = field("raccoon", 3);
+    for (const mastery of ["sharp", "toughness", "agility"]) {
+      session.runCommand(`/mastery ${mastery} 30`, "alice");
+    }
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("chrr!");
+  });
+
+  it("does not bolt from a player who has just arrived", () => {
+    const session = field("raccoon", 3);
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).not.toContain("chrr!");
+  });
+});
+
+describe("the cobra and the anaconda we ship", () => {
+  const authored = shippedTiles();
+  const statuses = statusesById(statusesJson as unknown[]);
+  const NOON = 12 * 60;
+
+  function field(creature: string, aliceX: number): GameSession {
+    let map = emptyMap();
+    for (let x = -20; x <= 20; x++) {
+      for (let y = -20; y <= 20; y++) {
+        map = replaceStack(map, x, y, 0, [{ tileId: "dirt" }]);
+      }
+    }
+    map = replaceStack(map, 0, 0, 0, [{ tileId: "dirt" }, { tileId: creature }]);
+    map = replaceStack(map, aliceX, 0, 0, [
+      { tileId: "dirt" },
+      { tileId: "player", direction: "w", owner: "alice" },
+    ]);
+    const session = new GameSession(map, authored, {
+      actorIds: ["alice"],
+      spawnAt: { x: 20, y: 20, z: 0, stackIndex: 1 },
+      seed: 20261127,
+      clock: () => NOON,
+      statuses,
+    });
+    session.runCommand("/health 999", "alice");
+    return session;
+  }
+
+  function noisesOver(session: GameSession, ms: number): string[] {
+    const heard: string[] = [];
+    for (let elapsed = 0; elapsed < ms; elapsed += TICK_MS) {
+      session.tick(TICK_MS);
+      for (const noise of session.drainNoise()) heard.push(noise.text);
+    }
+    return heard;
+  }
+
+  it("has the cobra go for somebody five cells off", () => {
+    const session = field("cobra", 5);
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("HSSSS");
+  });
+
+  it("leaves somebody alone three cells from the anaconda", () => {
+    const session = field("anaconda", 3);
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).not.toContain("HHHSSS");
+  });
+
+  it("has the anaconda take somebody who steps beside it", () => {
+    const session = field("anaconda", 1);
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("HHHSSS");
+  });
+});
+
+describe("the wyverns we ship", () => {
+  const authored = shippedTiles();
+  const statuses = statusesById(statusesJson as unknown[]);
+  const NOON = 12 * 60;
+  const MIDNIGHT = 0;
+  const LAIR = { x: 1, y: 3 };
+  const PERCH = { x: 10, y: 3, z: 0 };
+  /** The den is the cells from 0 to 6 each way, roofed two levels up as a wyvern is taller than one, with its mouth in the east wall. */
+  const DEN_EDGE = 7;
+
+  function den(creature: string, hour: () => number, alice: Coord): GameSession {
+    let map = emptyMap();
+    for (let x = -4; x <= 30; x++) {
+      for (let y = -6; y <= 12; y++) map = replaceStack(map, x, y, 0, [{ tileId: "dirt" }]);
+    }
+    for (let x = -1; x <= DEN_EDGE; x++) {
+      for (let y = -1; y <= DEN_EDGE; y++) {
+        const wall = x === -1 || x === DEN_EDGE || y === -1 || y === DEN_EDGE;
+        const mouth = x === DEN_EDGE && (y === 3 || y === 4);
+        if (wall && !mouth) {
+          map = replaceStack(map, x, y, 0, [{ tileId: "dirt" }, { tileId: "hill-wall" }]);
+          map = replaceStack(map, x, y, 1, [{ tileId: "hill-wall" }]);
+        }
+        map = replaceStack(map, x, y, 2, [{ tileId: "hill-wall" }]);
+      }
+    }
+    map = replaceStack(map, LAIR.x, LAIR.y, 0, [
+      { tileId: "dirt" },
+      { tileId: creature, spots: { perch: PERCH } },
+    ]);
+    map = replaceStack(map, alice.x, alice.y, 0, [
+      { tileId: "dirt" },
+      { tileId: "player", direction: "w", owner: "alice" },
+    ]);
+    return new GameSession(map, authored, {
+      actorIds: ["alice"],
+      spawnAt: { x: 30, y: 12, z: 0, stackIndex: 1 },
+      seed: 20261128,
+      clock: hour,
+      statuses,
+    });
+  }
+
+  const FAR_CORNER: Coord = { x: 30, y: 12, z: 0 };
+
+  function wyvern(session: GameSession, tileId: string) {
+    return session.actorSnapshots().find((a) => a.tileId === tileId)!;
+  }
+
+  function noisesOver(session: GameSession, ms: number): string[] {
+    const heard: string[] = [];
+    for (let elapsed = 0; elapsed < ms; elapsed += TICK_MS) {
+      session.tick(TICK_MS);
+      for (const noise of session.drainNoise()) heard.push(noise.text);
+    }
+    return heard;
+  }
+
+  it("leaves its den for the open air by day", () => {
+    const session = den("green-wyvern", () => NOON, FAR_CORNER);
+
+    noisesOver(session, 8000);
+
+    expect(session.actorPosition(wyvern(session, "green-wyvern").id)!.x).toBeGreaterThan(DEN_EDGE);
+  });
+
+  it("flies back to its lair at night and sleeps there", () => {
+    let minutes = NOON;
+    const session = den("green-wyvern", () => minutes, FAR_CORNER);
+    noisesOver(session, 8000);
+
+    minutes = MIDNIGHT;
+    noisesOver(session, 12000);
+
+    const body = wyvern(session, "green-wyvern");
+    const at = session.actorPosition(body.id)!;
+    expect(Math.abs(at.x - LAIR.x) + Math.abs(at.y - LAIR.y)).toBeLessThanOrEqual(2);
+    expect(session.statusesOf(body.id)?.some((status) => status.defId === "sleep")).toBe(true);
+  });
+
+  it("goes for somebody it sees by day and breathes fire at them", () => {
+    const session = den("green-wyvern", () => NOON, { x: 16, y: 3, z: 0 });
+
+    const heard = noisesOver(session, 12000);
+
+    expect(heard).toContain("SKREE");
+    expect(heard).toContain("FWOOSH");
+  });
+
+  it("flies to a deer far from its den, eats it, and goes home to sleep while it is fed", () => {
+    const session = den("green-wyvern", () => NOON, FAR_CORNER);
+    session.runCommand("/tile deer 28 3 0", "alice");
+
+    const heard = noisesOver(session, 60000);
+
+    expect(heard).toContain("crunch");
+    const body = wyvern(session, "green-wyvern");
+    const at = session.actorPosition(body.id)!;
+    expect(Math.abs(at.x - LAIR.x) + Math.abs(at.y - LAIR.y)).toBeLessThanOrEqual(2);
+    expect(session.statusesOf(body.id)?.map((status) => status.defId)).toEqual(
+      expect.arrayContaining(["fed", "sleep"]),
+    );
+  });
+
+  it("has the grey wyvern set fire to the ground round it once somebody is close", () => {
+    const session = den("grey-wyvern", () => NOON, { x: 16, y: 3, z: 0 });
+    session.runCommand("/health 9999", "alice");
+
+    expect(noisesOver(session, 20000)).toContain("FWOOOM");
   });
 });
 
@@ -4006,7 +4293,7 @@ describe("the vermin we ship", () => {
     });
     session.setResidentHomes([{ ownerId: STRAYED_ID, cell: { x: 0, y: 0, z: 0 } }]);
 
-    advance(session, BRAIN_TICK_MS * 24);
+    advance(session, BRAIN_TICK_MS * 36);
 
     expect(bodies(session, "snake")[0]!.x).toBeLessThan(WALL_X);
   });

@@ -4,6 +4,7 @@ import {
   HOME_SELECTOR,
   SPEAKER_SELECTOR,
   WANTED_SELECTOR,
+  FOE_SELECTOR,
   fromStates,
   isSelector,
   isSpeakerFilter,
@@ -221,6 +222,7 @@ export function selectorVocabulary(
     { key: "home", label: "home", make: () => HOME_SELECTOR, tiles: [] },
     { key: "spot", label: "own bed", make: () => spot("bed"), tiles: [] },
     { key: "wanted", label: "wanted", make: () => WANTED_SELECTOR, tiles: [] },
+    { key: "foe", label: "nearest foe", make: () => FOE_SELECTOR, tiles: [] },
   ];
 
   const slots = new Set<string>(slotNames);
@@ -574,6 +576,11 @@ function StateCard({
     onChange(band && band !== "idle" ? { ...rest, band: band as Band } : rest);
   };
 
+  const setWalkDurationMs = (walkDurationMs: number | undefined) => {
+    const { walkDurationMs: _drop, ...rest } = state;
+    onChange(walkDurationMs === undefined ? rest : { ...rest, walkDurationMs });
+  };
+
   return (
     <div className="flex flex-col gap-2 border-2 border-border bg-paper p-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -603,6 +610,21 @@ function StateCard({
             holds at {held}: a trait it is handed to raises it
           </span>
         ) : null}
+        <label
+          className="flex items-center gap-1 text-[10px] uppercase text-muted"
+          title="Milliseconds per cell walked while in this state — larger is slower. Blank walks at the body's own step."
+        >
+          step ms
+          <OptionalNumberInput
+            min={1}
+            step={10}
+            value={state.walkDurationMs}
+            placeholder="body"
+            onChange={setWalkDurationMs}
+            className="w-20"
+            aria-label="Step time in this state, in milliseconds"
+          />
+        </label>
         {onRemove ? (
           <Button size="sm" variant="danger" className="ml-auto" onClick={onRemove}>
             Remove

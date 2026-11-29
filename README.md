@@ -290,9 +290,9 @@ an agent drives", lists every call.
   `cat` tile, so its behaviour and stats are the cat's until edited.
   `scripts/scenes/cats.json` shows every coat on grass
 - `bun run generate:snow-beasts` — redraw `data/tilesets/snow-beasts.png` and
-  the sprites of `snow-wolf` and `yeti`. The snow wolf is the wolf's own
-  frames read out of `animals.png` with its coat recoloured, so it follows any
-  change to the wolf's frames. The yeti is a 3D figure of bones (chest,
+  the sprites of `snow-wolf` and `yeti`. The snow wolf is cast from the same
+  model as the wolf (`scripts/wolf-model.ts`) in snow colours, so it follows
+  any change to the wolf's shape. The yeti is a 3D figure of bones (chest,
   shoulders, head, horns, arms, fists, legs, feet) rendered through the game's
   projection in four facings and three poses of a stride: fur roughened by
   noise, bare skin on the hands, feet and face, and a toon render's lines:
@@ -410,6 +410,63 @@ an agent drives", lists every call.
   larger instead of touching `data/`. The brain and battler in the script are
   only what a new tile starts with; a re-run leaves the ones in `tiles.json`
   alone
+- `bun run generate:cyclops` — draw `data/tilesets/cyclops.png` and point the
+  `cyclops` tile at it, cast through `scripts/quadruped-caster.ts` from
+  `scripts/cyclops-model.ts`: a hunched one-eyed cave giant whose arms and
+  legs are jointed limbs, in a six-cell frame, standing and in a four-frame
+  stride. Only the drawing is generated, and its brain, battler and spells
+  stay as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full
+  cast takes about nine minutes
+- `bun run generate:deer` — draw `data/tilesets/deer.png` and point the `deer`
+  tile at it, cast through `scripts/quadruped-caster.ts` from
+  `scripts/deer-model.ts`: a stag with the wolf's kind of jointed legs and
+  four-frame trot in a five-cell frame, and antlers drawn as outlined lines
+  one pixel wide over the cast. Only the drawing is generated, and its brain and battler stay
+  as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
+  takes about four minutes. `scripts/scenes/deer.json` shows every facing
+  beside the wolf, the boar and the rabbit
+- `bun run generate:wyvern` — draw `data/tilesets/wyvern.png` and write the
+  `green-wyvern`, `red-wyvern` and `grey-wyvern` tiles, cast through
+  `scripts/quadruped-caster.ts` from `scripts/wyvern-model.ts`: a wyvern
+  hovering in a seven-cell frame, its body pitched head up and its two legs
+  hanging, in a four-frame wing beat that plays standing still and moving.
+  The wing membranes are the caster's `sheets` and their fold lines its
+  one-pixel `strokes`. The model is cast once in codes and painted in each
+  colourway's palette. Only the drawing is generated: each tile's brain,
+  battler, spells and respawn are authored in `tiles.json` and survive a
+  re-run. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
+  takes about twenty minutes. `scripts/scenes/wyvern.json` shows every
+  facing of all three beside the cyclops, the player and the wolf
+- `bun run generate:trolls` — draw `data/tilesets/trolls.png` and point the
+  `cave-troll`, `troll`, `river-troll` and `moss-troll` tiles at it, cast
+  through `scripts/quadruped-caster.ts` from `scripts/troll-model.ts`: one
+  stooped, long-armed troll body in four kinds, the cave troll (fire), the
+  plain troll, the river troll (water) and the moss troll (nature), each
+  standing and in a four-frame stride. Only the drawing is generated, and
+  each troll's brain, battler and spells stay as authored. `PREVIEW=<dir>`
+  writes the sheet enlarged instead; a full cast takes about twenty minutes
+- `bun run generate:forest-beasts` — draw `data/tilesets/forest-beasts.png`
+  and write the `boar`, `raccoon` and `wolf` tiles, cast the way the bear is
+  from one four-legged model in `scripts/quadruped-caster.ts` with a part list
+  each: the boar's bristled ridge and snout, the raccoon's mask and ringed
+  tail. The wolf has more: legs jointed at stifle and hock or elbow and wrist,
+  a four-frame trot, a body drawn half as long again facing south and east,
+  where it walks towards the viewer and the projection lays its length over
+  its height, and the yeti's kind of line wherever its tail or a leg is seen
+  against another piece well behind it. `PREVIEW=<dir>` writes the sheet
+  enlarged instead of touching `data/`, and `LARGE=1` with it also casts each
+  facing six times larger, which takes minutes. As with the bear, the brain
+  and battler in the script are only what a new tile starts with
+- `bun run generate:snake` — draw `data/tilesets/snake.png` and write the
+  `snake`, `cobra` and `anaconda` tiles, cast through
+  `scripts/quadruped-caster.ts` from `scripts/snake-model.ts`: a body with no
+  legs, swept as a tube along an S-shaped wave under a flat head, sized and
+  coloured per kind. The cobra rears higher and spreads a hood; the anaconda
+  is twice as thick and keeps its head low. Four slither frames each move the
+  wave a quarter on towards the tail; the standing frame holds the head up
+  with the tongue out. The snake's brain and battler stay as authored, and the
+  cobra's and anaconda's in the script are only what a new tile starts with.
+  `PREVIEW=<dir>` writes the sheet enlarged instead
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box

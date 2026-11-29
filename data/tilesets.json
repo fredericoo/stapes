@@ -253,8 +253,8 @@
     "id": "snow-beasts",
     "name": "Snow Beasts",
     "file": "snow-beasts.png",
-    "width": 144,
-    "height": 232
+    "width": 160,
+    "height": 320
   },
   {
     "id": "shore-foam",
@@ -325,7 +325,7 @@
     "name": "Spoils",
     "file": "spoils.png",
     "width": 64,
-    "height": 16
+    "height": 24
   },
   {
     "id": "lighthouse",
@@ -383,5 +383,47 @@
     "file": "cauldron.png",
     "width": 64,
     "height": 16
+  },
+  {
+    "id": "forest-beasts",
+    "name": "Forest beasts",
+    "file": "forest-beasts.png",
+    "width": 160,
+    "height": 384
+  },
+  {
+    "id": "snake",
+    "name": "Snakes",
+    "file": "snake.png",
+    "width": 160,
+    "height": 384
+  },
+  {
+    "id": "cyclops",
+    "name": "Cyclops",
+    "file": "cyclops.png",
+    "width": 240,
+    "height": 192
+  },
+  {
+    "id": "deer",
+    "name": "Deer",
+    "file": "deer.png",
+    "width": 200,
+    "height": 160
+  },
+  {
+    "id": "wyvern",
+    "name": "Wyvern",
+    "file": "wyvern.png",
+    "width": 224,
+    "height": 672
+  },
+  {
+    "id": "trolls",
+    "name": "Trolls",
+    "file": "trolls.png",
+    "width": 160,
+    "height": 512
   }
 ]
