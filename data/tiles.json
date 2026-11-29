@@ -9516,7 +9516,7 @@
   },
   {
     "id": "tove-arnesdatter",
-    "name": "Tove Arnesdatter",
+    "name": "Hunter Tove",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -9710,8 +9710,76 @@
             "tag": "tove-met"
           },
           {
+            "kind": "if",
+            "when": {
+              "cond": "tagged",
+              "tag": "tove-first-meal"
+            },
+            "then": [
+              {
+                "kind": "say",
+                "text": "Still here? Eat what I gave you, then go."
+              }
+            ],
+            "else": [
+              {
+                "kind": "say",
+                "text": "You're awake. Good. Eat this first, talk after."
+              },
+              {
+                "kind": "say",
+                "text": "Food is what mends you here. Hungry, you stay hurt. Fed, you heal."
+              },
+              {
+                "kind": "request_trade",
+                "take": [],
+                "give": [
+                  {
+                    "tileId": "cooked-meat",
+                    "count": 2
+                  }
+                ],
+                "min": 1,
+                "max": 1,
+                "default": 1,
+                "traded": [
+                  {
+                    "kind": "tag",
+                    "tag": "tove-first-meal"
+                  },
+                  {
+                    "kind": "say",
+                    "text": "Eat it now, not later. You'll feel it close you up."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "onward"
+                  }
+                ],
+                "cancel": [
+                  {
+                    "kind": "say",
+                    "text": "Suit yourself. Don't go far hungry."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "onward"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "anchor",
+            "name": "onward"
+          },
+          {
             "kind": "say",
-            "text": "You're awake. Good. Sit up slow, the sand moves under you. Eat this first, talk after."
+            "text": "Now head for the camp. Follow the road north, up between the hills. That's where you trade, not here."
+          },
+          {
+            "kind": "say",
+            "text": "And don't fear dying. You'll wake up back here on the beach. It hurts, and you lose some of what you'd learned, but you wake."
           },
           {
             "kind": "anchor",
@@ -9725,167 +9793,20 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Rune Isle. Your ship struck the rocks under the lighthouse, same as all of them. I watched it come in on the night tide."
+                    "text": "Rune Isle. Ships wreck here all the time, pulled onto the rocks by that light. Yours was one of them."
                   },
                   {
-                    "kind": "say",
-                    "text": "You're not the first, and you won't be the last. A ship comes in every few weeks. Something out there pulls them. The current runs wrong, the wind swings round, and every helm ends up pointed at that light."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Crews fight it all night and wake up here anyway. Only ones like you walk off the wrecks. Don't ask me why. I stopped asking."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Where do I go?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "North. Take the road up between the hills. The camp's at the top: a fire, a pub, a few tents, and people. Ifeoma cooks, Idris buys skins, Runa keeps the rats off. That's where you trade, not here."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Rats on the way, a snake or two, nothing worse. Keep something in your hand and you'll be fine."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Past the camp the island opens up. There are two towns worth the walk. The druids' town, round the rune temple, where they still carve. And the warriors' town to the east, where they won't touch a rune."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "They don't love each other. My brother lives with the warriors. Go and see both, then pick."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Something to eat?",
-                "then": [
-                  {
-                    "kind": "if",
-                    "when": {
-                      "cond": "tagged",
-                      "tag": "tove-first-meal"
-                    },
-                    "then": [
+                    "kind": "choices",
+                    "options": [
                       {
-                        "kind": "say",
-                        "text": "You've had your free one. The rest you buy up at the camp. Ifeoma cooks, and she'll take what you hunt off you too."
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ],
-                    "else": [
-                      {
-                        "kind": "say",
-                        "text": "Listen, because this matters. Food is what mends you here. Hungry, you stay hurt. Fed, you heal. Nothing else does it."
-                      },
-                      {
-                        "kind": "request_trade",
-                        "take": [],
-                        "give": [
+                        "label": "Goodbye",
+                        "then": [
                           {
-                            "tileId": "cooked-meat",
-                            "count": 2
-                          }
-                        ],
-                        "min": 1,
-                        "max": 1,
-                        "default": 1,
-                        "traded": [
-                          {
-                            "kind": "tag",
-                            "tag": "tove-first-meal"
-                          },
-                          {
-                            "kind": "say",
-                            "text": "Eat it now, not later. You'll feel it close you up."
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ],
-                        "cancel": [
-                          {
-                            "kind": "say",
-                            "text": "It'll be here. Don't go far without eating."
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
+                            "kind": "exit"
                           }
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "label": "Will I die here?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Not the way you mean. Nobody does, here. You go under, you wake up, and it hurts, and you've lost something. Like the tide taking a bit of the beach."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Usually something small. Forty-odd times for me. Wolves I can live with. Anyone tells you a troll is not so bad, they've not met one."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "It's been like this since the night the light changed. A hundred and thirty years, near enough. Nobody's aged a day since. Nobody's stayed dead."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Look at the top of the lighthouse after dark. That's not oil burning. The man who built it carved runes, and the stone did what he told it. That night he went up to the top, and he never came down."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Whatever stopped us dying, it started up there. Leave it be for now. You're not ready for that climb."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Who are you?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Tove. I hunt. Born here, when the island had a harbour and people still got old. I threw harpoons off a whaleboat then. I couldn't tell you how now."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "The light out there brought your ship in. Halvard built it to bring ships home. It still brings them. Just not home."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Goodbye",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Eat before you're hungry, not after."
-                  },
-                  {
-                    "kind": "exit"
                   }
                 ]
               }
@@ -10476,7 +10397,7 @@
   },
   {
     "id": "idris-kaya",
-    "name": "Idris Kaya",
+    "name": "Leatherworker Idris",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -12588,7 +12509,7 @@
   },
   {
     "id": "ifeoma-nwachukwu",
-    "name": "Ifeoma Nwachukwu",
+    "name": "Cook Ifeoma",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -13514,7 +13435,7 @@
   },
   {
     "id": "peregrine-voss",
-    "name": "Peregrine Voss",
+    "name": "Trapmaker Peregrine",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -14423,7 +14344,7 @@
   },
   {
     "id": "wenna-pascoe",
-    "name": "Wenna Pascoe",
+    "name": "Salvager Wenna",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -15315,7 +15236,7 @@
   },
   {
     "id": "jory-thistlewood",
-    "name": "Jory Thistlewood",
+    "name": "Ragman Jory",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -16405,7 +16326,7 @@
   },
   {
     "id": "iolanthe-sarno",
-    "name": "Iolanthe Sarno",
+    "name": "Speaker Iolanthe",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -17613,7 +17534,7 @@
   },
   {
     "id": "hesper-vaun",
-    "name": "Hesper Vaun",
+    "name": "Runemaster Hesper",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -18832,7 +18753,7 @@
   },
   {
     "id": "dagny-rook",
-    "name": "Dagny Rook",
+    "name": "Clerk Dagny",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -19798,7 +19719,7 @@
   },
   {
     "id": "amaru-quispe",
-    "name": "Amaru Quispe",
+    "name": "Weaver Amaru",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -20894,7 +20815,7 @@
   },
   {
     "id": "noor-halabi",
-    "name": "Noor Halabi",
+    "name": "Apothecary Noor",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -22001,7 +21922,7 @@
   },
   {
     "id": "pell-marrow",
-    "name": "Pell Marrow",
+    "name": "Baker Pell",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -22914,7 +22835,7 @@
   },
   {
     "id": "suvi-kallio",
-    "name": "Suvi Kallio",
+    "name": "Grower Suvi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -23792,7 +23713,7 @@
   },
   {
     "id": "casimir-wren",
-    "name": "Casimir Wren",
+    "name": "Lamplighter Casimir",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -24813,7 +24734,7 @@
   },
   {
     "id": "mina-dross",
-    "name": "Mina Dross",
+    "name": "Granary Keeper Mina",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -25648,7 +25569,7 @@
   },
   {
     "id": "rosalind-peake",
-    "name": "Rosalind Peake",
+    "name": "Ledger Keeper Rosalind",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -26500,7 +26421,7 @@
   },
   {
     "id": "orrin-fask",
-    "name": "Orrin Fask",
+    "name": "Builder Orrin",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -27258,7 +27179,7 @@
   },
   {
     "id": "fen-achterberg",
-    "name": "Fen Achterberg",
+    "name": "Old Adventurer Fen",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -28068,7 +27989,7 @@
   },
   {
     "id": "taavi-kask",
-    "name": "Taavi Kask",
+    "name": "Day Warden Taavi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -29443,7 +29364,7 @@
   },
   {
     "id": "nadia-ferreira",
-    "name": "Nadia Ferreira",
+    "name": "Night Warden Nadia",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -30643,7 +30564,7 @@
   },
   {
     "id": "mirela-dobos",
-    "name": "Mirela Dobos",
+    "name": "Depot Keeper Mirela",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -31409,7 +31330,7 @@
   },
   {
     "id": "ragna-holt",
-    "name": "Ragna Holt",
+    "name": "Chief Ragna",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -32250,7 +32171,7 @@
   },
   {
     "id": "absalom-grieve",
-    "name": "Absalom Grieve",
+    "name": "Drillmaster Absalom",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -33059,7 +32980,7 @@
   },
   {
     "id": "brannoc-hale",
-    "name": "Brannoc Hale",
+    "name": "Blacksmith Brannoc",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -34524,7 +34445,7 @@
   },
   {
     "id": "selin-arslan",
-    "name": "Selin Arslan",
+    "name": "Bowyer Selin",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -35481,7 +35402,7 @@
   },
   {
     "id": "mateo-ferran",
-    "name": "Mateo Ferran",
+    "name": "Spear-maker Mateo",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -36651,7 +36572,7 @@
   },
   {
     "id": "halina-brzeska",
-    "name": "Halina Brzeska",
+    "name": "Armourer Halina",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -37791,7 +37712,7 @@
   },
   {
     "id": "bertha-oyelaran",
-    "name": "Bertha Oyelaran",
+    "name": "Butcher Bertha",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -38715,7 +38636,7 @@
   },
   {
     "id": "magda-fenwick",
-    "name": "Magda Fenwick",
+    "name": "Trophy Dealer Magda",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -39792,7 +39713,7 @@
   },
   {
     "id": "tobiah-marsh",
-    "name": "Tobiah Marsh",
+    "name": "Lamplighter Tobiah",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -40809,7 +40730,7 @@
   },
   {
     "id": "rukmini-desai",
-    "name": "Rukmini Desai",
+    "name": "Storekeeper Rukmini",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -41671,7 +41592,7 @@
   },
   {
     "id": "edda-kell",
-    "name": "Edda Kell",
+    "name": "Gatekeeper Edda",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -42882,7 +42803,7 @@
   },
   {
     "id": "aurelio-benedetti",
-    "name": "Aurelio Benedetti",
+    "name": "Cooper Aurelio",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -43625,7 +43546,7 @@
   },
   {
     "id": "sigrun-halde",
-    "name": "Sigrun Halde",
+    "name": "Old Adventurer Sigrun",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -44433,7 +44354,7 @@
   },
   {
     "id": "gideon-okafor",
-    "name": "Gideon Okafor",
+    "name": "Gate Guard Gideon",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -45558,7 +45479,7 @@
   },
   {
     "id": "liv-sandvik",
-    "name": "Liv Sandvik",
+    "name": "Night Watch Liv",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -47050,7 +46971,7 @@
   },
   {
     "id": "margit-oslund",
-    "name": "Margit Oslund",
+    "name": "Innkeeper Margit",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -47969,7 +47890,7 @@
   },
   {
     "id": "kofi-asante",
-    "name": "Kofi Asante",
+    "name": "Brewer Kofi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -48830,7 +48751,7 @@
   },
   {
     "id": "rodrigo-vela",
-    "name": "Rodrigo Vela",
+    "name": "Old Adventurer Rodrigo",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -49692,7 +49613,7 @@
   },
   {
     "id": "morwen-teague",
-    "name": "Morwen Teague",
+    "name": "Witch Morwen",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -50606,7 +50527,7 @@
   },
   {
     "id": "anselm-quaye",
-    "name": "Anselm Quaye",
+    "name": "Pilgrim Anselm",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -51412,7 +51333,7 @@
   },
   {
     "id": "hamid-sarraf",
-    "name": "Hamid Sarraf",
+    "name": "Pedlar Hamid",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -52599,7 +52520,7 @@
   },
   {
     "id": "yeva-kostenko",
-    "name": "Yeva Kostenko",
+    "name": "Courier Yeva",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -204318,7 +204239,7 @@
   },
   {
     "id": "runa-hask",
-    "name": "Runa Hask",
+    "name": "Archer Runa",
     "height": 4,
     "type": "directional",
     "kind": "battler",

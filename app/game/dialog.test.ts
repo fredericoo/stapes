@@ -221,6 +221,8 @@ const tiles: TileDef[] = [
       "war-maul",
       "buckler",
       "idris-kaya",
+      "tove-arnesdatter",
+      "cooked-meat",
       "skin",
       "leather-cap",
       "iron-helm",
@@ -607,6 +609,26 @@ describe("Idris Kaya's leather, as authored", () => {
     press(session, 0);
     trade(session, 1);
     expect(bagOf(session)).toEqual(["wolf-skinx2", "goldx5", "wolfskin-coat"]);
+  });
+});
+
+describe("Tove's welcome, as authored", () => {
+  it("offers the first meal as soon as you talk, then sends you north, and feeds you once", () => {
+    const session = new GameSession(fieldWith("tove-arnesdatter"), tiles, { statuses: catalogue });
+
+    talkTo(session, "tove-arnesdatter");
+    expect(lastLine(session)).toContain("Fed, you heal.");
+    trade(session, 1);
+    expect(bagOf(session)).toEqual(["cooked-meatx2"]);
+    expect(lastLine(session)).toContain("you wake.");
+
+    session.talk({ kind: "close" });
+    talkTo(session, "tove-arnesdatter");
+    expect(bagOf(session)).toEqual(["cooked-meatx2"]);
+    press(session, 0);
+    expect(lastLine(session)).toContain("Rune Isle.");
+    press(session, 0);
+    expect(session.conversationOf(LOCAL_ACTOR_ID)).toBeNull();
   });
 });
 

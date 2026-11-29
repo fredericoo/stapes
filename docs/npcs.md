@@ -28,6 +28,9 @@ are collected in *What the game cannot do yet* at the end.
 - **Everyone knew Halvard, and knew Maren while she was alive.** The island
   was small. Characters disagree about him, and most of them remember her
   kindly.
+- **In the game a character is labelled by trade and first name**: "Hunter
+  Tove", "Blacksmith Brannoc". That label is the tile's `name` in
+  `data/tiles.json`; the full names here are for writing their lines.
 - **Gold is the only money.** Towns buy bones, animal skulls, leather and the
   spoils of the hunt. Nobody buys a human skull.
 
