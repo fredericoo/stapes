@@ -833,9 +833,11 @@ pub, with the same tag, so it opens on the same stash.
 - **Where**: the druids' town, behind the counter in the depot, west of the
   temple square. She never leaves it.
 - **What she does**: keeps the depot. She explains how it works to anybody
-  who asks: every chest there opens on that person's own things, what is left
-  in it survives a death, and nothing in it spoils. She sells nothing. She does
-  not sleep, so the depot is never shut.
+  who asks: Hesper cut the runes on its chests, and each one opens on a room
+  only the opener's hands can reach, the same room from every rune chest,
+  including the one in the camp's pub. What is left in it survives a death,
+  and nothing in it spoils. She sells nothing. She does not sleep, so the
+  depot is never shut.
 - **Before Wyrd**: aged 54. She came from abroad as a customs clerk and kept the
   bonded warehouse on the harbour, where every crate off a ship waited until its
   duty was paid.
@@ -845,7 +847,10 @@ pub, with the same tag, so it opens on the same stash.
 - **Voice**: precise and dry, with the patience of somebody who has explained
   the same rule ten thousand times. She closes on practical advice ("Mind your
   bag on the road").
-  - "Open any chest here and you see your own things, nobody else's."
+  - "Lift a lid and you are not looking into a box. You are looking into a
+    room that only your own hands can reach."
+  - "That is the room showing through the cuts, Hesper says. I say it saves me
+    a candle."
   - "Bread you leave today is bread in a hundred years. I would know."
 - **Game support**: a dialog and a brain that holds her post. She has no
   `keeps-hours`, no `potters` and no bed: the counter pens her in, and
