@@ -10545,7 +10545,7 @@
             }
           },
           {
-            "trait": "shelters-from-rain",
+            "trait": "shelters-at",
             "with": {
               "pace": 450
             }
@@ -12658,7 +12658,7 @@
             }
           },
           {
-            "trait": "shelters-from-rain",
+            "trait": "shelters-at",
             "with": {
               "pace": 450
             }
@@ -13675,6 +13675,12 @@
               "talk": "chatting",
               "pace": 700
             }
+          },
+          {
+            "trait": "shelters-at",
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -14468,7 +14474,7 @@
             }
           },
           {
-            "trait": "shelters-from-rain",
+            "trait": "shelters-at",
             "with": {
               "pace": 450
             }
@@ -15378,6 +15384,12 @@
               "leash": 1,
               "near": 1,
               "pace": 600
+            }
+          },
+          {
+            "trait": "shelters-at",
+            "with": {
+              "pace": 450
             }
           }
         ]
@@ -207107,6 +207119,12 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          },
+          {
+            "trait": "shelters-at",
+            "with": {
+              "pace": 450
             }
           }
         ]

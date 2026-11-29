@@ -3687,6 +3687,90 @@
     ]
   },
   {
+    "id": "shelters-at",
+    "name": "Shelters at its spot",
+    "hint": "While it rains, walks to the `shelter` spot its placement names and waits there until the rain overhead ends. Use it to send a whole place's people indoors to somewhere of their own, where the nearest dry cell would pile them up in a doorway. Only leaves what it does when idle or roaming.",
+    "params": {
+      "within": {
+        "kind": "cells",
+        "default": 48,
+        "label": "walks to its spot from within"
+      },
+      "pace": {
+        "kind": "ms",
+        "optional": true,
+        "label": "steps every"
+      }
+    },
+    "states": {
+      "to-shelter": {
+        "band": "errand",
+        "walkDurationMs": {
+          "arg": "pace"
+        },
+        "do": [
+          {
+            "action": "step_toward",
+            "of": {
+              "type": "spot",
+              "data": {
+                "name": "shelter"
+              }
+            }
+          },
+          {
+            "action": "hold"
+          }
+        ]
+      }
+    },
+    "triggers": [
+      {
+        "band": "errand",
+        "if": {
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "weather",
+              "is": "rain",
+              "overhead": true
+            },
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "spot",
+                "data": {
+                  "name": "shelter"
+                }
+              },
+              "cells": {
+                "arg": "within"
+              }
+            }
+          ]
+        },
+        "to": "to-shelter"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "to-shelter",
+        "if": {
+          "combinator": "and",
+          "not": true,
+          "rules": [
+            {
+              "cond": "weather",
+              "is": "rain",
+              "overhead": true
+            }
+          ]
+        },
+        "to": "rest"
+      }
+    ]
+  },
+  {
     "id": "keeps-hours",
     "name": "Keeps hours",
     "hint": "Goes to bed for the hours given: walks to its own bed (the `bed` spot its placement names) or else the nearest bed within reach, and puts itself to sleep with one of its own spells, or sleeps where it stands when no bed is in reach or the walk takes too long. Gets up when the hours end. Bedtime never takes it out of a conversation, a fright or a fight.",

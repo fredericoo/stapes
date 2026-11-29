@@ -159,6 +159,13 @@ castaway trades, and the people here are the first to explain the island and to
 point the way to both towns. They chose to live here, near the wrecks, rather
 than in either town.
 
+Each of them has a tent and a bedroll. The one building is the pub, a bar
+with tables downstairs and rooms upstairs, and it holds the camp's rune chest,
+the only depot outside the druids' town. When it rains, everyone at the camp
+goes into the pub, each to their own place, and back to their post when it
+stops. In the game that is `shelters-at` with a `shelter` spot on each
+placement.
+
 ### Tove Arnesdatter
 
 - **Where**: the camp. Her lean-to is at the beach end of the camp.
@@ -248,7 +255,8 @@ than in either town.
 
 - **Where**: the camp, at the cookfire in its middle.
 - **What she does**: the camp cook. She sells stew and bread and buys raw meat
-  and rabbit. She cooks all day and keeps the fire going at night. Her cat
+  and rabbit. She cooks all day and keeps the fire going at night. In the rain
+  she cooks behind the pub's bar instead. Her cat
   Biscuit keeps the rats out of the food store.
 - **Before Wyrd**: aged 52. She came from abroad twenty years before Wyrd and
   ran the busiest eating house on the harbour.

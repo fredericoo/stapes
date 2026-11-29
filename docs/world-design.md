@@ -57,10 +57,20 @@ In `data/world.json`:
   wreck. It is one house, `camp-pub`, and six decorative tents round the
   fire, each with a few things in front of it and a `bedroll`. Every
   townsfolk there has a `bed` spot on its own bedroll, so nobody walks
-  indoors to sleep; the spot is in map coordinates and goes stale if the camp
-  moves. Nobody calls `keeps-hours` today, so the bedrolls are scenery. The pub stocks a fifth of the usual
-  food and nothing else (`foodOnly`, `stockPercent: 20`), and the loose
-  barrel and box hold a bite each: gear is found or bought further on.
+  indoors to sleep; nobody calls `keeps-hours` today, so the bedrolls are
+  scenery and a player who lands at night can trade at once. The pub is a
+  pub downstairs (a counter, barrels behind it, tables, two `lantern`s) and
+  rooms upstairs, and it holds the camp's one rune chest
+  (`camp-pub-rune-chest`), a depot with the same `druid-town` tag as the
+  three in the druids' town, so a new player can store things before the
+  first long walk. It stands in front of the east end of the bar with open
+  floor south of it, because a player opens a chest from the side its
+  sprite faces. When it rains each of them walks to a `shelter` spot of
+  their own inside the pub (`shelters-at`) and back to their post once it
+  stops. The `bed` and `shelter` spots are in map coordinates and go stale
+  if the camp or the pub moves. The pub stocks a fifth of the usual food
+  and nothing else (`foodOnly`, `stockPercent: 20`), and the loose barrel
+  and box hold a bite each: gear is found or bought further on.
 - **The camp crossroads** (`camp-crossroads`) is a few cells north of the
   camp, and `camp-lane` joins the camp to it. The road to the druids' town,
   the road to the inn and the `west-stones-trail` all start there, so a

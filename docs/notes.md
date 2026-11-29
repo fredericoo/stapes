@@ -11194,6 +11194,16 @@ cell the named weather is not on, and `shelter_near` holds when there is one.
   is why the deer's `flee` and `cornered` and the cat's `answering` and
   `following` carry one now; without it rain would pull a fleeing deer out of
   its flight.
+- **`shelters-at` sends a body to a `shelter` spot of its own instead.** The
+  camp's people all shelter in its pub, and `take_shelter` could not get them
+  there: the nearest dry cell for every one of them is the cell just inside a
+  door, so the first to arrive stands in the doorway and the rest cannot pass,
+  and the flood stops at `SHELTER_MAX_NODES`, short of the pub for the tents
+  furthest out. Each placement names its own cell in the pub, the trait walks
+  there while it rains overhead and goes back to `rest` when it stops, and
+  `returns-home` takes the body back to its post. A `shelter` spot on a stool
+  can be one the walk never arrives on, depending on which side of the table
+  it stands, so the camp's spots are on open floor, except Peregrine Voss's.
 - **`sky` is something to shelter from, beside the weathers.** It is on every
   cell `underOpenSky` holds for, whatever the weather, so `take_shelter` and
   `shelter_near` with `from: "sky"` walk to and ask about the nearest covered
