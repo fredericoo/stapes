@@ -235,6 +235,7 @@ const SHOT_COLUMN = 1;
 /**
  * Walking into one holds you as a trap does, with `paralysed` in place of
  * `trapped`, and tears it; the spider that spun it walks through its own web.
+ * Like a trap it is `hidden`, so a creature or a clicked walk steps into it.
  * Left alone it falls apart in a few minutes, so a spider's patch never fills.
  */
 const WEB_TILE = {
@@ -248,7 +249,7 @@ const WEB_TILE = {
   sprite: { frames: [{ sprite: ONE_CELL, durationMs: 200 }] },
   lightPassing: true,
   interactions: {
-    addStatus: { trigger: "step", statusId: "paralysed", breakPercent: 100 },
+    addStatus: { trigger: "step", statusId: "paralysed", hidden: true, breakPercent: 100 },
     decay: { tileId: "", fromMs: 120000, toMs: 240000 },
   },
 } as unknown as TileDef;

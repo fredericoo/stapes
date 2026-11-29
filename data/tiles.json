@@ -216371,6 +216371,7 @@
       "addStatus": {
         "trigger": "step",
         "statusId": "paralysed",
+        "hidden": true,
         "breakPercent": 100
       },
       "decay": {
