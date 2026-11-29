@@ -211319,7 +211319,8 @@
                   "id": "burned",
                   "chance": 60
                 }
-              ]
+              ],
+              "groundMs": 3500
             },
             "cooldownMs": 7000,
             "castTimeMs": 1500,
@@ -212563,7 +212564,8 @@
                     "chance": 35
                   }
                 ]
-              }
+              },
+              "groundMs": 3500
             },
             "cooldownMs": 6500,
             "castTimeMs": 1500,
@@ -212649,7 +212651,8 @@
                   "id": "winded",
                   "chance": 100
                 }
-              ]
+              ],
+              "groundMs": 3500
             },
             "cooldownMs": 12000,
             "castTimeMs": 1800,
@@ -213934,7 +213937,8 @@
                     "chance": 40
                   }
                 ]
-              }
+              },
+              "groundMs": 3500
             },
             "cooldownMs": 6000,
             "castTimeMs": 1500,
@@ -214020,7 +214024,8 @@
                   "id": "winded",
                   "chance": 100
                 }
-              ]
+              ],
+              "groundMs": 3500
             },
             "cooldownMs": 11000,
             "castTimeMs": 1800,

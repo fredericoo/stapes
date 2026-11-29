@@ -516,6 +516,7 @@ import {
   type AreaCentre,
   areaBurstEffects,
   areaFloorCells,
+  areaGroundCells,
   reachesInArea,
 } from "./area";
 import { Rng } from "./rng";
@@ -828,6 +829,8 @@ type AreaCast = {
   masteries: Masteries;
   boosted: Masteries;
 };
+
+type GroundCast = { ms: number; statusIds: readonly string[] };
 
 type CastingRun = {
   progress: CastProgress;
@@ -4538,6 +4541,14 @@ export class GameSession implements PlaySession {
               },
             }
           : {}),
+        ...(effect.groundMs
+          ? {
+              ground: {
+                ms: effect.groundMs,
+                statusIds: (effect.statuses ?? []).map((grant) => grant.id),
+              },
+            }
+          : {}),
       }),
     );
   }
@@ -4560,6 +4571,7 @@ export class GameSession implements PlaySession {
     caster: string | null;
     blame: Blame;
     area?: AreaCast;
+    ground?: GroundCast;
   }): void {
     const subject = this.actors.get(bolt.subjectId);
     if (!subject) return;
@@ -4572,7 +4584,8 @@ export class GameSession implements PlaySession {
     else this.strikeBody(bolt.subjectId, bolt.projectile);
 
     /** Read before the hit: a hit that kills takes the subject off the board, and its area still lands. */
-    const centre = bolt.area ? this.areaCentreOf(subject) : null;
+    const landedAt = bolt.area || bolt.ground ? this.areaCentreOf(subject) : null;
+    const centre = bolt.area ? landedAt : null;
 
     const harmless = bolt.move?.kind === "harm" && actor && !this.mayHarm(actor, subject);
     if (bolt.physical && bolt.atSomebodyElse && actor && this.mayHarm(actor, subject)) {
@@ -4588,6 +4601,46 @@ export class GameSession implements PlaySession {
       this.knockBack(subject, bolt.casterAt, bolt.knockback);
     }
     if (bolt.area && centre) this.landArea(centre, bolt.area, bolt);
+    if (bolt.ground && landedAt) this.afflictGround(landedAt, bolt.area?.area, bolt.ground, bolt);
+  }
+
+  /**
+   * A status takes the ground whatever its chance, and it is put on from the
+   * bolt's own cell only, so an area's cells are reached by line of sight from
+   * there unless the area goes through walls.
+   */
+  private afflictGround(
+    centre: AreaCentre,
+    area: SpellArea | undefined,
+    ground: GroundCast,
+    from: { casterId: string; elements: readonly Element[] },
+  ) {
+    const range = { fromMs: ground.ms, toMs: ground.ms };
+    const light = (cell: Coord, statusIds: readonly string[]) => {
+      for (const statusId of statusIds) {
+        const def = this.statusDefs[statusId];
+        if (!def) continue;
+        for (const sufferer of sufferersIn(this.map, cell, statusId, this.tilesById)) {
+          this.endure.afflict(
+            cell,
+            sufferer.tileId,
+            sufferer.endure,
+            def,
+            range,
+            from.casterId,
+            from.elements,
+          );
+        }
+      }
+    };
+
+    light({ x: centre.x, y: centre.y, z: centre.z }, ground.statusIds);
+    const areaIds = area?.statuses?.map((grant) => grant.id) ?? [];
+    if (!area || areaIds.length === 0) return;
+    for (const at of areaGroundCells(this.map, this.tilesById, centre, area)) {
+      if (!reachesInArea(this.map, this.tilesById, centre, at, area)) continue;
+      light({ x: at.x, y: at.y, z: at.z }, areaIds);
+    }
   }
 
   /**

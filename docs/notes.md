@@ -12894,6 +12894,10 @@ one of each in the world, each in its own den.
   and Agility does 23.9, 31.8 and 22.2 damage a second to the green wyvern
   with a battleaxe, a war maul and a war bow. The bow's figure is low because
   it hits 59% of the time, not because the arrows are turned.
+- **Its fire burns the ground.** Fire breath and Firestorm carry
+  `groundMs: 3500`, so grass under the target, and under the splash and the
+  storm, burns to dirt. It is in "A bolt can put its statuses on the ground
+  where it lands".
 - **It is fire**, so water does half again to it, and it is immune to `burned`.
 
 ### Sheep graze in flocks within reach of each wyvern den
@@ -15237,6 +15241,28 @@ one is not a step, and a conjure used to be refused there. A conjured tile whose
 index of the topmost placement its status burns (`underWhatBurns` in
 `app/game/casting.ts`), so the flame sits under the tree and the tree catches.
 A wall, water or a bush that does not burn still refuses the cast.
+
+### A bolt can put its statuses on the ground where it lands
+
+A bolt effect with `groundMs` puts its `statuses` on the tiles of the cell its
+subject stands in, and its area's `statuses` on the tiles of every cell the area
+covers, each for `groundMs` (`GameSession.afflictGround`). The tiles are the
+ones `sufferersIn` finds, so only what endures that status takes it. Without
+`groundMs` a bolt changes no tile, which is every player stone as authored.
+
+- **The ground takes the status whatever its `chance`,** and whether the bolt
+  hit, missed or was dodged. The chance is a roll against a body.
+- **It does not spread.** The pool gets no `kindledBy`, since there is no flame
+  tile for `flameLives` to find, so only the cells the bolt covered burn.
+- **`groundMs` is the whole duration, not the status's own.** `burned` runs two
+  seconds on a body and takes four durability a second, so at its own length it
+  would take 8 of grass's 12 and leave it standing. The wyverns' 3,500 ms
+  wears through grass and tufts (12) and leaves a bush (16) at 2 and a tree
+  (28) at 14. A pool keeps its damage, so a second breath on the same cell
+  burns the bush away.
+- **An area's cells are reached by line of sight from the centre** unless the
+  area has `throughWalls`, the same rule a body in it is held to
+  (`areaGroundCells`, `reachesInArea`).
 
 ### The arcanist is paid for the whole forest
 

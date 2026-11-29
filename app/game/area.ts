@@ -38,13 +38,27 @@ export function areaFloorCells(
   centre: AreaCentre,
   area: Pick<AreaReach, "shape" | "radius" | "height">,
 ): FlightPoint[] {
-  const out: FlightPoint[] = [];
+  return areaGroundCells(map, tilesById, centre, area).map(({ x, y, elevAbs }) => ({
+    x,
+    y,
+    elevAbs,
+  }));
+}
+
+/** The cells `areaFloorCells` draws, each with the level its footing is on. */
+export function areaGroundCells(
+  map: MapFile,
+  tilesById: Record<string, TileDef>,
+  centre: AreaCentre,
+  area: Pick<AreaReach, "shape" | "radius" | "height">,
+): AreaCentre[] {
+  const out: AreaCentre[] = [];
   for (const { dx, dy } of areaOffsets(area.shape, area.radius)) {
     const x = centre.x + dx;
     const y = centre.y + dy;
-    const elevAbs = floorNear(map, tilesById, x, y, centre);
-    if (elevAbs === null || Math.abs(elevAbs - centre.elevAbs) > area.height) continue;
-    out.push({ x, y, elevAbs });
+    const floor = floorNear(map, tilesById, x, y, centre);
+    if (floor === null || Math.abs(floor.elevAbs - centre.elevAbs) > area.height) continue;
+    out.push({ x, y, ...floor });
   }
   return out;
 }
@@ -57,8 +71,8 @@ function floorNear(
   x: number,
   y: number,
   centre: AreaCentre,
-): number | null {
-  let nearest: number | null = null;
+): { z: number; elevAbs: number } | null {
+  let nearest: { z: number; elevAbs: number } | null = null;
   for (const dz of NEARBY_LEVELS) {
     const z = centre.z + dz;
     const footing = footingOfStack(getStack(map, x, y, z), tilesById);
@@ -66,9 +80,9 @@ function floorNear(
     const elevAbs = z * HEIGHT_PER_LEVEL + footing.elev;
     if (
       nearest === null ||
-      Math.abs(elevAbs - centre.elevAbs) < Math.abs(nearest - centre.elevAbs)
+      Math.abs(elevAbs - centre.elevAbs) < Math.abs(nearest.elevAbs - centre.elevAbs)
     ) {
-      nearest = elevAbs;
+      nearest = { z, elevAbs };
     }
   }
   return nearest;
