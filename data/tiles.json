@@ -9710,8 +9710,76 @@
             "tag": "tove-met"
           },
           {
+            "kind": "if",
+            "when": {
+              "cond": "tagged",
+              "tag": "tove-first-meal"
+            },
+            "then": [
+              {
+                "kind": "say",
+                "text": "Still here? Eat what I gave you, then go."
+              }
+            ],
+            "else": [
+              {
+                "kind": "say",
+                "text": "You're awake. Good. Eat this first, talk after."
+              },
+              {
+                "kind": "say",
+                "text": "Food is what mends you here. Hungry, you stay hurt. Fed, you heal."
+              },
+              {
+                "kind": "request_trade",
+                "take": [],
+                "give": [
+                  {
+                    "tileId": "cooked-meat",
+                    "count": 2
+                  }
+                ],
+                "min": 1,
+                "max": 1,
+                "default": 1,
+                "traded": [
+                  {
+                    "kind": "tag",
+                    "tag": "tove-first-meal"
+                  },
+                  {
+                    "kind": "say",
+                    "text": "Eat it now, not later. You'll feel it close you up."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "onward"
+                  }
+                ],
+                "cancel": [
+                  {
+                    "kind": "say",
+                    "text": "Suit yourself. Don't go far hungry."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "onward"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "anchor",
+            "name": "onward"
+          },
+          {
             "kind": "say",
-            "text": "You're awake. Good. Sit up slow, the sand moves under you. Eat this first, talk after."
+            "text": "Now head for the camp. Follow the road north, up between the hills. That's where you trade, not here."
+          },
+          {
+            "kind": "say",
+            "text": "And don't fear dying. You'll wake up back here on the beach. It hurts, and you lose some of what you'd learned, but you wake."
           },
           {
             "kind": "anchor",
@@ -9725,167 +9793,20 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Rune Isle. Your ship struck the rocks under the lighthouse, same as all of them. I watched it come in on the night tide."
+                    "text": "Rune Isle. Ships wreck here all the time, pulled onto the rocks by that light. Yours was one of them."
                   },
                   {
-                    "kind": "say",
-                    "text": "You're not the first, and you won't be the last. A ship comes in every few weeks. Something out there pulls them. The current runs wrong, the wind swings round, and every helm ends up pointed at that light."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Crews fight it all night and wake up here anyway. Only ones like you walk off the wrecks. Don't ask me why. I stopped asking."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Where do I go?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "North. Take the road up between the hills. The camp's at the top: a fire, a pub, a few tents, and people. Ifeoma cooks, Idris buys skins, Runa keeps the rats off. That's where you trade, not here."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Rats on the way, a snake or two, nothing worse. Keep something in your hand and you'll be fine."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Past the camp the island opens up. There are two towns worth the walk. The druids' town, round the rune temple, where they still carve. And the warriors' town to the east, where they won't touch a rune."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "They don't love each other. My brother lives with the warriors. Go and see both, then pick."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Something to eat?",
-                "then": [
-                  {
-                    "kind": "if",
-                    "when": {
-                      "cond": "tagged",
-                      "tag": "tove-first-meal"
-                    },
-                    "then": [
+                    "kind": "choices",
+                    "options": [
                       {
-                        "kind": "say",
-                        "text": "You've had your free one. The rest you buy up at the camp. Ifeoma cooks, and she'll take what you hunt off you too."
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ],
-                    "else": [
-                      {
-                        "kind": "say",
-                        "text": "Listen, because this matters. Food is what mends you here. Hungry, you stay hurt. Fed, you heal. Nothing else does it."
-                      },
-                      {
-                        "kind": "request_trade",
-                        "take": [],
-                        "give": [
+                        "label": "Goodbye",
+                        "then": [
                           {
-                            "tileId": "cooked-meat",
-                            "count": 2
-                          }
-                        ],
-                        "min": 1,
-                        "max": 1,
-                        "default": 1,
-                        "traded": [
-                          {
-                            "kind": "tag",
-                            "tag": "tove-first-meal"
-                          },
-                          {
-                            "kind": "say",
-                            "text": "Eat it now, not later. You'll feel it close you up."
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ],
-                        "cancel": [
-                          {
-                            "kind": "say",
-                            "text": "It'll be here. Don't go far without eating."
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
+                            "kind": "exit"
                           }
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "label": "Will I die here?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Not the way you mean. Nobody does, here. You go under, you wake up, and it hurts, and you've lost something. Like the tide taking a bit of the beach."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Usually something small. Forty-odd times for me. Wolves I can live with. Anyone tells you a troll is not so bad, they've not met one."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "It's been like this since the night the light changed. A hundred and thirty years, near enough. Nobody's aged a day since. Nobody's stayed dead."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Look at the top of the lighthouse after dark. That's not oil burning. The man who built it carved runes, and the stone did what he told it. That night he went up to the top, and he never came down."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Whatever stopped us dying, it started up there. Leave it be for now. You're not ready for that climb."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Who are you?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Tove. I hunt. Born here, when the island had a harbour and people still got old. I threw harpoons off a whaleboat then. I couldn't tell you how now."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "The light out there brought your ship in. Halvard built it to bring ships home. It still brings them. Just not home."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Goodbye",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Eat before you're hungry, not after."
-                  },
-                  {
-                    "kind": "exit"
                   }
                 ]
               }
