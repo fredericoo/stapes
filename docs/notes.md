@@ -1672,12 +1672,26 @@ is one tile, with the character's name in kebab case as its id.
   `cast 1` and `cast 2` still mean Second wind and the snack, and their
   `fighting` and `hunting` states try `cast 3` and `cast 4` before `attack`.
 
-Iolanthe and Rosalind go to bed through `keeps-hours`, as the rest of the cast
-does, with the same "Go to sleep" spell. Their brains were written for the old
+Iolanthe and Rosalind kept hours through `keeps-hours` until the cast stopped
+sleeping (see *Nobody in the cast goes to bed*). Their brains were written for the old
 alderman's hall, whose two-leg walk to bed by its stone stairs went with it,
 and both keep the `sight.up` 1 and leash of three that walk needed.
 
-### The cast keeps hours, potters about and calls out
+### Nobody in the cast goes to bed
+
+No character calls `keeps-hours`. A shopkeeper asleep from 22:00 to 06:00 was
+a shop a player had to wait for, and waiting is not play, so the whole cast is
+awake at every hour. The rest is kept on purpose: every body still carries its
+"Go to sleep" spell as its last spell, the placements keep their `bed` spots
+and the profiles in `docs/npcs.md` keep their hours, so one character can be
+put back to bed by adding the call with the hours from their profile.
+`app/game/townLife.test.ts` and `app/game/brainRoutes.test.ts` give the call
+to Brannoc Hale to test the trait.
+
+Of the `keeps-hours` notes below, the ones about bedtime describe the trait,
+not the shipped cast.
+
+### The cast potters about and calls out
 
 Three traits in `data/traits.json` make the townsfolk look like people rather
 than counters. Every character's hours, steps and line are in their tile; the
@@ -1763,9 +1777,8 @@ post by day, walk to a bed at night, and back to the post in the morning.
   Once they could reach a bed indoors, Jory Thistlewood, Taavi Kask and Edda
   Kell stayed in it all day, so each calls `returns-home` with a short leash.
 
-On the generated island every character with `keeps-hours` sleeps in their own
-bed and is back at their post by morning. Liv Sandvik and Hamid Sarraf have no
-bedtime.
+On the generated island, when it was built, every character with `keeps-hours`
+slept in their own bed and was back at their post by morning.
 
 ### Placing a town's cast in the compose tree
 

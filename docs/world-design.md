@@ -28,7 +28,7 @@ In `data/world.json`:
   The `flame` never burns out; a `campfire` decays and is put out by rain.
   Tove Arnesdatter (`wreck-tove`) stands beside it, calls "Another one off the wreck! Over here, by the fire." to
   any player who has not talked to her yet, and tells the player to follow
-  the road. She has no `keeps-hours`, so she is awake at every hour:
+  the road. Nobody in the cast keeps hours, so she is awake at every hour:
   a player who joins at night still gets the guided start. She gives one
   free meal and does not trade, so a new player's first conversation is about
   the island and the only reason to stay on the beach is to listen. She shoots any
@@ -57,8 +57,8 @@ In `data/world.json`:
   wreck. It is one house, `camp-pub`, and six decorative tents round the
   fire, each with a few things in front of it and a `bedroll`. Every
   townsfolk there has a `bed` spot on its own bedroll, so nobody walks
-  indoors to sleep; the spot is in map coordinates and goes stale if the camp moves, after which `keeps-hours`
-  falls back to the nearest bedroll. The pub stocks a fifth of the usual
+  indoors to sleep; the spot is in map coordinates and goes stale if the camp
+  moves. Nobody calls `keeps-hours` today, so the bedrolls are scenery. The pub stocks a fifth of the usual
   food and nothing else (`foodOnly`, `stockPercent: 20`), and the loose
   barrel and box hold a bite each: gear is found or bought further on.
 - **The camp crossroads** (`camp-crossroads`) is a few cells north of the

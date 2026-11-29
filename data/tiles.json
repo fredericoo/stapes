@@ -10522,15 +10522,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Five skins for a cap! Boots before anything else!"
@@ -12643,15 +12634,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 2,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Stew's hot! Sit, eat!"
@@ -13689,15 +13671,6 @@
               "talk": "chatting",
               "pace": 700
             }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 2,
-              "pace": 700
-            }
           }
         ]
       },
@@ -14465,15 +14438,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -15399,15 +15363,6 @@
               "cry": "Please! I've nothing worth taking!",
               "snack": 1,
               "talk": "listening",
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 7,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -17065,15 +17020,6 @@
               "target": "threat",
               "calm": 12
             }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 7,
-              "pace": 700
-            }
           }
         ]
       },
@@ -17655,15 +17601,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -18878,15 +18815,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 2,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Light and Spark, ready-carved!"
@@ -19184,7 +19112,7 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "The temple closes at dusk. Sharp."
+                    "text": "The temple never closes. For the record, neither does this desk."
                   },
                   {
                     "kind": "exit"
@@ -19840,15 +19768,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -20936,15 +20855,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 7,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -22043,15 +21953,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 14,
-              "to": 21,
-              "spell": 2,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Bread off a Flame rune! Pies!"
@@ -22956,15 +22857,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -24013,15 +23905,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 9,
-              "to": 17,
-              "spell": 2,
-              "pace": 750
-            }
-          },
-          {
             "trait": "shelters-from-rain",
             "with": {
               "pace": 750
@@ -24855,15 +24738,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -26122,15 +25996,6 @@
               "talk": "listening",
               "pace": 650
             }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 2,
-              "pace": 650
-            }
           }
         ]
       },
@@ -26542,15 +26407,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -27300,15 +27156,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 20,
-              "to": 8,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -28538,15 +28385,6 @@
               "target": "threat",
               "seen": 8,
               "leash": 8
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 5,
-              "pace": 600
             }
           },
           {
@@ -29825,15 +29663,6 @@
               "target": "threat",
               "seen": 8,
               "leash": 8
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 8,
-              "to": 16,
-              "spell": 5,
-              "pace": 600
             }
           },
           {
@@ -31448,15 +31277,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Want the tower? Nobody climbs it alone. Talk to me."
@@ -32289,15 +32109,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 5,
-              "spell": 3,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Up at dawn! Train it!"
@@ -33094,15 +32905,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -34563,15 +34365,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Bows! If you can see it, you can hit it."
@@ -35516,15 +35309,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 7,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -36690,15 +36474,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Armour that makes a spell miss!"
@@ -37830,15 +37605,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 3,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Smoked meat! Eat before the waste!"
@@ -38757,15 +38523,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 9,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -40013,15 +39770,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 8,
-              "to": 16,
-              "spell": 2,
-              "pace": 750
-            }
-          },
-          {
             "trait": "shelters-from-rain",
             "with": {
               "pace": 750
@@ -40851,15 +40599,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -42104,15 +41843,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
-            }
-          },
-          {
             "trait": "returns-home",
             "with": {
               "leash": 2,
@@ -42928,15 +42658,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
-              "pace": 600
-            }
-          },
-          {
             "trait": "potters",
             "with": {
               "steps": 1,
@@ -43660,15 +43381,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -44775,15 +44487,6 @@
               "target": "threat",
               "seen": 8,
               "leash": 8
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
             }
           },
           {
@@ -47089,15 +46792,6 @@
             }
           },
           {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 2,
-              "to": 9,
-              "spell": 3,
-              "pace": 600
-            }
-          },
-          {
             "trait": "calls-out",
             "with": {
               "line": "Ale's three gold! Fight outside!"
@@ -48011,15 +47705,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 1,
-              "to": 8,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -49005,15 +48690,6 @@
               "talk": "chatting",
               "pace": 700
             }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 2,
-              "to": 10,
-              "spell": 2,
-              "pace": 700
-            }
           }
         ]
       },
@@ -49734,15 +49410,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 7,
-              "to": 15,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -50648,15 +50315,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -52641,15 +52299,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -81116,7 +80765,8 @@
             },
             "to": "idle"
           }
-        ]
+        ],
+        "traits": []
       },
       "battler": {
         "baseHp": 10000,
@@ -116712,7 +116362,8 @@
             },
             "to": "melting"
           }
-        ]
+        ],
+        "traits": []
       },
       "battler": {
         "baseHp": 1,
@@ -204756,15 +204407,6 @@
               "target": "threat",
               "seen": 9,
               "leash": 10
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
             }
           },
           {
