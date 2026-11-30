@@ -9,7 +9,7 @@ export const TERMS = {
   health: { label: "Health" },
   defence: { label: "Defence" },
   resist: { label: "Resist", spoken: "resist against magic" },
-  blow: { label: "Blocked by" },
+  blow: { label: "Damage type" },
   hit: { label: "Hit", spoken: "chance to land" },
   swing: { label: "Swing", spoken: "a blow every" },
   attackSpeed: { label: "Attack speed" },

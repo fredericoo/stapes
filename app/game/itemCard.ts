@@ -530,7 +530,7 @@ function boltStats(
   if (damage > 0 || (area?.damage ?? 0) > 0) {
     stats.push({
       term: "blow",
-      value: stone.physical ? `Defence (${MASTERY_LABELS[stone.physical]})` : "Resist",
+      value: stone.physical ? `Physical (${MASTERY_LABELS[stone.physical]})` : "Arcane",
       tone: "plain",
     });
   }
