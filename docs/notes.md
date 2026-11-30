@@ -3119,8 +3119,12 @@ quarter of the sprite's width and at least 2px. It is centred on the sunk feet
 the cut measures from, lifted up-left by the cut's own `WADE_EDGE_PX` and
 then by `wadeRingLiftPx` more (a sixteenth of the sprite's width, 1px on a
 player, never less than 1px). The cut's corner is rounded to a quarter circle
-of the ring's radius (the third component of `aWade`), so the body's bottom
-edge curves into the ring instead of meeting it in a square corner.
+whose radius is that lift (the third component of `aWade`). A circle the
+shader rounds is centred its radius up-left of the feet, so this radius puts
+it on the ring's centre, and the waterline keeps the same distance inside the
+ring all the way round the corner. Rounding to the ring's radius instead put
+the two circles on different centres, so the waterline sat closer to the
+ring's edge on one side than the other.
 
 The water draws the ring, not a mesh of the body's. `applyTileMotions` writes
 each wading body's ring (centre, radius, foot and phase) into

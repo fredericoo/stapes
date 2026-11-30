@@ -1598,8 +1598,12 @@ export class WorldRenderer {
       const edgePx = Math.round(wade * WADE_EDGE_PX);
       mesh.position.x = base.x + (motion?.ox ?? 0) + sinkPx;
       mesh.position.y = base.y + (motion?.oy ?? 0) + sinkPx;
-      const cornerPx = edgePx > 0 ? wadeRingRadiusPx(baseBox.widthPx) : 0;
-      writeWadeAttr(mesh.geometry, sinkPx, edgePx, cornerPx);
+      const ringOffsetPx = edgePx > 0 ? edgePx + wadeRingLiftPx(baseBox.widthPx) : 0;
+      /**
+       * The shader centres the cut's rounded corner its own radius up-left of
+       * the feet, so a radius equal to the ring's offset puts it on the ring's centre.
+       */
+      writeWadeAttr(mesh.geometry, sinkPx, edgePx, ringOffsetPx);
       mesh.renderOrder = edgePx > 0 ? WADING_RENDER_ORDER : restingRenderOrder(mesh);
       const box = motion
         ? depthBox(motion.box.x, motion.box.y, motion.box.foot, motion.box.top)
@@ -1608,10 +1612,9 @@ export class WorldRenderer {
       writeBoxAttr(mesh.geometry, box, stackBias);
       if (waded && edgePx > 0) {
         const feet = feetPx(baseBox.box);
-        const liftPx = edgePx + wadeRingLiftPx(baseBox.widthPx);
         rings.push({
-          x: feet.x + (mesh.position.x - base.x) - liftPx,
-          y: feet.y + (mesh.position.y - base.y) - liftPx,
+          x: feet.x + (mesh.position.x - base.x) - ringOffsetPx,
+          y: feet.y + (mesh.position.y - base.y) - ringOffsetPx,
           radiusPx: wadeRingRadiusPx(baseBox.widthPx),
           foot: box.foot,
           phaseMs: wadeRingPhaseMs(waded.id),
