@@ -223297,6 +223297,604 @@
     }
   },
   {
+    "id": "ridge-goat",
+    "name": "Ridge Goat",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "mountain-beasts",
+      "x": 0,
+      "y": 0
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 3,
+                "y": 3
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 5,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 3,
+                "y": 3
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 10,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 3,
+                "y": 3
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 15,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 3,
+                "y": 3
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 3,
+                    "y": 3
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "height": 2,
+    "walkDurationMs": 160,
+    "interactions": {
+      "brain": {
+        "initial": "grazing",
+        "states": {
+          "grazing": {
+            "walkDurationMs": 320,
+            "do": [
+              {
+                "action": "wait",
+                "ms": 2000
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "butting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "MEHHH",
+                "style": "shake"
+              }
+            ],
+            "do": [
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          },
+          "charging": {
+            "band": "danger",
+            "walkDurationMs": 110,
+            "do": [
+              {
+                "action": "cast",
+                "spell": 1
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "triggers": [
+          {
+            "band": "danger",
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 2
+                },
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 7
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "winded"
+                    }
+                  ]
+                }
+              ]
+            },
+            "to": "charging"
+          }
+        ],
+        "transitions": [
+          {
+            "from": "charging",
+            "if": {
+              "cond": "after",
+              "ms": 0
+            },
+            "to": "butting"
+          }
+        ],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "fights-back",
+            "with": {
+              "fight": "butting",
+              "target": "prey",
+              "calm": 10
+            }
+          },
+          {
+            "trait": "hunts-on-sight",
+            "with": {
+              "prey": [
+                "player"
+              ],
+              "within": 4,
+              "fight": "butting",
+              "target": "prey",
+              "calm": 10
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 12,
+              "pace": 320
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {
+              "pace": 320
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 28,
+        "masteries": {
+          "blunt": 22,
+          "arcane": 6,
+          "toughness": 20,
+          "agility": 24
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Horns",
+          "damage": 4,
+          "def": 0,
+          "accuracy": 82,
+          "variance": 40,
+          "spd": 44,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "blunt"
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "immuneTo": [
+          "food-poisoning"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "raw-meat",
+                "chance": 100
+              },
+              {
+                "tileId": "skin",
+                "chance": 50
+              },
+              {
+                "tileId": "wool",
+                "chance": 40
+              }
+            ]
+          }
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Charge",
+            "effect": {
+              "kind": "bolt",
+              "on": "caster",
+              "statuses": [
+                {
+                  "id": "charging",
+                  "chance": 100
+                },
+                {
+                  "id": "winded",
+                  "chance": 100
+                }
+              ]
+            },
+            "cooldownMs": 9000,
+            "sound": "snort"
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 150000,
+        "toMs": 300000
+      }
+    }
+  },
+  {
     "id": "mimic-crate",
     "name": "Wooden Box",
     "height": 2,

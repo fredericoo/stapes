@@ -496,6 +496,12 @@ an agent drives", lists every call.
   `scripts/beast-sheet.ts`. The brains and battlers in the script
   are only what a new tile starts with. `PREVIEW=<dir>` writes the sheet
   enlarged instead
+- `bun run generate:mountain-beasts` — draw
+  `data/tilesets/mountain-beasts.png` and write the `ridge-goat` tile from
+  `scripts/goat-model.ts`, on the deer's frame and legs, coloured like a
+  Valais blackneck. Its horns and beard are outlined one-pixel lines, as the
+  deer's antlers are.
+  `PREVIEW=<dir>` as above
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box

@@ -460,5 +460,12 @@
     "file": "shore-beasts.png",
     "width": 160,
     "height": 480
+  },
+  {
+    "id": "mountain-beasts",
+    "name": "Mountain beasts",
+    "file": "mountain-beasts.png",
+    "width": 200,
+    "height": 160
   }
 ]
