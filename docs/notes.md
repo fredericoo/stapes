@@ -3098,11 +3098,14 @@ Three things here look wrong and are not:
   from the slot's corner. A line measured from the slot's bottom and right
   edges crosses no art at all: the first draft of this measured from there and
   changed no pixel on screen.
-- **A wading mesh is drawn after the level it is in** (`WADING_RENDER_ORDER`).
-  It is the one blended fragment the world draws, and a blend is with whatever
-  is already in the frame, so the water has to be there first. Every other mesh
-  is opaque past the alpha cutoff and sorts by the depth it writes, which is why
-  nothing else needs an order.
+- **A wading mesh is drawn after the water it stands in** (`WADING_RENDER_ORDER`).
+  Its half-opacity waterline blends with whatever is already in the frame, so
+  the water has to be there first. Water is a translucent sheet, drawn with
+  the merged translucent batches (`TRANSLUCENT_RENDER_ORDER` and its layer
+  steps), so the wading order sits above those and below the translucent
+  meshes of their own. Drawn before the water, the waterline blended with the
+  dirt or sand under it and wrote depth there, so the water then skipped those
+  pixels and a ring of ground showed round the body.
 
 The blend goes through the palette pass like everything else, so what shows
 is the nearest palette colour to half body, half water. That is coarse, and it
@@ -3116,8 +3119,12 @@ quarter of the sprite's width and at least 2px. It is centred on the sunk feet
 the cut measures from, lifted up-left by the cut's own `WADE_EDGE_PX` and
 then by `wadeRingLiftPx` more (a sixteenth of the sprite's width, 1px on a
 player, never less than 1px). The cut's corner is rounded to a quarter circle
-of the ring's radius (the third component of `aWade`), so the body's bottom
-edge curves into the ring instead of meeting it in a square corner.
+whose radius is that lift (the third component of `aWade`). A circle the
+shader rounds is centred its radius up-left of the feet, so this radius puts
+it on the ring's centre, and the waterline keeps the same distance inside the
+ring all the way round the corner. Rounding to the ring's radius instead put
+the two circles on different centres, so the waterline sat closer to the
+ring's edge on one side than the other.
 
 The water draws the ring, not a mesh of the body's. `applyTileMotions` writes
 each wading body's ring (centre, radius, foot and phase) into
