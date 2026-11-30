@@ -225,12 +225,16 @@ const VERTS_PER_SPRITE = 4;
 
 const PROJECTILE_STACK_BIAS = 32;
 
-const WADING_RENDER_ORDER = 0.5;
+/**
+ * After the merged translucent batches, which is where water is drawn: a
+ * wading body's half-opacity waterline blends with whatever is already in the
+ * frame, and drawn before the water that is the ground under it.
+ */
+const WADING_RENDER_ORDER = 0.8;
 
 /**
  * A translucent sheet writes no depth, so whatever stands behind its art has to
- * be in the frame before it is blended over, which is after the level and
- * after a wading body.
+ * be in the frame before it is blended over, which is after the level.
  */
 const TRANSLUCENT_RENDER_ORDER = 0.75;
 
