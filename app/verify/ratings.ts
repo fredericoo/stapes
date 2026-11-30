@@ -1,6 +1,6 @@
 import { battlerTiles } from "../game/arena";
 import { PLAYER_TILE_ID } from "../game/constants";
-import { creatureRating } from "../game/creatureRating";
+import { readCreatureRating } from "../game/creatureRating";
 import { swordAtLevel } from "../game/swordLadder";
 import {
   type BattlerDef,
@@ -102,7 +102,7 @@ export function runRatings(catalogue: Catalogue, options: BattleOptions): Rating
     const battler = resolveBattler(creature)!;
     const harmless = !hurtsAnybody(battler);
     const rating = battlerRating(battler);
-    const star = creatureRating(creature, catalogue.tilesById);
+    const star = readCreatureRating(creature, catalogue).rating;
     const blow = heaviestBlow(battler, catalogue.tilesById);
     return {
       key: creature.id,

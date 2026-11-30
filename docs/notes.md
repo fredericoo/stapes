@@ -6214,7 +6214,7 @@ on the curve, and no exchange rate is tuned. `computedRating` is that reading.
 one, and `computedRating` otherwise. It is what `GameSession.ratingOf` reads,
 and so the number experience is weighed against. An authored rating is also
 the creature's star and the number its brain compares; without one, those read
-`creatureRating` (see *A creature's star is the player whose stats match its own*).
+`rateBody` (see *A creature's star is the player whose stats match its own*).
 The tile editor's Battle tab has the field.
 
 **No creature in `data/tiles.json` carries one.** The field is there for a
@@ -6247,70 +6247,85 @@ masteries the way a player's does and ran 1.5 to 3 times the level a player
 beats them at: the wolf showed 31 and fights even at 15, the rat 9 against 1,
 the bat 13 against 1.
 
-**`creatureRating` (`app/game/creatureRating.ts`) is the star and the number
-brains compare (`rated_below_self`, `rated_at_most_self`).** Experience still
-reads `battlerRating`, so what a fight pays did not move with it. A player's
-star is unchanged.
+**`rateBody` (`app/game/creatureRating.ts`) is the star and the number brains
+compare (`rated_below_self`, `rated_at_most_self`).** Experience still reads
+`battlerRating`, so what a fight pays did not move with it. A player's star is
+unchanged.
 
-**It is a formula over the creature's own stats. No fight is fought, simulated
-or solved,** because a standing exchange of blows is not how a player meets a
+**It is a formula over the body's own stats. No fight is fought, simulated or
+solved,** because a standing exchange of blows is not how a player meets a
 creature: they choose when to engage, walk away, and cast. An earlier version
 bisected the even level with `rotationOdds` and was replaced for that reason.
 
-1. **Damage per second**: for each weapon the main hand can hold (the natural
-   weapon, or one its kit draws, weighted by the chance `equipmentFromKit`
-   draws it), `fightingStats` damage × hit chance ÷ `swingIntervalMs`. To that
-   is added every spell its brain casts at its prey: a `cast` action with a
-   target, in a state that fights (`attack`, `attack_range` or such a `cast`),
-   of a bolt on the target that does damage. A spell adds `spellPower` times
-   its hit chance once a cooldown, and its cast time is taken off the time the
-   body swings. Statuses are left out.
-2. **Lasting hit points**: max hit points ÷ (1 − the chance to dodge an
+**Each body is rated on what it holds and wears.** `GameSession.shownRatingOf`
+builds its swings with `swingsWith` (`app/game/arena.ts`), which is
+`effectiveBattler` for every hand that swings, so a held weapon, the armour it
+wears and a worn item that stops knockback all count. The result is kept per
+actor until its tile or the tile ids in its equipment change; a rating costs
+well under a millisecond, so nothing is computed ahead. A skeleton holding an
+iron sword, axe or mace reads 26 to 27, one holding a simple bow 25, and one
+with only its claws 19.
+
+1. **Damage per second**: over one rotation of the hands that swing,
+   damage × hit chance ÷ `swingIntervalMs`. Every spell its brain casts at its
+   prey is added: a `cast` action with a target, in a state that fights
+   (`attack`, `attack_range` or such a `cast`), of a bolt on the target that
+   does damage or grants a status. A spell adds `spellPower` times its hit
+   chance once a cooldown, and its cast time is taken off the time the body
+   swings.
+2. **Statuses it leaves**, from its weapons' `statuses` and its spells'. Each
+   grant is run through `advanceStatuses` on a player at the body's level,
+   for its mean landing duration, and what it takes off is added as damage per
+   second. A status that does not stack lands at most once a duration. A status
+   that incapacitates, or one that slows or lowers a modifier, counts as time
+   the victim is not hitting back, which stretches the body's lasting hit points;
+   one that ends on damage counts for 0.3 of one that holds, and no more than
+   half of a fight can be spent controlled (`MAX_CONTROL_SHARE`).
+3. **Lasting hit points**: max hit points ÷ (1 − the chance to dodge an
    untrained attacker, `dodgeChance(flee, FLEE_BASE)`) × (1 + `GUARD_WEIGHT` ×
-   defence ÷ `REFERENCE_BLOW`). `REFERENCE_BLOW` is 10, a mid-game blow, so a
-   little armour does not double a body's life.
-3. **Power** is the square root of the two multiplied.
-4. **The scale is a player.** The same power is read off a player at every
+   defence ÷ `REFERENCE_BLOW`), then 3% more for each status in `immuneTo`, up
+   to 15%, and 5% more for knockback immunity. `REFERENCE_BLOW` is 10, a
+   mid-game blow, so a little armour does not double a body's life.
+4. **Power** is the square root of damage per second times lasting hit points.
+5. **The scale is a player.** The same power is read off a player at every
    level from 0 to 100, with Sharp, Toughness and Agility at the level and the
-   sword from `swordAtLevel`. The creature's level is where its power falls on
-   that curve, interpolated, and in proportion to power past 100. The star is
-   `rating` of a player at that level, so a body as strong as a level-15
-   player starts from the 15 that player shows.
-5. **Then it is moved by how hard the fight is to leave**, by factors that
+   sword from `swordAtLevel`. The body's level is where its power falls on
+   that curve, interpolated, and in proportion to power past 100. The star
+   starts from `rating` of a player at that level.
+6. **Then it is moved by how hard the fight is to leave**, by factors that
    multiply:
    - **Pace**: `(WALK_DURATION_MS / walk)^0.25`, held between 0.8 and 1.2, where
      `walk` is the fastest `walkDurationMs` of a fighting state, or the tile's.
-     A body slower than a player is a fight the player can walk out of.
-   - **Flying** (`affectedByGravity: false`): 1.1.
-   - **Reach**: 1.1 for a body that shoots (`attack_range`) or casts at its prey.
+   - **Flying** (`affectedByGravity: false`): 1.1. **Swims**: 1.05.
+   - **Reach**: 5% for each cell the longest held weapon or cast spell reaches
+     past arm's length, up to 1.3. A bow reaches 6 cells.
+   - **Kiting**: 1.15 when the brain backs off to keep its distance
+     (`attack_range`) and it has that reach. A simple bow hits 40% of the time,
+     so on a body that stands and trades it is worth about what claws are; the
+     reach and the kiting are what make an archer worse to meet.
    - **Aggression**: 1.15 when a transition into a fighting state names the
      player tile in a selector and does not ask `attacked`. A cat that hunts
      rats and a townsperson who fights back are not aggressive.
-6. **A body that cannot hurt anybody is 1** (deer, rabbit, sheep, the dummy),
-   and **one that can is at least 2** (`MIN_HARMFUL_RATING`), so a rat, which
-   is weaker than an untrained player, still reads above a deer. An authored
+7. **A body that does no damage is 1** (deer, rabbit, sheep, the dummy), and
+   **one that does is at least 2** (`MIN_HARMFUL_RATING`), so a rat, which is
+   weaker than an untrained player, still reads above a deer. An authored
    `rating` is shown as written.
 
-The rat and the bat show 2, the wolf 21, the skeleton 27, the cave troll 47,
-the cyclops 89, the yeti 92 and the wyverns 115 to 141. The whole catalogue is
-rated in under 50 ms. `verify ratings` still prints the even level the `Duel`
-measures beside the star, as a reference: for most creatures without spells the
-two agree within a few levels.
+`readCreatureRating` averages the star over what a tile's kit can put in the
+hand, wearing nothing, for `verify ratings`, where there is no body yet.
 
 - **The player is assumed to cast nothing.** A player with Arcane is stronger
   than the curve says, so the star errs high for them.
-- **Computed once per tile at start.** `GameServer` calls
-  `GameSession.rateCreatures` after it builds the session, and the result is
-  kept against the tile definition, so an edited tile is a new definition and
-  is rated again.
+- **Off-hand weapons count, worn armour counts, buffs a creature casts on
+  itself do not.** A spell on the caster is not read.
 - **Townsfolk run from more players.** `townsfolk-fight` and
   `guards-the-town` flee an attacker rated more than `over` above themselves
-  (`rated_at_most_self`), and their own number dropped with everybody else's:
-  Sigrun Halde went from 57 to 26. A townsperson now runs from the players
-  they would lose to. Absolute thresholds on a trait (the rat's `below: 9`)
-  compare a player's rating and did not move.
-- **The factors are judgement, not measurement.** They are named constants at
-  the top of the file.
+  (`rated_at_most_self`), and their own number dropped with everybody else's.
+  A townsperson now runs from the players they would lose to. Absolute
+  thresholds on a trait (the rat's `below: 9`) compare a player's rating and
+  did not move.
+- **The factors and shares are judgement, not measurement.** They are named
+  constants at the top of the file.
 
 #### The skeleton and the bog imp hold lighter weapons than they drop
 

@@ -2,4 +2,4 @@
 "the-last-stones": patch
 ---
 
-A creature's star now shows roughly the rating you need to beat it, so most creatures read much lower than before: rats are 2, wolves 21, deer and rabbits 1. Creatures that cast spells at you, outrun you, fly or attack on sight are rated higher, and townsfolk now run from players they would lose to. Experience from a fight is unchanged.
+A creature's star now shows roughly the rating you need to beat it, so most creatures read much lower than before: rats are 2, wolves 24, deer and rabbits 1. The star counts what each creature is actually holding and wearing, so a skeleton with a sword or a bow reads higher than one with bare claws. Spells, poison and other effects it can give you, the effects it is immune to, and whether it outruns you, flies, swims, keeps its distance or attacks on sight all raise it. Townsfolk now run from players they would lose to. Experience from a fight is unchanged.

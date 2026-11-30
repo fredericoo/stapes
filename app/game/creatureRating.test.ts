@@ -1,18 +1,34 @@
 import { describe, expect, it } from "vitest";
+import statusesJson from "../../data/statuses.json";
 import tilesJson from "../../data/tiles.json";
-import { battlerRating, type NaturalSpell, PLAYER_BASE_HP, resolveBattler } from "../lib/battler";
-import { resolveItem } from "../lib/item";
+import {
+  type BattlerDef,
+  battlerRating,
+  fightingStats,
+  type NaturalSpell,
+  PLAYER_BASE_HP,
+  resolveBattler,
+} from "../lib/battler";
+import { resolveItem, type WeaponItem, type WeaponStatus } from "../lib/item";
+import { statusesById } from "../lib/status";
 import type { BrainDef } from "../lib/brain";
 import { emptyMap, replaceStack } from "../lib/mapData";
 import { MIN_RATING, rating } from "../lib/mastery";
 import { normalizeTiles, type TileDef } from "../lib/types";
-import { MIN_HARMFUL_RATING, readCreatureRating } from "./creatureRating";
+import { MIN_HARMFUL_RATING, rateBody, readCreatureRating } from "./creatureRating";
 import { GameSession } from "./GameSession";
 
 const tiles = normalizeTiles(tilesJson as unknown[]);
 const shipped = Object.fromEntries(tiles.map((tile) => [tile.id, tile]));
 const wolf = shipped.wolf!;
 const wolfBattler = resolveBattler(wolf)!;
+const statusDefs = statusesById(statusesJson as unknown[]);
+
+function weapon(id: string): WeaponItem {
+  const item = resolveItem(shipped[id]!);
+  if (item?.type !== "weapon") throw new Error(`${id} is not a weapon`);
+  return item;
+}
 
 const BITE: BrainDef = {
   initial: "hunting",
@@ -62,6 +78,10 @@ type Creature = {
   flying?: boolean;
   rating?: number;
   damage?: number;
+  swims?: boolean;
+  immuneTo?: string[];
+  knockbackImmune?: boolean;
+  statuses?: WeaponStatus[];
 };
 
 function creature(id: string, shape: Creature = {}): TileDef {
@@ -70,6 +90,7 @@ function creature(id: string, shape: Creature = {}): TileDef {
     id,
     walkDurationMs: shape.walkDurationMs ?? 200,
     affectedByGravity: !shape.flying,
+    swims: shape.swims ?? false,
     interactions: {
       brain: shape.brain ?? BITE,
       battler: {
@@ -77,17 +98,29 @@ function creature(id: string, shape: Creature = {}): TileDef {
         kit: undefined,
         rating: shape.rating,
         spells: shape.spells,
+        immuneTo: shape.immuneTo,
+        knockbackImmune: shape.knockbackImmune,
         naturalWeapon: {
           ...wolfBattler.naturalWeapon,
           damage: shape.damage ?? wolfBattler.naturalWeapon.damage,
+          statuses: shape.statuses,
         },
       },
     },
   };
 }
 
+function contextFor(def: TileDef) {
+  return { tilesById: { ...shipped, [def.id]: def }, statusDefs };
+}
+
 function starOf(def: TileDef): number {
-  return readCreatureRating(def, { ...shipped, [def.id]: def }).rating;
+  return readCreatureRating(def, contextFor(def)).rating;
+}
+
+function holding(def: TileDef, held: WeaponItem, masteries: BattlerDef["masteries"]): number {
+  const body = { ...resolveBattler(def)!, masteries };
+  return rateBody(def, body, [fightingStats(body, held)], contextFor(def)).rating;
 }
 
 function castsAtPrey(spell: number): BrainDef {
@@ -184,6 +217,49 @@ describe("creatureRating", () => {
 
     expect(huntsRats).toBe(fightsBack);
     expect(huntsPlayers).toBeGreaterThan(fightsBack);
+  });
+});
+
+describe("creatureRating reads what a body holds and does to you", () => {
+  const archer = creature("archer", { damage: 2 });
+  const trained = { ...wolfBattler.masteries, sharp: 33, ranged: 33 };
+
+  const keepsAway: BrainDef = {
+    ...BITE,
+    states: {
+      ...BITE.states,
+      hunting: {
+        do: [
+          { action: "attack", of: { type: "slot", data: { name: "prey" } } },
+          { action: "attack_range", of: { type: "slot", data: { name: "prey" } } },
+          { action: "hold" },
+        ],
+      },
+    },
+  };
+  const kiter = creature("kiter", { brain: keepsAway, damage: 2 });
+
+  it("rates a body by the weapon in its hand: a sword above bare claws", () => {
+    const bare = holding(archer, resolveBattler(archer)!.naturalWeapon, trained);
+    expect(holding(archer, weapon("iron-sword"), trained)).toBeGreaterThan(bare);
+  });
+
+  it("rates a bow above bare claws when the brain keeps its distance, and above the same bow on a body that does not", () => {
+    const bow = holding(kiter, weapon("simple-bow"), trained);
+    expect(bow).toBeGreaterThan(holding(kiter, resolveBattler(kiter)!.naturalWeapon, trained));
+    expect(bow).toBeGreaterThan(holding(archer, weapon("simple-bow"), trained));
+  });
+
+  it.each([
+    ["poisons with its bite", { statuses: [{ id: "poison", chance: 100 }] }],
+    ["paralyses its prey", { statuses: [{ id: "paralysed", chance: 100 }] }],
+    ["cannot be burned, chilled or poisoned", { immuneTo: ["burned", "chilled", "poison"] }],
+    ["cannot be knocked back", { knockbackImmune: true }],
+    ["follows you into the water", { swims: true }],
+  ] as const)("rates a body that %s above the same body that does not", (_, shape) => {
+    expect(starOf(creature("marked", shape as Creature))).toBeGreaterThan(
+      starOf(creature("plain")),
+    );
   });
 });
 
