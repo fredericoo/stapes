@@ -13324,6 +13324,13 @@ blow given or taken restarts that status's `COMBAT_DURATION_MS`. A player has
 to get away from the guards and wait it out first. It is not saved: a restart or a deploy forgets every
 crime, as it forgets brain memory.
 
+Clearing the entry is not enough on its own, because a player comes back under
+the same id. `kill` also drops every alert naming the dead body and calls
+`forgetBody` on every brain, which empties any slot bound to it and clears
+`hurtBy`, `heardFrom` and `lastBlow`. Without that, a guard still `hunting` with
+its `threat` slot on the player resumes the chase the moment the player
+respawns, and a witness still running to a guard reports them again.
+
 A resident can be reported too. A wolf that bites a townsperson in front of a
 witness becomes wanted, and the guards hunt it, which is what a town would do.
 
