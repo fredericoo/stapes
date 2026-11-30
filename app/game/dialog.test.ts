@@ -601,26 +601,30 @@ describe("Brannoc Hale's smithy, as authored", () => {
 });
 
 describe("Idris Kaya's leather, as authored", () => {
-  it("sells a helm for skins and gold off the head rack and comes back to it", () => {
+  it("takes skins at their full price for a helm, keeps none of them, and takes gold for the rest", () => {
     let map = fieldWith("idris-kaya");
     map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "skin", count: 12 }]);
     map = replaceStack(map, 0, -1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 35 }]);
     const session = new GameSession(map, tiles, { statuses: catalogue });
     session.pickUp({ x: 0, y: 1, z: 0, stackIndex: 1 });
     session.pickUp({ x: 0, y: -1, z: 0, stackIndex: 1 });
+    const skins = session.getSnapshot().equipment.bag!.contents!.find((i) => i.tileId === "skin")!;
 
     talkTo(session, "idris-kaya");
-    expect(lastLine(session)).toContain("Leather for leather");
+    expect(press(session, 0)?.merchant?.cash).toBe(0);
+    session.talk({
+      kind: "deal",
+      deal: {
+        mine: { items: [{ itemId: skins.id, count: 5 }], cash: 14 },
+        theirs: { items: [{ tileId: "iron-helm", count: 1 }], cash: 0 },
+      },
+    });
+    expect(bagOf(session)).toEqual(["skinx7", "goldx21", "iron-helm"]);
 
     press(session, 0);
-    expect(lastLine(session)).toContain("Caps and helms.");
-    press(session, 1);
-    trade(session, 1);
-    expect(bagOf(session)).toEqual(["skinx7", "goldx5", "iron-helm"]);
-
-    press(session, 0);
-    trade(session, 1);
-    expect(bagOf(session)).toEqual(["skinx2", "goldx5", "iron-helm", "leather-cap"]);
+    const merchant = session.getSnapshot().conversation?.merchant;
+    expect(merchant?.cash).toBe(14);
+    expect(merchant?.stock.some((entry) => entry.tileId === "skin")).toBe(false);
   });
 });
 

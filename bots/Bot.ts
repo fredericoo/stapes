@@ -18,7 +18,9 @@ import {
   type NavWorld,
 } from "../app/game/navigation";
 import { resolveBattler, type BattlerDef, type FightingStats } from "../app/lib/battler";
-import { TRADE_REFUSED } from "../app/game/dialogRuntime";
+import { REFUSAL_NOTES, TRADE_REFUSED } from "../app/game/dialogRuntime";
+import { settleDeal } from "../app/game/trade";
+import { resolveMerchant, type MerchantState } from "../app/lib/merchant";
 import { resolveDialog } from "../app/lib/dialog";
 import { resolveExtract } from "../app/lib/interactions";
 import {
@@ -67,7 +69,7 @@ import {
 import { ALLY_CELLS, alliesBeside, COMPANY_CELLS, companyGoal, leaderOf } from "./company";
 import { nextDressing } from "./dress";
 import { creatureSwing, fightOdds, noticeCells, slowsItsTarget, swingsOf } from "./odds";
-import { Economy, FOOD_RESERVE, type BankMove, type Deal } from "./economy";
+import { Economy, FOOD_RESERVE, mintNothing, type BankMove, type Deal } from "./economy";
 import { bodyOf, rangedReach, wornWorth } from "./gear";
 import { between, DEFAULT_TEMPERAMENT, type Temperament } from "./temperament";
 import {
@@ -86,7 +88,7 @@ import { Homestead, outwalks, type HomeRange } from "./homeRange";
 import { exploredKey, Knowledge } from "./knowledge";
 import { Landmarks, SAME_PLACE_CELLS } from "./memory";
 import { Pilot } from "./Pilot";
-import { nextTalk } from "./shops";
+import { dealFor, nextTalk } from "./shops";
 import {
   NOTHING_TO_DO,
   type AskReason,
@@ -96,6 +98,8 @@ import {
 } from "./planner";
 import { Recollection } from "./recollection";
 import { REBIRTH_MARK, refugeFor, type Ground } from "./refuge";
+
+const REFUSALS: ReadonlySet<string> = new Set(Object.values(REFUSAL_NOTES));
 
 export const THINK_EVERY_MS = 30_000;
 
@@ -1779,8 +1783,11 @@ export class Bot {
     }
 
     if (course.tradeSent) {
+      if (conversation.merchant) this.economy.noteMerchant(npcTile, conversation.merchant);
       const traded = conversation.pc.join(".") !== course.tradeSent.pc;
-      const refused = conversation.transcript.some((entry) => entry.text === TRADE_REFUSED);
+      const refused = conversation.transcript.some(
+        (entry) => entry.text === TRADE_REFUSED || REFUSALS.has(entry.text),
+      );
       if (!traded && !refused && nowMs - course.tradeSent.atMs < TALK_GIVE_UP_MS) return;
       this.body.talk({ kind: "close" });
       const what = deal.offer.give.map((side) => this.tilesById[side.tileId]?.name).join(", ");
@@ -1793,9 +1800,20 @@ export class Bot {
       return;
     }
 
+    if (conversation.merchant) this.economy.noteMerchant(npcTile, conversation.merchant);
     const pc = conversation.pc.join(".");
     if (course.answered?.pc === pc && nowMs - course.answered.atMs < TALK_RETRY_MS) return;
-    const action = nextTalk(dialog, conversation, deal.offer.path, deal.amount);
+    const amount = conversation.merchant
+      ? this.dealable(deal, conversation.merchant, snapshot.equipment)
+      : deal.amount;
+    if (amount === 0) {
+      this.body.talk({ kind: "close" });
+      this.finish("failed", `${deal.offer.npcName} cannot make that trade now`);
+      return;
+    }
+    const action = nextTalk(dialog, conversation, deal.offer.path, amount, () =>
+      dealFor(deal.offer, amount, snapshot.equipment),
+    );
     if (action.kind === "close") {
       this.body.talk(action);
       this.finish("failed", `could not find the trade in what ${deal.offer.npcName} says`);
@@ -1803,9 +1821,28 @@ export class Bot {
     }
     if (!this.body.talk(action)) return;
     this.course =
-      action.kind === "trade"
+      action.kind === "trade" || action.kind === "deal"
         ? { ...course, tradeSent: { pc, atMs: nowMs } }
         : { ...course, answered: { pc, atMs: nowMs } };
+  }
+
+  /**
+   * The most of `deal`, up to what was planned, that the merchant would take
+   * now, checked with the same `settleDeal` the trade window greys its button
+   * by: the bot's cash and kit may have changed since the plan, and the
+   * merchant's stock and cash since the bot last saw them.
+   */
+  private dealable(deal: Deal, state: MerchantState, equipment: Equipment): number {
+    const npc = this.tilesById[deal.offer.npc];
+    const merchant = npc && resolveMerchant(npc);
+    if (!merchant) return 0;
+    for (let amount = deal.amount; amount >= 1; amount--) {
+      const terms = dealFor(deal.offer, amount, equipment);
+      if (settleDeal(this.tilesById, merchant, state, equipment, terms, mintNothing).ok) {
+        return amount;
+      }
+    }
+    return 0;
   }
 
   /**
