@@ -4,7 +4,7 @@ import { CharacterLookField, randomAppearance } from "../components/CharacterLoo
 import { CharacterNameField } from "../components/CharacterNameField";
 import type { HumanAppearance } from "../lib/humanSprite";
 import { Door, DoorButton, DoorError, DoorNote, DoorTitle, SYSTEM_MONO } from "../components/door";
-import { MAX_CHARACTER_NAME_LENGTH, characterNameProblem } from "../lib/characterName";
+import { characterNameProblem } from "../lib/characterName";
 import { fetchMe, startGuest } from "../lib/auth";
 import { rememberCharacter } from "../lib/playing";
 
@@ -53,14 +53,7 @@ export default function GuestPage() {
         </DoorButton>
       </form>
 
-      {typedProblem ? (
-        <DoorNote>{typedProblem}</DoorNote>
-      ) : (
-        <DoorNote>
-          Letters and spaces, up to {MAX_CHARACTER_NAME_LENGTH}. To keep this character, save it to
-          an account from the menu while you play.
-        </DoorNote>
-      )}
+      {typedProblem ? <DoorNote>{typedProblem}</DoorNote> : null}
       {error ? <DoorError>{error}</DoorError> : null}
 
       <button

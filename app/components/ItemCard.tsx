@@ -189,12 +189,20 @@ function RequirementRow({ row }: { row: ItemCardRequirement }) {
   );
 }
 
+function signed(amount: number): string {
+  return amount < 0 ? `−${-amount}` : `+${amount}`;
+}
+
 function BonusRow({ row }: { row: ItemCardBonus }) {
   return (
     <li className="flex items-baseline gap-2 text-detail leading-tight">
       <span className="shrink-0 text-ink/80">{MASTERY_LABELS[row.mastery]}</span>
       <span className="min-w-0 flex-1 self-center border-b border-dotted border-ink/20" />
-      <span className="shrink-0 font-bold tabular-nums text-accent">+{row.extra}</span>
+      <span
+        className={`shrink-0 font-bold tabular-nums ${row.extra < 0 ? "text-danger" : "text-accent"}`}
+      >
+        {signed(row.extra)}
+      </span>
     </li>
   );
 }

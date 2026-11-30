@@ -425,6 +425,12 @@ an agent drives", lists every call.
   as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
   takes about four minutes. `scripts/scenes/deer.json` shows every facing
   beside the wolf, the boar and the rabbit
+- `bun run generate:sheep` — draw `data/tilesets/sheep.png` and write the
+  `sheep` tile's drawing, cast through `scripts/quadruped-caster.ts` from
+  `scripts/sheep-model.ts`: a lumpy white fleece on short grey-brown legs
+  with a dark face. Its brain, battler and respawn are authored in
+  `tiles.json` and survive a re-run. `PREVIEW=<dir>` writes the sheet enlarged instead.
+  `scripts/scenes/sheep.json` shows every facing beside the deer and a flock
 - `bun run generate:wyvern` — draw `data/tilesets/wyvern.png` and write the
   `green-wyvern`, `red-wyvern` and `grey-wyvern` tiles, cast through
   `scripts/quadruped-caster.ts` from `scripts/wyvern-model.ts`: a wyvern
@@ -467,6 +473,15 @@ an agent drives", lists every call.
   with the tongue out. The snake's brain and battler stay as authored, and the
   cobra's and anaconda's in the script are only what a new tile starts with.
   `PREVIEW=<dir>` writes the sheet enlarged instead
+- `bun run generate:spiders` — draw `data/tilesets/spiders.png` and write the
+  `spider`, `giant-spider`, `spider-web` and `web-shot` tiles. The two spiders
+  are cast through `scripts/quadruped-caster.ts` from `scripts/spider-model.ts`:
+  a head and abdomen with eight legs swept as tubes, walking on alternate sets
+  of four. The giant has a five-cell frame. The web and the web-shot are drawn by
+  hand. As with the bear, the brains and battlers in the script are only what
+  a new tile starts with. `PREVIEW=<dir>` writes the sheet enlarged instead; a
+  full cast takes about four minutes. `scripts/scenes/spiders.json` shows every
+  facing beside a slime and a snake, with webs on grass and dirt
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box

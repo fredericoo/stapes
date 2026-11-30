@@ -5,7 +5,9 @@ import {
   BodyGrid,
   INTEREST_REACH_CELLS,
   INTEREST_REACH_CHUNKS,
+  KEPT_PAST_REACH_CHUNKS,
   cellsOfChunks,
+  chunksOutOfReach,
   chunksEntered,
   covers,
   interestChunks,
@@ -119,6 +121,23 @@ describe("what comes into reach", () => {
       return Math.max(Math.abs(kx - 3), Math.abs(ky - 0));
     });
     expect(distances).toEqual([...distances].sort((a, b) => a - b));
+  });
+});
+
+describe("what a client lets go of", () => {
+  it("keeps one chunk past the reach on every level, and lets go of the next", () => {
+    const kept = (INTEREST_REACH_CHUNKS + KEPT_PAST_REACH_CHUNKS) * CHUNK_SIZE;
+    const map = mapAt(
+      { x: kept, y: 0, z: 0 },
+      { x: kept + CHUNK_SIZE, y: 0, z: 0 },
+      { x: 0, y: -kept - CHUNK_SIZE, z: 2 },
+    );
+    expect(chunksOutOfReach(map, 0, 0)).toEqual(
+      new Set([
+        `${INTEREST_REACH_CHUNKS + KEPT_PAST_REACH_CHUNKS + 1},0`,
+        `0,${-(INTEREST_REACH_CHUNKS + KEPT_PAST_REACH_CHUNKS + 1)}`,
+      ]),
+    );
   });
 });
 

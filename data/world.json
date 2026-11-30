@@ -2858,7 +2858,8 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "stockPercent": 30
                     }
                   },
                   {
@@ -2866,7 +2867,9 @@
                     "key": "druid-council-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 2
+                      "rooms": 2,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -2901,7 +2904,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3002,7 +3007,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 5
                   },
@@ -3011,7 +3018,9 @@
                     "key": "druid-weaving-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 5
                   },
@@ -3047,7 +3056,8 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "stockPercent": 30
                     }
                   },
                   {
@@ -3055,7 +3065,9 @@
                     "key": "druid-ledger-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 3
+                      "rooms": 3,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3090,7 +3102,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3098,7 +3112,9 @@
                     "key": "druid-bakehouse-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3133,7 +3149,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 1
                   },
@@ -3142,7 +3160,9 @@
                     "key": "druid-apothecary-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 3
+                      "rooms": 3,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     },
                     "seed": 1
                   },
@@ -3178,7 +3198,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3214,7 +3236,8 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "stockPercent": 30
                     }
                   },
                   {
@@ -3222,7 +3245,9 @@
                     "key": "druid-granary-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3260,7 +3285,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3268,7 +3295,9 @@
                     "key": "druid-long-house-f1",
                     "props": {
                       "use": "house",
-                      "rooms": 1
+                      "rooms": 1,
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3402,7 +3431,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3438,7 +3469,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3474,7 +3507,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3510,7 +3545,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3546,7 +3583,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3582,7 +3621,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3618,7 +3659,9 @@
                           "pinX": "center",
                           "pinY": "bottom"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3654,7 +3697,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3690,7 +3735,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3726,7 +3773,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3762,7 +3811,9 @@
                           "pinX": "center",
                           "pinY": "top"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3806,7 +3857,9 @@
                           "pinX": "left",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3842,7 +3895,9 @@
                           "pinX": "center",
                           "pinY": "top"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3878,7 +3933,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -3914,7 +3971,9 @@
                           "pinX": "right",
                           "pinY": "center"
                         }
-                      ]
+                      ],
+                      "foodOnly": true,
+                      "stockPercent": 40
                     }
                   },
                   {
@@ -9745,6 +9804,62 @@
           },
           {
             "type": "dungeon",
+            "key": "spider-hollow",
+            "frame": {
+              "x": 368,
+              "y": 312,
+              "w": 48,
+              "h": 40,
+              "z": -1
+            },
+            "children": [
+              {
+                "type": "level",
+                "key": "spider-hollow-mouth",
+                "props": {
+                  "shape": "tunnels",
+                  "density": 30,
+                  "floor": "mud",
+                  "wall": "cave-wall-sloped-grey",
+                  "prop": "stalagmite-grey",
+                  "propEvery": 16,
+                  "up": {
+                    "x": 0,
+                    "y": 0,
+                    "pinX": "center",
+                    "pinY": "center"
+                  }
+                }
+              },
+              {
+                "type": "level",
+                "key": "spider-hollow-webs",
+                "props": {
+                  "shape": "caverns",
+                  "density": 40,
+                  "floor": "mud",
+                  "wall": "cave-wall-sloped-grey",
+                  "prop": "stalagmite-grey",
+                  "propEvery": 14
+                }
+              },
+              {
+                "type": "level",
+                "key": "spider-hollow-nest",
+                "props": {
+                  "shape": "caverns",
+                  "density": 45,
+                  "floor": "mud",
+                  "wall": "cave-wall-sloped-grey",
+                  "prop": "stalagmite-grey",
+                  "propEvery": 12,
+                  "upBy": "ladder"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dungeon",
             "key": "obsidian-deeps",
             "frame": {
               "x": 952,
@@ -11638,6 +11753,102 @@
           },
           {
             "type": "scatter",
+            "key": "farmsteads-flock",
+            "frame": {
+              "x": 736,
+              "y": 636,
+              "w": 40,
+              "h": 18
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.8,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "green-wyvern-flock",
+            "frame": {
+              "x": 780,
+              "y": 80,
+              "w": 40,
+              "h": 40
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.4,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "grey-wyvern-flock",
+            "frame": {
+              "x": 720,
+              "y": 80,
+              "w": 30,
+              "h": 60
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.4,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "red-wyvern-flock",
+            "frame": {
+              "x": 996,
+              "y": 516,
+              "w": 30,
+              "h": 50
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "sheep",
+                  "weight": 1
+                }
+              ],
+              "density": 0.6,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "grass"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
             "key": "wood-wolves",
             "frame": {
               "x": 120,
@@ -13126,6 +13337,402 @@
               "at": {
                 "x": 814,
                 "y": 287,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-0",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 372,
+                "y": 317,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-1",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 410,
+                "y": 320,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-2",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 380,
+                "y": 348,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-3",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 403,
+                "y": 341,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-4",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 396,
+                "y": 316,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-giant-spider",
+            "props": {
+              "tile": "giant-spider",
+              "at": {
+                "x": 404,
+                "y": 331,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-0",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 372,
+                "y": 325,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-1",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 372,
+                "y": 343,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-2",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 403,
+                "y": 343,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-3",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 396,
+                "y": 348,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-bones-0",
+            "props": {
+              "tile": "bleached-bones",
+              "at": {
+                "x": 407,
+                "y": 327,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-bones-1",
+            "props": {
+              "tile": "bleached-bones",
+              "at": {
+                "x": 402,
+                "y": 334,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-bones-2",
+            "props": {
+              "tile": "bleached-bones",
+              "at": {
+                "x": 408,
+                "y": 332,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-mouth-spider-0",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 370,
+                "y": 321,
+                "z": -1
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-mouth-spider-1",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 404,
+                "y": 333,
+                "z": -1
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-mouth-spider-2",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 394,
+                "y": 314,
+                "z": -1
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-mouth-spider-3",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 384,
+                "y": 328,
+                "z": -1
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-5",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 373,
+                "y": 332,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-6",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 384,
+                "y": 331,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-7",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 386,
+                "y": 320,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-8",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 390,
+                "y": 343,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-webs-spider-9",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 399,
+                "y": 326,
+                "z": -2
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-4",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 393,
+                "y": 314,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-5",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 386,
+                "y": 328,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-6",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 407,
+                "y": 316,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-7",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 384,
+                "y": 346,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-8",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 377,
+                "y": 315,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-9",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 395,
+                "y": 323,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-10",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 395,
+                "y": 334,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-11",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 412,
+                "y": 342,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-12",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 413,
+                "y": 326,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-13",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 378,
+                "y": 334,
+                "z": -3
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "spider-hollow-nest-spider-14",
+            "props": {
+              "tile": "spider",
+              "at": {
+                "x": 379,
+                "y": 323,
                 "z": -3
               }
             }

@@ -27,6 +27,8 @@ export const TERMS = {
   area: { label: "Area" },
   areaDamage: { label: "Area damage" },
   areaHeal: { label: "Area heal" },
+  knockback: { label: "Knockback", spoken: "knocks back" },
+  areaKnockback: { label: "Area knockback" },
 } as const satisfies Record<string, Term>;
 
 export type TermKey = keyof typeof TERMS;

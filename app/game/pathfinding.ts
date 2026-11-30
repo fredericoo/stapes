@@ -159,7 +159,7 @@ function firesOnStepAt(
     if (!def) continue;
     if (!found) {
       const addStatus = resolveAddStatus(def);
-      if (addStatus?.trigger === "step") {
+      if (addStatus?.trigger === "step" && !addStatus.hidden) {
         if (!sparesStander(placed, statusDefs[addStatus.statusId], who)) {
           statusId = addStatus.statusId;
           found = true;

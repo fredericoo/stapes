@@ -1672,12 +1672,26 @@ is one tile, with the character's name in kebab case as its id.
   `cast 1` and `cast 2` still mean Second wind and the snack, and their
   `fighting` and `hunting` states try `cast 3` and `cast 4` before `attack`.
 
-Iolanthe and Rosalind go to bed through `keeps-hours`, as the rest of the cast
-does, with the same "Go to sleep" spell. Their brains were written for the old
+Iolanthe and Rosalind kept hours through `keeps-hours` until the cast stopped
+sleeping (see *Nobody in the cast goes to bed*). Their brains were written for the old
 alderman's hall, whose two-leg walk to bed by its stone stairs went with it,
 and both keep the `sight.up` 1 and leash of three that walk needed.
 
-### The cast keeps hours, potters about and calls out
+### Nobody in the cast goes to bed
+
+No character calls `keeps-hours`. A shopkeeper asleep from 22:00 to 06:00 was
+a shop a player had to wait for, and waiting is not play, so the whole cast is
+awake at every hour. The rest is kept on purpose: every body still carries its
+"Go to sleep" spell as its last spell, the placements keep their `bed` spots
+and the profiles in `docs/npcs.md` keep their hours, so one character can be
+put back to bed by adding the call with the hours from their profile.
+`app/game/townLife.test.ts` and `app/game/brainRoutes.test.ts` give the call
+to Brannoc Hale to test the trait.
+
+Of the `keeps-hours` notes below, the ones about bedtime describe the trait,
+not the shipped cast.
+
+### The cast potters about and calls out
 
 Three traits in `data/traits.json` make the townsfolk look like people rather
 than counters. Every character's hours, steps and line are in their tile; the
@@ -1763,9 +1777,8 @@ post by day, walk to a bed at night, and back to the post in the morning.
   Once they could reach a bed indoors, Jory Thistlewood, Taavi Kask and Edda
   Kell stayed in it all day, so each calls `returns-home` with a short leash.
 
-On the generated island every character with `keeps-hours` sleeps in their own
-bed and is back at their post by morning. Liv Sandvik and Hamid Sarraf have no
-bedtime.
+On the generated island, when it was built, every character with `keeps-hours`
+slept in their own bed and was back at their post by morning.
 
 ### Placing a town's cast in the compose tree
 
@@ -2032,6 +2045,7 @@ sell.
 | the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
 | the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
 | deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya | 2 |
+| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe | 2 |
 | wolf, snow wolf | `wolf-skin` | 100% | Idris Kaya | 3 |
 | skeleton | `bone` | 100% | Idris Kaya | 1 |
 
@@ -2597,6 +2611,11 @@ a threshold at the boundary between "nothing solid" and "something solid", so
 stopped a stool tripping a plate. `BattlerDef.sight.up`/`down` count **floors**,
 not units. Both were left alone on purpose.
 
+**A body that flies weighs nothing on a plate.** `loadAbove` skips any tile
+`flies` answers true for, so a bat or a wyvern hovering in a plate's cell does
+not press it. It asks `flies` rather than reading `affectedByGravity` itself:
+a wall or a crate usually leaves that field unset and must still press a plate.
+
 **A full-height stack tops out on the floor plane of the level above, and the
 level above owns that plane.** Two stacks can claim one elevation: a
 `height: 4` tile at level z tops out at exactly `(z + 1) * HEIGHT_PER_LEVEL`,
@@ -3106,6 +3125,31 @@ step starts from, so the step into the water is taken at the ordinary pace and
 every step taken from the water is slow, including the one back onto the bank.
 A route prices those steps the same way — see `legCost` under "A chase is a
 route" — so it walks round water when going round is quicker.
+
+### A flier casts a shadow on the surface under its cell
+
+Every body `flies` answers true for gets a dark disc on the highest standing
+surface below its feet (`app/render/flightShadows.ts`), so a bat a level up
+over a field shows where it is. The world shader draws it, the way it draws
+wade rings, so walls in front cover it as they cover the floor.
+
+- **It shades top faces only.** A pixel on a top face at height h is drawn
+  h × `PX_PER_HEIGHT` up-left of its cell, so the shader adds that back and
+  compares the result with the shadow's centre on the same ground plane. A
+  wall's side or a body is never shaded.
+- **One surface per shadow.** The surface is found on the CPU under the
+  middle of the body's cell, and only top faces within `SAME_SURFACE_ELEV` of
+  it are shaded. A disc hanging over a ledge is clipped there rather than
+  spilling down, and it jumps whole onto the next surface when its centre
+  crosses the edge.
+- **Height shrinks it, and nothing fades it.** The radius is a twelfth of the
+  sprite's width, less a fifth per level up. A soft edge and a Bayer fade
+  were both tried: the palette pass snapped a soft edge back to the ground's
+  own colour, and a Bayer share drew a small disc as a `#`.
+- **It follows the body's cell, not its art.** Mid-step its centre and foot
+  height come from the same blend `actorMotion` draws the sprite with, so it
+  slides and shrinks with the climb. A wyvern's art sits up-left of its cell,
+  so the shadow is under its feet, not its middle.
 
 ### An autotile varies from cell to cell through frames that never advance
 
@@ -5216,13 +5260,17 @@ client already has — so it is not sent. A creature's step is two such cells, a
 that is the traffic.
 
 **What a client holds is exact inside its subscription — bodies aside — and
-frozen outside it.**
-A chunk that falls out of reach keeps whatever cells it last had; it is dropped
-from the record of what that client holds on the way out, so coming back into
-reach hands it over whole rather than patching a board nobody kept current. So
-a stale cell is only ever one the client cannot see — the reach is 79 cells and
-the view is a fraction of that — and the thing that makes it current again is
-the same handover a chunk it has never held gets.
+gone outside it.**
+A chunk that falls out of reach is dropped from the server's record of what
+that client holds, so coming back into reach hands it over whole rather than
+patching a board nobody kept current. A tab drops it from its own board too
+(`RemoteSession.setDropsGroundOutOfReach`, `chunksOutOfReach`): before it did,
+a walk from the camp to the druids' town and back left the whole route on the
+board until a reload, frozen, with nothing drawing or baking it.
+It keeps `KEPT_PAST_REACH_CHUNKS` past the reach, because the server can be a
+step ahead of the position the client last heard, and a chunk the server still
+counts as sent is never sent again. Bots keep everything: they route to places
+they remember, and a dropped chunk reads as ground with no floor.
 
 **The shared serialization is kept where the patch survives the cut whole.**
 One `JSON.stringify` per tick regardless of player count was the standing
@@ -6284,6 +6332,15 @@ Any item that is worn or held (weapon, armour, shield, stone, charm) can carry
 Nature 1, 2 and 1, so the whole set is Nature +4. There is no set concept: the
 bonuses add up piece by piece, the way `armorResistances` adds up resists, and a
 set bonus is just several pieces that raise the same mastery.
+
+**An entry can be negative.** Heavy Boots carry `agility: -6`, which is the
+only way gear lowers what its wearer can do: there is no separate penalty
+field. `masteryBonusSchema` allows −`MAX_MASTERY` to `MAX_MASTERY`, where a
+level or a requirement stops at zero, and the boosted level is clamped to
+`MIN_MASTERY`. `wornMasteryBonus` counts what a piece takes off whether its
+requirements are met or not, and what it adds only when they are; otherwise
+falling short of a piece would be the way to wear it without its cost. The
+stats panel and the item card show a negative entry with a minus sign.
 
 **Two sets of masteries, and every formula reads one of them.**
 `wornMasteryBonus` adds up what is in the worn squares (never the bag), and
@@ -10485,7 +10542,7 @@ A line beginning with `/` is an instruction rather than something to say.
 `GameSession.runCommand` is the only place it changes anything, and
 `app/game/notices.ts` turns every refusal into the sentence the player reads.
 The verbs are `/mastery`, `/tile`, `/spawn`, `/despawn`, `/give`, `/status`,
-`/health`, `/brain`, `/face`, `/fire`, `/goto`, `/move`, `/time` and `/weather`; `COMMAND_USAGE` in
+`/health`, `/brain`, `/face`, `/fire`, `/goto`, `/move`, `/where`, `/time` and `/weather`; `COMMAND_USAGE` in
 `app/game/commands.ts` is the grammar of each, and is the line a player is shown
 when they get one wrong.
 
@@ -10637,6 +10694,19 @@ at, so a creature fetched out of a cave lands on the author's floor. The author
 is told where the body went, "Wolf is now at 5, 5, 0", because unlike their own
 arrival it may land where they cannot see it; sending themselves stays silent.
 `/move` still moves only the author.
+
+**The server reads the destination's chunks before a `/goto` or `/spawn`
+runs.** A chunk nobody is near is out of memory, and every cell of it reads as
+a wall (`UNLOADED_CHUNK`), so `canStandIn` refused every far destination with
+"Nothing will fit" — on the live server that was nearly every `/goto` worth
+typing, while the headless tests, whose boards are whole, passed. The session
+is synchronous and cannot wait for the store, so `GameServer.webSocketMessage`
+awaits `loadViewAround` on the cell `destinationOf` names before handing the
+line to `runCommand`. `/move` is not covered: its destination depends on where
+the body stands, and it is used for short steps that stay in loaded chunks.
+
+**`/where [body]` says the cell a body stands in**, "You are at 494, 864, 0",
+in the same `x, y, z` that `/goto` takes, so the answer can be typed back.
 
 **Both are reachable in `/admin/play`**, which they were not while that page ran
 a session of its own: commands are typed into the chat field, the field is
@@ -12061,8 +12131,8 @@ player already uses rather than a parallel set for animals.
   stepping and ending the pull it is under.
 - **`switch` is the player's door handle.** It calls `GameSession.activateSwitch`
   with the creature's own id, so a brain flips only what a player standing in
-  the same cell could: straight beside it (`pushDirectionFrom`, never a
-  diagonal), with the flipped tile still fitting. It answers `success` and
+  the same cell could: one of the eight cells around it, with the flipped tile
+  still fitting. It answers `success` and
   never `running`, because a flip is instant. The bound `thing` reads as gone
   the moment it flips, since the cell no longer holds that tile id, so
   `out_of_range $lamp` is how a brain notices it has finished. The lamplighter
@@ -12782,18 +12852,28 @@ one of each in the world, each in its own den.
   the cave mouth. Hungry by day and not `under_sky`, its `emerging` state
   walks to the perch; a brain has no selector for "outside", and without the
   spot it wandered inside the cave all day.
-- **Hungry by day, it goes after the nearest deer or rabbit within 120
-  cells** (`stalking`, an `errand` trigger that binds `quarry`). That is what
+- **Hungry by day, it goes after the nearest deer, rabbit or sheep within
+  120 cells** (`stalking`, an `errand` trigger that binds `quarry`). That is what
   takes it far from the den: a random walk covers little ground. Within 10
   cells and in sight `hunts-on-sight` takes over, for a player as well, and
   only by day. Its leash (`returns-home`) is 160 cells.
-- **Fed or at night, it goes home and sleeps.** It eats `raw-meat` and
-  `cooked-meat` (`eats-when-hungry`), and `fed` heals it. `roosting` fires
-  while it is `fed` or it is night (20:00 to 06:00) and it is more than 2
-  cells from home, and `sleeps` casts Curl up within 2 cells for as long as
-  either holds. On the built map a green wyvern left its den, reached a deer
-  60 cells off in 20 seconds, ate it and was asleep at its lair 50 seconds
-  later.
+- **Nearly full or at night, it goes home and sleeps.** It eats `raw-meat`
+  and `cooked-meat` (`eats-when-hungry`, `full` 480000), and `fed` heals it.
+  `roosting` fires when it is more than 2 cells from home and it is night
+  (20:00 to 06:00), or it has 480 s of `fed` (80% of the status's 600 s
+  cap), or it has any `fed` and nothing to stalk within 120 cells. `sleeps`
+  casts Curl up within 2 cells for as long as it is night or it has any
+  `fed`, and `roosting` lets go only once `fed` is gone, so it sleeps off
+  the whole meal and does not turn back half way home. In a test with a
+  flock of six sheep a green wyvern ate five and then went home.
+- **Going home is not only "480 s of `fed`".** That condition holds for
+  only a few seconds after the last meal, and a fight (`hunting`, band
+  `fight`) outranks `roosting` (`errand`). A wyvern that filled up mid-fight
+  came out of it below 480 s and never went home. The "some `fed` and
+  nothing left to stalk" case catches it.
+- **The cap is why 480 s.** `hasRoomFor` refuses a meal that would land
+  more than `fromMs` (90 s for `raw-meat`) over `maxMs`, so a threshold over
+  510 s could never be reached by eating raw meat.
 - **`roosting` tries home, then the perch.** From far off the route into the
   cave is not found within the search's budget, and with home alone the
   wyvern stepped at random near its kill until `fed` ran out. The perch is
@@ -12814,7 +12894,33 @@ one of each in the world, each in its own den.
   and Agility does 23.9, 31.8 and 22.2 damage a second to the green wyvern
   with a battleaxe, a war maul and a war bow. The bow's figure is low because
   it hits 59% of the time, not because the arrows are turned.
+- **Its fire burns the ground.** Fire breath and Firestorm carry
+  `groundMs: 3500`, so grass under the target, and under the splash and the
+  storm, burns to dirt. It is in "A bolt can put its statuses on the ground
+  where it lands".
 - **It is fire**, so water does half again to it, and it is immune to `burned`.
+
+### Sheep graze in flocks within reach of each wyvern den
+
+`sheep` is a harmless grazer, built from traits: `skittish` from players,
+wolves, bears and the wyverns, `follows-its-kind` towards the nearest sheep,
+`shelters-from-rain` and `unsticks`. It drops `raw-meat`, so a wyvern that
+catches one is `fed` and goes home to sleep. It also drops `wool`, which
+Amaru Quispe buys: wool is the one thing Amaru's Sell menu takes, as the
+weaver is the shop it belongs in rather than Idris's hides.
+
+- **There was no deer or rabbit within 120 cells of any den** on the built
+  map, so `stalking` never fired and a wyvern only ate what wandered within
+  10 cells of it. Each den now has a flock (`green-wyvern-flock`,
+  `grey-wyvern-flock`, `red-wyvern-flock` in `data/world.json`) on grass 60
+  to 90 cells away, and `farmsteads-flock` is north of the farm. The grey
+  and green flocks are both within reach of both those dens.
+- **Its `walkDurationMs` is 240, slower than a wyvern's 210.** `skittish`
+  sets no pace, so the sheep flees at that figure and the wyvern closes on
+  it. At 190 the sheep outran it and only the fire breath ever landed.
+- **`follows-its-kind` is what keeps a flock together.** It finds the nearest
+  sheep other than itself (`nearestOnTile` skips the asker), walks to within
+  3 cells and loiters there until the other strays past 6.
 
 ### A wyvern's den is a cave on a ledge nobody can climb yet
 
@@ -13902,6 +14008,44 @@ item, and picking it up makes an `ItemInstance`, which has no `castBy` — so a
 conjured sword in a bag is a sword. That is the same line `engraved` sits on the
 other side of, and it is fine: ownership here is a fact about a thing standing
 in the world, not about a thing in somebody's hand.
+
+## A trap is a step status that gives itself once
+
+The trap is two tiles in `data/tiles.json` with no trap code of its own: `trap`
+(the item) and `armed-trap`, a `switch` pair between them and an `addStatus`
+on the armed one. What it needed were four general fields.
+
+- **`switch.owner`.** `claim` writes the user's id into `castBy`; `release`
+  drops it. Arming is a claim, so a trap spares its owner and anybody they may
+  not harm through the same `sparesStander` a conjured flame uses — a player
+  with PvP off traps creatures and never another player. A switch with no
+  `owner` keeps whatever `castBy` was there, as it always has.
+- **`addStatus.hidden`.** `unsafeToStepOn` and the `in_harm` check skip the
+  tile. "Trapped" stays `bad`, because `bad` is what `sparesStander`,
+  `grantStatus`'s harm check and the death blame all read; marking it `good`
+  to stop creatures avoiding it would have made it catch its owner.
+- **`addStatus.becomes` and `breakPercent`.** A standing status is given again
+  every `STANDING_STATUS_EVERY_MS`, so a tile that roots whoever it catches
+  would hold them for ever. `GameSession.spring` turns it into `becomes` with
+  no owner, or removes it on the break roll, as soon as it has given its
+  status. A body it spares or that is immune does not spring it.
+- **On the status: `roots`, `durationMs` and `onset.hp`.** `roots` refuses the
+  step in `applyStepRequest` and in the client's prediction, after the turn,
+  so a held body still faces, swings, casts and uses things. `durationMs` is a
+  formula over the bearer's boosted `AGILITY` and `TOUGHNESS`, worked out once
+  in `landingRange`; a grant with its own range still wins. `onset.hp` is paid
+  on the first tick after the status lands, through the same damage path as a
+  poison tick, so it carries the trap's blame.
+- **A switch works from all eight cells, and ranks after `pickUp`.** Doors,
+  lamps and traps alike, as pickup does; shutting a door across a corner is
+  unrealistic but is what players expect. The primary verb is the first
+  `objectAction` finds, and `switch` comes before carrying, so `addCarryVerb`
+  offers Pick up (or Hold) next to it, and `ACTION_ORDER` puts `switch` after
+  `pickUp`: left picks a trap up, right arms it. Only the traps are both an
+  item and a switch, so no other tile's buttons moved.
+
+`/tile armed-trap` places one with no owner, which catches everybody — the
+quickest way to try it.
 
 ## A bolt can reach an area
 
@@ -15097,6 +15241,28 @@ one is not a step, and a conjure used to be refused there. A conjured tile whose
 index of the topmost placement its status burns (`underWhatBurns` in
 `app/game/casting.ts`), so the flame sits under the tree and the tree catches.
 A wall, water or a bush that does not burn still refuses the cast.
+
+### A bolt can put its statuses on the ground where it lands
+
+A bolt effect with `groundMs` puts its `statuses` on the tiles of the cell its
+subject stands in, and its area's `statuses` on the tiles of every cell the area
+covers, each for `groundMs` (`GameSession.afflictGround`). The tiles are the
+ones `sufferersIn` finds, so only what endures that status takes it. Without
+`groundMs` a bolt changes no tile, which is every player stone as authored.
+
+- **The ground takes the status whatever its `chance`,** and whether the bolt
+  hit, missed or was dodged. The chance is a roll against a body.
+- **It does not spread.** The pool gets no `kindledBy`, since there is no flame
+  tile for `flameLives` to find, so only the cells the bolt covered burn.
+- **`groundMs` is the whole duration, not the status's own.** `burned` runs two
+  seconds on a body and takes four durability a second, so at its own length it
+  would take 8 of grass's 12 and leave it standing. The wyverns' 3,500 ms
+  wears through grass and tufts (12) and leaves a bush (16) at 2 and a tree
+  (28) at 14. A pool keeps its damage, so a second breath on the same cell
+  burns the bush away.
+- **An area's cells are reached by line of sight from the centre** unless the
+  area has `throughWalls`, the same rule a body in it is held to
+  (`areaGroundCells`, `reachesInArea`).
 
 ### The arcanist is paid for the whole forest
 
@@ -20984,3 +21150,68 @@ string either.
   1.8 GB. On the 4 GB box that runs staging and every preview, with worlds on
   older code ticking every creature of the island, it ran out of RAM and
   stalled for over 40 minutes; with staging stopped it took 4 minutes.
+
+## A blow can knock its target back
+
+A weapon, a bolt and a bolt's area each take a `knockback`, a whole number of
+cells up to `MAX_KNOCKBACK_CELLS` (`app/lib/item.ts`). A creature's natural
+weapon is a weapon, so a creature can have one too. `GameSession.knockBack`
+applies it after the blow's damage and statuses, and only to a body still alive.
+
+**Which way.** Bodies move in four directions, so the direction is the axis on
+which the target is further from where the blow came from
+(`knockbackDirections` in `app/game/knockback.ts`). On an exact diagonal the
+two axes are equal: east or west is tried first, and north or south is tried
+only when that way is closed. An attacker at 0,0 sends a target at 1,1 to 2,1,
+or to 1,2 when 2,1 is a wall. A target that is not on an exact diagonal is
+never turned onto the other axis; it stops.
+
+**Where from.** A weapon knocks away from where the attacker stood when it
+swung, so an arrow in flight keeps the direction it was loosed in. A bolt
+knocks away from where the caster stood when it cast. An area knocks away from
+its own centre, not from the caster, and never moves the caster. A body
+standing in the centre cell is sent away from the caster instead.
+
+**How far.** Each cell is a step by the target's own walking rule (`canWalk`),
+so it stops at a wall, a body, a climb it could not make or a cell another
+body is walking into, and a flier is knocked as it flies. It stops early
+rather than going round. After each cell gravity is asked: a short drop is
+settled and the knockback carries on, and a real drop starts a fall and ends
+the knockback, so a body sent over a ledge lands at its foot. A body already
+falling is not moved, and neither is one with a multi-cell footprint, because
+nothing moves a footprint yet.
+
+**Who.** Knockback counts as harm. A bolt moves only a body its caster may
+harm, and an area with a knockback is a harmful area (`areaHarms`), so it
+skips bystanders the same way a damaging one does. An area whose only effect
+is knockback still tells the body it was attacked and flags both for combat.
+
+**What it interrupts.** The walk the body was on is dropped. A creature's walk
+order is kept and re-planned from the new cell. A player's client abandons its
+predicted steps on `teleported`, and a step it had already sent is refused
+unless the cell it names is still one step from where the body now stands. Arriving in the last cell runs
+what arriving on foot runs: a standing status, a spawn mark, a step teleport.
+
+**How it is drawn.** The move is instant on the server. The client draws it
+with a strike of kind `knockback`, which starts the sprite the knocked distance
+back and closes on its cell over `STRIKE_DURATION_MS`, fast at first. The
+camera, the name and the health bar follow that offset (`actorVisualWorld`),
+which they do not for a swing or a dodge. The body keeps the facing it had. A
+knockback is not replaced by the swing lean of a blow the body throws while it
+lasts (`outranksSwing`).
+
+**What it does not do.** There is no roll, so `rollAttack`'s draw order and
+the Arena's `Duel` are unchanged; the Arena has no positions and ignores
+knockback. Bots do not price it. Nothing shipped in `data/tiles.json` carries
+one yet.
+
+**Who cannot be moved.** A battler with `knockbackImmune` is never moved, and
+neither is a body wearing armour or holding a shield with `knockbackImmune`
+(`wornStopsKnockback` in `app/game/equipment.ts`). It is all or nothing, not a
+number of cells taken off. Gear counts under the rule its defence follows:
+armour in its own slot, a shield in a hand, and neither while its magical
+requirements are unmet. The blow is otherwise unchanged; only the move is
+refused. The cyclops is the one creature authored immune, and Heavy Boots
+(`heavy-boots`: Defence 4, Toughness 18 to wear, Agility −6) are the one piece
+of gear. One skeleton in a hundred wears them (a `footwear` kit entry at chance 1), and
+that is the only way to come by a pair.

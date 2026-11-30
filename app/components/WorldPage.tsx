@@ -321,6 +321,7 @@ export function WorldPage({
       socket = link.open();
 
       const remote = new RemoteSession(socket, tiles, statusDefsRef.current);
+      remote.setDropsGroundOutOfReach(true);
       restarting = false;
       refusedVersion = null;
       remote.setOnRestarting((inMs) => {

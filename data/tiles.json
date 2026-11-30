@@ -9516,7 +9516,7 @@
   },
   {
     "id": "tove-arnesdatter",
-    "name": "Tove Arnesdatter",
+    "name": "Hunter Tove",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -9710,8 +9710,76 @@
             "tag": "tove-met"
           },
           {
+            "kind": "if",
+            "when": {
+              "cond": "tagged",
+              "tag": "tove-first-meal"
+            },
+            "then": [
+              {
+                "kind": "say",
+                "text": "Still here? Eat what I gave you, then go."
+              }
+            ],
+            "else": [
+              {
+                "kind": "say",
+                "text": "You're awake. Good. Eat this first, talk after."
+              },
+              {
+                "kind": "say",
+                "text": "Food is what mends you here. Hungry, you stay hurt. Fed, you heal."
+              },
+              {
+                "kind": "request_trade",
+                "take": [],
+                "give": [
+                  {
+                    "tileId": "cooked-meat",
+                    "count": 2
+                  }
+                ],
+                "min": 1,
+                "max": 1,
+                "default": 1,
+                "traded": [
+                  {
+                    "kind": "tag",
+                    "tag": "tove-first-meal"
+                  },
+                  {
+                    "kind": "say",
+                    "text": "Eat it now, not later. You'll feel it close you up."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "onward"
+                  }
+                ],
+                "cancel": [
+                  {
+                    "kind": "say",
+                    "text": "Suit yourself. Don't go far hungry."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "onward"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "anchor",
+            "name": "onward"
+          },
+          {
             "kind": "say",
-            "text": "You're awake. Good. Sit up slow, the sand moves under you. Eat this first, talk after."
+            "text": "Now head for the camp. Follow the road north, up between the hills. That's where you trade, not here."
+          },
+          {
+            "kind": "say",
+            "text": "And don't fear dying. You'll wake up back here on the beach. It hurts, and you lose some of what you'd learned, but you wake."
           },
           {
             "kind": "anchor",
@@ -9725,167 +9793,20 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Rune Isle. Your ship struck the rocks under the lighthouse, same as all of them. I watched it come in on the night tide."
+                    "text": "Rune Isle. Ships wreck here all the time, pulled onto the rocks by that light. Yours was one of them."
                   },
                   {
-                    "kind": "say",
-                    "text": "You're not the first, and you won't be the last. A ship comes in every few weeks. Something out there pulls them. The current runs wrong, the wind swings round, and every helm ends up pointed at that light."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Crews fight it all night and wake up here anyway. Only ones like you walk off the wrecks. Don't ask me why. I stopped asking."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Where do I go?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "North. Take the road up between the hills. The camp's at the top: a fire, a pub, a few tents, and people. Ifeoma cooks, Idris buys skins, Runa keeps the rats off. That's where you trade, not here."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Rats on the way, a snake or two, nothing worse. Keep something in your hand and you'll be fine."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Past the camp the island opens up. There are two towns worth the walk. The druids' town, round the rune temple, where they still carve. And the warriors' town to the east, where they won't touch a rune."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "They don't love each other. My brother lives with the warriors. Go and see both, then pick."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Something to eat?",
-                "then": [
-                  {
-                    "kind": "if",
-                    "when": {
-                      "cond": "tagged",
-                      "tag": "tove-first-meal"
-                    },
-                    "then": [
+                    "kind": "choices",
+                    "options": [
                       {
-                        "kind": "say",
-                        "text": "You've had your free one. The rest you buy up at the camp. Ifeoma cooks, and she'll take what you hunt off you too."
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ],
-                    "else": [
-                      {
-                        "kind": "say",
-                        "text": "Listen, because this matters. Food is what mends you here. Hungry, you stay hurt. Fed, you heal. Nothing else does it."
-                      },
-                      {
-                        "kind": "request_trade",
-                        "take": [],
-                        "give": [
+                        "label": "Goodbye",
+                        "then": [
                           {
-                            "tileId": "cooked-meat",
-                            "count": 2
-                          }
-                        ],
-                        "min": 1,
-                        "max": 1,
-                        "default": 1,
-                        "traded": [
-                          {
-                            "kind": "tag",
-                            "tag": "tove-first-meal"
-                          },
-                          {
-                            "kind": "say",
-                            "text": "Eat it now, not later. You'll feel it close you up."
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ],
-                        "cancel": [
-                          {
-                            "kind": "say",
-                            "text": "It'll be here. Don't go far without eating."
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
+                            "kind": "exit"
                           }
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "label": "Will I die here?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Not the way you mean. Nobody does, here. You go under, you wake up, and it hurts, and you've lost something. Like the tide taking a bit of the beach."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Usually something small. Forty-odd times for me. Wolves I can live with. Anyone tells you a troll is not so bad, they've not met one."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "It's been like this since the night the light changed. A hundred and thirty years, near enough. Nobody's aged a day since. Nobody's stayed dead."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Look at the top of the lighthouse after dark. That's not oil burning. The man who built it carved runes, and the stone did what he told it. That night he went up to the top, and he never came down."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Whatever stopped us dying, it started up there. Leave it be for now. You're not ready for that climb."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Who are you?",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Tove. I hunt. Born here, when the island had a harbour and people still got old. I threw harpoons off a whaleboat then. I couldn't tell you how now."
-                  },
-                  {
-                    "kind": "say",
-                    "text": "The light out there brought your ship in. Halvard built it to bring ships home. It still brings them. Just not home."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "main"
-                  }
-                ]
-              },
-              {
-                "label": "Goodbye",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Eat before you're hungry, not after."
-                  },
-                  {
-                    "kind": "exit"
                   }
                 ]
               }
@@ -10476,7 +10397,7 @@
   },
   {
     "id": "idris-kaya",
-    "name": "Idris Kaya",
+    "name": "Leatherworker Idris",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -10597,15 +10518,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -12588,7 +12500,7 @@
   },
   {
     "id": "ifeoma-nwachukwu",
-    "name": "Ifeoma Nwachukwu",
+    "name": "Cook Ifeoma",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -12718,15 +12630,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -13514,7 +13417,7 @@
   },
   {
     "id": "peregrine-voss",
-    "name": "Peregrine Voss",
+    "name": "Trapmaker Peregrine",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -13768,15 +13671,6 @@
               "talk": "chatting",
               "pace": 700
             }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 2,
-              "pace": 700
-            }
           }
         ]
       },
@@ -13794,6 +13688,49 @@
             "kind": "choices",
             "options": [
               {
+                "label": "Buy {item:trap}",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Ten gold. They don't stack, mind. Each one wants its own pocket, same as a cat."
+                  },
+                  {
+                    "kind": "request_trade",
+                    "take": [],
+                    "give": [
+                      {
+                        "tileId": "trap",
+                        "count": 1
+                      }
+                    ],
+                    "takeCash": 10,
+                    "min": 1,
+                    "max": 8,
+                    "default": 1,
+                    "traded": [
+                      {
+                        "kind": "say",
+                        "text": "Arm it on the ground, not in your hand. I learned that one the short way. Anything else?"
+                      },
+                      {
+                        "kind": "goto",
+                        "name": "main"
+                      }
+                    ],
+                    "cancel": [
+                      {
+                        "kind": "say",
+                        "text": "No? Wise, maybe. Anything else?"
+                      },
+                      {
+                        "kind": "goto",
+                        "name": "main"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
                 "label": "What do you make?",
                 "then": [
                   {
@@ -13802,7 +13739,7 @@
                   },
                   {
                     "kind": "say",
-                    "text": "I've no trap ready to sell today. The last one I finished, I stood in. Ask me again another time."
+                    "text": "Ten gold a trap. Set it, step off it, and don't come back for it in the dark. ...Mm. That last part I'm still learning."
                   },
                   {
                     "kind": "goto",
@@ -14380,7 +14317,7 @@
   },
   {
     "id": "wenna-pascoe",
-    "name": "Wenna Pascoe",
+    "name": "Salvager Wenna",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -14501,15 +14438,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -15272,7 +15200,7 @@
   },
   {
     "id": "jory-thistlewood",
-    "name": "Jory Thistlewood",
+    "name": "Ragman Jory",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -15435,15 +15363,6 @@
               "cry": "Please! I've nothing worth taking!",
               "snack": 1,
               "talk": "listening",
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 7,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -16362,7 +16281,7 @@
   },
   {
     "id": "iolanthe-sarno",
-    "name": "Iolanthe Sarno",
+    "name": "Speaker Iolanthe",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -17101,15 +17020,6 @@
               "target": "threat",
               "calm": 12
             }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 7,
-              "pace": 700
-            }
           }
         ]
       },
@@ -17570,7 +17480,7 @@
   },
   {
     "id": "hesper-vaun",
-    "name": "Hesper Vaun",
+    "name": "Runemaster Hesper",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -17691,15 +17601,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -18789,7 +18690,7 @@
   },
   {
     "id": "dagny-rook",
-    "name": "Dagny Rook",
+    "name": "Clerk Dagny",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -18910,15 +18811,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -19220,7 +19112,7 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "The temple closes at dusk. Sharp."
+                    "text": "The temple never closes. For the record, neither does this desk."
                   },
                   {
                     "kind": "exit"
@@ -19755,7 +19647,7 @@
   },
   {
     "id": "amaru-quispe",
-    "name": "Amaru Quispe",
+    "name": "Weaver Amaru",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -19876,15 +19768,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -20185,6 +20068,80 @@
                               {
                                 "kind": "goto",
                                 "name": "charms"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Of course. What else?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "You have wool? Bring it here, slowly. Sheep's wool is the only thing I buy, but I always buy it."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "sell"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:wool} - 2 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "2 gold for each {item:wool}. Let me feel it first. Yes, good, it will spin."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wool",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Thank you. This will be a robe by winter. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. Wool keeps. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell"
                               }
                             ]
                           }
@@ -20777,7 +20734,7 @@
   },
   {
     "id": "noor-halabi",
-    "name": "Noor Halabi",
+    "name": "Apothecary Noor",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -20898,15 +20855,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 7,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -21884,7 +21832,7 @@
   },
   {
     "id": "pell-marrow",
-    "name": "Pell Marrow",
+    "name": "Baker Pell",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -22001,15 +21949,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 14,
-              "to": 21,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -22797,7 +22736,7 @@
   },
   {
     "id": "suvi-kallio",
-    "name": "Suvi Kallio",
+    "name": "Grower Suvi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -22918,15 +22857,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -23675,7 +23605,7 @@
   },
   {
     "id": "casimir-wren",
-    "name": "Casimir Wren",
+    "name": "Lamplighter Casimir",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -23971,15 +23901,6 @@
             "with": {
               "snack": 1,
               "talk": "listening",
-              "pace": 750
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 9,
-              "to": 17,
-              "spell": 2,
               "pace": 750
             }
           },
@@ -24696,7 +24617,7 @@
   },
   {
     "id": "mina-dross",
-    "name": "Mina Dross",
+    "name": "Granary Keeper Mina",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -24817,15 +24738,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -25531,7 +25443,7 @@
   },
   {
     "id": "rosalind-peake",
-    "name": "Rosalind Peake",
+    "name": "Ledger Keeper Rosalind",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -26084,15 +25996,6 @@
               "talk": "listening",
               "pace": 650
             }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 2,
-              "pace": 650
-            }
           }
         ]
       },
@@ -26383,7 +26286,7 @@
   },
   {
     "id": "orrin-fask",
-    "name": "Orrin Fask",
+    "name": "Builder Orrin",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -26504,15 +26407,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -27141,7 +27035,7 @@
   },
   {
     "id": "fen-achterberg",
-    "name": "Fen Achterberg",
+    "name": "Old Adventurer Fen",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -27262,15 +27156,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 20,
-              "to": 8,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -27951,7 +27836,7 @@
   },
   {
     "id": "taavi-kask",
-    "name": "Taavi Kask",
+    "name": "Day Warden Taavi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -28500,15 +28385,6 @@
               "target": "threat",
               "seen": 8,
               "leash": 8
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 5,
-              "pace": 600
             }
           },
           {
@@ -29326,7 +29202,7 @@
   },
   {
     "id": "nadia-ferreira",
-    "name": "Nadia Ferreira",
+    "name": "Night Warden Nadia",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -29787,15 +29663,6 @@
               "target": "threat",
               "seen": 8,
               "leash": 8
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 8,
-              "to": 16,
-              "spell": 5,
-              "pace": 600
             }
           },
           {
@@ -30526,7 +30393,7 @@
   },
   {
     "id": "mirela-dobos",
-    "name": "Mirela Dobos",
+    "name": "Depot Keeper Mirela",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -31292,7 +31159,7 @@
   },
   {
     "id": "ragna-holt",
-    "name": "Ragna Holt",
+    "name": "Chief Ragna",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -31406,15 +31273,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -32133,7 +31991,7 @@
   },
   {
     "id": "absalom-grieve",
-    "name": "Absalom Grieve",
+    "name": "Drillmaster Absalom",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -32247,15 +32105,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 5,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -32942,7 +32791,7 @@
   },
   {
     "id": "brannoc-hale",
-    "name": "Brannoc Hale",
+    "name": "Blacksmith Brannoc",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -33056,15 +32905,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -34407,7 +34247,7 @@
   },
   {
     "id": "selin-arslan",
-    "name": "Selin Arslan",
+    "name": "Bowyer Selin",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -34521,15 +34361,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -35364,7 +35195,7 @@
   },
   {
     "id": "mateo-ferran",
-    "name": "Mateo Ferran",
+    "name": "Spear-maker Mateo",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -35478,15 +35309,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 7,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -36534,7 +36356,7 @@
   },
   {
     "id": "halina-brzeska",
-    "name": "Halina Brzeska",
+    "name": "Armourer Halina",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -36648,15 +36470,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -37674,7 +37487,7 @@
   },
   {
     "id": "bertha-oyelaran",
-    "name": "Bertha Oyelaran",
+    "name": "Butcher Bertha",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -37788,15 +37601,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -38598,7 +38402,7 @@
   },
   {
     "id": "magda-fenwick",
-    "name": "Magda Fenwick",
+    "name": "Trophy Dealer Magda",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -38719,15 +38523,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 9,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -39675,7 +39470,7 @@
   },
   {
     "id": "tobiah-marsh",
-    "name": "Tobiah Marsh",
+    "name": "Lamplighter Tobiah",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -39971,15 +39766,6 @@
             "with": {
               "snack": 1,
               "talk": "listening",
-              "pace": 750
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 8,
-              "to": 16,
-              "spell": 2,
               "pace": 750
             }
           },
@@ -40692,7 +40478,7 @@
   },
   {
     "id": "rukmini-desai",
-    "name": "Rukmini Desai",
+    "name": "Storekeeper Rukmini",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -40813,15 +40599,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -41554,7 +41331,7 @@
   },
   {
     "id": "edda-kell",
-    "name": "Edda Kell",
+    "name": "Gatekeeper Edda",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -42063,15 +41840,6 @@
               "target": "threat",
               "seen": 8,
               "leash": 8
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
             }
           },
           {
@@ -42765,7 +42533,7 @@
   },
   {
     "id": "aurelio-benedetti",
-    "name": "Aurelio Benedetti",
+    "name": "Cooper Aurelio",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -42886,15 +42654,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 6,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -43508,7 +43267,7 @@
   },
   {
     "id": "sigrun-halde",
-    "name": "Sigrun Halde",
+    "name": "Old Adventurer Sigrun",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -43622,15 +43381,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 6,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -44316,7 +44066,7 @@
   },
   {
     "id": "gideon-okafor",
-    "name": "Gideon Okafor",
+    "name": "Gate Guard Gideon",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -44737,15 +44487,6 @@
               "target": "threat",
               "seen": 8,
               "leash": 8
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
             }
           },
           {
@@ -45441,7 +45182,7 @@
   },
   {
     "id": "liv-sandvik",
-    "name": "Liv Sandvik",
+    "name": "Night Watch Liv",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -46933,7 +46674,7 @@
   },
   {
     "id": "margit-oslund",
-    "name": "Margit Oslund",
+    "name": "Innkeeper Margit",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -47047,15 +46788,6 @@
                 "yeva-kostenko",
                 "runa-hask"
               ],
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 2,
-              "to": 9,
-              "spell": 3,
               "pace": 600
             }
           },
@@ -47852,7 +47584,7 @@
   },
   {
     "id": "kofi-asante",
-    "name": "Kofi Asante",
+    "name": "Brewer Kofi",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -47973,15 +47705,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 1,
-              "to": 8,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -48713,7 +48436,7 @@
   },
   {
     "id": "rodrigo-vela",
-    "name": "Rodrigo Vela",
+    "name": "Old Adventurer Rodrigo",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -48965,15 +48688,6 @@
             "with": {
               "snack": 1,
               "talk": "chatting",
-              "pace": 700
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 2,
-              "to": 10,
-              "spell": 2,
               "pace": 700
             }
           }
@@ -49575,7 +49289,7 @@
   },
   {
     "id": "morwen-teague",
-    "name": "Morwen Teague",
+    "name": "Witch Morwen",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -49696,15 +49410,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 7,
-              "to": 15,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -50489,7 +50194,7 @@
   },
   {
     "id": "anselm-quaye",
-    "name": "Anselm Quaye",
+    "name": "Pilgrim Anselm",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -50610,15 +50315,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 21,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -51295,7 +50991,7 @@
   },
   {
     "id": "hamid-sarraf",
-    "name": "Hamid Sarraf",
+    "name": "Pedlar Hamid",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -52482,7 +52178,7 @@
   },
   {
     "id": "yeva-kostenko",
-    "name": "Yeva Kostenko",
+    "name": "Courier Yeva",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -52603,15 +52299,6 @@
             "trait": "townsfolk-flee",
             "with": {
               "snack": 1,
-              "pace": 600
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 22,
-              "to": 5,
-              "spell": 2,
               "pace": 600
             }
           },
@@ -65613,6 +65300,56 @@
           "toughness": 12
         },
         "humanPart": "grey-boots"
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "heavy-boots",
+    "name": "Heavy Boots",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "equipment",
+      "x": 19,
+      "y": 3
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "armor",
+        "slot": "footwear",
+        "def": 4,
+        "requirements": {
+          "toughness": 18
+        },
+        "masteryBonus": {
+          "agility": -6
+        },
+        "knockbackImmune": true,
+        "humanPart": "dark-boots"
       }
     },
     "sprite": {
@@ -79488,7 +79225,7 @@
     "type": "autotile",
     "kind": "prop",
     "attributes": {},
-    "walkSpeedPercent": -35,
+    "walkSpeedPercent": -15,
     "anchor": {
       "tilesetId": "floors",
       "x": 8,
@@ -81124,7 +80861,8 @@
             },
             "to": "idle"
           }
-        ]
+        ],
+        "traits": []
       },
       "battler": {
         "baseHp": 10000,
@@ -83696,6 +83434,7 @@
           "paralysed",
           "food-poisoning"
         ],
+        "knockbackImmune": true,
         "spells": [
           {
             "type": "stone",
@@ -84402,6 +84141,11 @@
             "slot": "weapon",
             "tileId": "simple-bow",
             "chance": 50
+          },
+          {
+            "slot": "footwear",
+            "tileId": "heavy-boots",
+            "chance": 1
           },
           {
             "slot": "bag",
@@ -116714,7 +116458,8 @@
             },
             "to": "melting"
           }
-        ]
+        ],
+        "traits": []
       },
       "battler": {
         "baseHp": 1,
@@ -204305,7 +204050,7 @@
   },
   {
     "id": "runa-hask",
-    "name": "Runa Hask",
+    "name": "Archer Runa",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -204822,15 +204567,6 @@
               "target": "threat",
               "seen": 9,
               "leash": 10
-            }
-          },
-          {
-            "trait": "keeps-hours",
-            "with": {
-              "from": 23,
-              "to": 6,
-              "spell": 3,
-              "pace": 600
             }
           },
           {
@@ -211276,7 +211012,37 @@
                     },
                     {
                       "cond": "status",
-                      "id": "fed"
+                      "id": "fed",
+                      "atLeastMs": 480000
+                    },
+                    {
+                      "combinator": "and",
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        },
+                        {
+                          "combinator": "and",
+                          "not": true,
+                          "rules": [
+                            {
+                              "cond": "in_range",
+                              "of": {
+                                "type": "nearest",
+                                "data": {
+                                  "tileIds": [
+                                    "deer",
+                                    "rabbit",
+                                    "sheep"
+                                  ]
+                                }
+                              },
+                              "cells": 120
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -211360,7 +211126,8 @@
                       "rules": [
                         {
                           "cond": "status",
-                          "id": "fed"
+                          "id": "fed",
+                          "atLeastMs": 480000
                         }
                       ]
                     }
@@ -211376,7 +211143,8 @@
                     "data": {
                       "tileIds": [
                         "deer",
-                        "rabbit"
+                        "rabbit",
+                        "sheep"
                       ]
                     }
                   },
@@ -211390,7 +211158,8 @@
                 "data": {
                   "tileIds": [
                     "deer",
-                    "rabbit"
+                    "rabbit",
+                    "sheep"
                   ]
                 }
               }
@@ -211477,7 +211246,8 @@
                 },
                 {
                   "cond": "status",
-                  "id": "fed"
+                  "id": "fed",
+                  "atLeastMs": 480000
                 }
               ]
             },
@@ -211527,7 +211297,8 @@
               "prey": [
                 "player",
                 "deer",
-                "rabbit"
+                "rabbit",
+                "sheep"
               ],
               "within": 10,
               "fight": "hunting",
@@ -211553,7 +211324,7 @@
                 "raw-meat",
                 "cooked-meat"
               ],
-              "full": 240000,
+              "full": 480000,
               "urge": "danger",
               "cry": "crunch"
             }
@@ -211708,7 +211479,8 @@
                   "id": "burned",
                   "chance": 60
                 }
-              ]
+              ],
+              "groundMs": 3500
             },
             "cooldownMs": 7000,
             "castTimeMs": 1500,
@@ -212423,7 +212195,37 @@
                     },
                     {
                       "cond": "status",
-                      "id": "fed"
+                      "id": "fed",
+                      "atLeastMs": 480000
+                    },
+                    {
+                      "combinator": "and",
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        },
+                        {
+                          "combinator": "and",
+                          "not": true,
+                          "rules": [
+                            {
+                              "cond": "in_range",
+                              "of": {
+                                "type": "nearest",
+                                "data": {
+                                  "tileIds": [
+                                    "deer",
+                                    "rabbit",
+                                    "sheep"
+                                  ]
+                                }
+                              },
+                              "cells": 120
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -212507,7 +212309,8 @@
                       "rules": [
                         {
                           "cond": "status",
-                          "id": "fed"
+                          "id": "fed",
+                          "atLeastMs": 480000
                         }
                       ]
                     }
@@ -212523,7 +212326,8 @@
                     "data": {
                       "tileIds": [
                         "deer",
-                        "rabbit"
+                        "rabbit",
+                        "sheep"
                       ]
                     }
                   },
@@ -212537,7 +212341,8 @@
                 "data": {
                   "tileIds": [
                     "deer",
-                    "rabbit"
+                    "rabbit",
+                    "sheep"
                   ]
                 }
               }
@@ -212663,7 +212468,8 @@
                 },
                 {
                   "cond": "status",
-                  "id": "fed"
+                  "id": "fed",
+                  "atLeastMs": 480000
                 }
               ]
             },
@@ -212721,7 +212527,8 @@
               "prey": [
                 "player",
                 "deer",
-                "rabbit"
+                "rabbit",
+                "sheep"
               ],
               "within": 10,
               "fight": "hunting",
@@ -212747,7 +212554,7 @@
                 "raw-meat",
                 "cooked-meat"
               ],
-              "full": 240000,
+              "full": 480000,
               "urge": "danger",
               "cry": "crunch"
             }
@@ -212917,7 +212724,8 @@
                     "chance": 35
                   }
                 ]
-              }
+              },
+              "groundMs": 3500
             },
             "cooldownMs": 6500,
             "castTimeMs": 1500,
@@ -213003,7 +212811,8 @@
                   "id": "winded",
                   "chance": 100
                 }
-              ]
+              ],
+              "groundMs": 3500
             },
             "cooldownMs": 12000,
             "castTimeMs": 1800,
@@ -213759,7 +213568,37 @@
                     },
                     {
                       "cond": "status",
-                      "id": "fed"
+                      "id": "fed",
+                      "atLeastMs": 480000
+                    },
+                    {
+                      "combinator": "and",
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        },
+                        {
+                          "combinator": "and",
+                          "not": true,
+                          "rules": [
+                            {
+                              "cond": "in_range",
+                              "of": {
+                                "type": "nearest",
+                                "data": {
+                                  "tileIds": [
+                                    "deer",
+                                    "rabbit",
+                                    "sheep"
+                                  ]
+                                }
+                              },
+                              "cells": 120
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -213843,7 +213682,8 @@
                       "rules": [
                         {
                           "cond": "status",
-                          "id": "fed"
+                          "id": "fed",
+                          "atLeastMs": 480000
                         }
                       ]
                     }
@@ -213859,7 +213699,8 @@
                     "data": {
                       "tileIds": [
                         "deer",
-                        "rabbit"
+                        "rabbit",
+                        "sheep"
                       ]
                     }
                   },
@@ -213873,7 +213714,8 @@
                 "data": {
                   "tileIds": [
                     "deer",
-                    "rabbit"
+                    "rabbit",
+                    "sheep"
                   ]
                 }
               }
@@ -213999,7 +213841,8 @@
                 },
                 {
                   "cond": "status",
-                  "id": "fed"
+                  "id": "fed",
+                  "atLeastMs": 480000
                 }
               ]
             },
@@ -214057,7 +213900,8 @@
               "prey": [
                 "player",
                 "deer",
-                "rabbit"
+                "rabbit",
+                "sheep"
               ],
               "within": 10,
               "fight": "hunting",
@@ -214083,7 +213927,7 @@
                 "raw-meat",
                 "cooked-meat"
               ],
-              "full": 240000,
+              "full": 480000,
               "urge": "danger",
               "cry": "crunch"
             }
@@ -214253,7 +214097,8 @@
                     "chance": 40
                   }
                 ]
-              }
+              },
+              "groundMs": 3500
             },
             "cooldownMs": 6000,
             "castTimeMs": 1500,
@@ -214339,7 +214184,8 @@
                   "id": "winded",
                   "chance": 100
                 }
-              ]
+              ],
+              "groundMs": 3500
             },
             "cooldownMs": 11000,
             "castTimeMs": 1800,
@@ -214565,6 +214411,1853 @@
           "durationMs": 200
         }
       ]
+    }
+  },
+  {
+    "id": "trap",
+    "name": "Trap",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "traps",
+      "x": 0,
+      "y": 0
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "interactions": {
+      "item": {
+        "type": "artifact"
+      },
+      "switch": {
+        "targetTileId": "armed-trap",
+        "actionName": "Arm",
+        "owner": "claim"
+      }
+    }
+  },
+  {
+    "id": "armed-trap",
+    "name": "Armed Trap",
+    "height": 0,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "traps",
+      "x": 1,
+      "y": 0
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "interactions": {
+      "addStatus": {
+        "trigger": "step",
+        "statusId": "trapped",
+        "hidden": true,
+        "becomes": "trap",
+        "breakPercent": 20
+      },
+      "switch": {
+        "targetTileId": "trap",
+        "actionName": "Disarm",
+        "owner": "release"
+      }
+    }
+  },
+  {
+    "id": "sheep",
+    "name": "Sheep",
+    "height": 3,
+    "type": "directional",
+    "kind": "battler",
+    "attributes": {},
+    "tags": [
+      "harmless"
+    ],
+    "anchor": {
+      "tilesetId": "sheep",
+      "x": 0,
+      "y": 0
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "walkable": false,
+    "walkDurationMs": 240,
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 240
+          }
+        ]
+      }
+    },
+    "interactions": {
+      "brain": {
+        "traits": [
+          {
+            "trait": "skittish",
+            "with": {
+              "threats": [
+                "player",
+                "wolf",
+                "snow-wolf",
+                "bear",
+                "green-wyvern",
+                "red-wyvern",
+                "grey-wyvern"
+              ],
+              "sight": 4,
+              "cry": "Baa!"
+            }
+          },
+          {
+            "trait": "follows-its-kind",
+            "with": {
+              "company": [
+                "sheep"
+              ],
+              "within": 10,
+              "lose": 14,
+              "settle": 3,
+              "stray": 6,
+              "pace": 420
+            }
+          },
+          {
+            "trait": "shelters-from-rain",
+            "with": {
+              "pace": 320
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {}
+          }
+        ],
+        "initial": "graze",
+        "states": {
+          "graze": {
+            "walkDurationMs": 420,
+            "do": [
+              {
+                "action": "wait",
+                "ms": 4000
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          }
+        },
+        "transitions": []
+      },
+      "battler": {
+        "baseHp": 8,
+        "masteries": {
+          "toughness": 10,
+          "agility": 12
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Head",
+          "damage": 0,
+          "def": 0,
+          "accuracy": 50,
+          "variance": 50,
+          "spd": 20,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "fist"
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "kit": [
+          {
+            "slot": "weapon",
+            "tileId": "raw-meat",
+            "chance": 100
+          },
+          {
+            "slot": "offhand",
+            "tileId": "raw-meat",
+            "chance": 50
+          },
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "wool",
+                "chance": 100
+              },
+              {
+                "tileId": "wool",
+                "chance": 50
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 300000,
+        "toMs": 600000
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "wool",
+    "name": "Wool",
+    "description": "A sheep's fleece, tied in a bundle. Amaru Quispe buys it to weave.",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spoils",
+      "x": 5,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "artifact",
+        "pile": 25
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "spider",
+    "name": "Spider",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 0,
+      "y": 0
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 3,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 6,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 9,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 1,
+    "walkable": false,
+    "walkDurationMs": 300,
+    "interactions": {
+      "brain": {
+        "initial": "lurking",
+        "states": {
+          "lurking": {
+            "walkDurationMs": 600,
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "skrrr"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 1,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "predator",
+            "with": {
+              "fight": "hunting",
+              "prey": [
+                "player",
+                "rat",
+                "rabbit"
+              ],
+              "within": 6,
+              "calm": 12,
+              "leash": 12,
+              "target": "prey",
+              "pace": 600
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 18,
+        "masteries": {
+          "sharp": 22,
+          "ranged": 18,
+          "arcane": 10,
+          "toughness": 24,
+          "agility": 24
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Bite",
+          "damage": 4,
+          "def": 0,
+          "accuracy": 86,
+          "variance": 40,
+          "spd": 55,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp",
+          "statuses": [
+            {
+              "id": "poison",
+              "chance": 15,
+              "fromMs": 10000,
+              "toMs": 30000
+            }
+          ]
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "elements": [
+          "nature"
+        ],
+        "immuneTo": [
+          "paralysed"
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Spit web",
+            "physical": "ranged",
+            "accuracy": 70,
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 3,
+              "variance": 30,
+              "projectile": "web-shot",
+              "statuses": [
+                {
+                  "id": "paralysed",
+                  "chance": 100,
+                  "fromMs": 2000,
+                  "toMs": 3000
+                }
+              ]
+            },
+            "cooldownMs": 9000,
+            "castTimeMs": 500,
+            "reach": {
+              "cells": 6,
+              "height": 3
+            },
+            "sound": "pthk"
+          },
+          {
+            "type": "stone",
+            "name": "Spin web",
+            "effect": {
+              "kind": "conjure",
+              "tileId": "spider-web"
+            },
+            "cooldownMs": 40000,
+            "castTimeMs": 1500
+          }
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-nature",
+                "chance": 2
+              }
+            ]
+          },
+          {
+            "slot": "offhand",
+            "tileId": "green-potion",
+            "chance": 5
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 60000,
+        "toMs": 180000
+      }
+    }
+  },
+  {
+    "id": "giant-spider",
+    "name": "Giant Spider",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 0,
+      "y": 12
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 5,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 10,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 15,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 2,
+    "walkable": false,
+    "walkDurationMs": 260,
+    "interactions": {
+      "brain": {
+        "initial": "lurking",
+        "states": {
+          "lurking": {
+            "walkDurationMs": 700,
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "skrrr"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 3,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "cast",
+                "spell": 1,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "predator",
+            "with": {
+              "fight": "hunting",
+              "prey": [
+                "player",
+                "rat",
+                "rabbit"
+              ],
+              "within": 6,
+              "calm": 12,
+              "leash": 12,
+              "target": "prey",
+              "pace": 700
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 180,
+        "masteries": {
+          "sharp": 40,
+          "ranged": 30,
+          "arcane": 14,
+          "toughness": 44,
+          "agility": 22
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Bite",
+          "damage": 7,
+          "def": 0,
+          "accuracy": 86,
+          "variance": 40,
+          "spd": 55,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp",
+          "statuses": [
+            {
+              "id": "poison",
+              "chance": 30,
+              "fromMs": 10000,
+              "toMs": 30000
+            }
+          ]
+        },
+        "sight": {
+          "up": 1,
+          "down": 1
+        },
+        "elements": [
+          "nature"
+        ],
+        "immuneTo": [
+          "paralysed",
+          "poison"
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Spit web",
+            "physical": "ranged",
+            "accuracy": 70,
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 6,
+              "variance": 30,
+              "projectile": "web-shot",
+              "statuses": [
+                {
+                  "id": "paralysed",
+                  "chance": 100,
+                  "fromMs": 2000,
+                  "toMs": 3000
+                }
+              ]
+            },
+            "cooldownMs": 7000,
+            "castTimeMs": 500,
+            "reach": {
+              "cells": 7,
+              "height": 3
+            },
+            "sound": "pthk"
+          },
+          {
+            "type": "stone",
+            "name": "Spin web",
+            "effect": {
+              "kind": "conjure",
+              "tileId": "spider-web"
+            },
+            "cooldownMs": 40000,
+            "castTimeMs": 1500
+          },
+          {
+            "type": "stone",
+            "name": "Web nest",
+            "effect": {
+              "kind": "conjure",
+              "tileId": "spider-web",
+              "area": {
+                "shape": "ring",
+                "radius": 2
+              }
+            },
+            "cooldownMs": 30000,
+            "castTimeMs": 1500,
+            "reach": {
+              "cells": 2.5,
+              "height": 2
+            },
+            "sound": "sssk"
+          }
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-nature",
+                "chance": 5
+              },
+              {
+                "tileId": "green-potion",
+                "chance": 25
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 240000,
+        "toMs": 420000
+      }
+    }
+  },
+  {
+    "id": "spider-web",
+    "name": "Spider Web",
+    "height": 0,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 0,
+      "y": 32
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "interactions": {
+      "addStatus": {
+        "trigger": "step",
+        "statusId": "paralysed",
+        "hidden": true,
+        "breakPercent": 100
+      },
+      "decay": {
+        "tileId": "",
+        "fromMs": 120000,
+        "toMs": 240000
+      }
+    }
+  },
+  {
+    "id": "web-shot",
+    "name": "Web",
+    "height": 0,
+    "type": "simple",
+    "kind": "projectile",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 1,
+      "y": 32
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "interactions": {
+      "projectile": {
+        "cellsPerSecond": 10,
+        "hit": {
+          "durationMs": 160,
+          "particles": {
+            "ratePerSecond": 60,
+            "ttlFromMs": 200,
+            "ttlToMs": 400,
+            "spawnRadiusCells": 0.2,
+            "spawnElevFrom": 1,
+            "spawnElevTo": 2,
+            "riseFrom": 0.5,
+            "riseTo": 2,
+            "driftCellsPerSecond": 0.6,
+            "lit": true,
+            "gravity": -6,
+            "offsetX": "",
+            "offsetY": "",
+            "offsetElev": "",
+            "radiusFromPx": 1,
+            "radiusToPx": 1,
+            "alphaFrom": 1,
+            "alphaTo": 0,
+            "ramp": [
+              {
+                "at": 0,
+                "color": "#ffffff"
+              },
+              {
+                "at": 1,
+                "color": "#9babb2"
+              }
+            ]
+          }
+        }
+      }
     }
   }
 ]

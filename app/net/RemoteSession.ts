@@ -20,6 +20,7 @@ import {
 } from "../game/constants";
 import {
   incapacitated,
+  rooted,
   inCombat,
   UNKNOWN_REMAINING_MS,
   type StatusInstance,
@@ -110,13 +111,18 @@ import { STRIKE_RECOVERY_STEPS, strikeRecoveryMs } from "../game/combat";
 import { DEFAULT_PLAY_MINUTES, type MinutesOfDay } from "../lib/clock";
 import {
   absoluteStandingElevation,
+  chunkKeyFor,
   chunkifyMap,
+  dropChunks,
   emptyMap,
+  getChunk,
   getStack,
+  presentLevels,
   isPlayerBody,
   setStacks,
 } from "../lib/mapData";
-import type { Coord, Direction, FlatMapFile, MapFile, TileDef } from "../lib/types";
+import type { ChunkCells, Coord, Direction, FlatMapFile, MapFile, TileDef } from "../lib/types";
+import { parseCoordKey } from "../lib/types";
 import { tilesByIdFromList } from "../lib/validation";
 import {
   CHAT_ARRIVAL_JITTER_MS,
@@ -147,6 +153,7 @@ import {
   MAX_STEPS_AHEAD,
 } from "./protocol";
 import { ActorCells } from "./actorCells";
+import { chunksOutOfReach } from "./interest";
 
 type LiveChat = ChatBubble & { elapsedMs: number; heardAtMs: number };
 
@@ -216,6 +223,8 @@ export class RemoteSession implements PlaySession {
   private facing: Direction | null = null;
   private attackRecoveryMs = 0;
   private serverSeen: ActorLocation | null = null;
+  private reachCentre: string | null = null;
+  private dropsGroundOutOfReach = false;
   private chats: LiveChat[] = [];
   private nextChatId = 0;
   private echoes: Echo[] = [];
@@ -277,6 +286,14 @@ export class RemoteSession implements PlaySession {
   ) {
     this.tilesById = tilesByIdFromList(tiles);
     socket.addEventListener("message", this.onMessage);
+  }
+
+  /**
+   * Off by default because a bot routes to places it remembers across the
+   * board it holds, and a dropped chunk reads as ground with no floor.
+   */
+  setDropsGroundOutOfReach(on: boolean) {
+    this.dropsGroundOutOfReach = on;
   }
 
   setOnReady(cb: (() => void) | null) {
@@ -474,6 +491,7 @@ export class RemoteSession implements PlaySession {
       this.attackRecoveryMs = 0;
       this.facing = null;
       this.serverSeen = null;
+      this.reachCentre = null;
       this.lastSelf = null;
       this.motions.clear();
       this.chats = [];
@@ -656,6 +674,7 @@ export class RemoteSession implements PlaySession {
       this.applyEvent(event);
     }
     this.forgetDeparted(leaving);
+    if (this.dropsGroundOutOfReach && message.cells.length) this.dropOutOfReach();
     this.rebuildPredicted();
   };
 
@@ -812,6 +831,26 @@ export class RemoteSession implements PlaySession {
     this.actorCells.write(this.serverMap, cells);
     this.serverMap = setStacks(this.serverMap, cells);
     return leaving;
+  }
+
+  /**
+   * The server stops patching a chunk once it leaves the reach, so what the
+   * client still held there was a frozen copy that every sweep of the board
+   * kept paying for.
+   */
+  private dropOutOfReach() {
+    const at = this.find(this.serverMap, this.selfId, this.serverSeen);
+    if (!at) return;
+    const centre = chunkKeyFor(at.x, at.y);
+    if (centre === this.reachCentre) return;
+    this.reachCentre = centre;
+    const far = chunksOutOfReach(this.serverMap, at.x, at.y);
+    if (far.size === 0) return;
+    const emptied = ownedCellsIn(this.serverMap, far);
+    const leaving = this.ownersLeaving(emptied);
+    this.actorCells.write(this.serverMap, emptied);
+    this.serverMap = dropChunks(this.serverMap, far);
+    this.forgetDeparted(leaving);
   }
 
   private ownersLeaving(cells: CellPatch[]): readonly string[] {
@@ -1145,6 +1184,7 @@ export class RemoteSession implements PlaySession {
     this.face(loc, choice.facing);
     if (!choice.step) return;
     if (this.castingsById.get(this.selfId)) return;
+    if (rooted(this.statuses, this.statusDefs)) return;
 
     const seq = this.nextStepSeq++;
     const durationMs = walkDurationMsFor(
@@ -1923,4 +1963,21 @@ function offscreenActor(id: string): ActorSnapshot {
     pvp: false,
     hidden: false,
   };
+}
+
+function ownedCellsIn(map: MapFile, chunkKeys: ReadonlySet<string>): CellPatch[] {
+  const out: CellPatch[] = [];
+  for (const z of presentLevels(map)) {
+    for (const chunk of chunkKeys) appendOwnedCells(getChunk(map, z, chunk), z, out);
+  }
+  return out;
+}
+
+function appendOwnedCells(cells: ChunkCells | undefined, z: number, into: CellPatch[]) {
+  if (!cells) return;
+  for (const key in cells) {
+    if (!cells[key]!.some((placed) => placed.owner)) continue;
+    const { x, y } = parseCoordKey(key);
+    into.push({ x, y, z, stack: [] });
+  }
 }

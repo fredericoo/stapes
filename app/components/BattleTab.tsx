@@ -235,6 +235,15 @@ export function BattleTab({ draft, onChange, tiles, statusDefs = {}, battlerIssu
 
         <div className="flex flex-col gap-2 border-t-2 border-border pt-3">
           <SwitchField
+            checked={battler.knockbackImmune === true}
+            onCheckedChange={(on) => setBattler({ ...battler, knockbackImmune: on || undefined })}
+            label="Immune to knockback"
+            info="No weapon or spell moves this body. The blow still lands and does everything else it does."
+          />
+        </div>
+
+        <div className="flex flex-col gap-2 border-t-2 border-border pt-3">
+          <SwitchField
             checked={battler.pvp === true}
             onCheckedChange={(on) => setBattler({ ...battler, pvp: on || undefined })}
             label="PvP only"

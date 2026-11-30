@@ -158,6 +158,16 @@ export function createApi(world: World, bundle: ClientBundle, config: Config) {
       },
       { body: t.Object({ name: t.String(), appearance: t.Optional(t.Unknown()) }) },
     )
+    .delete("/characters/:characterId", async ({ params, request, status }) => {
+      const viewer = await signedIn(request);
+      if (!viewer) return status(401, "Sign in first");
+      if (viewer.guest) {
+        return status(403, "A guest plays one character. Save it to an account to delete it.");
+      }
+      const deleted = await world.deleteCharacter(params.characterId, viewer.id);
+      if ("error" in deleted) return status(409, deleted.error);
+      return deleted;
+    })
 
     .post(
       "/feedback",

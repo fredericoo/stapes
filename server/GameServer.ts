@@ -37,7 +37,7 @@ import { type Equipment, emptyEquipment, restoredEquipment } from "../app/game/e
 import { DepotLedger, restoredDepots, type Depots } from "../app/game/depot";
 import type { CastProgress, CastSlot } from "../app/game/casting";
 import type { Progress } from "../app/game/progress";
-import type { CommandReply } from "../app/game/commands";
+import { destinationOf, parseCommand, type CommandReply } from "../app/game/commands";
 import { resolveRespawn } from "../app/lib/interactions";
 import { battlerIssues } from "../app/lib/battler";
 import { minutesOfDayAt, wrapMinutes, type MinutesOfDay } from "../app/lib/clock";
@@ -1652,6 +1652,27 @@ export class GameServer {
     return [...this.socketsByActor.keys()];
   }
 
+  /** A body stays in the world for a while after its last socket closes in combat. */
+  inWorld(actorId: string): boolean {
+    return this.socketsByActor.has(actorId) || this.lingering.has(actorId);
+  }
+
+  /** Every saved key that names one character. The depot is the account's, so it stays. */
+  async forgetActor(actorId: string): Promise<void> {
+    await this.ctx.storage.delete([
+      this.positionKey(actorId),
+      this.spawnKey(actorId),
+      this.equipmentKey(actorId),
+      this.tagsKey(actorId),
+      this.masteriesKey(actorId),
+      this.statusesKey(actorId),
+      this.hpKey(actorId),
+      this.pvpKey(actorId),
+      this.hiddenKey(actorId),
+      this.diedAwayKey(actorId),
+    ]);
+  }
+
   private async lastStatusesOf(actorId: string): Promise<StatusInstance[] | undefined> {
     const saved = await this.ctx.storage.get<SavedStatuses>(this.statusesKey(actorId));
     if (!saved?.statuses) return undefined;
@@ -2047,8 +2068,9 @@ export class GameServer {
     const message = parseClientMessage(raw);
     if (!message) return;
 
-    const session = this.session!;
     const { actorId, admin } = attachment;
+    if (message.type === "command" && admin) await this.loadDestinationOf(message.text);
+    const session = this.session!;
 
     if (message.type === "rebirth") {
       await this.rebirth(actorId);
@@ -3208,11 +3230,16 @@ export class GameServer {
     this.followWakeful(session);
 
     const actors = session.actorSnapshots();
+    /**
+     * Before the motion events: a client clears a body's motion on
+     * `teleported`, and a fall or a knockback strike in this tick's snapshot
+     * began after the move that event reports.
+     */
+    this.collectTeleportEvents(session);
     this.collectMotionEvents(actors);
     this.collectDamageEvents(session);
     this.collectProjectileEvents(session);
     this.collectTransitionEvents(session);
-    this.collectTeleportEvents(session);
     this.collectSwingEvents(session);
     /**
      * In this order: `releaseLingerers` must not drop a lingering body before
@@ -3413,6 +3440,16 @@ export class GameServer {
       ...(spawnAt ? { spawnAt } : {}),
     });
     this.collectTransitionEvents(this.session!);
+  }
+
+  /**
+   * A cell in a chunk nobody is near reads as a wall until it is loaded, so a
+   * `/goto` or `/spawn` there would be refused as having no room.
+   */
+  private async loadDestinationOf(text: string) {
+    const parsed = parseCommand(text);
+    const at = parsed.ok ? destinationOf(parsed.command) : null;
+    if (at) await this.loadViewAround({ x: at.x, y: at.y, z: 0 });
   }
 
   /** The rest of `loadedReach` follows on ticks, once `followWakeful` sees the body there. */

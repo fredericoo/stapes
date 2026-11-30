@@ -28,7 +28,7 @@ In `data/world.json`:
   The `flame` never burns out; a `campfire` decays and is put out by rain.
   Tove Arnesdatter (`wreck-tove`) stands beside it, calls "Another one off the wreck! Over here, by the fire." to
   any player who has not talked to her yet, and tells the player to follow
-  the road. She has no `keeps-hours`, so she is awake at every hour:
+  the road. Nobody in the cast keeps hours, so she is awake at every hour:
   a player who joins at night still gets the guided start. She gives one
   free meal and does not trade, so a new player's first conversation is about
   the island and the only reason to stay on the beach is to listen. She shoots any
@@ -57,8 +57,8 @@ In `data/world.json`:
   wreck. It is one house, `camp-pub`, and six decorative tents round the
   fire, each with a few things in front of it and a `bedroll`. Every
   townsfolk there has a `bed` spot on its own bedroll, so nobody walks
-  indoors to sleep; the spot is in map coordinates and goes stale if the camp moves, after which `keeps-hours`
-  falls back to the nearest bedroll. The pub stocks a fifth of the usual
+  indoors to sleep; the spot is in map coordinates and goes stale if the camp
+  moves. Nobody calls `keeps-hours` today, so the bedrolls are scenery. The pub stocks a fifth of the usual
   food and nothing else (`foodOnly`, `stockPercent: 20`), and the loose
   barrel and box hold a bite each: gear is found or bought further on.
 - **The camp crossroads** (`camp-crossroads`) is a few cells north of the
@@ -136,7 +136,7 @@ twice its even level, so do not place by the star.
 | ---- | ------------- | ----- | -------------- | --------------------- |
 | 0 | 1–5 | the wreck valley, the camp, the old harbour cellar, `wreck-cave` | none | rat 1, bat 1, small slimes 1–2, two snakes 8 off the road |
 | 1 | 5–15 | the roads between the camp, the inn and both towns, and the land beside them: `camp-heath`, `meadow-pests`, `lake-shore`, `south-shore`, `south-downs`, `west-shore`, `woodland-wilds` | bow, hammer or axe, cap and boots (requirement 5) | rats, raccoons 4, snakes 8, boars 11, nature, water and fire slimes 5, and moss and tide wisps by night |
-| 2 | 15–50 | the deep woods off the roads (`wood-wolves`), `north-wilds`, `west-wilds`, the bog, the desert, `sunken-crypt`, `bat-cave`, `bear-den` | the towns' second tier (requirement 10–15), then the third (22–33) | wolf 15, bog imp 14, skeleton 24, snow wolf 28, cobra 33 in the desert, bear 35, anaconda 34 in the bog and a few in the deep woods, troll 33 in `north-wilds-trolls` and `west-wilds-trolls`, moss troll 35 in `deep-woods-moss-trolls`, river troll 35 on the banks of `westwater`, with zone-1 kinds among them |
+| 2 | 15–50 | the deep woods off the roads (`wood-wolves`), `north-wilds`, `west-wilds`, the bog, the desert, `sunken-crypt`, `spider-hollow`, `bat-cave`, `bear-den` | the towns' second tier (requirement 10–15), then the third (22–33) | wolf 15, bog imp 14, skeleton 24, snow wolf 28, cobra 33 in the desert, bear 35, anaconda 34 in the bog and a few in the deep woods, troll 33 in `north-wilds-trolls` and `west-wilds-trolls`, moss troll 35 in `deep-woods-moss-trolls`, river troll 35 on the banks of `westwater`, spider 15 on every floor of `spider-hollow`, most of them in its nest at L-3, and the giant spider 45 there, with zone-1 kinds among them |
 | 3 | 50+ | the peak, `ice-caves` | third tier | snow wolf 28 on the way, the yeti 65 for a party |
 | 4 | 65+ | `obsidian-deeps`, the lava gorge | — | cave troll 35 today; the zone has no creature that fits it yet |
 

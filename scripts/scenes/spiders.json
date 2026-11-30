@@ -1,0 +1,128 @@
+{
+  "time": "12:00",
+  "zoom": 4,
+  "look": [6, 4],
+  "cells": [
+    {
+      "from": [-4, -4],
+      "to": [14, 12],
+      "tiles": ["grass-2"]
+    },
+    {
+      "at": [0, 1],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "spider",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [2, 1],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "spider",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [4, 1],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "spider",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [6, 1],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "spider",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [8, 1],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "nature-slime",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [10, 1],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "snake",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [0, 5],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "giant-spider",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [4, 5],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "giant-spider",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [8, 5],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "giant-spider",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [12, 5],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "giant-spider",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [1, 8],
+      "tiles": ["grass-2", "spider-web"]
+    },
+    {
+      "at": [2, 8],
+      "tiles": ["grass-2", "spider-web"]
+    },
+    {
+      "at": [4, 8],
+      "tiles": ["dirt", "spider-web"]
+    },
+    {
+      "at": [6, 8],
+      "tiles": ["grass-2", "web-shot"]
+    }
+  ]
+}

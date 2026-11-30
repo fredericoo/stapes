@@ -102,6 +102,30 @@ export function interestChunks(x: number, y: number): Set<string> {
   return out;
 }
 
+/**
+ * The server can be a step or two ahead of the position a client last heard,
+ * so a client keeps one chunk past the reach; anything further is outside
+ * what the server counts as sent, and coming back into reach re-sends it whole.
+ */
+export const KEPT_PAST_REACH_CHUNKS = 1;
+
+export function chunksOutOfReach(map: MapFile, x: number, y: number): Set<string> {
+  const cx = Math.floor(x / CHUNK_SIZE);
+  const cy = Math.floor(y / CHUNK_SIZE);
+  const keep = INTEREST_REACH_CHUNKS + KEPT_PAST_REACH_CHUNKS;
+  const out = new Set<string>();
+  for (const z of presentLevels(map)) {
+    for (const key of listChunkKeys(map, z)) {
+      const comma = key.indexOf(",");
+      const far =
+        Math.abs(Number(key.slice(0, comma)) - cx) > keep ||
+        Math.abs(Number(key.slice(comma + 1)) - cy) > keep;
+      if (far) out.add(key);
+    }
+  }
+  return out;
+}
+
 export function covers(chunks: ReadonlySet<string>, x: number, y: number): boolean {
   return chunks.has(chunkKeyFor(x, y));
 }

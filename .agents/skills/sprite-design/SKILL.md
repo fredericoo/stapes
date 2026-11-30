@@ -102,6 +102,11 @@ Whichever you use:
   one it was. To move a part somebody likes without changing how it looks,
   move it by whole pixels: divide the pixel distance by the model's scale, as
   `generate-bear.ts` does with `HEAD_FORWARD_PX`.
+- **Legs splayed to the sides lean together.** Each leg's knee is drawn as
+  far up and left as it is high, so knees raised well above the body turn
+  eight spider legs into parallel streaks running south-east, and the body
+  covers the legs on its north-west side. Keep such knees near the body's
+  height and the feet far out; `scripts/spider-model.ts` does.
 - **A model-caster preview at 6× of a 48 px frame takes many minutes.** The
   cost grows with the frame's area times its height. Cast the sheet alone and
   scale it up to look at it.

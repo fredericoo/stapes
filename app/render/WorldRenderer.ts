@@ -57,6 +57,7 @@ import {
   isFinished,
   liveShown,
   pixelSnappedQuad,
+  rebuildsWhenFormed,
   rejoinsBatch,
   resolveTransitionSlot,
   formerSlot,
@@ -133,6 +134,7 @@ import {
   wadeRingsTurned,
   writeWadeRings,
 } from "./wadeRings";
+import { createFlightShadowUniforms, type FlightShadow, writeFlightShadows } from "./flightShadows";
 import {
   type LevelCutUniforms,
   type LevelLightUniforms,
@@ -295,6 +297,7 @@ type BuildItem = Quad & {
   pivotY: number;
   tileKey?: string;
   moves?: boolean;
+  heldAsOne?: boolean;
   anim?: Omit<AnimatedInstance, "mesh" | "key">;
   mergedAnim?: { frames: Frame[]; tileset: TilesetDef; phaseMs: number };
   emitter?: ParticleEmitterSpec;
@@ -326,6 +329,7 @@ type TransitionMesh = {
   box: DepthBox;
   stackBias: number;
   moves: boolean;
+  heldAsOne: boolean;
   tileKey?: string;
 };
 
@@ -445,6 +449,7 @@ export type WorldView = {
   viewerZ?: number;
   spriteTints?: ReadonlyMap<string, StatusTint>;
   wading?: ReadonlyMap<string, Wading>;
+  flightShadows?: readonly FlightShadow[];
   particleEmitters?: readonly ParticleEmitterSpec[];
   playSquare?: { x: number; y: number; sizePx: number };
 };
@@ -581,6 +586,8 @@ export type DebugReading = {
   meshColumns: number;
   meshReachCells: number;
   lightChunks: number;
+  lightPhases: number;
+  lightBands: number;
   lightStale: number;
   lightReachCells: number;
   heldColumns: number;
@@ -715,6 +722,7 @@ export class WorldRenderer {
     { box: DepthBox; stackBias: number; z: number; widthPx: number }
   >();
   private wadeRingUniforms = createWadeRingUniforms();
+  private flightShadowUniforms = createFlightShadowUniforms();
   private motionGhosts = new Map<string, THREE.Mesh>();
   private roofCut: RoofCut | undefined;
   private cutUniformsByZ = new Map<number, LevelCutUniforms>();
@@ -889,6 +897,7 @@ export class WorldRenderer {
     });
     this.time("motion", () => {
       this.applyTileMotions(view.tileMotions, view.wading);
+      this.applyFlightShadows(view.flightShadows);
       this.applyProjectiles(view.projectiles);
       this.particles.setEmitters(this.emittersFor(view));
     });
@@ -1085,6 +1094,8 @@ export class WorldRenderer {
       meshColumns: columns.length,
       meshReachCells: mesh ? reachInCells(mesh, square) : 0,
       lightChunks: this.lighting.cachedChunks,
+      lightPhases: this.lighting.cachedPhases,
+      lightBands: this.lighting.levelBandsSeen,
       lightStale: this.lighting.staleChunks,
       lightReachCells: reachInCells(light, square),
       heldColumns: this.debugHeldColumns.length,
@@ -1630,6 +1641,13 @@ export class WorldRenderer {
     if (writeWadeRings(this.wadeRingUniforms, rings, camera.x, camera.y)) this.needsRender = true;
   }
 
+  private applyFlightShadows(shadows: readonly FlightShadow[] | undefined) {
+    const camera = this.view?.camera ?? { x: 0, y: 0 };
+    if (writeFlightShadows(this.flightShadowUniforms, shadows ?? [], camera.x, camera.y)) {
+      this.needsRender = true;
+    }
+  }
+
   private applyProjectiles(views: ProjectileView[] | undefined) {
     if (views === undefined && this.projectileMeshes.size === 0) return;
 
@@ -1991,6 +2009,7 @@ export class WorldRenderer {
           undefined,
           this.weatherUniforms,
           cycle && { ...cycle, ...this.wadeRingUniforms },
+          this.flightShadowUniforms,
         );
       };
       mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
@@ -2594,6 +2613,7 @@ export class WorldRenderer {
           unlit: tileCanEmitLight(def),
           tileKey: separate ? instanceKey : undefined,
           moves,
+          heldAsOne: forming !== undefined && countOf(placed) > 1,
           stackIndex,
           transitionId: forming,
           pivotX: baseOrigin.x + CELL_SIZE / 2 + offset.dx,
@@ -2749,6 +2769,7 @@ export class WorldRenderer {
       box: item.box,
       stackBias: item.stackBias,
       moves: !copy && item.moves === true,
+      heldAsOne: !copy && item.heldAsOne === true,
       tileKey: copy ? undefined : item.tileKey,
     };
     state.meshes.push(held);
@@ -2781,6 +2802,8 @@ export class WorldRenderer {
         this.depthUniforms,
         uniforms,
         this.weatherUniforms,
+        null,
+        this.flightShadowUniforms,
       );
     };
     mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
@@ -2827,8 +2850,8 @@ export class WorldRenderer {
     }
     for (const held of state.meshes) this.retireMesh(state, held);
     state.material?.dispose();
-    const merged = state.meshes.some(rejoinsBatch);
-    if (state.live.note.side === "appear" && merged) {
+    const rebuilds = state.meshes.some(rebuildsWhenFormed);
+    if (state.live.note.side === "appear" && rebuilds) {
       const { x, y, z } = state.live.note;
       this.queueChunkRebuild(x, y, z);
     }

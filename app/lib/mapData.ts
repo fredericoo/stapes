@@ -147,6 +147,28 @@ export function unloadChunks(map: MapFile, chunkKeys: Iterable<string>): MapFile
 }
 
 /**
+ * Takes the chunks out of every level outright, so their cells read as empty.
+ * This is the client's way of forgetting ground; the server keeps a chunk's
+ * cells answerable with `unloadChunks` instead.
+ */
+export function dropChunks(map: MapFile, chunkKeys: ReadonlySet<string>): MapFile {
+  if (chunkKeys.size === 0) return map;
+  let levels: MapFile["levels"] | null = null;
+  for (const zk of Object.keys(map.levels)) {
+    const source = map.levels[zk]!;
+    const dropped = [...chunkKeys].filter((chk) => Object.hasOwn(source, chk));
+    if (dropped.length === 0) continue;
+    levels ??= { ...map.levels };
+    const level = copyLevel(source);
+    for (const chk of dropped) delete level[chk];
+    lineage.set(level, { parent: new WeakRef(source), keys: dropped });
+    if (isEmptyLevel(level)) delete levels[zk];
+    else levels[zk] = level;
+  }
+  return levels ? { version: MAP_FILE_VERSION, levels } : map;
+}
+
+/**
  * Replaces `UNLOADED_CHUNK` with the stored records, each chunk's by level
  * key. A level with no stored record for a chunk holds nothing there. A level
  * that holds a real record for it already keeps that one.

@@ -28,8 +28,16 @@ are collected in *What the game cannot do yet* at the end.
 - **Everyone knew Halvard, and knew Maren while she was alive.** The island
   was small. Characters disagree about him, and most of them remember her
   kindly.
+- **In the game a character is labelled by trade and first name**: "Hunter
+  Tove", "Blacksmith Brannoc". That label is the tile's `name` in
+  `data/tiles.json`; the full names here are for writing their lines.
 - **Gold is the only money.** Towns buy bones, animal skulls, leather and the
   spoils of the hunt. Nobody buys a human skull.
+- **The cast is awake at every hour.** The profiles say where each character
+  sleeps and when, and their beds are placed, but nobody in the game goes to
+  bed: waiting for a shop to open was tedious, so no character calls
+  `keeps-hours`. The beds and the hours stay as who they are, and the trait
+  is still there for one character who should sleep.
 
 ## How the cast talks
 
@@ -288,8 +296,8 @@ than in either town.
     more."
   - "I had a wife. She died the winter before Halvard's rune, the old way, in
     her bed. I think she was lucky. Her name went about my fifth death."
-- **Game support**: a craft or trade taking salvage tiles and giving a trap.
-  Traps are open in `docs/lore.md`; this profile assumes rope and nails.
+- **Game support**: sells `trap` for 10 gold. A craft taking salvage tiles
+  (rope and nails) and giving a trap is still open.
 
 ### Wenna Pascoe
 
@@ -483,7 +491,7 @@ get in each other's way. It is the only depot on the island.
 - **Where**: the druids' town, the rune temple, at the clerk's desk by the door.
 - **What she does**: temple clerk. She sells crude neutral runes the temple keeps
   ready-carved (Light, Spark and the like), and buys bone and crystal for the
-  forges. She keeps the temple's hours: open at dawn, closed at dusk.
+  forges. The temple never closes, and her desk is never empty.
 - **Before Wyrd**: aged 26. Born on the island. A clerk in the harbour master's
   office.
 - **Backstory**: she took to runes faster than anyone in the temple's history and

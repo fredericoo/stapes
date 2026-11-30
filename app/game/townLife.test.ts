@@ -4,7 +4,7 @@ import tilesJson from "../../data/tiles.json";
 import traitsJson from "../../data/traits.json";
 import { emptyMap, getStack, replaceStack } from "../lib/mapData";
 import { statusesById } from "../lib/status";
-import { tile } from "../lib/testTile";
+import { tile, withTraitsFirst } from "../lib/testTile";
 import { traitsById } from "../lib/traits";
 import type { MapFile } from "../lib/types";
 import { normalizeTiles } from "../lib/types";
@@ -14,6 +14,15 @@ import { GameSession, LOCAL_ACTOR_ID } from "./GameSession";
 const tiles = normalizeTiles(tilesJson as unknown[]);
 const traits = traitsById(traitsJson as unknown[]);
 const statuses = statusesById(statusesJson as unknown[]);
+
+/**
+ * No shipped character keeps hours, so the bedtime tests give the trait back
+ * to Brannoc Hale; his third spell is still "Go to sleep".
+ */
+const BEDTIME = { trait: "keeps-hours", with: { from: 22, to: 6, spell: 3, pace: 600 } };
+const bedtimeTiles = tiles.map((def) =>
+  def.id === "brannoc-hale" ? withTraitsFirst(def, BEDTIME) : def,
+);
 
 const HALF = 12;
 const MORNING = 10 * 60;
@@ -36,8 +45,8 @@ function field(
   return map;
 }
 
-function world(map: MapFile, clock: { minutes: number }) {
-  return new GameSession(map, tiles, {
+function world(map: MapFile, clock: { minutes: number }, defs = tiles) {
+  return new GameSession(map, defs, {
     actorIds: [LOCAL_ACTOR_ID],
     statuses,
     traits,
@@ -127,7 +136,7 @@ describe("a townsperson", () => {
     const clock = { minutes: 21 * 60 };
     let map = field([[0, 0, "brannoc-hale"]], [-HALF, -HALF]);
     map = replaceStack(map, 6, 0, 0, [{ tileId: "grass" }, { tileId: "bed" }]);
-    const session = world(map, clock);
+    const session = world(map, clock, bedtimeTiles);
 
     run(session, 2_000);
     expect(body(session, "brannoc-hale").x).toBe(0);

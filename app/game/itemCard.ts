@@ -219,6 +219,9 @@ function weaponStats(weapon: WeaponItem, masteries: BattlerDef["masteries"]): It
       tone: "good",
     });
   }
+  if (weapon.knockback) {
+    stats.push({ term: "knockback", value: cellsLabel(weapon.knockback), tone: "plain" });
+  }
 
   return stats;
 }
@@ -249,6 +252,9 @@ function armorStats(
     },
     ...(resist > 0
       ? [{ term: "resist" as const, value: `+${resist}`, tone: "good" as const }]
+      : []),
+    ...(armor.knockbackImmune
+      ? [{ term: "knockback" as const, value: "Immune", tone: "good" as const }]
       : []),
     ...encumbranceStats(armor.requirements, masteries),
   ];
@@ -396,7 +402,7 @@ function bonusesOf(item: ItemDef): ItemCardBonus[] {
   }
   const bonus = item.masteryBonus;
   if (!bonus) return [];
-  return MASTERIES.filter((mastery) => (bonus[mastery] ?? 0) > 0).map((mastery) => ({
+  return MASTERIES.filter((mastery) => (bonus[mastery] ?? 0) !== 0).map((mastery) => ({
     mastery,
     extra: bonus[mastery]!,
   }));
@@ -480,6 +486,9 @@ function stoneStats(stone: ArcaneStoneItem, statusDefs: Record<string, StatusDef
         tone: "plain",
       });
     }
+    if (stone.effect.knockback && on === "target") {
+      stats.push({ term: "knockback", value: cellsLabel(stone.effect.knockback), tone: "plain" });
+    }
     if (area) stats.push(...areaStats(area, on));
     const cureIds = new Set([...(stone.effect.cures ?? []), ...(area?.cures ?? [])]);
     const cures = [...cureIds].map((id) => statusDefs[id]?.name ?? id);
@@ -538,15 +547,23 @@ function areaStats(area: SpellArea, on: StoneSubject): ItemCardStat[] {
     },
   ];
   const damage = area.damage ?? 0;
-  if (damage === 0) return stats;
-  const band = damageBandOf(Math.abs(damage), area.variance ?? 0);
-  const mending = damage < 0;
-  stats.push({
-    term: mending ? "areaHeal" : "areaDamage",
-    value: bandLabel(band.min, band.max),
-    tone: mending ? "good" : "plain",
-  });
+  if (damage !== 0) {
+    const band = damageBandOf(Math.abs(damage), area.variance ?? 0);
+    const mending = damage < 0;
+    stats.push({
+      term: mending ? "areaHeal" : "areaDamage",
+      value: bandLabel(band.min, band.max),
+      tone: mending ? "good" : "plain",
+    });
+  }
+  if (area.knockback) {
+    stats.push({ term: "areaKnockback", value: cellsLabel(area.knockback), tone: "plain" });
+  }
   return stats;
+}
+
+function cellsLabel(cells: number): string {
+  return `${cells} cell${cells === 1 ? "" : "s"}`;
 }
 
 export function itemCard(

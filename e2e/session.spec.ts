@@ -70,7 +70,7 @@ test.describe("the way in", () => {
     await expect(page.getByRole("link", { name: "Change password" })).toHaveCount(0);
 
     await pressLeaveWorld(page);
-    await expect(page.getByRole("button", { name: character })).toBeVisible({
+    await expect(page.getByRole("button", { name: character, exact: true })).toBeVisible({
       timeout: 30_000,
     });
     await landsOn("/characters");
@@ -95,9 +95,17 @@ test.describe("the way in", () => {
     await page.getByLabel("Username").fill(username);
     await page.getByLabel("Password").fill("a-different-password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("button", { name: character })).toBeVisible({
+    await expect(page.getByRole("button", { name: character, exact: true })).toBeVisible({
       timeout: 30_000,
     });
+
+    await page.getByRole("button", { name: `Delete ${character}` }).click();
+    await page.getByRole("button", { name: "Keep" }).click();
+    await expect(page.getByRole("button", { name: character, exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: `Delete ${character}` }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText("This account has no characters yet.")).toBeVisible();
   });
 });
 
@@ -140,7 +148,7 @@ test.describe("playing as a guest", () => {
     await page.getByLabel("Username").fill(username);
     await page.getByLabel("Password").fill("a-long-enough-password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("button", { name: character })).toBeVisible({
+    await expect(page.getByRole("button", { name: character, exact: true })).toBeVisible({
       timeout: 30_000,
     });
   });

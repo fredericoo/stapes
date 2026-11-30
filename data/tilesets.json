@@ -425,5 +425,26 @@
     "file": "trolls.png",
     "width": 160,
     "height": 512
+  },
+  {
+    "id": "traps",
+    "name": "Traps",
+    "file": "traps.png",
+    "width": 16,
+    "height": 8
+  },
+  {
+    "id": "sheep",
+    "name": "Sheep",
+    "file": "sheep.png",
+    "width": 96,
+    "height": 128
+  },
+  {
+    "id": "spiders",
+    "name": "Spiders",
+    "file": "spiders.png",
+    "width": 200,
+    "height": 264
   }
 ]

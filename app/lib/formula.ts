@@ -63,6 +63,34 @@ export function statusesNamedIn(source: string): string[] {
   return named;
 }
 
+export type BodyScope = {
+  AGILITY: number;
+  TOUGHNESS: number;
+};
+
+export const BODY_FORMULA_VARIABLES = ["AGILITY", "TOUGHNESS"] as const satisfies ReadonlyArray<
+  keyof BodyScope
+>;
+
+export type BodyFormula = {
+  readonly source: string;
+  evaluate(scope: BodyScope): number;
+};
+
+const BODY_GRAMMAR: Grammar<BodyScope> = {
+  variables: Object.fromEntries(
+    BODY_FORMULA_VARIABLES.map((name) => [name, (scope: BodyScope) => scope[name]]),
+  ),
+  functions: COMMON_FUNCTIONS,
+};
+
+/** A formula about the body a status lands on, worked out once as it lands. */
+export function parseBodyFormula(source: string): BodyFormula | null {
+  const root = compileExpression(source, BODY_GRAMMAR);
+  if (!root) return null;
+  return { source, evaluate: (scope) => integerise(root(scope)) };
+}
+
 export function parseFormula(source: string): Formula | null {
   const root = compileExpression(source, STATUS_GRAMMAR);
   if (!root) return null;

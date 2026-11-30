@@ -12,6 +12,8 @@ import {
   DEFAULT_STONE_ACCURACY,
   MAX_CAST_TIME_MS,
   MAX_CONJURED_BODIES,
+  MAX_GROUND_MS,
+  MAX_KNOCKBACK_CELLS,
   MAX_PERCENT_STAT,
   MAX_REACH_CELLS,
   MAX_REACH_HEIGHT,
@@ -173,6 +175,31 @@ export function StoneFields({
               onChange={(variance) =>
                 onChange({
                   effect: { ...effect, variance: variance || undefined },
+                })
+              }
+            />
+            <StatField
+              label="Knockback"
+              info="Cells a bolt that lands sends its target away from the caster. Does nothing on a bolt whose subject is the caster."
+              value={effect.knockback ?? 0}
+              min={0}
+              max={MAX_KNOCKBACK_CELLS}
+              onChange={(knockback) =>
+                onChange({
+                  effect: { ...effect, knockback: knockback || undefined },
+                })
+              }
+            />
+            <StatField
+              label="Ground (s)"
+              info="How long this bolt's statuses, and its area's, run on the tiles where it lands. A tile takes them only if it endures that status, and always does, whatever the chance. Zero leaves the ground alone."
+              value={Math.round((effect.groundMs ?? 0) / HALF_SECOND_MS) / 2}
+              min={0}
+              max={MAX_GROUND_MS / MS_PER_SECOND}
+              step={HALF_SECOND_MS / MS_PER_SECOND}
+              onChange={(seconds) =>
+                onChange({
+                  effect: { ...effect, groundMs: seconds * MS_PER_SECOND || undefined },
                 })
               }
             />

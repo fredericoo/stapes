@@ -27,6 +27,7 @@ function statsOf(over: Partial<FightingStats>): FightingStats {
     projectile: null,
     sight: { up: 0, down: 0 },
     statuses: [],
+    knockback: 0,
     ...over,
   };
 }

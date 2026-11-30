@@ -1,9 +1,10 @@
+import { IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
-import { Link, redirect, useLoaderData, useNavigate } from "react-router";
+import { Link, redirect, useLoaderData, useNavigate, useRevalidator } from "react-router";
 import { Door, DoorButton, DoorError, DoorNote, DoorTitle, SYSTEM_MONO } from "../components/door";
 import { MAX_CHARACTERS_PER_ACCOUNT } from "../lib/characterName";
-import { fetchMe, signOut } from "../lib/auth";
-import { forgetCharacter, rememberCharacter } from "../lib/playing";
+import { deleteCharacter, fetchMe, signOut } from "../lib/auth";
+import { forgetCharacter, rememberCharacter, rememberedCharacterId } from "../lib/playing";
 import type { Character } from "../../server/characters";
 
 export async function clientLoader() {
@@ -22,7 +23,10 @@ export default function CharactersPage() {
   const { username, characters, maintenance, admin, guest } = useLoaderData<typeof clientLoader>();
   const closed = maintenance !== null && !admin;
   const navigate = useNavigate();
+  const revalidator = useRevalidator();
   const [entering, setEntering] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,6 +34,20 @@ export default function CharactersPage() {
     setEntering(character.id);
     rememberCharacter(character);
     void navigate("/online");
+  };
+
+  const remove = async (character: Character) => {
+    setDeleting(character.id);
+    setError(null);
+    const deleted = await deleteCharacter(character.id);
+    setDeleting(null);
+    setConfirming(null);
+    if (!deleted.ok) {
+      setError(deleted.error);
+      return;
+    }
+    if (rememberedCharacterId() === character.id) forgetCharacter();
+    await revalidator.revalidate();
   };
 
   const leave = async () => {
@@ -61,15 +79,19 @@ export default function CharactersPage() {
       {characters.length > 0 ? (
         <ul className="flex w-full max-w-xs flex-col gap-2">
           {characters.map((character) => (
-            <li key={character.id}>
-              <DoorButton
-                className="w-full"
-                disabled={entering !== null || closed}
-                onClick={() => enter(character)}
-              >
-                {entering === character.id ? "Entering…" : character.name}
-              </DoorButton>
-            </li>
+            <CharacterRow
+              key={character.id}
+              character={character}
+              entering={entering === character.id}
+              confirming={confirming === character.id}
+              deleting={deleting === character.id}
+              canEnter={entering === null && deleting === null && !closed}
+              canDelete={!guest && entering === null && deleting === null}
+              onEnter={() => enter(character)}
+              onAskDelete={() => setConfirming(character.id)}
+              onCancelDelete={() => setConfirming(null)}
+              onDelete={() => void remove(character)}
+            />
           ))}
         </ul>
       ) : (
@@ -110,6 +132,72 @@ export default function CharactersPage() {
 
       {error ? <DoorError>{error}</DoorError> : null}
     </Door>
+  );
+}
+
+function CharacterRow({
+  character,
+  entering,
+  confirming,
+  deleting,
+  canEnter,
+  canDelete,
+  onEnter,
+  onAskDelete,
+  onCancelDelete,
+  onDelete,
+}: {
+  character: Character;
+  entering: boolean;
+  confirming: boolean;
+  deleting: boolean;
+  canEnter: boolean;
+  canDelete: boolean;
+  onEnter: () => void;
+  onAskDelete: () => void;
+  onCancelDelete: () => void;
+  onDelete: () => void;
+}) {
+  if (confirming) {
+    return (
+      <li className="flex flex-col items-center gap-2 border-2 border-danger-on-ink/60 p-3">
+        <p className="text-center text-xs leading-relaxed text-paper">
+          Delete {character.name}? All their items and equipment will be removed with them. Depot
+          items will remain in the depot for this account.
+        </p>
+        <div className="flex gap-2">
+          <DoorButton disabled={deleting} onClick={onCancelDelete}>
+            Keep
+          </DoorButton>
+          <DoorButton
+            className="border-danger-on-ink! text-danger-on-ink! hover:bg-danger-on-ink! hover:text-ink!"
+            disabled={deleting}
+            onClick={onDelete}
+          >
+            {deleting ? "Deleting…" : "Delete"}
+          </DoorButton>
+        </div>
+      </li>
+    );
+  }
+
+  return (
+    <li className="flex gap-2">
+      <DoorButton className="flex-1" disabled={!canEnter} onClick={onEnter}>
+        {entering ? "Entering…" : character.name}
+      </DoorButton>
+      {canDelete ? (
+        <button
+          type="button"
+          aria-label={`Delete ${character.name}`}
+          title={`Delete ${character.name}`}
+          className="border-2 border-paper/40 px-3 text-paper/50 hover:border-danger-on-ink hover:text-danger-on-ink"
+          onClick={onAskDelete}
+        >
+          <IconTrash size={16} stroke={2} aria-hidden />
+        </button>
+      ) : null}
+    </li>
   );
 }
 
