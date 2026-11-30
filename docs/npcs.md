@@ -875,7 +875,7 @@ on the same stash.
   never leaves it. In the game he is "Collector Abel".
 - **What he does**: buys everything any other character buys for gold, at the
   price the shops pay: small spoils, trophies, jellies and wisp leavings, used
-  weapons and food. A player who does not know which shop wants a rat tail or
+  weapons and armour, and food. A player who does not know which shop wants a rat tail or
   a troll tusk sells it here. He sells nothing.
 - **Before Wyrd**: ran the auction house on the quay. Whatever a ship left
   behind, an unclaimed cargo or a dead sailor's chest, went under his hammer by
@@ -889,7 +889,7 @@ on the same stash.
   a sale is "Sold!", and he says goodbye as a hammer falls.
   - "Spoils, trophies, old blades! I buy the lot!"
   - "Going, going, gone. Bring me more."
-- **Game support**: a sell-only shop dialog in five menus, a brain that holds
+- **Game support**: a sell-only shop dialog in eight menus, a brain that holds
   his post, and `calls-out`. Where a shop pays more than another for the same
   thing, he pays Idris Kaya's rate, so the council's wolf-skin bounty still
   pays more. `app/game/collector.test.ts` fails when another character buys
@@ -1037,8 +1037,8 @@ holds off magic.
   - "Old sword? I'll give you something for it. Not much. Something."
   - "I used to dream in another language. Lost it about my twentieth death."
   - "A spear keeps them a step away. Out here a step is everything."
-- **Game support**: a shop dialog that sells spears and buys a list of weapons for
-  cash. A buy rack is one `request_trade` per weapon; there is no "buy any
+- **Game support**: a shop dialog that sells spears and buys every weapon a shop
+  sells, at 40% of its cheapest price. A buy rack is one `request_trade` per weapon; there is no "buy any
   weapon" trade, so the list has to be written out.
 
 ### Halina Brzeska
@@ -1046,7 +1046,8 @@ holds off magic.
 - **Where**: the warriors' town, the armoury on the main square.
 - **What she does**: armourer. She makes armour and cloaks that resist magic:
   plate quenched in salt from the waste, and coats lined with troll hide. She
-  sells by slot and buys troll tusks and imp horns. She works by day and sleeps
+  sells by slot, and buys back used hats, boots, body armour, shields and
+  charms to strip and sell again. She works by day and sleeps
   above the armoury.
 - **Before Wyrd**: aged 42. She came from abroad and ran a sailmaker's loft.
 - **Backstory**: she learned what resists a spell by having spells cast at her,
@@ -1063,8 +1064,9 @@ holds off magic.
   - "Six times the druids burned me to test a lining. I paid them for it."
   - "Amaru makes robes that cast better. I make coats that make them miss. We're
     in the same business."
-- **Game support**: a shop dialog with racks by slot. Resistance to magic is
-  already a property of worn armour.
+- **Game support**: a shop dialog with racks by slot, and three Sell racks
+  that pay 40% of the cheapest shop price. Resistance to magic is already a
+  property of worn armour.
 
 ### Bertha Oyelaran
 

@@ -32874,6 +32874,1346 @@
                         ]
                       },
                       {
+                        "label": "{item:battleaxe} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:battleaxe}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "battleaxe",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:tempered-longsword} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:tempered-longsword}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "tempered-longsword",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:war-bow} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:war-bow}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "war-bow",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:war-maul} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:war-maul}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "war-maul",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell hats and boots",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Caps, helms and boots. Every lot walked in on somebody."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "hats"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:leather-cap} — 4 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "4 gold for each {item:leather-cap}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "leather-cap",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 4,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:worn-boots} — 4 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "4 gold for each {item:worn-boots}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "worn-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 4,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:hobnailed-boots} — 12 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "12 gold for each {item:hobnailed-boots}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "hobnailed-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 12,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-hood} — 12 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "12 gold for each {item:wolfskin-hood}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolfskin-hood",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 12,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-boots} — 12 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "12 gold for each {item:wolfskin-boots}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolfskin-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 12,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:iron-helm} — 16 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "16 gold for each {item:iron-helm}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "iron-helm",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 16,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:steel-sabatons} — 16 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "16 gold for each {item:steel-sabatons}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "steel-sabatons",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 16,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:knights-helm} — 24 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "24 gold for each {item:knights-helm}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "knights-helm",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 24,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:heavy-boots} — 30 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "30 gold for each {item:heavy-boots}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "heavy-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 30,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell body armour",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Coats, robes and plate. A fine lot, if the moths left any."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "armour"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:cloth-tunic} — 6 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "6 gold for each {item:cloth-tunic}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "cloth-tunic",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 6,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:warded-robe} — 18 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "18 gold for each {item:warded-robe}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "warded-robe",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 18,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:padded-gambeson} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:padded-gambeson}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "padded-gambeson",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:leather-jerkin} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:leather-jerkin}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "leather-jerkin",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:mantle-of-brambles} — 22 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "22 gold for each {item:mantle-of-brambles}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "mantle-of-brambles",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 22,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:tunic-of-flames} — 22 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "22 gold for each {item:tunic-of-flames}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "tunic-of-flames",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 22,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-coat} — 24 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "24 gold for each {item:wolfskin-coat}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolfskin-coat",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 24,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:chain-mail} — 26 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "26 gold for each {item:chain-mail}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "chain-mail",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 26,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:steel-plate} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:steel-plate}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "steel-plate",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Something else, then?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell shields and charms",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Shields and charms, lucky or not. I buy the lot."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "shields"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:buckler} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:buckler}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "buckler",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:copper-ring} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:copper-ring}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "copper-ring",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:bone-charm} — 10 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "10 gold for each {item:bone-charm}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "bone-charm",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 10,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:jade-amulet} — 14 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "14 gold for each {item:jade-amulet}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "jade-amulet",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 14,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:amulet-of-tides} — 16 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "16 gold for each {item:amulet-of-tides}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "amulet-of-tides",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 16,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wooden-shield} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:wooden-shield}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wooden-shield",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:iron-shield} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:iron-shield}. How many in the lot?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "iron-shield",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Sold! Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Withdrawn. No hard feelings. Next lot?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "label": "Back",
                         "then": [
                           {
@@ -38111,6 +39451,178 @@
                         ]
                       },
                       {
+                        "label": "{item:battleaxe} - 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold per {item:battleaxe}. Too little? It's used! Somebody died holding it. Probably you."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "battleaxe",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done! You robbed me. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Ay, you wound me. Fine. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:tempered-longsword} - 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold per {item:tempered-longsword}. Too little? It's used! Somebody died holding it. Probably you."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "tempered-longsword",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done! You robbed me. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Ay, you wound me. Fine. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:war-bow} - 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold per {item:war-bow}. Too little? It's used! Somebody died holding it. Probably you."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "war-bow",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done! You robbed me. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Ay, you wound me. Fine. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:war-maul} - 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold per {item:war-maul}. Too little? It's used! Somebody died holding it. Probably you."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "war-maul",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done! You robbed me. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Ay, you wound me. Fine. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "used"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
                         "label": "Back",
                         "then": [
                           {
@@ -39266,6 +40778,1174 @@
                           {
                             "kind": "say",
                             "text": "Your call. Come back after something hits you. What else?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell hats and boots",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Worn caps, helms and boots. Dents I can beat out. I pay for the leather and the steel, not for what you paid."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "sell-hats"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:leather-cap} — 4 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "4 gold for each {item:leather-cap}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "leather-cap",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 4,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:worn-boots} — 4 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "4 gold for each {item:worn-boots}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "worn-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 4,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:hobnailed-boots} — 12 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "12 gold for each {item:hobnailed-boots}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "hobnailed-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 12,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-hood} — 12 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "12 gold for each {item:wolfskin-hood}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolfskin-hood",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 12,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-boots} — 12 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "12 gold for each {item:wolfskin-boots}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolfskin-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 12,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:iron-helm} — 16 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "16 gold for each {item:iron-helm}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "iron-helm",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 16,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:steel-sabatons} — 16 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "16 gold for each {item:steel-sabatons}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "steel-sabatons",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 16,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:knights-helm} — 24 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "24 gold for each {item:knights-helm}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "knights-helm",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 24,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:heavy-boots} — 30 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "30 gold for each {item:heavy-boots}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "heavy-boots",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 30,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-hats"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Right. What else?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell body armour",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Coats, robes and plate. Burns I can reline; a split seam is a split seam."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "sell-body"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:cloth-tunic} — 6 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "6 gold for each {item:cloth-tunic}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "cloth-tunic",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 6,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:warded-robe} — 18 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "18 gold for each {item:warded-robe}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "warded-robe",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 18,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:padded-gambeson} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:padded-gambeson}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "padded-gambeson",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:leather-jerkin} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:leather-jerkin}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "leather-jerkin",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:mantle-of-brambles} — 22 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "22 gold for each {item:mantle-of-brambles}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "mantle-of-brambles",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 22,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:tunic-of-flames} — 22 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "22 gold for each {item:tunic-of-flames}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "tunic-of-flames",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 22,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-coat} — 24 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "24 gold for each {item:wolfskin-coat}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolfskin-coat",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 24,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:chain-mail} — 26 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "26 gold for each {item:chain-mail}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "chain-mail",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 26,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:steel-plate} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:steel-plate}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "steel-plate",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-body"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Right. What else?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Sell shields and charms",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Shields and charms. A cracked shield still has its iron in it."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "sell-shields"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:buckler} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:buckler}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "buckler",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:copper-ring} — 8 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "8 gold for each {item:copper-ring}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "copper-ring",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 8,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:bone-charm} — 10 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "10 gold for each {item:bone-charm}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "bone-charm",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 10,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:jade-amulet} — 14 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "14 gold for each {item:jade-amulet}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "jade-amulet",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 14,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:amulet-of-tides} — 16 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "16 gold for each {item:amulet-of-tides}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "amulet-of-tides",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 16,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wooden-shield} — 20 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "20 gold for each {item:wooden-shield}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wooden-shield",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 20,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:iron-shield} — 38 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "38 gold for each {item:iron-shield}. I strip it and sell it again, so that is what it is worth to me. How many?"
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "iron-shield",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 38,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Back on the rail. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Keep it, then. What else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "sell-shields"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Right. What else?"
                           },
                           {
                             "kind": "goto",
