@@ -544,6 +544,12 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
                 ariaLabel="Switch owner"
               />
             </div>
+            <SwitchField
+              checked={sw.onOpen === true}
+              onCheckedChange={(onOpen) => patchSwitch({ onOpen: onOpen || undefined })}
+              label="On open"
+              info="Opening it as a container throws the switch instead, and the switch is not offered on its own: it reads as Open, like any container. A mimic's crate. Needs a container on the tile."
+            />
           </div>
         ) : null}
       </section>

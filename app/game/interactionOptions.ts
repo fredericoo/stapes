@@ -88,6 +88,8 @@ export type InteractionOption = {
   name: string;
   health: { hp: number; maxHp: number } | null;
   active: boolean;
+  /** A switch thrown by opening the tile: labelled and ranked as Open is. */
+  opens?: boolean;
   far: boolean;
   blocked: OptionBlock | null;
   wait: Progress | null;
@@ -175,6 +177,10 @@ const ACTION_ORDER: Record<InteractionAction, number> = {
   push: 16,
 };
 
+function rankOf(option: Pick<InteractionOption, "action" | "opens">): number {
+  return ACTION_ORDER[option.opens ? "open" : option.action];
+}
+
 /**
  * Blocked verbs keep their place, so a mouse button always means the same verb
  * on a thing and the pointer can say why it will not happen.
@@ -186,7 +192,7 @@ export function rankedInteractionsAt(
   const key = refKey(ref);
   return options
     .filter((option) => refKey(option.ref) === key)
-    .sort((a, b) => ACTION_ORDER[a.action] - ACTION_ORDER[b.action]);
+    .sort((a, b) => rankOf(a) - rankOf(b));
 }
 
 export function topInteractionAt(
@@ -337,9 +343,7 @@ function inObjectWindow(self: ActorSnapshot, ref: ObjectRef): boolean {
 }
 
 function compareRows(a: InteractionOption, b: InteractionOption): number {
-  return (
-    ACTION_ORDER[a.action] - ACTION_ORDER[b.action] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-  );
+  return rankOf(a) - rankOf(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 function leadsBySubject(options: readonly InteractionOption[]): Map<string, InteractionOption> {
@@ -621,6 +625,7 @@ function slotOptions(
     label: string,
     active = false,
     blocked: OptionBlock | null = null,
+    opens = false,
   ) => {
     out.push({
       id: `${action}:${refKey(ref)}`,
@@ -635,6 +640,7 @@ function slotOptions(
       name,
       health: body ? healthOf(body) : null,
       active,
+      ...(opens ? { opens } : {}),
     });
   };
 
@@ -660,8 +666,12 @@ function slotOptions(
   if (action === "switch") addCarryVerb(add, tilesById[placed.tileId]!, stow, equipSlot);
 
   if (canOpenFrom(map, tilesById, self, ref) || depotAt(map, tilesById, self, ref)) {
-    const isOpen = openedRef != null && refKey(openedRef) === refKey(ref);
-    add("open", isOpen ? CLOSE_LABEL : LABELS.open, isOpen);
+    if (switchesOnOpen(tilesById[placed.tileId])) {
+      if (canSwitchFrom(map, tilesById, self, ref)) add("switch", LABELS.open, false, null, true);
+    } else {
+      const isOpen = openedRef != null && refKey(openedRef) === refKey(ref);
+      add("open", isOpen ? CLOSE_LABEL : LABELS.open, isOpen);
+    }
   }
 
   const offered = offeredRecipes(map, tilesById, self, equipment, ref);
@@ -690,7 +700,12 @@ type AddOption = (
   label: string,
   active?: boolean,
   blocked?: OptionBlock | null,
+  opens?: boolean,
 ) => void;
+
+function switchesOnOpen(def: TileDef | undefined): boolean {
+  return def !== undefined && resolveSwitch(def)?.onOpen === true;
+}
 
 /**
  * An item that is also a switch, such as a trap, leads with the switch, so the
@@ -775,7 +790,8 @@ function objectAction(
   if (selfDef && canTeleportFrom(map, tilesById, self, ref, selfDef)) {
     return "teleport";
   }
-  if (canSwitchFrom(map, tilesById, self, ref)) return "switch";
+  const def = tilesById[getStack(map, ref.x, ref.y, ref.z)[ref.stackIndex]?.tileId ?? ""];
+  if (canSwitchFrom(map, tilesById, self, ref) && !switchesOnOpen(def)) return "switch";
   if (canAddStatusFrom(map, tilesById, self, ref)) return "addStatus";
   if (canRemoveStatusFrom(map, tilesById, self, ref)) return "removeStatus";
   if (canSetSpawnFrom(map, tilesById, self, ref)) return "setSpawn";

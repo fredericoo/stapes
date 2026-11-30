@@ -1488,6 +1488,15 @@ The two halves of the metal door are both `any`. The wooden door's halves used
 to be `any` to open and `all` to close, which with two emitters on one channel and
 only one of them on opens the door on one settle and closes it on the next.
 
+### A switch can hide behind a container's Open
+
+A `switch` with `onOpen` is thrown by opening its tile as a container and is
+never offered as a verb of its own. `listInteractionOptions` puts it where
+Open would go, labelled Open and ranked as Open (`opens`), so a
+`mimic-crate`, a copy of `wooden-box` with this switch, lists exactly what a
+wooden box lists. `generate-shore-beasts` copies the box into it on every run,
+so the two only differ if somebody edits one and not the other.
+
 ## A dialog is a script, and the brain only asks whether anybody is talking
 
 `interactions.dialog` (`app/lib/dialog.ts`, run by `app/game/dialogRuntime.ts`)

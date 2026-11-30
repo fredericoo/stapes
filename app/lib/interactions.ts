@@ -45,6 +45,12 @@ export type SwitchInteraction = {
   actionName?: string;
   /** `claim` makes whoever uses it the owner of what it turns into; `release` leaves it nobody's. */
   owner?: SwitchOwner;
+  /**
+   * Thrown by opening the tile as a container, in place of the container
+   * opening, and never offered as a verb of its own: a mimic's crate reads
+   * exactly as a crate does until somebody opens it.
+   */
+  onOpen?: boolean;
 };
 
 export type DecayInteraction = {
@@ -465,6 +471,7 @@ const switchSchema = v.object({
   targetTileId: v.pipe(v.string(), v.minLength(1)),
   actionName: v.optional(v.string()),
   owner: v.optional(v.picklist(SWITCH_OWNERS)),
+  onOpen: v.optional(v.boolean()),
 });
 
 const switchCache = new WeakMap<TileDef, SwitchInteraction | null>();
@@ -1192,6 +1199,7 @@ export function interactionsForSave(
         targetTileId: sw.targetTileId.trim(),
         ...(switchActionName ? { actionName: switchActionName } : {}),
         ...(sw.owner ? { owner: sw.owner } : {}),
+        ...(sw.onOpen ? { onOpen: true } : {}),
       }
     : undefined;
   const savedPlate = plate?.tileId.trim()
