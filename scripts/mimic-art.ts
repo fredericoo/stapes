@@ -68,9 +68,8 @@ function lidCoords(facing: Facing, i: number, j: number, side: number) {
 function mimicFrame(box: BoxArt, facing: Facing, pose: number): Int16Array {
   const { px, base } = frameOf(CRATE_MIMIC);
   const poses = posesOf(CRATE_MIMIC);
-  const out =
-    pose === 0 ? new Int16Array(px * px).fill(-1) : cast(CRATE_MIMIC, facing, poses[pose]!);
-  const lift = pose === 0 ? 0 : MIMIC_LIFT_PX - poses[pose]!.dropPx;
+  const out = cast(CRATE_MIMIC, facing, poses[pose]!);
+  const lift = MIMIC_LIFT_PX - poses[pose]!.dropPx;
   const deg = MIMIC_LID_DEG[pose] ?? 0;
   const spritePx = box.cells * CELL_SIZE;
   const left = (base - box.base) * CELL_SIZE - lift;
@@ -82,7 +81,6 @@ function mimicFrame(box: BoxArt, facing: Facing, pose: number): Int16Array {
       if (index >= 0) out[(top + v) * px + left + u] = index;
     }
   }
-  if (deg === 0) return out;
 
   const side = CELL_SIZE;
   const square = box.base * CELL_SIZE - box.heightPx;

@@ -133,13 +133,20 @@ const EEL_BATTLER = {
 };
 
 /**
- * Sits as a crate until somebody comes beside it, then bites, follows them a
- * few cells and goes back to where it sat to be a crate again.
+ * Found out, it does not go back to being a box: it prowls, goes for any
+ * player it sees, runs them down faster than they walk and gives up only far
+ * from where it was opened.
  */
 const MIMIC_BRAIN = {
-  initial: "dormant",
+  initial: "prowling",
   states: {
-    dormant: { do: [{ action: "hold" }] },
+    prowling: {
+      walkDurationMs: 260,
+      do: [
+        { action: "wait", ms: 600 },
+        { action: "walk_n_steps", steps: 3 },
+      ],
+    },
     biting: {
       onEnter: [{ effect: "noise", text: "CHOMP", style: "shake" }],
       do: [{ action: "attack", of: PREY }, { action: "step_toward", of: PREY }, { action: "hold" }],
@@ -147,12 +154,14 @@ const MIMIC_BRAIN = {
   },
   transitions: [],
   traits: [
-    { trait: "fights-back", with: { fight: "biting", target: "prey", calm: 6 } },
+    { trait: "evades-the-unreachable", with: {} },
+    { trait: "fights-back", with: { fight: "biting", target: "prey", calm: 14 } },
     {
       trait: "hunts-on-sight",
-      with: { prey: ["player"], within: 1, fight: "biting", target: "prey", calm: 6 },
+      with: { prey: ["player"], within: 8, fight: "biting", target: "prey", calm: 14 },
     },
-    { trait: "returns-home", with: { leash: 6, pace: 400 } },
+    { trait: "returns-home", with: { leash: 16, pace: 260 } },
+    { trait: "unsticks", with: { pace: 260 } },
   ],
 };
 
@@ -331,7 +340,7 @@ const tiles: TileDef[] = [
     ...creature,
     height: 2,
     walkable: false,
-    walkDurationMs: 380,
+    walkDurationMs: 170,
     interactions: {
       brain: MIMIC_BRAIN,
       battler: MIMIC_BATTLER,

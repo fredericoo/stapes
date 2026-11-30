@@ -339,8 +339,12 @@ type MimicPart = "leg";
 /** How far the box rises off the ground on its legs while it walks, in pixels; the walk's drop takes one off. */
 export const MIMIC_LIFT_PX = 2;
 
-/** How far the lid stands open in each frame, in degrees: shut standing still, then a bite as it walks. */
-export const MIMIC_LID_DEG = [0, 35, 65, 35, 10];
+/**
+ * How far the lid stands open in each frame, in degrees: gaping standing
+ * still, and snapping as it walks, never shut. A mimic only exists once it
+ * has been found out; until then it is a `mimic-crate`.
+ */
+export const MIMIC_LID_DEG = [50, 40, 65, 40, 25];
 
 const MIMIC_LEGS: LegSet = {
   anglesDeg: [50, 130],
@@ -355,9 +359,10 @@ const MIMIC_LEGS: LegSet = {
 };
 
 /**
- * Salvage that bites. Only its legs are cast here: the box is `wooden-box`'s
- * own art, put together over them by `scripts/mimic-art.ts`, so standing still
- * it is that box pixel for pixel and walking its sides stay the box's sides.
+ * Salvage that bites, once it has been found out. Only its legs are cast
+ * here: the box is `wooden-box`'s own art, put together over them by
+ * `scripts/mimic-art.ts`, so its sides stay the box's sides, up on its legs
+ * with the lid gaping in every frame.
  */
 export const CRATE_MIMIC: Beast<MimicPart> = {
   id: "crate-mimic",
@@ -365,8 +370,7 @@ export const CRATE_MIMIC: Beast<MimicPart> = {
   size: 1,
   topPx: 6,
   trunk: [],
-  tubes: (pose) =>
-    pose.lifts ? splayedLegs(MIMIC_LEGS, pose, 1, "leg" as MimicPart, MIMIC_LIFT_PX) : [],
+  tubes: (pose) => splayedLegs(MIMIC_LEGS, pose, 1, "leg" as MimicPart, MIMIC_LIFT_PX),
   ...NO_LEGS,
   fur: "leg",
   footPart: "leg",

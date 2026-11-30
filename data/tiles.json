@@ -221743,15 +221743,21 @@
     "affectedByGravity": true,
     "height": 2,
     "walkable": false,
-    "walkDurationMs": 380,
+    "walkDurationMs": 170,
     "interactions": {
       "brain": {
-        "initial": "dormant",
+        "initial": "prowling",
         "states": {
-          "dormant": {
+          "prowling": {
+            "walkDurationMs": 260,
             "do": [
               {
-                "action": "hold"
+                "action": "wait",
+                "ms": 600
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 3
               }
             ]
           },
@@ -221791,11 +221797,15 @@
         "transitions": [],
         "traits": [
           {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
             "trait": "fights-back",
             "with": {
               "fight": "biting",
               "target": "prey",
-              "calm": 6
+              "calm": 14
             }
           },
           {
@@ -221804,17 +221814,23 @@
               "prey": [
                 "player"
               ],
-              "within": 1,
+              "within": 8,
               "fight": "biting",
               "target": "prey",
-              "calm": 6
+              "calm": 14
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 6,
-              "pace": 400
+              "leash": 16,
+              "pace": 260
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {
+              "pace": 260
             }
           }
         ]
