@@ -5168,6 +5168,34 @@ describe("patches scoped to a subscription", () => {
     expect(handed?.stack.map((placed) => placed.tileId)).toEqual(["grass", BERRY]);
   });
 
+  it("sends the next frame of new ground only once the last is answered", async () => {
+    const world = farApart();
+    const ground = world.map.levels["0"] as Record<string, unknown[]>;
+    for (let row = 1; row <= INTEREST_REACH_CHUNKS; row++) {
+      ground[`${IN_REACH},${row * CHUNK_SIZE}`] = [{ tileId: "grass" }];
+    }
+    await putCheckpoint(world);
+    const alice = await connect("alice");
+    await settled(alice.ws);
+
+    step(alice.ws, 1, "w");
+    await arrivedAt("alice", ALICE_CELL - 1);
+    await tickTimes(2);
+    await settled(alice.ws);
+
+    const heard = record(alice.ws);
+    step(alice.ws, 2, "e");
+    await arrivedAt("alice", ALICE_CELL);
+    await tickTimes(30);
+    const handovers = () => heard.of("patch").filter((message) => message.handover !== undefined);
+    expect(handovers()).toHaveLength(1);
+
+    send(alice.ws, { type: "handoverAck", handover: handovers()[0]!.handover });
+    await wait(TICK_MS);
+    await tickTimes(2);
+    expect(handovers()).toHaveLength(2);
+  });
+
   it("never takes back the body a client is looking through", async () => {
     const { alice } = await bothConnected();
     const heard = record(alice.ws);

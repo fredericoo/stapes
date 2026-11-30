@@ -10,6 +10,7 @@ import {
 import type { FlatMapFile, PlacedTile, TileDef } from "../lib/types";
 import { emptyEquipment } from "../game/equipment";
 import { xpForLevel } from "../lib/mastery";
+import { getStack } from "../lib/mapData";
 import { STRIKE_RECOVERY_STEPS } from "../game/combat";
 import { CHAT_ARRIVAL_JITTER_MS, CHAT_LIFETIME_MS, CHAT_MIN_INTERVAL_MS } from "./chat";
 import { RemoteSession, STEP_CONFIRM_GRACE_MS } from "./RemoteSession";
@@ -507,6 +508,22 @@ describe("RemoteSession chat", () => {
       type: "say",
       text: "hey there!",
     });
+  });
+
+  it("answers a frame of new ground once it holds it", () => {
+    const { socket, session } = connected();
+    const ground = { x: 3, y: 0, z: 0, stack: [grass] };
+    socket.deliver({ ...patch([ground]), handover: 7 });
+
+    expect(getStack(session.getMap(), 3, 0, 0)).toEqual([grass]);
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: "handoverAck", handover: 7 });
+  });
+
+  it("does not answer an ordinary patch", () => {
+    const { socket } = connected();
+    const before = socket.sent.length;
+    socket.deliver(patch(stepCommitted));
+    expect(socket.sent).toHaveLength(before);
   });
 
   it("does not send an empty message", () => {
