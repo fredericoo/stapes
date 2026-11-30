@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Equipment } from "../game/equipment";
-import { slotIn, type ContainerRef, type ContainerView, type SlotRef } from "../game/itemMoves";
+import {
+  containerOfSlot,
+  slotIn,
+  type ContainerRef,
+  type ContainerView,
+  type SlotRef,
+} from "../game/itemMoves";
 import { engravedName } from "../lib/engraving";
 import type { ItemInstance } from "../lib/itemInstance";
 import type { MasteryXp } from "../lib/mastery";
@@ -10,9 +16,9 @@ import { useCoarsePointer } from "../lib/useMediaQuery";
 import { tilesByIdFromList } from "../lib/validation";
 import { HudWindow } from "./HudWindow";
 import { type HeldStatus, ItemSlot } from "./ItemSlot";
-import { PileSplitter } from "./PileSplitter";
+import { containerKey, PileSplitter } from "./PileSplitter";
 import { TilePreview } from "./TilePreview";
-import type { ItemDrag } from "./useItemDrag";
+import type { DropTarget, HeldItem, ItemDrag } from "./useItemDrag";
 
 const FRONT = "s" as const;
 
@@ -49,6 +55,26 @@ export function containerSlotGrid(availablePx: number): {
   const fit = Math.floor((availablePx - (columns - 1) * SLOT_GAP_PX) / columns);
   const slotPx = Math.max(DENSE_MIN_SLOT_PX, Math.min(MAX_SLOT_SIZE_PX, fit));
   return { columns, slotPx };
+}
+
+function fromElsewhere(location: ContainerRef, held: HeldItem): boolean {
+  const from = containerOfSlot(held.from);
+  return from === null || containerKey(from) !== containerKey(location);
+}
+
+/**
+ * An item from anywhere else lands in the first free square or tops up a pile
+ * whatever square it was dropped on, so the whole grid, gaps included, is one
+ * target for it. Index 0 only names the container.
+ */
+export function gridDropTarget(location: ContainerRef): DropTarget {
+  return (held) => (fromElsewhere(location, held) ? slotIn(location, 0) : null);
+}
+
+/** Within its own container a drop tops up the pile it lands on, so there the square matters. */
+export function slotDropTarget(location: ContainerRef, index: number): DropTarget {
+  const slot = slotIn(location, index);
+  return (held) => (fromElsewhere(location, held) ? null : slot);
 }
 
 export type PileActions = {
@@ -103,6 +129,18 @@ export function ContainerPanel({
   }, [row]);
 
   const { columns, slotPx } = containerSlotGrid(widthPx);
+  const where = containerKey(location);
+  const gridKey = `grid:${where}`;
+  /** `location` is rebuilt every render, so the targets follow its key instead. */
+  const gridTarget = useMemo(() => gridDropTarget(location), [where]);
+  const { register } = drag;
+  const attachGrid = useCallback(
+    (el: HTMLDivElement | null) => {
+      setRow(el);
+      register(gridKey, gridTarget, el);
+    },
+    [register, gridKey, gridTarget],
+  );
   const captioned = useCoarsePointer();
 
   const def = tilesById[container.tileId];
@@ -117,6 +155,12 @@ export function ContainerPanel({
     { length: Math.max(size, contents.length) },
     (_, i) => contents[i] ?? null,
   );
+  const slotTargets = useMemo(
+    () => slots.map((_, i) => slotDropTarget(location, i)),
+    [where, slots.length],
+  );
+  const gridOver = drag.over === gridKey;
+  const gridTakes = drag.targets.has(gridKey);
 
   return (
     <HudWindow
@@ -144,8 +188,15 @@ export function ContainerPanel({
       className={className}
     >
       <div
-        ref={setRow}
-        className="grid"
+        ref={attachGrid}
+        className={[
+          "grid rounded-sm outline outline-2 outline-offset-2 transition-colors",
+          gridOver
+            ? "bg-accent/20 outline-accent"
+            : gridTakes
+              ? "outline-accent/60"
+              : "outline-transparent",
+        ].join(" ")}
         style={{
           columnGap: SLOT_GAP_PX,
           rowGap: captioned ? SLOT_ROW_GAP_PX : SLOT_GAP_PX,
@@ -164,6 +215,7 @@ export function ContainerPanel({
               label={`${title}, slot ${i + 1}`}
               emptyHint="Empty"
               drag={drag}
+              target={slotTargets[i]}
               masteryXp={masteryXp}
               statusDefs={statusDefs}
               statuses={statuses}
