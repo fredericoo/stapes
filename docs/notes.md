@@ -1488,6 +1488,19 @@ The two halves of the metal door are both `any`. The wooden door's halves used
 to be `any` to open and `all` to close, which with two emitters on one channel and
 only one of them on opens the door on one settle and closes it on the next.
 
+### A switch can hide behind a container's Open
+
+A `switch` with `onOpen` is thrown by opening its tile as a container and is
+never offered as a verb of its own. `listInteractionOptions` puts it where
+Open would go, labelled Open and ranked as Open (`opens`), so a
+`mimic-crate`, a copy of `wooden-box` with this switch, lists exactly what a
+wooden box lists. `generate-shore-beasts` copies the box into it on every run,
+so the two only differ if somebody edits one and not the other.
+
+`wooden-box` became an item with a container for this. Items always let
+light and sight through (`lightPassingForced`), so a box no longer blocks a
+look, stacked or not.
+
 ## A dialog is a script, and the brain only asks whether anybody is talking
 
 `interactions.dialog` (`app/lib/dialog.ts`, run by `app/game/dialogRuntime.ts`)
@@ -1860,7 +1873,7 @@ container is never *taken* — it would take its contents with it — and the
 schema and the runtime both refuse it. A container may be *given*, minted
 empty: nothing nests, so it goes on the back if the bag slot is free, else
 into an empty hand, else the trade is refused for want of room. That is what
-lets Idris Kaya sell the leather backpack.
+lets Amaru Quispe sell the leather backpack.
 
 ### Cash is a field on a trade, paid in any tile with a worth
 
@@ -1916,8 +1929,8 @@ Most shops are authored this way. The largest are Brannoc Hale
 rack of shields; Selin Arslan (`selin-arslan`), who sells the bows; Halina
 Brzeska (`halina-brzeska`), who sells body armour and charms that hold off
 blows and magic; Amaru Quispe (`amaru-quispe`), who sells the caster's robes
-and charms; and Idris Kaya (`idris-kaya`), who sells head and foot pieces and
-the leather backpack. The shape they settled on is worth knowing before
+and charms, the druids' town's armour, the wolfskin set and the leather
+backpack; and Idris Kaya (`idris-kaya`), who sells the camp's caps and boots. The shape they settled on is worth knowing before
 authoring the next one, because two authored ceilings decide it.
 
 - **A side in one tile cannot exceed `MAX_DIALOG_AMOUNT`, which is
@@ -1951,23 +1964,27 @@ not being a ladder.** Defence is a flat subtraction and a resistance answers
 one mastery, so steel plate is not simply better than a warded robe — see
 *Armour is worn, and it may care what hit it* above. What a rack has to do is
 therefore put the pieces that compete for one square next to each other, so
-Halina's and Amaru's menus are Body and Charms and Idris's are Head and Feet,
+Halina's menus are Body and Charms and Idris's are Head and Feet,
 priced off what each piece actually does rather than off a rung.
 
-**Idris Kaya is paid in animal skins, not only gold.** Every head and foot
-piece costs five `skin`; the basic cap and boots cost nothing else, and the
+**Head and foot pieces are paid in animal skins, not only gold.** Every one
+costs five `skin`; the basic cap and boots cost nothing else, and the
 upper rungs add 20 to 50 cash, about ten short of what the piece's defence
 would cost in cash alone, so the hide stands in for part of the price. The
-backpack is fifteen skins alone. Skins come only from what deer and rabbits drop, so the price is
+backpack is fifteen skins alone. The camp's Idris Kaya sells only the first two
+rungs (cap and iron helm, worn and hobnailed boots); the knight's helm, the
+steel sabatons and the backpack are on Amaru Quispe's Armour rack in the
+druids' town, so the next step up is a reason to walk there. Skins come only from what deer and rabbits drop, so the price is
 a reason to hunt. `skin` piles to 25 so a hunting trip fits in one square.
 
-**The wolfskin set is Idris's one body piece, and it is paid in `wolf-skin`.**
+**The wolfskin set is Amaru's, and it is paid in `wolf-skin`.**
 Every wolf carries one in its bag, so the hood, coat and boots cost a fight
 rather than a deer hunt. They are the light answer to sharp blows: low defence,
 at least as much sharp resistance as anything else in its slot (3, 5, 3), and Agility rather than
 Toughness to wear, so a fast character has an option chain mail and the
-knight's helm do not give them. The coat sits on Idris's own Body rack
-rather than Halina's because Halina does not take hides.
+knight's helm do not give them. The set is on its own Wolfskin rack in
+the druids' town rather than at the camp, because wolves live in zone 2 and
+the set is a druid's look.
 All three are drawn when worn (`wolfskin-hood`, `wolfskin-coat`,
 `wolfskin-boots` in `HUMAN_PARTS`), in the wolf's own colours from
 `animals.png`. The hood is a wolf's head sitting on the wearer's: ears up,
@@ -1995,7 +2012,7 @@ coat's north frames are its west frames mirrored across the screen
 diagonal (`northFromWest`), moved by whatever lays the west body on the
 north one.
 
-### Every wild creature drops a spoil, and two shops buy them for cash
+### Every wild creature drops a spoil, the camp buys the local ones and the druids' town buys all of them
 
 Every creature with a `respawn` drops a part of itself on most kills: a
 `rat-tail`, `snake-fang`, `bear-claw`, a slime's jelly, a wisp's ash, dew or
@@ -2027,27 +2044,36 @@ sell.
 
 | creature | spoil | chance | buyer | gold each |
 | --- | --- | --- | --- | --- |
-| rat | `rat-tail` | 75% | Idris Kaya | 1 |
-| bat | `bat-wing` | 70% | Idris Kaya | 1 |
-| rabbit | `rabbit-foot` | 60% | Idris Kaya | 1 |
-| raccoon | `raccoon-tail` | 70% | Idris Kaya | 1 |
-| snake | `snake-fang` | 70% | Idris Kaya | 2 |
-| cobra, anaconda | `snake-fang` ×2 | 90% each | Idris Kaya | 2 |
-| boar | `boar-tusk` | 70% | Idris Kaya | 2 |
-| bog imp | `imp-horn` | 60% | Idris Kaya | 3 |
-| bear | `bear-claw` | 75% | Idris Kaya | 5 |
-| cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Idris Kaya | 6 |
-| yeti | `yeti-fur` | 80% | Idris Kaya | 20 |
-| cyclops | `cyclops-eye` | 80% | Idris Kaya | 25 |
-| the three wyverns | `wyvern-horn` | 60% | Idris Kaya | 50 |
-| green, red, grey wyvern | `green-wyvern-scale`, `red-wyvern-scale`, `grey-wyvern-scale`, one always and a second half the time | 100%, 50% | Idris Kaya | 40, 60, 90 |
-| the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Idris Kaya | 1 |
-| the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
-| the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
-| deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya | 2 |
-| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe | 2 |
-| wolf, snow wolf | `wolf-skin` | 100% | Idris Kaya | 3 |
-| skeleton | `bone` | 100% | Idris Kaya | 1 |
+| rat | `rat-tail` | 75% | Jory Thistlewood, Abel Strand | 1 |
+| bat | `bat-wing` | 70% | Jory Thistlewood, Abel Strand | 1 |
+| rabbit | `rabbit-foot` | 60% | Jory Thistlewood, Abel Strand | 1 |
+| raccoon | `raccoon-tail` | 70% | Jory Thistlewood, Abel Strand | 1 |
+| snake | `snake-fang` | 70% | Jory Thistlewood, Abel Strand | 2 |
+| cobra, anaconda | `snake-fang` ×2 | 90% each | Jory Thistlewood, Abel Strand | 2 |
+| boar | `boar-tusk` | 70% | Jory Thistlewood, Abel Strand | 2 |
+| bog imp | `imp-horn` | 60% | Abel Strand | 3 |
+| bear | `bear-claw` | 75% | Abel Strand | 5 |
+| cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Abel Strand | 6 |
+| yeti | `yeti-fur` | 80% | Abel Strand | 20 |
+| cyclops | `cyclops-eye` | 80% | Abel Strand | 25 |
+| the three wyverns | `wyvern-horn` | 60% | Abel Strand | 50 |
+| green, red, grey wyvern | `green-wyvern-scale`, `red-wyvern-scale`, `grey-wyvern-scale`, one always and a second half the time | 100%, 50% | Abel Strand | 40, 60, 90 |
+| the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Abel Strand | 1 |
+| the three slimes | `*-slime-jelly` | 75% | Jory Thistlewood, Noor Halabi, Abel Strand | 1 |
+| the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Jory Thistlewood, Noor Halabi, Abel Strand | 3 |
+| deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya, Abel Strand | 2 |
+| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe, Abel Strand | 2 |
+| wolf, snow wolf | `wolf-skin` | 100% | Abel Strand, Iolanthe Sarno | 3, 4 |
+| skeleton | `bone` | 100% | Abel Strand | 1 |
+
+**The camp buys only what lives round it.** Idris Kaya and Jory Thistlewood
+take the spoils of zones 0 and 1 (`docs/world-design.md`): skins, tails,
+wings, fangs, tusks, jelly and wisp dust. Everything from further out is sold
+to Abel Strand, the collector in the druids' depot, who also takes the
+camp's spoils at the same prices. A player who comes back from the wolves or
+the trolls with a full bag has to walk to the druids' town to be paid, and
+finds the next tier of gear for sale there (Amaru Quispe's Armour and Wolfskin
+racks, Fen Achterberg's Old weapons).
 
 Prices follow what the creature costs to kill and how often it comes back:
 an apple sells for one gold, so a rat's tail does too. The yeti (1400 hp)
@@ -2057,8 +2083,27 @@ trip on their own until the wyverns, which have more hit points again (2000 to
 3000 before Toughness) and come back every 45 to 90 minutes. Each shop's Sell menu is one
 `request_trade` per spoil that takes one and pays its price as `giveCash`,
 1 to 99 at a time, like Pell Marrow's apples. Selling `skin` and `wolf-skin` for cash
-does not undercut Idris's leather prices: five skins sell for ten
+does not undercut the leather prices: five skins sell for ten
 gold, and a leather cap costs those five skins.
+
+**Used gear sells back at 40% of the cheapest shop price.** Mateo Ferran buys
+weapons, Halina Brzeska buys hats, boots, body armour, shields and charms,
+and Abel Strand buys all of it, so a cap a bog imp dropped is worth something.
+A piece bought with skins is priced with each skin at the most a shop pays
+for one (2 gold, 4 for a wolf skin): the leather cap costs 10 and sells for
+4. Heavy boots are sold nowhere and only skeletons drop them, so their 30
+gold was chosen by hand. The rusty sword is not bought, because Fen
+Achterberg gives it away as often as he is asked. The greatsword and the
+basic staff have no shop and no drop, so they are not bought either.
+
+**No run of trades between shops ends with more gold.**
+`app/lib/shopArbitrage.ts` gives every tile a worth: the cheapest a shop
+hands it over for, with what that shop takes priced the same way, or the
+most a shop pays for a tile no shop hands over. `shopArbitrage.test.ts` fails
+when any dialog trade gives a player more worth than it takes, which covers
+a shop that pays more for an item than another charges, a barter that turns
+cheap items into dear ones, and a loop of barters. It counts a trade behind a
+one-time tag as repeatable, and it does not read craft recipes.
 
 **Every creature with an element also drops that element's essence**, rarely,
 as the first thing in the same bag, so a crowded bag never crowds it out. A
@@ -3066,11 +3111,14 @@ Three things here look wrong and are not:
   from the slot's corner. A line measured from the slot's bottom and right
   edges crosses no art at all: the first draft of this measured from there and
   changed no pixel on screen.
-- **A wading mesh is drawn after the level it is in** (`WADING_RENDER_ORDER`).
-  It is the one blended fragment the world draws, and a blend is with whatever
-  is already in the frame, so the water has to be there first. Every other mesh
-  is opaque past the alpha cutoff and sorts by the depth it writes, which is why
-  nothing else needs an order.
+- **A wading mesh is drawn after the water it stands in** (`WADING_RENDER_ORDER`).
+  Its half-opacity waterline blends with whatever is already in the frame, so
+  the water has to be there first. Water is a translucent sheet, drawn with
+  the merged translucent batches (`TRANSLUCENT_RENDER_ORDER` and its layer
+  steps), so the wading order sits above those and below the translucent
+  meshes of their own. Drawn before the water, the waterline blended with the
+  dirt or sand under it and wrote depth there, so the water then skipped those
+  pixels and a ring of ground showed round the body.
 
 The blend goes through the palette pass like everything else, so what shows
 is the nearest palette colour to half body, half water. That is coarse, and it
@@ -3084,8 +3132,12 @@ quarter of the sprite's width and at least 2px. It is centred on the sunk feet
 the cut measures from, lifted up-left by the cut's own `WADE_EDGE_PX` and
 then by `wadeRingLiftPx` more (a sixteenth of the sprite's width, 1px on a
 player, never less than 1px). The cut's corner is rounded to a quarter circle
-of the ring's radius (the third component of `aWade`), so the body's bottom
-edge curves into the ring instead of meeting it in a square corner.
+whose radius is that lift (the third component of `aWade`). A circle the
+shader rounds is centred its radius up-left of the feet, so this radius puts
+it on the ring's centre, and the waterline keeps the same distance inside the
+ring all the way round the corner. Rounding to the ring's radius instead put
+the two circles on different centres, so the waterline sat closer to the
+ring's edge on one side than the other.
 
 The water draws the ring, not a mesh of the body's. `applyTileMotions` writes
 each wading body's ring (centre, radius, foot and phase) into
@@ -3346,6 +3398,26 @@ applies again from the first leg that lands on the bank.
 A non-swimmer with water between it and its target reads the river as a wall:
 it walks to a crossing inside `PATH_DETOUR_SLACK`, or the search fails and the
 brain's `stuck` fires.
+
+### `movesOn` keeps a body to the tiles it names
+
+`swims` lets a body into water; `movesOn` keeps it there. A tile's `movesOn`
+lists tile ids, and its brain never steps it into a cell whose stack holds
+none of them: `findPath` and `findRefuge` treat such a cell like a flame
+(`avoidRule`), a planned route with a leg onto one is not used
+(`settlePlan`), and `stepLandsInHazard` refuses it for `step_random` and
+`walk_n_steps`. The `surf-eel` moves on `water` and `deep-water` and swims, so
+it chases along the shore and never up the beach.
+
+**Only from a cell it is allowed in** (`keepsTo`), on the same terms as
+`keepsDry`: an eel shoved onto the sand searches as if it could go anywhere,
+so it can get back, and the rule applies again from the first step that lands
+it in water. `reachableCells`, which finds shelter, ignores it, as it ignores
+water.
+
+The eel's drawing relies on the cast as well: its body is modelled running
+under the ground plane, and `castModel` marches no lower than `z = 0`, so
+only the reared neck and the crests of its coils are drawn.
 
 ## The world is 129 levels deep, and drawing pays for the 17 near the viewer
 
@@ -5164,6 +5236,36 @@ function of where the body is, so at ten times the map it is still about 37,000
 cells while the world is 440,000. If it ever needs to be *smaller* than this,
 the lever is the light cache — `LIGHT_CHUNK_SIZE` and `LIGHT_APRON` are 47 of
 the 71 — and not the subscription, which is only as wide as what it must cover.
+
+### New ground goes out one frame at a time, each answered
+
+Walking into new chunks hands over 300–500KB of raw JSON: about six frames of
+`CHUNKS_STREAMED_PER_TICK` chunks, all levels each. Every tick's patch goes
+out on the same socket behind them, and a step is confirmed only in a tick's
+patch. The client predicts at most `MAX_STEPS_AHEAD` steps unconfirmed, so on
+a link slower than the burst a player holding a walk key stopped while the
+ground drained: on staging, and in Chromium throttled to 2Mbps, steps stopped
+for 0.7–1.6s at a chunk crossing, and the confirmations arrived together the
+moment the last frame did.
+
+So each handover frame carries a `handover` id, the client answers it with
+`handoverAck` once it has applied the frame, and `streamEnteredChunks` sends a
+player no further ground while one is unanswered. At most one frame now
+stands between a tick's patch and the client. Ground arrives a round trip per
+frame slower, which is nothing beside the frame itself on a slow link.
+
+- **The server cannot see the queue itself.** `getBufferedAmount()` counts
+  only what Bun could not hand to the kernel. Behind Coolify's Traefik and a
+  send buffer that autotunes to 4MB, it reads nothing while half a megabyte is
+  still on its way, so only the client can say a frame has arrived.
+- **An answer that never comes is given up on after
+  `HANDOVER_ACK_TIMEOUT_MS`**, and a `hello` or a lost connection forgets the
+  frame, so a lost ack slows a player's ground and does not stop it.
+
+Measured on the dev server with Chromium emulating a Pixel 7 (CPU four times
+slower, 2Mbps down, 60ms latency), walking up from the wreck for 10s: before,
+33 and 39 steps with gaps up to 1,636ms and 721ms; after, 49, 46 and 47 steps
+with no gap over 411ms. Fifty is a step every 200ms.
 
 ## The tick stream is scoped, and terrain and bodies are scoped differently
 
@@ -11188,12 +11290,38 @@ cell the named weather is not on, and `shelter_near` holds when there is one.
   weather area counts as much as a roof. It expands at most
   `SHELTER_MAX_NODES` cells and the answer is kept for `SHELTER_MEMORY_MS`
   from the cell it was asked on, because a brain asks every round.
+- **The flood is skipped when no roof is within reach.** `ShelterIndex`
+  (`app/game/shelterIndex.ts`) keeps, per chunk, every standing surface with
+  something sealing the column above it, read the first time a body asks and
+  dropped when `reindexCells` writes a cell in the chunk. Before flooding,
+  `nearestShelter` asks it whether any such surface, or any weather area the
+  rain stops in, is within `cells` across and `cells * MAX_CLIMB_HEIGHT` up or
+  down. Every leg of the flood moves one cell across, climbs at most
+  `MAX_CLIMB_HEIGHT` and costs at least one, so a "no" from the index is a
+  "no" the flood would have given. Fog and flying bodies always flood. Without
+  it, every creature in open country flooded about 300 cells on every turn
+  and found nothing. With six players spread over the map and the chunks
+  outside their reach unloaded, `bench:server --scenario spread --weather
+  rain` took a tick p95 of 5.9ms against 0.6ms in clear weather; with the
+  index it is 1.6ms. Without residency the bench wakes all 1,476 creatures,
+  and rain cost 35ms against 4ms.
+  The floods left are creatures with a roof or a cave inside that box.
 - **`shelters-from-rain` in `data/traits.json` is the authored use**: a trigger
   into an `errand` state, so it interrupts only `idle` and `roam` states, and
   it leaves once the rain overhead ends. A state with no band is `idle`, which
   is why the deer's `flee` and `cornered` and the cat's `answering` and
   `following` carry one now; without it rain would pull a fleeing deer out of
   its flight.
+- **`shelters-at` sends a body to a `shelter` spot of its own instead.** The
+  camp's people all shelter in its pub, and `take_shelter` could not get them
+  there: the nearest dry cell for every one of them is the cell just inside a
+  door, so the first to arrive stands in the doorway and the rest cannot pass,
+  and the flood stops at `SHELTER_MAX_NODES`, short of the pub for the tents
+  furthest out. Each placement names its own cell in the pub, the trait walks
+  there while it rains overhead and goes back to `rest` when it stops, and
+  `returns-home` takes the body back to its post. A `shelter` spot on a stool
+  can be one the walk never arrives on, depending on which side of the table
+  it stands, so the camp's spots are on open floor, except Peregrine Voss's.
 - **`sky` is something to shelter from, beside the weathers.** It is on every
   cell `underOpenSky` holds for, whatever the weather, so `take_shelter` and
   `shelter_near` with `from: "sky"` walk to and ask about the nearest covered
@@ -14493,6 +14621,19 @@ with the tag `town` is a second door onto the same contents, and one tagged
 Time stops for what is in a depot: `DecayIndex` is armed only from the map and
 from kits, so nothing in a stash rots or burns out.
 
+The world's depot tile is the rune chest, still `silver-chest` by id because
+a rename would need an entry in `TILE_ID_RENAMES` and buy nothing. There are
+four, all tagged `druid-town`: three in the druids' depot and one in the
+camp's pub. In the lore (`docs/lore.md`, *Rune chests*) every rune chest opens
+on one room of its opener's own, which is why they share the tag; a chest with
+a tag of its own would contradict it. The tag keeps its name because the
+stash is stored under it, and renaming it would orphan every stash already
+kept. `scripts/generate-rune-chest.ts` draws it from the hand-drawn silver
+chest in `tiny-ranch-tiles.png`, so a change to that drawing reaches it on the
+next run. It cuts two cyan runes into the front and adds a glint that runs
+down the outline every few seconds, and a faint light that is the same on
+every frame, so the glint does not cost a light bake per frame.
+
 ## A sign is read to you; everything else waits to be asked
 
 A placement had one text on it, `description`, and two things read it: a look,
@@ -14797,6 +14938,26 @@ at once — which is the shape that survives a fight's worth of blood.
 it under a damage receiver has to place the tile *and* `reindexCells` its cell,
 or that tile never ages. That is the same index discipline plates and wires
 already require.
+
+### A body a switch or a decay makes is adopted where it stands
+
+A switch and a decay swap a placement's tile id and nothing else, so either
+can turn a thing into a body: the `mimic-crate` switches into the
+`crate-mimic`, and a `salamander-egg` decays into a `salamander-hatchling`.
+A body on the board always has an actor, so `reindexCells`, which every write
+that changes a stack ends in, adopts any body it finds with no `owner`
+(`adoptBodiesIn`): a new resident id, an actor, the cell as its home, and the
+item id, count and contents it had as a thing dropped. The player's tile is
+left out, since an authored player with no owner is the spawn mark. A fresh
+re-read of a chunk skips it; the constructor's `adoptResidents` covers the
+starting board.
+
+A thing never turns into a body while it is carried or in a container:
+`turnOf` asks `isItem` of what a slot would hold, and a body is not an item,
+so an egg in a bag waits and hatches once it is on the floor. A body made
+this way has no respawn point, so a hatchling that dies is gone, and the
+board is rebuilt from the tree at every start, which takes away every
+hatchling and every opened mimic.
 
 ### A thing is keyed by which thing it is, not by where it is
 
@@ -19452,7 +19613,7 @@ otherwise `hunt`. After
 hunting grows mastery and pays in skins but the shops want cash. On the
 shipped content, cash comes from selling berries and apples to Pell Marrow,
 bones to Brannoc Hale, and what creatures drop to Idris Kaya, Noor Halabi,
-Jory Thistlewood and Magda Fenwick (see *Every wild creature drops a spoil*).
+Jory Thistlewood, Abel Strand and Magda Fenwick (see *Every wild creature drops a spoil*).
 A spoil is worth 1 to 25 gold. A goal that failed is not chosen again for `FAILED_GOAL_MS`, so a bot
 does not spend its life looking for a seller nobody has found. It does not
 interrupt a `shop`, `sell` or `gather` on the timer.

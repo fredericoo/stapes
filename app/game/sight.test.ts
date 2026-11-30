@@ -225,7 +225,7 @@ describe("the library we ship", () => {
     expect(blocking).toEqual([]);
   });
 
-  it("puts a box within a full-height body's sight and a wall past it", () => {
+  it("lets a full-height body look over a half wall and not over two", () => {
     const authoredById = Object.fromEntries(authored.map((tile) => [tile.id, tile]));
     const counter = { x: 2, y: 0, z: 0 };
     const customer = { x: 4, y: 0, z: 0 };
@@ -240,8 +240,8 @@ describe("the library we ship", () => {
       ]);
 
     const EYE = HEIGHT_PER_LEVEL;
-    expect(hasLineOfSight(put("wooden-box"), authoredById, from, customer, EYE)).toBe(true);
-    expect(hasLineOfSight(put("wooden-box", "wooden-box"), authoredById, from, customer, EYE)).toBe(
+    expect(hasLineOfSight(put("half-wall"), authoredById, from, customer, EYE)).toBe(true);
+    expect(hasLineOfSight(put("half-wall", "half-wall"), authoredById, from, customer, EYE)).toBe(
       false,
     );
     expect(hasLineOfSight(put("stone-wall"), authoredById, from, customer, EYE)).toBe(false);

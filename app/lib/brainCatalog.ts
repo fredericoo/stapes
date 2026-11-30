@@ -316,13 +316,13 @@ export const ACTIONS: Record<BrainActionDef["action"], CatalogEntry<BrainActionD
   },
   step_random: {
     label: "step random",
-    hint: "Step to a random walkable neighbour, never onto a flame it is not immune to or a portal, nor into water unless the body swims. Fails when hemmed in.",
+    hint: "Step to a random walkable neighbour, never onto a flame it is not immune to or a portal, nor into water unless the body swims, nor off the tiles it moves on. Fails when hemmed in.",
     params: [{ key: "allowDrops", kind: "boolean", label: "allow drops" }],
     make: () => ({ action: "step_random" }),
   },
   step_toward: {
     label: "step toward",
-    hint: `Walk a route to a target, round slow ground when that is quicker and round water unless the body swims. Fails once beside them, or with no way there. ${CHASE_SEARCH_HINT}`,
+    hint: `Walk a route to a target, round slow ground when that is quicker and round water unless the body swims, and only over the tiles it moves on. Fails once beside them, or with no way there. ${CHASE_SEARCH_HINT}`,
     params: [
       { key: "of", kind: "selector", label: "of" },
       { key: "allowDrops", kind: "boolean", label: "allow drops" },
@@ -332,7 +332,7 @@ export const ACTIONS: Record<BrainActionDef["action"], CatalogEntry<BrainActionD
   },
   step_away_from: {
     label: "step away from",
-    hint: `Open the distance to a target, keeping out of water unless the body swims. Fails when cornered. Search is how many cells it may look through for somewhere to run, ${REFUGE_MAX_NODES} when left empty.`,
+    hint: `Open the distance to a target, keeping out of water unless the body swims, and to the tiles it moves on. Fails when cornered. Search is how many cells it may look through for somewhere to run, ${REFUGE_MAX_NODES} when left empty.`,
     params: [
       { key: "of", kind: "selector", label: "of" },
       { key: "allowDrops", kind: "boolean", label: "allow drops" },

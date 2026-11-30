@@ -446,5 +446,33 @@
     "file": "spiders.png",
     "width": 200,
     "height": 264
+  },
+  {
+    "id": "rune-chest",
+    "name": "Rune chest",
+    "file": "rune-chest.png",
+    "width": 96,
+    "height": 16
+  },
+  {
+    "id": "shore-beasts",
+    "name": "Shore beasts",
+    "file": "shore-beasts.png",
+    "width": 160,
+    "height": 480
+  },
+  {
+    "id": "mountain-beasts",
+    "name": "Mountain beasts",
+    "file": "mountain-beasts.png",
+    "width": 200,
+    "height": 160
+  },
+  {
+    "id": "fire-beasts",
+    "name": "Fire beasts",
+    "file": "fire-beasts.png",
+    "width": 200,
+    "height": 560
   }
 ]

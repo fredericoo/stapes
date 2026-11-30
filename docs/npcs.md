@@ -54,7 +54,7 @@ strong ones stand out.
   Dagny Rook, Amaru Quispe, Noor Halabi, Casimir Wren, Rosalind Peake, Orrin
   Fask, Absalom Grieve, Selin Arslan, Halina Brzeska, Bertha Oyelaran, Magda
   Fenwick, Tobiah Marsh, Rukmini Desai, Gideon Okafor, Margit Oslund, Kofi
-  Asante, Anselm Quaye, Mirela Dobos.
+  Asante, Anselm Quaye, Mirela Dobos, Abel Strand.
 - **Plain**: Suvi Kallio, Taavi Kask, Nadia Ferreira, Brannoc Hale, Edda Kell,
   Aurelio Benedetti, Sigrun Halde, Liv Sandvik, Runa Hask.
 
@@ -122,6 +122,7 @@ This is new detail, offered as a proposal for `docs/lore.md`.
 | Taavi Kask | Druids' town, temple door | Day warden (guard) |
 | Nadia Ferreira | Druids' town, streets at night | Night warden (guard) |
 | Mirela Dobos | Druids' town, the depot | Keeps the depot, day and night |
+| Abel Strand | Druids' town, the depot | The collector; buys every spoil at the shops' prices |
 | Ragna Holt | Warriors' town, longhall | Chief; leads the town |
 | Absalom Grieve | Warriors' town, drill yard | Drillmaster; second to Ragna |
 | Brannoc Hale | Warriors' town, smithy | Blacksmith; swords, axes and maces |
@@ -145,7 +146,7 @@ This is new detail, offered as a proposal for `docs/lore.md`.
 | Hamid Sarraf | The roads | Pedlar between the towns |
 | Yeva Kostenko | The roads | Courier between the towns |
 
-That is 45 characters: 7 at the camp, 15 in the druids' town, 16 in the
+That is 46 characters: 7 at the camp, 16 in the druids' town, 16 in the
 warriors' town, 3 at the inn, 1 at the witch's house and 3 on the roads. Each
 town has a leader (Iolanthe Sarno and Ragna Holt) and guards (Taavi Kask and
 Nadia Ferreira for the druids; Edda Kell, Gideon Okafor and Liv Sandvik for the
@@ -157,6 +158,13 @@ The camp sits on the path up from the wreck beach. It is the first place a
 castaway trades, and the people here are the first to explain the island and to
 point the way to both towns. They chose to live here, near the wrecks, rather
 than in either town.
+
+Each of them has a tent and a bedroll. The one building is the pub, a bar
+with tables downstairs and rooms upstairs, and it holds the camp's rune chest,
+the only depot outside the druids' town. When it rains, everyone at the camp
+goes into the pub, each to their own place, and back to their post when it
+stops. In the game that is `shelters-at` with a `shelter` spot on each
+placement.
 
 ### Tove Arnesdatter
 
@@ -216,7 +224,9 @@ than in either town.
 
 - **Where**: the camp, under a canvas awning beside the path.
 - **What he does**: leatherworker. He trades skins for the first set of gear: a
-  cap, a jerkin, boots and a small bag. He buys skins and rabbit feet for gold.
+  cap and boots for five skins each, and an iron helm and hobnailed boots for
+  skins and gold. He buys skins for gold, and sends everything else to Jory or
+  the collector in the druids' depot.
   He works through the day and sleeps under the awning.
 - **Before Wyrd**: aged 41. He came to the island as a young saddler on a
   trading ship and stayed for a woman who later left him. He kept a saddlery on
@@ -247,7 +257,8 @@ than in either town.
 
 - **Where**: the camp, at the cookfire in its middle.
 - **What she does**: the camp cook. She sells stew and bread and buys raw meat
-  and rabbit. She cooks all day and keeps the fire going at night. Her cat
+  and rabbit. She cooks all day and keeps the fire going at night. In the rain
+  she cooks behind the pub's bar instead. Her cat
   Biscuit keeps the rats out of the food store.
 - **Before Wyrd**: aged 52. She came from abroad twenty years before Wyrd and
   ran the busiest eating house on the harbour.
@@ -331,8 +342,9 @@ than in either town.
 
 - **Where**: the camp, by a barrow at the path's fork towards the two towns.
 - **What he does**: rag-and-bone man. He buys the small spoils of the first hunts:
-  rat tails, bat wings, rabbit feet, bones. He pays less than the towns, and says
-  so. By day he sits at the barrow; at night he sleeps in a lean-to behind it.
+  rat tails, bat wings, rabbit feet, raccoon tails, snake fangs, boar tusks,
+  slime jelly and wisp dust: what lives round the camp. He says the towns pay
+  more; they pay the same. By day he sits at the barrow; at night he sleeps in a lean-to behind it.
 - **Before Wyrd**: aged 23. Born on the island. A harbour pickpocket.
 - **Backstory**: he likes the island now, because nobody can hang him. He has
   died fourteen times, more than anyone else at the camp, because he once tried
@@ -345,8 +357,8 @@ than in either town.
   before anybody can catch him in it. A harbour pickpocket's patter: keep the
   mark laughing so they don't watch your hands. He is afraid of exactly one
   person, and very polite about him.
-  - "Rat tails, bat wings, bones. I pay a little. The towns pay more, but the
-    towns are a long way off."
+  - "Rat tails, bat wings, slime jelly. I pay a little. The towns pay more, but
+    the towns are a long way off."
   - "Brannoc killed me four times for one stolen knife. Fair, I suppose."
   - "Twenty-three for a hundred and thirty years. My mother said I'd never grow
     up. She was right."
@@ -401,10 +413,17 @@ shop has a sign at its door.
 The depot is a house with its north-east corner open: two `mask` children take
 the wall and window tiles out of the east half of the north wall and the north
 half of the east wall, and the corner cell keeps its wall as a lone post under
-the roof. Mirela Dobos stands behind a counter in the north-west of the room.
-Its three chests stand in booths along the south wall, and all carry the tag
-`druid-town`, so each opens the same stash, and players at one chest do not
-get in each other's way. It is the only depot on the island.
+the roof. Mirela Dobos stands behind a counter in the north-west of the room,
+and Abel Strand stands in the open corner facing the square, with his sign
+beside him, so the first person a player meets coming in from the square is
+the one who buys their spoils.
+Its three rune chests stand in booths open to the south, a row in from the
+south wall, so a player opens one from the cell south of it, facing the front
+the sprite draws; a chest set against a south wall would have nowhere to stand
+in front of it. All three carry the tag `druid-town`, so each opens the same
+stash, and players at one chest do not get in each other's way. The fourth
+rune chest on the island is in the camp's pub, with the same tag, so it opens
+on the same stash.
 
 ### Iolanthe Sarno
 
@@ -517,7 +536,10 @@ get in each other's way. It is the only depot on the island.
 
 - **Where**: the druids' town, the weaving house on the temple square.
 - **What he does**: weaves caster's robes, hoods and gloves, the gear that helps
-  a caster rather than stopping a blade. He buys leather and moss for dye. By
+  a caster rather than stopping a blade. He also sells the town's armour (a
+  gambeson, a jerkin, the knight's helm, steel sabatons and the leather
+  backpack, stitched over Idris's leather) and the druids' wolfskin set. He
+  buys wool. By
   day he weaves at the window; at night he sleeps upstairs.
 - **Before Wyrd**: aged 37. He came from a mountain country across the sea and
   had a sailcloth loom on the harbour.
@@ -729,7 +751,9 @@ get in each other's way. It is the only depot on the island.
   room in the ledger house.
 - **What he does**: retired adventurer. He sits on the temple steps and tells
   anyone who will listen how to reach Maren's floor of the lighthouse. He sells
-  nothing; he gives advice and the odd old weapon.
+  old weapons: the second rung of sword, axe, mace and bow, fifty gold each,
+  because Rosalind tells him to charge. He gave away his rusty sword long ago,
+  and gives it away again to anyone who asks.
 - **Before Wyrd**: aged 27. He came from abroad as a deckhand and was rowing in
   Tove's whaleboat that year.
 - **Backstory**: he has climbed the lighthouse more times than anyone, and
@@ -820,9 +844,11 @@ get in each other's way. It is the only depot on the island.
 - **Where**: the druids' town, behind the counter in the depot, west of the
   temple square. She never leaves it.
 - **What she does**: keeps the depot. She explains how it works to anybody
-  who asks: every chest there opens on that person's own things, what is left
-  in it survives a death, and nothing in it spoils. She sells nothing. She does
-  not sleep, so the depot is never shut.
+  who asks: Hesper cut the runes on its chests, and each one opens on a room
+  only the opener's hands can reach, the same room from every rune chest,
+  including the one in the camp's pub. What is left in it survives a death,
+  and nothing in it spoils. She sells nothing. She does not sleep, so the
+  depot is never shut.
 - **Before Wyrd**: aged 54. She came from abroad as a customs clerk and kept the
   bonded warehouse on the harbour, where every crate off a ship waited until its
   duty was paid.
@@ -832,11 +858,42 @@ get in each other's way. It is the only depot on the island.
 - **Voice**: precise and dry, with the patience of somebody who has explained
   the same rule ten thousand times. She closes on practical advice ("Mind your
   bag on the road").
-  - "Open any chest here and you see your own things, nobody else's."
+  - "Lift a lid and you are not looking into a box. You are looking into a
+    room that only your own hands can reach."
+  - "That is the room showing through the cuts, Hesper says. I say it saves me
+    a candle."
   - "Bread you leave today is bread in a hundred years. I would know."
 - **Game support**: a dialog and a brain that holds her post. She has no
   `keeps-hours`, no `potters` and no bed: the counter pens her in, and
-  `returns-home` brings her back to her cell if anything moves her.
+  `returns-home` brings her back to her cell if anything moves her. Asked
+  where to sell spoils, she sends the player to Abel Strand.
+
+### Abel Strand
+
+- **Where**: the druids' town, in the open north-east corner of the depot,
+  facing the temple square, beside a sign that reads "The collector". He
+  never leaves it. In the game he is "Collector Abel".
+- **What he does**: buys everything any other character buys for gold, at the
+  price the shops pay: small spoils, trophies, jellies and wisp leavings, used
+  weapons and armour, and food. A player who does not know which shop wants a rat tail or
+  a troll tusk sells it here. He sells nothing.
+- **Before Wyrd**: ran the auction house on the quay. Whatever a ship left
+  behind, an unclaimed cargo or a dead sailor's chest, went under his hammer by
+  the afternoon.
+- **Backstory**: no ships come in to sell from, so he buys from the castaways
+  instead. He has died three times: twice to wolves, once in a fall from the
+  granary roof, which he will not explain.
+- **Ties**: Mirela Dobos's bonded warehouse fed his auctions, and the two
+  shared the quay's paperwork for twenty years.
+- **Voice**: an auctioneer's patter, quick and cheerful. Everything is a "lot",
+  a sale is "Sold!", and he says goodbye as a hammer falls.
+  - "Spoils, trophies, old blades! I buy the lot!"
+  - "Going, going, gone. Bring me more."
+- **Game support**: a sell-only shop dialog in eight menus, a brain that holds
+  his post, and `calls-out`. Where a shop pays more than another for the same
+  thing, he pays Idris Kaya's rate, so the council's wolf-skin bounty still
+  pays more. `app/game/collector.test.ts` fails when another character buys
+  something he does not, so a new spoil needs a row in his dialog too.
 
 ## The warriors' town
 
@@ -980,8 +1037,8 @@ holds off magic.
   - "Old sword? I'll give you something for it. Not much. Something."
   - "I used to dream in another language. Lost it about my twentieth death."
   - "A spear keeps them a step away. Out here a step is everything."
-- **Game support**: a shop dialog that sells spears and buys a list of weapons for
-  cash. A buy rack is one `request_trade` per weapon; there is no "buy any
+- **Game support**: a shop dialog that sells spears and buys every weapon a shop
+  sells, at 40% of its cheapest price. A buy rack is one `request_trade` per weapon; there is no "buy any
   weapon" trade, so the list has to be written out.
 
 ### Halina Brzeska
@@ -989,7 +1046,8 @@ holds off magic.
 - **Where**: the warriors' town, the armoury on the main square.
 - **What she does**: armourer. She makes armour and cloaks that resist magic:
   plate quenched in salt from the waste, and coats lined with troll hide. She
-  sells by slot and buys troll tusks and imp horns. She works by day and sleeps
+  sells by slot, and buys back used hats, boots, body armour, shields and
+  charms to strip and sell again. She works by day and sleeps
   above the armoury.
 - **Before Wyrd**: aged 42. She came from abroad and ran a sailmaker's loft.
 - **Backstory**: she learned what resists a spell by having spells cast at her,
@@ -1006,8 +1064,9 @@ holds off magic.
   - "Six times the druids burned me to test a lining. I paid them for it."
   - "Amaru makes robes that cast better. I make coats that make them miss. We're
     in the same business."
-- **Game support**: a shop dialog with racks by slot. Resistance to magic is
-  already a property of worn armour.
+- **Game support**: a shop dialog with racks by slot, and three Sell racks
+  that pay 40% of the cheapest shop price. Resistance to magic is already a
+  property of worn armour.
 
 ### Bertha Oyelaran
 

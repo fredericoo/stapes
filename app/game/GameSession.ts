@@ -444,6 +444,8 @@ import {
   reachableCells,
   HOME_DETOUR_SLACK,
   HOME_PATH_MAX_NODES,
+  keepsTo,
+  movesOnto,
   PATH_MAX_NODES,
   REFUGE_MAX_NODES,
   type PathStep,
@@ -544,6 +546,7 @@ import {
 } from "./decay";
 import { Weathering, findWeatheringCells, stackWeathers } from "./weathering";
 import { Shedding, findSheddingCells, shedLanding, stackSheds, type DueShed } from "./shedding";
+import { ShelterIndex } from "./shelterIndex";
 import { CLEAR_SKY, underOpenSky, weatherOn, weatherOver, type Sky } from "./weatherOn";
 import {
   EndureIndex,
@@ -767,6 +770,7 @@ const STACK_PLATE = 1 << 4;
 const STACK_WIRED = 1 << 5;
 const STACK_LOOSE_GRAVITY = 1 << 6;
 const STACK_AFFLICTS = 1 << 7;
+const STACK_UNOWNED_BODY = 1 << 8;
 
 const SHELTER_MAX_NODES = 256;
 
@@ -906,6 +910,7 @@ type PlanSearch = {
   allowDrops: boolean | undefined;
   board: MapFile;
   keepsDry: boolean;
+  keepsTo: readonly string[] | undefined;
   search: RouteSearch;
 };
 
@@ -1164,6 +1169,7 @@ export class GameSession implements PlaySession {
   private readonly decay: DecayIndex;
   private readonly weathering: Weathering;
   private readonly shedding: Shedding;
+  private readonly shelterIndex = new ShelterIndex();
   private sky: Sky = CLEAR_SKY;
   private readonly afflictCells = new Map<string, AfflictCell>();
   private readonly endure: EndureIndex;
@@ -1731,6 +1737,7 @@ export class GameSession implements PlaySession {
     this.looseGravityCells.forgetChunks(keys);
     this.weathering.forgetChunks(keys);
     this.shedding.forgetChunks(keys);
+    this.shelterIndex.forgetChunks(keys);
     for (const index of [this.wiredCells, this.afflictCells]) {
       for (const [key, entry] of index) {
         const cell = "cell" in entry ? entry.cell : entry;
@@ -1871,6 +1878,7 @@ export class GameSession implements PlaySession {
   private reindexCells(cells: Iterable<Coord>, fresh = false) {
     const tiles = this.tilesById;
     for (const cell of cells) {
+      this.shelterIndex.forgetCell(cell);
       const key = cellKey(cell);
       let stack = getStack(this.map, cell.x, cell.y, cell.z);
       let has = this.indexesOf(stack);
@@ -1880,6 +1888,11 @@ export class GameSession implements PlaySession {
         has = this.indexesOf(stack);
       }
       if (fresh && has === 0) continue;
+      if (has & STACK_UNOWNED_BODY && !fresh) {
+        this.adoptBodiesIn(cell);
+        stack = getStack(this.map, cell.x, cell.y, cell.z);
+        has = this.indexesOf(stack);
+      }
       if (has & STACK_DECAYS) this.decay.armStack(cell, stack, tiles);
       if (has & STACK_WEATHERS || !fresh) this.weathering.mark(cell, (has & STACK_WEATHERS) !== 0);
       if (has & STACK_SHEDS || !fresh) this.shedding.mark(cell, (has & STACK_SHEDS) !== 0);
@@ -1926,9 +1939,47 @@ export class GameSession implements PlaySession {
       (stackHasPlate(stack, tiles) ? STACK_PLATE : 0) |
       (stackIsWired(stack) ? STACK_WIRED : 0) |
       (stackHasLooseGravity(stack, tiles) ? STACK_LOOSE_GRAVITY : 0) |
-      (stackAfflicts(stack, tiles) ? STACK_AFFLICTS : 0);
+      (stackAfflicts(stack, tiles) ? STACK_AFFLICTS : 0) |
+      (stack.some((placed) => this.isUnownedBody(placed)) ? STACK_UNOWNED_BODY : 0);
     if (pooled) this.stackIndexes.set(stack, has);
     return has;
+  }
+
+  /** The player's tile is left out: an authored player with no owner is the spawn mark, not a body. */
+  private isUnownedBody(placed: PlacedTile): boolean {
+    if (placed.owner || placed.tileId === PLAYER_TILE_ID) return false;
+    const def = this.tilesById[placed.tileId];
+    return def !== undefined && resolveActor(def);
+  }
+
+  /**
+   * A switch or a decay can turn a thing into a body, a mimic's crate or an
+   * egg, and a body on the board always has an actor. This gives each new one
+   * an actor where it stands, with that cell as its home, and drops what it
+   * carried as a thing: its item id, count and contents.
+   */
+  private adoptBodiesIn(cell: Coord) {
+    const stack = getStack(this.map, cell.x, cell.y, cell.z);
+    const taken = new Set(stack.flatMap((placed) => (placed.owner ? [placed.owner] : [])));
+    const adopted: { owner: string; tileId: string; stackIndex: number }[] = [];
+    const next = stack.map((placed, stackIndex) => {
+      if (!this.isUnownedBody(placed)) return placed;
+      const owner = this.residentIds.mint(taken);
+      taken.add(owner);
+      adopted.push({ owner, tileId: placed.tileId, stackIndex });
+      const { itemId: _itemId, count: _count, contents: _contents, ...body } = placed;
+      const def = this.tilesById[placed.tileId]!;
+      return {
+        ...body,
+        ...(isDirectional(def) && !body.direction ? { direction: DEFAULT_FACING } : {}),
+        owner,
+      };
+    });
+    this.map = replaceStack(this.map, cell.x, cell.y, cell.z, next);
+    for (const { owner, tileId, stackIndex } of adopted) {
+      this.residentHomes.set(owner, { x: cell.x, y: cell.y, z: cell.z });
+      this.addResident(owner, tileId, { ...cell, stackIndex });
+    }
   }
 
   private settleBoardNow() {
@@ -5180,6 +5231,9 @@ export class GameSession implements PlaySession {
     if (unsafeToStepOn(this.map, landing, this.tilesById, this.statusDefs, def, actor.id)) {
       return true;
     }
+    if (keepsTo(this.map, loc, def.movesOn) && !movesOnto(this.map, landing, def.movesOn)) {
+      return true;
+    }
     if (def.swims) return false;
     return !wadesAt(this.map, loc, this.tilesById) && wadesIn(this.map, landing, this.tilesById);
   }
@@ -5248,6 +5302,7 @@ export class GameSession implements PlaySession {
       allowDrops: order.allowDrops,
       board,
       keepsDry: !def.swims && !wadesIn(board, from, this.tilesById),
+      keepsTo: keepsTo(board, from, def.movesOn),
       search: new RouteSearch(
         world,
         from,
@@ -5305,14 +5360,15 @@ export class GameSession implements PlaySession {
   }
 
   private settlePlan(pending: PlanSearch, outcome: NavOutcome) {
-    const { actor, board, keepsDry } = pending;
+    const { actor, board, keepsDry, keepsTo: movesOn } = pending;
     const usable =
       outcome.ok &&
       outcome.legs.length > 0 &&
       outcome.legs.every(
         (leg) =>
           (leg.kind === "use" || !leg.drop || pending.allowDrops === true) &&
-          !(keepsDry && wadesIn(board, leg.to, this.tilesById)),
+          !(keepsDry && wadesIn(board, leg.to, this.tilesById)) &&
+          movesOnto(board, leg.to, movesOn),
       );
     if (!outcome.ok || !usable) {
       actor.failedPlan = { key: pending.key, atMs: this.elapsedMs };
@@ -5440,6 +5496,7 @@ export class GameSession implements PlaySession {
         drops: allowDrops ? "anywhere" : "never",
         arrive: corner ? cornerOf(at) : arrive,
         avoidWade: !def.swims,
+        movesOn: def.movesOn,
         ...(homeward
           ? { maxNodes: HOME_PATH_MAX_NODES, detourSlack: HOME_DETOUR_SLACK }
           : { maxNodes, detourSlack: detourSlackFor(maxNodes) }),
@@ -5622,6 +5679,7 @@ export class GameSession implements PlaySession {
         maxNodes: route.search ?? REFUGE_MAX_NODES,
         seenFrom: (cell) => hasLineOfSight(this.map, this.tilesById, threat, cell, def.height),
         avoidWade: !def.swims,
+        movesOn: def.movesOn,
       },
     );
     /**
@@ -5656,6 +5714,11 @@ export class GameSession implements PlaySession {
       return known.at;
     }
 
+    if (!this.mayShelterWithin(actor, loc, shelterFrom, cells)) {
+      actor.shelter = { at: null, from, shelterFrom, cells, atMs: this.elapsedMs };
+      return null;
+    }
+
     const self = { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex };
     const flood = reachableCells(
       this.map,
@@ -5673,6 +5736,25 @@ export class GameSession implements PlaySession {
     }
     actor.shelter = { at: best?.at ?? null, from, shelterFrom, cells, atMs: this.elapsedMs };
     return actor.shelter.at;
+  }
+
+  private mayShelterWithin(
+    actor: ActorRuntime,
+    loc: ActorLocation,
+    shelterFrom: ShelterFrom,
+    cells: number,
+  ): boolean {
+    const def = this.defFor(actor);
+    if (flies(def)) return true;
+    const abs = standingAbs(this.map, loc.x, loc.y, loc.z, loc.stackIndex, this.tilesById);
+    return this.shelterIndex.mayShelterWithin(
+      this.map,
+      this.sky,
+      { x: loc.x, y: loc.y, abs },
+      cells,
+      shelterFrom,
+      this.tilesById,
+    );
   }
 
   private exposedAt(at: Coord, shelterFrom: ShelterFrom): boolean {

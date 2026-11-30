@@ -202,6 +202,16 @@ const tiles: TileDef[] = [
       toMs: BERRY_MS,
     },
   ),
+  itemTile(
+    "egg",
+    { type: "artifact", pile: 5 },
+    {
+      tileId: "hatchling",
+      fromMs: BERRY_MS,
+      toMs: BERRY_MS,
+    },
+  ),
+  directionalTile("hatchling", { actor: true, affectedByGravity: true, walkable: false }),
   itemTile("gourd", EDIBLE, {
     tileId: "rotten-berry",
     fromMs: GOURD_MS,
@@ -501,6 +511,19 @@ describe("GameSession decay", () => {
     expect(crate?.itemId).toBeTruthy();
   });
 
+  it("hatches into a body with an actor of its own when it lies on the floor", () => {
+    const map = withIdlePlayer(
+      replaceStack(emptyMap(), 0, 0, 0, [{ tileId: "grass" }, { tileId: "egg" }]),
+    );
+    const session = new GameSession(map, tiles);
+
+    run(session, BERRY_MS);
+    const [, hatched] = getStack(session.getMap(), 0, 0, 0);
+    expect(hatched?.tileId).toBe("hatchling");
+    expect(hatched?.itemId).toBeUndefined();
+    expect(session.hasActor(hatched!.owner!)).toBe(true);
+  });
+
   it("does not offer decay as something the player can click", () => {
     const map = withIdlePlayer(
       replaceStack(emptyMap(), 0, 0, 0, [{ tileId: "grass" }, { tileId: "blood" }]),
@@ -692,6 +715,14 @@ describe("things that decay while somebody is holding them", () => {
 
     run(session, BERRY_MS + ROTTEN_MS);
     expect(bagIds(session, who)).toEqual([]);
+  });
+
+  it("does not hatch while it is carried, since a bag cannot hold a body", () => {
+    const session = new GameSession(withCompany(emptyMap()), tiles);
+    const who = bearerOf(session, kitWith([thing("itm_egg", "egg")]));
+
+    run(session, BERRY_MS * 3);
+    expect(bagIds(session, who)).toEqual(["egg"]);
   });
 
   it("rots in a hand", () => {

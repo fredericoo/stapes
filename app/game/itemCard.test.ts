@@ -563,12 +563,13 @@ describe("itemCard", () => {
       expect(card.kind).toBe("Arcane stone");
       const bolt = damageBandOf(9, 20);
       expect(statAt(card.stats, "damage").value).toBe(bandLabel(bolt.min, bolt.max));
-      expect(statAt(card.stats, "subject").value).toBe("Your target");
+      expect(card.stats.some((stat) => stat.term === "target")).toBe(false);
+      expect(card.stats[0]).toMatchObject({ term: "range", value: "Melee" });
       expect(statAt(card.stats, "cooldown").value).toBe("8s");
       expect(card.requirements).toEqual([{ mastery: "arcane", required: 12, have: 4, met: false }]);
     });
 
-    it("says a harmful stone is blocked by resist, or by defence when it is a physical blow", () => {
+    it("says a harmful stone deals arcane damage, or the kind of physical blow it is", () => {
       const bolt = (extra: object) =>
         itemCard(
           tileWith({
@@ -580,8 +581,8 @@ describe("itemCard", () => {
           null,
           NOTHING_LEARNT,
         )!;
-      expect(statAt(bolt({}).stats, "blow").value).toBe("Resist");
-      expect(statAt(bolt({ physical: "blunt" }).stats, "blow").value).toBe("Defence (Blunt)");
+      expect(statAt(bolt({}).stats, "blow").value).toBe("Arcane");
+      expect(statAt(bolt({ physical: "blunt" }).stats, "blow").value).toBe("Blunt");
     });
 
     it("reads a mending stone as mending rather than as negative damage", () => {
@@ -598,7 +599,8 @@ describe("itemCard", () => {
         value: "12",
         tone: "good",
       });
-      expect(statAt(card.stats, "subject").value).toBe("You");
+      expect(card.stats[0]).toMatchObject({ term: "target", value: "Self" });
+      expect(card.stats.some((stat) => stat.term === "range")).toBe(false);
       expect(card.stats.some((stat) => stat.term === "blow")).toBe(false);
     });
 
@@ -625,30 +627,29 @@ describe("itemCard", () => {
         NOTHING_LEARNT,
       )!;
       const stomp = damageBandOf(30, 20);
-      expect(statAt(card.stats, "area").value).toBe("Circle of 5 around you, on everyone else");
+      expect(statAt(card.stats, "area")).toMatchObject({
+        value: "Circle of 5 around you, on everyone else",
+        area: { shape: "circle", radius: 5, hitsCentre: false },
+      });
       expect(statAt(card.stats, "areaDamage").value).toBe(bandLabel(stomp.min, stomp.max));
       expect(card.stats.some((stat) => stat.term === "damage")).toBe(false);
     });
 
-    it("heads the list with the act that causes it", () => {
-      expect(itemCard(tileWith(SWORD), null, NOTHING_LEARNT)!.effectsTitle).toBe("On hit");
-      expect(
-        itemCard(
-          tileWith({
-            type: "stone",
-            cooldownMs: 1_000,
-            effect: { kind: "bolt", on: "target", damage: 1 },
-          }),
-          null,
-          NOTHING_LEARNT,
-        )!.effectsTitle,
-      ).toBe("On cast");
-      expect(
-        itemCard(tileWith({ type: "consumable", hp: 1 }), null, NOTHING_LEARNT)!.effectsTitle,
-      ).toBe("Grants");
+    it("keeps the range of a spell cast on yourself only when it reaches past melee", () => {
+      const card = itemCard(
+        tileWith({
+          type: "stone",
+          cooldownMs: 1_000,
+          reach: { cells: 4, height: 1 },
+          effect: { kind: "bolt", on: "caster", damage: -1 },
+        }),
+        null,
+        NOTHING_LEARNT,
+      )!;
+      expect(card.stats.slice(0, 2).map((stat) => stat.term)).toEqual(["target", "range"]);
     });
 
-    it("asks a stone's requirements to cast it and everything else's to master it", () => {
+    it("asks a stone's requirements to master it, like everything else's", () => {
       const asks = { arcane: 5 };
       const stone = itemCard(
         tileWith({
@@ -665,12 +666,11 @@ describe("itemCard", () => {
         null,
         NOTHING_LEARNT,
       )!;
-      expect(stone.requirementsTitle).toBe("Requires");
-      expect(tunic.requirementsTitle).toBe("To Master");
+      expect(stone.speech).toContain("To Master Arcane 5");
       expect(tunic.speech).toContain("To Master Arcane 5");
     });
 
-    it("names what a stone leaves behind, wherever its kind keeps the list", () => {
+    it("lists what a stone leaves behind under the damage that carries it", () => {
       const venom: StatusDef = {
         id: "venom",
         name: "Venom",
@@ -699,13 +699,35 @@ describe("itemCard", () => {
             on: "target",
             damage: 1,
             statuses: [{ id: "venom", chance: 40 }],
+            area: {
+              shape: "circle",
+              radius: 1,
+              height: 1,
+              affects: "others",
+              throughWalls: false,
+              damage: 1,
+              statuses: [{ id: "venom", chance: 100 }],
+            },
           },
         }),
         null,
         NOTHING_LEARNT,
         { venom },
       )!;
-      expect(card.effects).toMatchObject([{ name: "Venom", chance: 40 }]);
+      const terms = card.stats.map((stat) => stat.term);
+      expect(terms.slice(terms.indexOf("damage"), terms.indexOf("damage") + 2)).toEqual([
+        "damage",
+        "status",
+      ]);
+      expect(terms.slice(terms.indexOf("areaDamage"), terms.indexOf("areaDamage") + 2)).toEqual([
+        "areaDamage",
+        "status",
+      ]);
+      expect(card.stats.filter((stat) => stat.term === "status")).toEqual([
+        { term: "status", value: "40% Venom (10s)", tone: "bad" },
+        { term: "status", value: "Venom (10s)", tone: "bad" },
+      ]);
+      expect(card.effects).toEqual([]);
     });
   });
 
@@ -766,16 +788,8 @@ describe("itemCard", () => {
       const fang: WeaponItem = { ...SWORD, statuses: [{ id: "venom", chance: 10 }] };
       const card = itemCard(tileWith(fang), null, NOTHING_LEARNT, { venom: VENOM })!;
 
-      expect(card.effects).toEqual([
-        {
-          id: "venom",
-          name: "Venom",
-          description: "Saps a little health",
-          tone: "bad",
-          chance: 10,
-          duration: "10s–30s",
-        },
-      ]);
+      expect(card.stats[1]).toEqual({ term: "status", value: "10% Venom (10s–30s)", tone: "bad" });
+      expect(card.effects).toEqual([]);
     });
 
     it("prefers the item's own duration over the status's", () => {
@@ -819,7 +833,8 @@ describe("itemCard", () => {
 
     it("says nothing about a status the world no longer has", () => {
       const fang: WeaponItem = { ...SWORD, statuses: [{ id: "gone", chance: 10 }] };
-      expect(itemCard(tileWith(fang), null, NOTHING_LEARNT, { venom: VENOM })!.effects).toEqual([]);
+      const card = itemCard(tileWith(fang), null, NOTHING_LEARNT, { venom: VENOM })!;
+      expect(card.stats.some((stat) => stat.term === "status")).toBe(false);
     });
   });
 

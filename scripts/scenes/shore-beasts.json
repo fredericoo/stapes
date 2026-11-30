@@ -1,0 +1,41 @@
+{
+  "time": "12:00",
+  "zoom": 5,
+  "look": [6, 7],
+  "cells": [
+    { "from": [-6, -4], "to": [18, 14], "tiles": ["beach-sand"] },
+    { "from": [-6, 7], "to": [18, 14], "tiles": ["beach-sand", "water"] },
+    { "from": [-6, 7], "to": [18, 7], "tiles": ["beach-sand", "water", "shore-foam"] },
+    { "from": [-6, 10], "to": [18, 14], "tiles": ["beach-sand", "water", "deep-water"] },
+    { "at": [1, 1], "tiles": ["beach-sand", { "tile": "wooden-box" }] },
+    { "at": [2, 1], "tiles": ["beach-sand", { "tile": "mimic-crate" }] },
+    { "at": [3, 1], "tiles": ["beach-sand", { "tile": "crate-mimic", "facing": "s" }] },
+    { "at": [5, 1], "tiles": ["beach-sand", { "tile": "crate-mimic", "facing": "e" }] },
+    { "at": [8, 1], "tiles": ["beach-sand", { "tile": "player", "facing": "s" }] },
+    { "at": [10, 1], "tiles": ["beach-sand", { "tile": "drowned-sailor", "facing": "s" }] },
+    { "at": [12, 1], "tiles": ["beach-sand", { "tile": "drowned-sailor", "facing": "e" }] },
+    { "at": [1, 4], "tiles": ["beach-sand", { "tile": "wreck-crab", "facing": "s" }] },
+    { "at": [3, 4], "tiles": ["beach-sand", { "tile": "wreck-crab", "facing": "e" }] },
+    { "at": [5, 4], "tiles": ["beach-sand", { "tile": "wreck-crab", "facing": "n" }] },
+    { "at": [7, 4], "tiles": ["beach-sand", { "tile": "wreck-crab", "facing": "w" }] },
+    { "at": [10, 4], "tiles": ["beach-sand", { "tile": "drowned-sailor", "facing": "n" }] },
+    { "at": [12, 4], "tiles": ["beach-sand", { "tile": "drowned-sailor", "facing": "w" }] },
+    { "at": [9, 8], "tiles": ["beach-sand", "water", { "tile": "drowned-sailor", "facing": "n" }] },
+    {
+      "at": [1, 11],
+      "tiles": ["beach-sand", "water", "deep-water", { "tile": "surf-eel", "facing": "s" }]
+    },
+    {
+      "at": [4, 11],
+      "tiles": ["beach-sand", "water", "deep-water", { "tile": "surf-eel", "facing": "e" }]
+    },
+    {
+      "at": [7, 11],
+      "tiles": ["beach-sand", "water", "deep-water", { "tile": "surf-eel", "facing": "n" }]
+    },
+    {
+      "at": [10, 11],
+      "tiles": ["beach-sand", "water", "deep-water", { "tile": "surf-eel", "facing": "w" }]
+    }
+  ]
+}

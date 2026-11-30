@@ -152,6 +152,24 @@ describe("a townsperson", () => {
     expect(apart(body(session, "brannoc-hale"), { x: 0, y: 0 })).toBeLessThanOrEqual(1);
   });
 
+  it("waits out the rain at its shelter spot and goes back after", () => {
+    const shelter = { x: 6, y: 0, z: 0 };
+    let map = field([], [-HALF, -HALF]);
+    map = replaceStack(map, 0, 0, 0, [
+      { tileId: "grass" },
+      { tileId: "idris-kaya", direction: "s", spots: { shelter } },
+    ]);
+    const session = world(map, { minutes: MORNING });
+
+    session.setSky({ weather: "rain", areas: [] });
+    run(session, 10_000);
+    expect(apart(body(session, "idris-kaya"), shelter)).toBe(0);
+
+    session.setSky({ weather: "clear", areas: [] });
+    run(session, 20_000);
+    expect(apart(body(session, "idris-kaya"), { x: 0, y: 0 })).toBeLessThanOrEqual(1);
+  });
+
   it("calls out to a player who comes near, and not to an empty street", () => {
     const quiet = world(field([[0, 0, "pell-marrow"]], [-HALF, -HALF]), { minutes: 9 * 60 });
     expect(run(quiet, 70_000)).not.toContain("Bread off a Flame rune! Pies!");

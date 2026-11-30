@@ -83,6 +83,18 @@ const tiles: TileDef[] = [
     interactions: { item: { ...DEFAULT_CONTAINER, size: 2, equippable: false } },
   }),
   tile({
+    id: "mimic-chest",
+    name: "Chest",
+    height: 0,
+    kind: "item",
+    intangible: true,
+    interactions: {
+      item: { ...DEFAULT_CONTAINER, size: 2, equippable: false },
+      switch: { targetTileId: "lurker", actionName: "Open", onOpen: true },
+    },
+  }),
+  tile({ id: "lurker", name: "Lurker", height: 2, actor: true, walkable: false }),
+  tile({
     id: "cherry",
     name: "Cherry",
     height: 0,
@@ -1416,6 +1428,26 @@ describe("listInteractionOptions — a container already open", () => {
 
   it("is still one row, not two", () => {
     expect(rows(REF).filter((o) => o.action === "open")).toHaveLength(1);
+  });
+});
+
+describe("listInteractionOptions — a switch thrown by opening", () => {
+  function rows(tileId: string) {
+    let map = field();
+    map = place(map, 1, 0, ["grass", tileId]);
+    const me = playerAt(map);
+    return listInteractionOptions(map, tilesById, me, [me], null, KIT);
+  }
+
+  it("reads exactly as the container it copies", () => {
+    const words = (tileId: string) => rows(tileId).map((o) => `${o.label} ${o.name}`);
+    expect(words("mimic-chest")).toEqual(words("chest"));
+  });
+
+  it("throws the switch where the container would open", () => {
+    const [open] = rows("mimic-chest");
+    expect(open!.action).toBe("switch");
+    expect(open!.opens).toBe(true);
   });
 });
 

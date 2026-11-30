@@ -124,6 +124,14 @@ const [GROUND_ONLY_HEAD, GROUND_ONLY_TAIL] = (() => {
   return [`${head}"cells":[`, `]${tail}`];
 })();
 
+/** `GROUND_ONLY_TAIL` left open for a `handover` id and the closing brace. */
+const HANDOVER_TAIL_HEAD = `${GROUND_ONLY_TAIL.slice(0, -1)},"handover":`;
+
+const NO_CHUNKS_TO_TAKE: readonly string[] = [];
+
+/** Past this a handover with no answer is given up on, so a lost ack cannot stop a player's ground for good. */
+const HANDOVER_ACK_TIMEOUT_MS = 3000;
+
 function cellAfflictionKey(x: number, y: number, z: number): string {
   return `${x},${y},${z}`;
 }
@@ -904,6 +912,8 @@ export class GameServer {
   private cutCount = 0;
   private readonly lastCut = new Map<string, CutMemo>();
   private readonly subscriptionsToCheck = new Set<string>();
+  private readonly handoversInFlight = new Map<string, { handover: number; sentAtMs: number }>();
+  private nextHandover = 0;
   private readonly socketsByActor = new Map<string, Set<GameSocket>>();
   private readonly adminSockets = new Set<GameSocket>();
   private seatedSockets: ReadonlyArray<readonly [GameSocket, string]> | null = null;
@@ -2018,6 +2028,7 @@ export class GameServer {
     const session = this.session!;
     const attachment = ws.deserializeAttachment() as Attachment | null;
     const chunks = this.subscriptionFor(actorId);
+    this.handoversInFlight.delete(actorId);
     const actors = actorsInReach(session, session.actorPosition(actorId), actorId);
     const held = new Set(actors.map((actor) => actor.id));
     this.announcedActors.set(actorId, held);
@@ -2069,6 +2080,10 @@ export class GameServer {
     if (!message) return;
 
     const { actorId, admin } = attachment;
+    if (message.type === "handoverAck") {
+      this.ackHandover(actorId, message.handover);
+      return;
+    }
     if (message.type === "command" && admin) await this.loadDestinationOf(message.text);
     const session = this.session!;
 
@@ -2675,6 +2690,7 @@ export class GameServer {
     this.announcedActors.delete(actorId);
     this.lastCut.delete(actorId);
     this.subscriptionsToCheck.delete(actorId);
+    this.handoversInFlight.delete(actorId);
     this.queuedIntents.delete(actorId);
     this.stepChains.delete(actorId);
     this.lastSaidAt.delete(actorId);
@@ -3743,8 +3759,9 @@ export class GameServer {
         continue;
       }
 
-      const entered = chunksEntered(before, now, at);
-      const take = entered.slice(0, CHUNKS_STREAMED_PER_TICK);
+      const take = this.awaitingHandoverAck(actorId)
+        ? NO_CHUNKS_TO_TAKE
+        : chunksEntered(before, now, at).slice(0, CHUNKS_STREAMED_PER_TICK);
       const reached = new Set<string>();
       for (const chunk of before ?? []) if (now.has(chunk)) reached.add(chunk);
       for (const chunk of take) reached.add(chunk);
@@ -3763,13 +3780,34 @@ export class GameServer {
         burningChunks,
       );
       if (cells === "") continue;
-      const payload = `${GROUND_ONLY_HEAD}${cells}${GROUND_ONLY_TAIL}`;
+      const handover = this.nextHandover++;
+      const payload = `${GROUND_ONLY_HEAD}${cells}${HANDOVER_TAIL_HEAD}${handover}}`;
       for (const ws of this.socketsOf(actorId)) {
         try {
           ws.send(payload);
         } catch {}
       }
+      this.handoversInFlight.set(actorId, { handover, sentAtMs: this.now() });
     }
+  }
+
+  /**
+   * One frame of new ground at a time, each sent only once the client has
+   * answered the last. Every tick's patch queues behind whatever ground is
+   * still on its way, and a step is confirmed in a tick's patch, so a player
+   * on a slow link whose ground ran ahead of it could not walk until it drained.
+   */
+  private awaitingHandoverAck(actorId: string): boolean {
+    const inFlight = this.handoversInFlight.get(actorId);
+    if (!inFlight) return false;
+    if (this.now() - inFlight.sentAtMs < HANDOVER_ACK_TIMEOUT_MS) return true;
+    this.handoversInFlight.delete(actorId);
+    return false;
+  }
+
+  private ackHandover(actorId: string, handover: number) {
+    if (this.handoversInFlight.get(actorId)?.handover !== handover) return;
+    this.handoversInFlight.delete(actorId);
   }
 
   private burningChunks(): Set<string> {

@@ -57,10 +57,20 @@ In `data/world.json`:
   wreck. It is one house, `camp-pub`, and six decorative tents round the
   fire, each with a few things in front of it and a `bedroll`. Every
   townsfolk there has a `bed` spot on its own bedroll, so nobody walks
-  indoors to sleep; the spot is in map coordinates and goes stale if the camp
-  moves. Nobody calls `keeps-hours` today, so the bedrolls are scenery. The pub stocks a fifth of the usual
-  food and nothing else (`foodOnly`, `stockPercent: 20`), and the loose
-  barrel and box hold a bite each: gear is found or bought further on.
+  indoors to sleep; nobody calls `keeps-hours` today, so the bedrolls are
+  scenery and a player who lands at night can trade at once. The pub is a
+  pub downstairs (a counter, barrels behind it, tables, two `lantern`s) and
+  rooms upstairs, and it holds the camp's one rune chest
+  (`camp-pub-rune-chest`), a depot with the same `druid-town` tag as the
+  three in the druids' town, so a new player can store things before the
+  first long walk. It stands in front of the east end of the bar with open
+  floor south of it, because a player opens a chest from the side its
+  sprite faces. When it rains each of them walks to a `shelter` spot of
+  their own inside the pub (`shelters-at`) and back to their post once it
+  stops. The `bed` and `shelter` spots are in map coordinates and go stale
+  if the camp or the pub moves. The pub stocks a fifth of the usual food
+  and nothing else (`foodOnly`, `stockPercent: 20`), and the loose barrel
+  and box hold a bite each: gear is found or bought further on.
 - **The camp crossroads** (`camp-crossroads`) is a few cells north of the
   camp, and `camp-lane` joins the camp to it. The road to the druids' town,
   the road to the inn and the `west-stones-trail` all start there, so a
@@ -135,10 +145,10 @@ twice its even level, so do not place by the star.
 | zone | player rating | where | kit on arrival | hostiles (even level) |
 | ---- | ------------- | ----- | -------------- | --------------------- |
 | 0 | 1–5 | the wreck valley, the camp, the old harbour cellar, `wreck-cave` | none | rat 1, bat 1, small slimes 1–2, two snakes 8 off the road |
-| 1 | 5–15 | the roads between the camp, the inn and both towns, and the land beside them: `camp-heath`, `meadow-pests`, `lake-shore`, `south-shore`, `south-downs`, `west-shore`, `woodland-wilds` | bow, hammer or axe, cap and boots (requirement 5) | rats, raccoons 4, snakes 8, boars 11, nature, water and fire slimes 5, and moss and tide wisps by night |
-| 2 | 15–50 | the deep woods off the roads (`wood-wolves`), `north-wilds`, `west-wilds`, the bog, the desert, `sunken-crypt`, `spider-hollow`, `bat-cave`, `bear-den` | the towns' second tier (requirement 10–15), then the third (22–33) | wolf 15, bog imp 14, skeleton 24, snow wolf 28, cobra 33 in the desert, bear 35, anaconda 34 in the bog and a few in the deep woods, troll 33 in `north-wilds-trolls` and `west-wilds-trolls`, moss troll 35 in `deep-woods-moss-trolls`, river troll 35 on the banks of `westwater`, spider 15 on every floor of `spider-hollow`, most of them in its nest at L-3, and the giant spider 45 there, with zone-1 kinds among them |
+| 1 | 5–15 | the roads between the camp, the inn and both towns, and the land beside them: `camp-heath`, `meadow-pests`, `lake-shore`, `south-shore`, `south-downs`, `west-shore`, `woodland-wilds` | bow, hammer or axe, cap and boots (requirement 5) | rats, raccoons 4, wreck crabs 4 on the south beaches (`bay-crabs`, `south-shore-crabs`), snakes 8, boars 11, nature, water and fire slimes 5, and moss and tide wisps by night |
+| 2 | 15–50 | the deep woods off the roads (`wood-wolves`), `north-wilds`, `west-wilds`, the bog, the desert, `sunken-crypt`, `spider-hollow`, `bat-cave`, `bear-den` | the towns' second tier (requirement 10–15), then the third (22–33) | wolf 15, bog imp 14, skeleton 24, snow wolf 28, cobra 33 in the desert, bear 35, anaconda 34 in the bog and a few in the deep woods, troll 33 in `north-wilds-trolls` and `west-wilds-trolls`, moss troll 35 in `deep-woods-moss-trolls`, river troll 35 on the banks of `westwater`, spider 15 on every floor of `spider-hollow`, most of them in its nest at L-3, and the giant spider 45 there, cinder toad 10 and dune vulture 14 in the desert (`desert-scavengers`), ridge goat 14 in herds on the peak's shoulders (`peak-goats`), and round the Wyrd lighthouse the drowned sailor 15 on its beach, the surf eel 22 in its shallows (`bay-eels`) and the crate mimic 15 among the landing's cargo, with one more in the desert ruin, with zone-1 kinds among them |
 | 3 | 50+ | the peak, `ice-caves` | third tier | snow wolf 28 on the way, the yeti 65 for a party |
-| 4 | 65+ | `obsidian-deeps`, the lava gorge | — | cave troll 35 today; the zone has no creature that fits it yet |
+| 4 | 65+ | `obsidian-deeps`, the lava gorge | — | cave troll 35, and on the gorge floor two salamander matriarchs 33, each with two hatchlings 3 and an egg; the zone has no creature at 65 yet |
 
 Rules that follow from the table:
 
@@ -155,6 +165,13 @@ Rules that follow from the table:
   reach about 17 cells along a diagonal and the nearest wolf home is 24
   cells from those roads. A road that is moved keeps its mask, because the
   mask follows the road's own cells.
+- **A creature that keeps to water is met only at the water's edge.** The
+  surf eel moves on water alone (`movesOn`), and deep water is a wall to
+  every body, so it lives in the shallows round the Wyrd lighthouse and
+  reaches a player only one who walks or wades beside them.
+- **A mimic is placed only in zone 2 or beyond**, among real wooden boxes
+  with something in them, so opening boxes is worth the risk: a mimic at
+  even level 15 would kill a player still in zone 0.
 - **A dangerous creature beside a road is in a den.** The bear sits inside
   `bear-den` on its hill, near `hamlet-road`, and a player meets it only by
   walking in. That is the one kind of danger a zone-1 road may pass.

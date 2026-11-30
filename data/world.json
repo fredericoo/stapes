@@ -4268,7 +4268,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 19,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -4277,7 +4277,18 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0--1-7",
+                "key": "druid-depot-booth-0--1-5",
+                "props": {
+                  "tile": "counter-top",
+                  "at": {
+                    "x": 18,
+                    "y": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-depot-booth-0--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
@@ -4288,34 +4299,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0--1-8",
+                "key": "druid-depot-booth-0-1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
-                    "x": 18,
-                    "y": 47
+                    "x": 20,
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0-1-7",
+                "key": "druid-depot-booth-0-1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 20,
                     "y": 46
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "druid-depot-booth-0-1-8",
-                "props": {
-                  "tile": "counter-top",
-                  "at": {
-                    "x": 20,
-                    "y": 47
                   }
                 }
               },
@@ -4326,7 +4326,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 23,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -4335,7 +4335,18 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1--1-7",
+                "key": "druid-depot-booth-1--1-5",
+                "props": {
+                  "tile": "counter-top",
+                  "at": {
+                    "x": 22,
+                    "y": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-depot-booth-1--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
@@ -4346,34 +4357,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1--1-8",
+                "key": "druid-depot-booth-1-1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
-                    "x": 22,
-                    "y": 47
+                    "x": 24,
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1-1-7",
+                "key": "druid-depot-booth-1-1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 24,
                     "y": 46
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "druid-depot-booth-1-1-8",
-                "props": {
-                  "tile": "counter-top",
-                  "at": {
-                    "x": 24,
-                    "y": 47
                   }
                 }
               },
@@ -4384,7 +4384,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 27,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -4393,23 +4393,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-2--1-7",
+                "key": "druid-depot-booth-2--1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 26,
-                    "y": 46
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-2--1-8",
+                "key": "druid-depot-booth-2--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 26,
-                    "y": 47
+                    "y": 46
                   }
                 }
               },
@@ -6210,6 +6210,20 @@
               },
               {
                 "type": "tile",
+                "key": "druid-sign-collector",
+                "props": {
+                  "tile": "sign",
+                  "at": {
+                    "x": 29,
+                    "y": 40
+                  },
+                  "placement": {
+                    "inscription": "The collector"
+                  }
+                }
+              },
+              {
+                "type": "tile",
                 "key": "druid-sign-council-house",
                 "props": {
                   "tile": "sign",
@@ -6697,6 +6711,21 @@
                   "facing": "s",
                   "placement": {
                     "direction": "s"
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-abel-strand",
+                "props": {
+                  "tile": "abel-strand",
+                  "at": {
+                    "x": 27,
+                    "y": 41
+                  },
+                  "facing": "e",
+                  "placement": {
+                    "direction": "e"
                   }
                 }
               }
@@ -7508,10 +7537,10 @@
             "type": "group",
             "key": "camp",
             "frame": {
-              "x": 426,
-              "y": 712,
-              "w": 26,
-              "h": 18
+              "x": 422,
+              "y": 709,
+              "w": 30,
+              "h": 21
             },
             "children": [
               {
@@ -7540,8 +7569,8 @@
                 "type": "fill",
                 "key": "camp-ground",
                 "frame": {
-                  "x": 8,
-                  "y": 6,
+                  "x": 12,
+                  "y": 9,
                   "w": 14,
                   "h": 10
                 },
@@ -7580,8 +7609,8 @@
                 "frame": {
                   "x": 0,
                   "y": 0,
-                  "w": 10,
-                  "h": 9
+                  "w": 14,
+                  "h": 12
                 },
                 "children": [
                   {
@@ -7632,12 +7661,48 @@
               },
               {
                 "type": "tile",
+                "key": "camp-pub-rune-chest",
+                "props": {
+                  "tile": "silver-chest",
+                  "at": {
+                    "x": 11,
+                    "y": 4
+                  },
+                  "placement": {
+                    "depotTag": "druid-town"
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "camp-pub-lantern-1",
+                "props": {
+                  "tile": "lantern",
+                  "at": {
+                    "x": 1,
+                    "y": 4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "camp-pub-lantern-2",
+                "props": {
+                  "tile": "lantern",
+                  "at": {
+                    "x": 12,
+                    "y": 8
+                  }
+                }
+              },
+              {
+                "type": "tile",
                 "key": "camp-fire",
                 "props": {
                   "tile": "flame",
                   "at": {
-                    "x": 15,
-                    "y": 10
+                    "x": 19,
+                    "y": 13
                   }
                 }
               },
@@ -7647,8 +7712,8 @@
                 "props": {
                   "tile": "cauldron",
                   "at": {
-                    "x": 15,
-                    "y": 10
+                    "x": 19,
+                    "y": 13
                   },
                   "placement": {
                     "foot": 2
@@ -7661,8 +7726,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 13,
-                    "y": 10
+                    "x": 17,
+                    "y": 13
                   }
                 }
               },
@@ -7672,8 +7737,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 17,
-                    "y": 11
+                    "x": 21,
+                    "y": 14
                   }
                 }
               },
@@ -7683,8 +7748,8 @@
                 "props": {
                   "tile": "respawn-point",
                   "at": {
-                    "x": 15,
-                    "y": 13
+                    "x": 19,
+                    "y": 16
                   }
                 }
               },
@@ -7694,8 +7759,8 @@
                 "props": {
                   "tile": "tent",
                   "at": {
-                    "x": 13,
-                    "y": 6
+                    "x": 17,
+                    "y": 9
                   }
                 }
               },
@@ -7706,8 +7771,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 13,
-                    "y": 7
+                    "x": 17,
+                    "y": 10
                   }
                 }
               },
@@ -7717,8 +7782,8 @@
                 "props": {
                   "tile": "barrel",
                   "at": {
-                    "x": 11,
-                    "y": 6
+                    "x": 15,
+                    "y": 9
                   },
                   "placement": {
                     "contents": [
@@ -7736,8 +7801,8 @@
                 "props": {
                   "tile": "wooden-box",
                   "at": {
-                    "x": 11,
-                    "y": 7
+                    "x": 15,
+                    "y": 10
                   },
                   "placement": {
                     "contents": [
@@ -7755,8 +7820,8 @@
                 "props": {
                   "tile": "tent-2",
                   "at": {
-                    "x": 19,
-                    "y": 6
+                    "x": 23,
+                    "y": 9
                   }
                 }
               },
@@ -7767,8 +7832,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 19,
-                    "y": 7
+                    "x": 23,
+                    "y": 10
                   }
                 }
               },
@@ -7778,8 +7843,8 @@
                 "props": {
                   "tile": "sack",
                   "at": {
-                    "x": 17,
-                    "y": 6
+                    "x": 21,
+                    "y": 9
                   }
                 }
               },
@@ -7789,8 +7854,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 20,
-                    "y": 7
+                    "x": 24,
+                    "y": 10
                   }
                 }
               },
@@ -7800,8 +7865,8 @@
                 "props": {
                   "tile": "tent",
                   "at": {
-                    "x": 24,
-                    "y": 11
+                    "x": 28,
+                    "y": 14
                   }
                 }
               },
@@ -7812,8 +7877,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 24,
-                    "y": 12
+                    "x": 28,
+                    "y": 15
                   }
                 }
               },
@@ -7823,8 +7888,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 22,
-                    "y": 12
+                    "x": 26,
+                    "y": 15
                   }
                 }
               },
@@ -7834,8 +7899,8 @@
                 "props": {
                   "tile": "tent-2",
                   "at": {
-                    "x": 24,
-                    "y": 16
+                    "x": 28,
+                    "y": 19
                   }
                 }
               },
@@ -7846,8 +7911,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 24,
-                    "y": 17
+                    "x": 28,
+                    "y": 20
                   }
                 }
               },
@@ -7857,8 +7922,8 @@
                 "props": {
                   "tile": "sack",
                   "at": {
-                    "x": 22,
-                    "y": 16
+                    "x": 26,
+                    "y": 19
                   }
                 }
               },
@@ -7868,8 +7933,8 @@
                 "props": {
                   "tile": "barrel",
                   "at": {
-                    "x": 22,
-                    "y": 17
+                    "x": 26,
+                    "y": 20
                   }
                 }
               },
@@ -7879,8 +7944,8 @@
                 "props": {
                   "tile": "tent",
                   "at": {
-                    "x": 4,
-                    "y": 15
+                    "x": 8,
+                    "y": 18
                   }
                 }
               },
@@ -7891,8 +7956,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 4,
-                    "y": 16
+                    "x": 8,
+                    "y": 19
                   }
                 }
               },
@@ -7902,8 +7967,8 @@
                 "props": {
                   "tile": "wooden-box",
                   "at": {
-                    "x": 5,
-                    "y": 15
+                    "x": 9,
+                    "y": 18
                   }
                 }
               },
@@ -7913,8 +7978,8 @@
                 "props": {
                   "tile": "tanning-rack",
                   "at": {
-                    "x": 7,
-                    "y": 12
+                    "x": 11,
+                    "y": 15
                   }
                 }
               },
@@ -7924,8 +7989,8 @@
                 "props": {
                   "tile": "tent-2",
                   "at": {
-                    "x": 11,
-                    "y": 16
+                    "x": 15,
+                    "y": 19
                   }
                 }
               },
@@ -7936,8 +8001,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 11,
-                    "y": 17
+                    "x": 15,
+                    "y": 20
                   }
                 }
               },
@@ -7947,8 +8012,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 12,
-                    "y": 16
+                    "x": 16,
+                    "y": 19
                   }
                 }
               },
@@ -7958,8 +8023,8 @@
                 "props": {
                   "tile": "training-dummy",
                   "at": {
-                    "x": 18,
-                    "y": 17
+                    "x": 22,
+                    "y": 20
                   }
                 }
               },
@@ -7969,8 +8034,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 16,
-                    "y": 10
+                    "x": 20,
+                    "y": 13
                   }
                 }
               },
@@ -7980,8 +8045,8 @@
                 "props": {
                   "tile": "ifeoma-nwachukwu",
                   "at": {
-                    "x": 16,
-                    "y": 10
+                    "x": 20,
+                    "y": 13
                   },
                   "facing": "w",
                   "placement": {
@@ -7989,6 +8054,11 @@
                       "bed": {
                         "x": 479,
                         "y": 759,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 468,
+                        "y": 751,
                         "z": 0
                       }
                     }
@@ -8001,8 +8071,8 @@
                 "props": {
                   "tile": "cat-biscuit",
                   "at": {
-                    "x": 17,
-                    "y": 8
+                    "x": 21,
+                    "y": 11
                   },
                   "placement": {
                     "direction": "s"
@@ -8015,8 +8085,8 @@
                 "props": {
                   "tile": "peregrine-voss",
                   "at": {
-                    "x": 13,
-                    "y": 11
+                    "x": 17,
+                    "y": 14
                   },
                   "placement": {
                     "direction": "e",
@@ -8024,6 +8094,11 @@
                       "bed": {
                         "x": 485,
                         "y": 759,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 471,
+                        "y": 754,
                         "z": 0
                       }
                     }
@@ -8036,8 +8111,8 @@
                 "props": {
                   "tile": "jory-thistlewood",
                   "at": {
-                    "x": 17,
-                    "y": 12
+                    "x": 21,
+                    "y": 15
                   },
                   "placement": {
                     "direction": "w",
@@ -8045,6 +8120,11 @@
                       "bed": {
                         "x": 490,
                         "y": 764,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 472,
+                        "y": 753,
                         "z": 0
                       }
                     }
@@ -8057,8 +8137,8 @@
                 "props": {
                   "tile": "idris-kaya",
                   "at": {
-                    "x": 4,
-                    "y": 11
+                    "x": 8,
+                    "y": 14
                   },
                   "placement": {
                     "direction": "s",
@@ -8066,6 +8146,11 @@
                       "bed": {
                         "x": 470,
                         "y": 768,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 466,
+                        "y": 753,
                         "z": 0
                       }
                     }
@@ -8078,8 +8163,8 @@
                 "props": {
                   "tile": "wenna-pascoe",
                   "at": {
-                    "x": 20,
-                    "y": 15
+                    "x": 24,
+                    "y": 18
                   },
                   "placement": {
                     "direction": "w",
@@ -8087,6 +8172,11 @@
                       "bed": {
                         "x": 490,
                         "y": 769,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 467,
+                        "y": 756,
                         "z": 0
                       }
                     }
@@ -8099,8 +8189,8 @@
                 "props": {
                   "tile": "runa-hask",
                   "at": {
-                    "x": 14,
-                    "y": 15
+                    "x": 18,
+                    "y": 18
                   },
                   "placement": {
                     "direction": "s",
@@ -8108,6 +8198,11 @@
                       "bed": {
                         "x": 477,
                         "y": 769,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 470,
+                        "y": 756,
                         "z": 0
                       }
                     }
@@ -12395,15 +12490,11 @@
                   "weight": 3
                 },
                 {
-                  "tile": "nature-slime",
-                  "weight": 2
-                },
-                {
                   "tile": "moss-wisp",
                   "weight": 1
                 }
               ],
-              "density": 0.12,
+              "density": 0.096,
               "clumping": 0,
               "spacing": 4,
               "onlyOn": [
@@ -12460,15 +12551,11 @@
                   "weight": 2
                 },
                 {
-                  "tile": "nature-slime",
-                  "weight": 2
-                },
-                {
                   "tile": "moss-wisp",
                   "weight": 1
                 }
               ],
-              "density": 0.12,
+              "density": 0.0933,
               "clumping": 0,
               "spacing": 4,
               "onlyOn": [
@@ -12724,10 +12811,6 @@
             "props": {
               "tiles": [
                 {
-                  "tile": "nature-slime",
-                  "weight": 3
-                },
-                {
                   "tile": "moss-wisp",
                   "weight": 3
                 },
@@ -12748,7 +12831,7 @@
                   "weight": 2
                 }
               ],
-              "density": 0.09,
+              "density": 0.072,
               "clumping": 0,
               "spacing": 4,
               "onlyOn": [
@@ -12797,10 +12880,6 @@
                   "weight": 4
                 },
                 {
-                  "tile": "nature-slime",
-                  "weight": 2
-                },
-                {
                   "tile": "skeleton",
                   "weight": 2
                 },
@@ -12813,7 +12892,7 @@
                   "weight": 0.5
                 }
               ],
-              "density": 0.12,
+              "density": 0.1055,
               "clumping": 60,
               "spacing": 2,
               "onlyOn": [
@@ -15901,6 +15980,449 @@
                 "props": {
                   "shape": "rect",
                   "op": "subtract"
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "bay-crabs",
+            "frame": {
+              "x": 240,
+              "y": 760,
+              "w": 360,
+              "h": 160
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "wreck-crab",
+                  "weight": 1
+                }
+              ],
+              "density": 0.3,
+              "clumping": 0,
+              "spacing": 4,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "crabs-off-wreck-valley",
+                "frame": {
+                  "x": 180,
+                  "y": -40,
+                  "w": 80,
+                  "h": 110
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract",
+                  "ragged": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "south-shore-crabs",
+            "frame": {
+              "x": 600,
+              "y": 650,
+              "w": 370,
+              "h": 210
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "wreck-crab",
+                  "weight": 1
+                }
+              ],
+              "density": 0.15,
+              "clumping": 0,
+              "spacing": 4,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "crabs-off-farmsteads",
+                "props": {
+                  "op": "subtract",
+                  "from": "farmsteads",
+                  "grow": 8
+                }
+              },
+              {
+                "type": "mask",
+                "key": "crabs-off-wyrd-lighthouse",
+                "props": {
+                  "op": "subtract",
+                  "from": "wyrd-lighthouse",
+                  "grow": 8
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "bay-eels",
+            "frame": {
+              "x": 665,
+              "y": 700,
+              "w": 95,
+              "h": 120
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "surf-eel",
+                  "weight": 1
+                }
+              ],
+              "density": 2.5,
+              "clumping": 0,
+              "spacing": 6,
+              "onlyOn": [
+                "water"
+              ]
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-0",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 700,
+                "y": 722
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-1",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 705,
+                "y": 743
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-2",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 698,
+                "y": 747
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-3",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 689,
+                "y": 738
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "landing-cargo-0",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 694,
+                "y": 728
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "gold",
+                    "count": 12
+                  },
+                  {
+                    "id": "",
+                    "tileId": "bread"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "landing-cargo-1",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 696,
+                "y": 728
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "apple"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "landing-cargo-mimic",
+            "props": {
+              "tile": "mimic-crate",
+              "at": {
+                "x": 695,
+                "y": 729
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "desert-ruin-box-0",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 1021,
+                "y": 586
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "gold",
+                    "count": 25
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "desert-ruin-box-1",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 1022,
+                "y": 587
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "red-potion"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "desert-ruin-mimic",
+            "props": {
+              "tile": "mimic-crate",
+              "at": {
+                "x": 1021,
+                "y": 587
+              }
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "desert-scavengers",
+            "frame": {
+              "x": 880,
+              "y": 240,
+              "w": 240,
+              "h": 440
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "cinder-toad",
+                  "weight": 2
+                },
+                {
+                  "tile": "dune-vulture",
+                  "weight": 1
+                }
+              ],
+              "density": 0.05,
+              "clumping": 0,
+              "spacing": 4,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "scavengers-off-warriors",
+                "frame": {
+                  "x": -120,
+                  "y": 232,
+                  "w": 58,
+                  "h": 44
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tile",
+            "key": "gorge-salamander-0",
+            "props": {
+              "tile": "salamander-matriarch",
+              "at": {
+                "x": 1000,
+                "y": 376,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-0",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 1003,
+                "y": 372,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-1",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 999,
+                "y": 380,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-egg-0",
+            "props": {
+              "tile": "salamander-egg",
+              "at": {
+                "x": 1002,
+                "y": 374,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-salamander-1",
+            "props": {
+              "tile": "salamander-matriarch",
+              "at": {
+                "x": 1016,
+                "y": 399,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-2",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 1019,
+                "y": 397,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-3",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 1013,
+                "y": 402,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-egg-1",
+            "props": {
+              "tile": "salamander-egg",
+              "at": {
+                "x": 1016,
+                "y": 398,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "peak-goats",
+            "frame": {
+              "x": 448,
+              "y": 56,
+              "w": 304,
+              "h": 216
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "ridge-goat",
+                  "weight": 1
+                }
+              ],
+              "density": 0.12,
+              "clumping": 100,
+              "clumpSize": 8,
+              "spacing": 2,
+              "onlyOn": [
+                "grass",
+                "grass-2"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "goats-off-mountain-road",
+                "props": {
+                  "op": "subtract",
+                  "from": "mountain-road",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "goats-off-north-road",
+                "props": {
+                  "op": "subtract",
+                  "from": "north-road",
+                  "grow": 24
                 }
               }
             ]
