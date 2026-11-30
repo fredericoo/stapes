@@ -5156,9 +5156,16 @@ At a thousand walking players, three runs of each taken in turn against
 main: the search went from 6.8–7.9% of samples to 2.0–2.4%, `tickBrains`
 from 2.13–2.18ms a tick to 1.49–1.61ms, and the tick's p99 from 21.9–28.3ms
 to 22.5–26.2ms. The p99 follows how many players were reborn during the run
-more closely than it follows either build. What is left is the pass that
-compares each body's chunk with the board's. Grouping bodies by chunk would
-compare each chunk once rather than once per body.
+more closely than it follows either build.
+
+**Each chunk is compared once per board, whichever list asks.** The pass that
+compares a body's chunk with the board's used one `ChunkSeen` per chunk per
+refresh, so bodies relocated in different refreshes, or listed under
+different tiles, compared the same chunk again on every board. `sharedSeen`
+keeps one per chunk object and write count in a `WeakMap`, so the comparison
+is made once per board version. Its inputs are the same either way, so the
+answer is too; a body whose chunk is not known (`loc.chunk` undefined) still
+gets a per-refresh one.
 
 **A list rebuilt on every new board was tried first and was no cheaper.**
 The board is replaced between most questions, because a brain turning to
@@ -18386,10 +18393,16 @@ things keep that safe, and each is load-bearing:
 - **`tryLocate` compares `chunkWritesInPlace` as well as the chunk object.**
   It takes an unchanged chunk to mean an unmoved body, and a chunk written in
   place keeps its identity.
-- **An edit in a chunk holding a multi-cell tile still copies.** `settleSpans`
+- **A body edit next to a footprint part still copies.** `settleSpans`
   reads what a cell held before the edit, which an edit in place overwrites.
-  It only reads chunks holding such a tile, so the draft is safe everywhere
-  else.
+  It only reads chunks holding a multi-cell tile, and a step or a turn changes
+  only the body's own placement, so `writeBodyEdit` copies only when such a
+  chunk is involved *and* one of the edited cells holds a footprint part, a
+  multi-cell tile or water with no current (which `settleFlow` would give
+  one). Anywhere else neither pass can change anything, so the draft is safe.
+  Before, every turn in a chunk holding a multi-cell tile copied its level
+  (5,035 chunks on level 0) and left it unowned, so the next draft write
+  copied it again.
 
 The `MapFile` and its `levels` record are still new on every edit, so a
 changed map is still a new object.
@@ -18400,7 +18413,11 @@ on the chunk, and `setStacks` hands each copy its source's array with the edits
 applied, so a read builds no `"x,y"` string. That is only correct while a chunk
 is only written by `setStacks`, which also updates the array when a draft
 writes in place: a chunk edited any other way keeps answering with the stacks
-it held when it was first read. Fractional
+it held when it was first read. `viewWithoutTileAt` is the one other writer: every
+route search makes one, so its chunk is a prototype view over the source's
+with the one cell shadowed, and it gets the source's array with that slot
+changed. Spreading the chunk and rebuilding the array by parsing all 256 cell
+keys were a third of a search. Fractional
 coordinates are not slots and go through the cell key as before. On the fixture
 town it took a `getStack` call from about 155ns to 95ns.
 

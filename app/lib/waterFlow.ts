@@ -634,6 +634,10 @@ function cyclingOf(tilesById: Record<string, TileDef>): ReadonlySet<string> {
   return ids;
 }
 
+export function awaitsCurrent(placed: PlacedTile, tilesById: Record<string, TileDef>): boolean {
+  return placed.flow === undefined && cyclingOf(tilesById).has(placed.tileId);
+}
+
 /**
  * Gives every colour-cycled placement `next` gained since `prev` that has no
  * `flow` (water put down after the world was built) the mean of its
