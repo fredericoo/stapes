@@ -79129,7 +79129,7 @@
     "type": "autotile",
     "kind": "prop",
     "attributes": {},
-    "walkSpeedPercent": -35,
+    "walkSpeedPercent": -15,
     "anchor": {
       "tilesetId": "floors",
       "x": 8,
@@ -214861,6 +214861,1243 @@
           "durationMs": 200
         }
       ]
+    }
+  },
+  {
+    "id": "spider",
+    "name": "Spider",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 0,
+      "y": 0
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 3,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 6,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 9,
+                "w": 3,
+                "h": 3
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 180
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 3,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 6,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 3,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 9,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 9,
+                    "w": 3,
+                    "h": 3
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 90
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 1,
+    "walkable": false,
+    "walkDurationMs": 300,
+    "interactions": {
+      "brain": {
+        "initial": "lurking",
+        "states": {
+          "lurking": {
+            "walkDurationMs": 600,
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "skrrr"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 1,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "predator",
+            "with": {
+              "fight": "hunting",
+              "prey": [
+                "player",
+                "rat",
+                "rabbit"
+              ],
+              "within": 6,
+              "calm": 12,
+              "leash": 12,
+              "target": "prey",
+              "pace": 600
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 18,
+        "masteries": {
+          "sharp": 22,
+          "ranged": 18,
+          "arcane": 10,
+          "toughness": 24,
+          "agility": 24
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Bite",
+          "damage": 4,
+          "def": 0,
+          "accuracy": 86,
+          "variance": 40,
+          "spd": 55,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp",
+          "statuses": [
+            {
+              "id": "poison",
+              "chance": 15,
+              "fromMs": 10000,
+              "toMs": 30000
+            }
+          ]
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "elements": [
+          "nature"
+        ],
+        "immuneTo": [
+          "paralysed"
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Spit web",
+            "physical": "ranged",
+            "accuracy": 70,
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 3,
+              "variance": 30,
+              "projectile": "web-shot",
+              "statuses": [
+                {
+                  "id": "paralysed",
+                  "chance": 100,
+                  "fromMs": 2000,
+                  "toMs": 3000
+                }
+              ]
+            },
+            "cooldownMs": 9000,
+            "castTimeMs": 500,
+            "reach": {
+              "cells": 6,
+              "height": 3
+            },
+            "sound": "pthk"
+          },
+          {
+            "type": "stone",
+            "name": "Spin web",
+            "effect": {
+              "kind": "conjure",
+              "tileId": "spider-web"
+            },
+            "cooldownMs": 40000,
+            "castTimeMs": 1500
+          }
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-nature",
+                "chance": 2
+              }
+            ]
+          },
+          {
+            "slot": "offhand",
+            "tileId": "green-potion",
+            "chance": 5
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 60000,
+        "toMs": 180000
+      }
+    }
+  },
+  {
+    "id": "giant-spider",
+    "name": "Giant Spider",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 0,
+      "y": 12
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 5,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 10,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 15,
+                "w": 5,
+                "h": 5
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 0,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 5,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 10,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 5,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 10,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 15,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 15,
+                    "w": 5,
+                    "h": 5
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 2,
+    "walkable": false,
+    "walkDurationMs": 260,
+    "interactions": {
+      "brain": {
+        "initial": "lurking",
+        "states": {
+          "lurking": {
+            "walkDurationMs": 700,
+            "do": [
+              {
+                "action": "cast",
+                "spell": 2
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "hunting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "skrrr"
+              }
+            ],
+            "do": [
+              {
+                "action": "cast",
+                "spell": 3,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "cast",
+                "spell": 1,
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "predator",
+            "with": {
+              "fight": "hunting",
+              "prey": [
+                "player",
+                "rat",
+                "rabbit"
+              ],
+              "within": 6,
+              "calm": 12,
+              "leash": 12,
+              "target": "prey",
+              "pace": 700
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 180,
+        "masteries": {
+          "sharp": 40,
+          "ranged": 30,
+          "arcane": 14,
+          "toughness": 44,
+          "agility": 22
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Bite",
+          "damage": 7,
+          "def": 0,
+          "accuracy": 86,
+          "variance": 40,
+          "spd": 55,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp",
+          "statuses": [
+            {
+              "id": "poison",
+              "chance": 30,
+              "fromMs": 10000,
+              "toMs": 30000
+            }
+          ]
+        },
+        "sight": {
+          "up": 1,
+          "down": 1
+        },
+        "elements": [
+          "nature"
+        ],
+        "immuneTo": [
+          "paralysed",
+          "poison"
+        ],
+        "spells": [
+          {
+            "type": "stone",
+            "name": "Spit web",
+            "physical": "ranged",
+            "accuracy": 70,
+            "effect": {
+              "kind": "bolt",
+              "on": "target",
+              "damage": 6,
+              "variance": 30,
+              "projectile": "web-shot",
+              "statuses": [
+                {
+                  "id": "paralysed",
+                  "chance": 100,
+                  "fromMs": 2000,
+                  "toMs": 3000
+                }
+              ]
+            },
+            "cooldownMs": 7000,
+            "castTimeMs": 500,
+            "reach": {
+              "cells": 7,
+              "height": 3
+            },
+            "sound": "pthk"
+          },
+          {
+            "type": "stone",
+            "name": "Spin web",
+            "effect": {
+              "kind": "conjure",
+              "tileId": "spider-web"
+            },
+            "cooldownMs": 40000,
+            "castTimeMs": 1500
+          },
+          {
+            "type": "stone",
+            "name": "Web nest",
+            "effect": {
+              "kind": "conjure",
+              "tileId": "spider-web",
+              "area": {
+                "shape": "ring",
+                "radius": 2
+              }
+            },
+            "cooldownMs": 30000,
+            "castTimeMs": 1500,
+            "reach": {
+              "cells": 2.5,
+              "height": 2
+            },
+            "sound": "sssk"
+          }
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-nature",
+                "chance": 5
+              },
+              {
+                "tileId": "green-potion",
+                "chance": 25
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 240000,
+        "toMs": 420000
+      }
+    }
+  },
+  {
+    "id": "spider-web",
+    "name": "Spider Web",
+    "height": 0,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 0,
+      "y": 32
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "interactions": {
+      "addStatus": {
+        "trigger": "step",
+        "statusId": "paralysed",
+        "hidden": true,
+        "breakPercent": 100
+      },
+      "decay": {
+        "tileId": "",
+        "fromMs": 120000,
+        "toMs": 240000
+      }
+    }
+  },
+  {
+    "id": "web-shot",
+    "name": "Web",
+    "height": 0,
+    "type": "simple",
+    "kind": "projectile",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "spiders",
+      "x": 1,
+      "y": 32
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "interactions": {
+      "projectile": {
+        "cellsPerSecond": 10,
+        "hit": {
+          "durationMs": 160,
+          "particles": {
+            "ratePerSecond": 60,
+            "ttlFromMs": 200,
+            "ttlToMs": 400,
+            "spawnRadiusCells": 0.2,
+            "spawnElevFrom": 1,
+            "spawnElevTo": 2,
+            "riseFrom": 0.5,
+            "riseTo": 2,
+            "driftCellsPerSecond": 0.6,
+            "lit": true,
+            "gravity": -6,
+            "offsetX": "",
+            "offsetY": "",
+            "offsetElev": "",
+            "radiusFromPx": 1,
+            "radiusToPx": 1,
+            "alphaFrom": 1,
+            "alphaTo": 0,
+            "ramp": [
+              {
+                "at": 0,
+                "color": "#ffffff"
+              },
+              {
+                "at": 1,
+                "color": "#9babb2"
+              }
+            ]
+          }
+        }
+      }
     }
   }
 ]

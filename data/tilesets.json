@@ -439,5 +439,12 @@
     "file": "sheep.png",
     "width": 96,
     "height": 128
+  },
+  {
+    "id": "spiders",
+    "name": "Spiders",
+    "file": "spiders.png",
+    "width": 200,
+    "height": 264
   }
 ]
