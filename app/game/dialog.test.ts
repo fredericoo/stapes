@@ -221,6 +221,7 @@ const tiles: TileDef[] = [
       "war-maul",
       "buckler",
       "idris-kaya",
+      "amaru-quispe",
       "tove-arnesdatter",
       "cooked-meat",
       "skin",
@@ -594,19 +595,21 @@ describe("Idris Kaya's leather, as authored", () => {
     trade(session, 1);
     expect(bagOf(session)).toEqual(["skinx2", "goldx5", "iron-helm", "leather-cap"]);
   });
+});
 
-  it("sells the wolfskin coat for wolf skins and gold off the body rack", () => {
-    let map = fieldWith("idris-kaya");
+describe("Amaru Quispe's wolfskin, as authored", () => {
+  it("sells the wolfskin coat for wolf skins and gold off the wolfskin rack", () => {
+    let map = fieldWith("amaru-quispe");
     map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "wolf-skin", count: 7 }]);
     map = replaceStack(map, 0, -1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 45 }]);
     const session = new GameSession(map, tiles, { statuses: catalogue });
     session.pickUp({ x: 0, y: 1, z: 0, stackIndex: 1 });
     session.pickUp({ x: 0, y: -1, z: 0, stackIndex: 1 });
 
-    talkTo(session, "idris-kaya");
+    talkTo(session, "amaru-quispe");
+    press(session, 2);
+    expect(lastLine(session)).toContain("the wolves give us coats");
     press(session, 1);
-    expect(lastLine(session)).toContain("Only one coat");
-    press(session, 0);
     trade(session, 1);
     expect(bagOf(session)).toEqual(["wolf-skinx2", "goldx5", "wolfskin-coat"]);
   });

@@ -1860,7 +1860,7 @@ container is never *taken* — it would take its contents with it — and the
 schema and the runtime both refuse it. A container may be *given*, minted
 empty: nothing nests, so it goes on the back if the bag slot is free, else
 into an empty hand, else the trade is refused for want of room. That is what
-lets Idris Kaya sell the leather backpack.
+lets Amaru Quispe sell the leather backpack.
 
 ### Cash is a field on a trade, paid in any tile with a worth
 
@@ -1916,8 +1916,8 @@ Most shops are authored this way. The largest are Brannoc Hale
 rack of shields; Selin Arslan (`selin-arslan`), who sells the bows; Halina
 Brzeska (`halina-brzeska`), who sells body armour and charms that hold off
 blows and magic; Amaru Quispe (`amaru-quispe`), who sells the caster's robes
-and charms; and Idris Kaya (`idris-kaya`), who sells head and foot pieces and
-the leather backpack. The shape they settled on is worth knowing before
+and charms, the druids' town's armour, the wolfskin set and the leather
+backpack; and Idris Kaya (`idris-kaya`), who sells the camp's caps and boots. The shape they settled on is worth knowing before
 authoring the next one, because two authored ceilings decide it.
 
 - **A side in one tile cannot exceed `MAX_DIALOG_AMOUNT`, which is
@@ -1951,23 +1951,27 @@ not being a ladder.** Defence is a flat subtraction and a resistance answers
 one mastery, so steel plate is not simply better than a warded robe — see
 *Armour is worn, and it may care what hit it* above. What a rack has to do is
 therefore put the pieces that compete for one square next to each other, so
-Halina's and Amaru's menus are Body and Charms and Idris's are Head and Feet,
+Halina's menus are Body and Charms and Idris's are Head and Feet,
 priced off what each piece actually does rather than off a rung.
 
-**Idris Kaya is paid in animal skins, not only gold.** Every head and foot
-piece costs five `skin`; the basic cap and boots cost nothing else, and the
+**Head and foot pieces are paid in animal skins, not only gold.** Every one
+costs five `skin`; the basic cap and boots cost nothing else, and the
 upper rungs add 20 to 50 cash, about ten short of what the piece's defence
 would cost in cash alone, so the hide stands in for part of the price. The
-backpack is fifteen skins alone. Skins come only from what deer and rabbits drop, so the price is
+backpack is fifteen skins alone. The camp's Idris Kaya sells only the first two
+rungs (cap and iron helm, worn and hobnailed boots); the knight's helm, the
+steel sabatons and the backpack are on Amaru Quispe's Armour rack in the
+druids' town, so the next step up is a reason to walk there. Skins come only from what deer and rabbits drop, so the price is
 a reason to hunt. `skin` piles to 25 so a hunting trip fits in one square.
 
-**The wolfskin set is Idris's one body piece, and it is paid in `wolf-skin`.**
+**The wolfskin set is Amaru's, and it is paid in `wolf-skin`.**
 Every wolf carries one in its bag, so the hood, coat and boots cost a fight
 rather than a deer hunt. They are the light answer to sharp blows: low defence,
 at least as much sharp resistance as anything else in its slot (3, 5, 3), and Agility rather than
 Toughness to wear, so a fast character has an option chain mail and the
-knight's helm do not give them. The coat sits on Idris's own Body rack
-rather than Halina's because Halina does not take hides.
+knight's helm do not give them. The set is on its own Wolfskin rack in
+the druids' town rather than at the camp, because wolves live in zone 2 and
+the set is a druid's look.
 All three are drawn when worn (`wolfskin-hood`, `wolfskin-coat`,
 `wolfskin-boots` in `HUMAN_PARTS`), in the wolf's own colours from
 `animals.png`. The hood is a wolf's head sitting on the wearer's: ears up,
@@ -1995,7 +1999,7 @@ coat's north frames are its west frames mirrored across the screen
 diagonal (`northFromWest`), moved by whatever lays the west body on the
 north one.
 
-### Every wild creature drops a spoil, and two shops buy them for cash
+### Every wild creature drops a spoil, the camp buys the local ones and the druids' town buys all of them
 
 Every creature with a `respawn` drops a part of itself on most kills: a
 `rat-tail`, `snake-fang`, `bear-claw`, a slime's jelly, a wisp's ash, dew or
@@ -2027,27 +2031,36 @@ sell.
 
 | creature | spoil | chance | buyer | gold each |
 | --- | --- | --- | --- | --- |
-| rat | `rat-tail` | 75% | Idris Kaya | 1 |
-| bat | `bat-wing` | 70% | Idris Kaya | 1 |
-| rabbit | `rabbit-foot` | 60% | Idris Kaya | 1 |
-| raccoon | `raccoon-tail` | 70% | Idris Kaya | 1 |
-| snake | `snake-fang` | 70% | Idris Kaya | 2 |
-| cobra, anaconda | `snake-fang` ×2 | 90% each | Idris Kaya | 2 |
-| boar | `boar-tusk` | 70% | Idris Kaya | 2 |
-| bog imp | `imp-horn` | 60% | Idris Kaya | 3 |
-| bear | `bear-claw` | 75% | Idris Kaya | 5 |
-| cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Idris Kaya | 6 |
-| yeti | `yeti-fur` | 80% | Idris Kaya | 20 |
-| cyclops | `cyclops-eye` | 80% | Idris Kaya | 25 |
-| the three wyverns | `wyvern-horn` | 60% | Idris Kaya | 50 |
-| green, red, grey wyvern | `green-wyvern-scale`, `red-wyvern-scale`, `grey-wyvern-scale`, one always and a second half the time | 100%, 50% | Idris Kaya | 40, 60, 90 |
-| the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Idris Kaya | 1 |
-| the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
-| the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
-| deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya | 2 |
-| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe | 2 |
-| wolf, snow wolf | `wolf-skin` | 100% | Idris Kaya | 3 |
-| skeleton | `bone` | 100% | Idris Kaya | 1 |
+| rat | `rat-tail` | 75% | Jory Thistlewood, Abel Strand | 1 |
+| bat | `bat-wing` | 70% | Jory Thistlewood, Abel Strand | 1 |
+| rabbit | `rabbit-foot` | 60% | Jory Thistlewood, Abel Strand | 1 |
+| raccoon | `raccoon-tail` | 70% | Jory Thistlewood, Abel Strand | 1 |
+| snake | `snake-fang` | 70% | Jory Thistlewood, Abel Strand | 2 |
+| cobra, anaconda | `snake-fang` ×2 | 90% each | Jory Thistlewood, Abel Strand | 2 |
+| boar | `boar-tusk` | 70% | Jory Thistlewood, Abel Strand | 2 |
+| bog imp | `imp-horn` | 60% | Abel Strand | 3 |
+| bear | `bear-claw` | 75% | Abel Strand | 5 |
+| cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Abel Strand | 6 |
+| yeti | `yeti-fur` | 80% | Abel Strand | 20 |
+| cyclops | `cyclops-eye` | 80% | Abel Strand | 25 |
+| the three wyverns | `wyvern-horn` | 60% | Abel Strand | 50 |
+| green, red, grey wyvern | `green-wyvern-scale`, `red-wyvern-scale`, `grey-wyvern-scale`, one always and a second half the time | 100%, 50% | Abel Strand | 40, 60, 90 |
+| the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Abel Strand | 1 |
+| the three slimes | `*-slime-jelly` | 75% | Jory Thistlewood, Noor Halabi, Abel Strand | 1 |
+| the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Jory Thistlewood, Noor Halabi, Abel Strand | 3 |
+| deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya, Abel Strand | 2 |
+| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe, Abel Strand | 2 |
+| wolf, snow wolf | `wolf-skin` | 100% | Abel Strand, Iolanthe Sarno | 3, 4 |
+| skeleton | `bone` | 100% | Abel Strand | 1 |
+
+**The camp buys only what lives round it.** Idris Kaya and Jory Thistlewood
+take the spoils of zones 0 and 1 (`docs/world-design.md`): skins, tails,
+wings, fangs, tusks, jelly and wisp dust. Everything from further out is sold
+to Abel Strand, the collector in the druids' depot, who also takes the
+camp's spoils at the same prices. A player who comes back from the wolves or
+the trolls with a full bag has to walk to the druids' town to be paid, and
+finds the next tier of gear for sale there (Amaru Quispe's Armour and Wolfskin
+racks, Fen Achterberg's Old weapons).
 
 Prices follow what the creature costs to kill and how often it comes back:
 an apple sells for one gold, so a rat's tail does too. The yeti (1400 hp)
@@ -2057,7 +2070,7 @@ trip on their own until the wyverns, which have more hit points again (2000 to
 3000 before Toughness) and come back every 45 to 90 minutes. Each shop's Sell menu is one
 `request_trade` per spoil that takes one and pays its price as `giveCash`,
 1 to 99 at a time, like Pell Marrow's apples. Selling `skin` and `wolf-skin` for cash
-does not undercut Idris's leather prices: five skins sell for ten
+does not undercut the leather prices: five skins sell for ten
 gold, and a leather cap costs those five skins.
 
 **Every creature with an element also drops that element's essence**, rarely,
@@ -19475,7 +19488,7 @@ otherwise `hunt`. After
 hunting grows mastery and pays in skins but the shops want cash. On the
 shipped content, cash comes from selling berries and apples to Pell Marrow,
 bones to Brannoc Hale, and what creatures drop to Idris Kaya, Noor Halabi,
-Jory Thistlewood and Magda Fenwick (see *Every wild creature drops a spoil*).
+Jory Thistlewood, Abel Strand and Magda Fenwick (see *Every wild creature drops a spoil*).
 A spoil is worth 1 to 25 gold. A goal that failed is not chosen again for `FAILED_GOAL_MS`, so a bot
 does not spend its life looking for a seller nobody has found. It does not
 interrupt a `shop`, `sell` or `gather` on the timer.

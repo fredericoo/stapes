@@ -10675,181 +10675,6 @@
                         ]
                       },
                       {
-                        "label": "{item:knights-helm} — 5 skins, 50 gold",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:knights-helm}. Three points, and three more against sharp blows. Fifty gold. I don't sell many, so I don't drop the price."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "skin",
-                                "count": 5
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "knights-helm",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 50,
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "You'll see less and live longer. A good trade. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:wolfskin-hood} — 3 wolf skins, 20 gold",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:wolfskin-hood}. One point, and three against sharp blows. Three wolf skins: the wolves pay for their own hoods. I like that."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wolf-skin",
-                                "count": 3
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "wolfskin-hood",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 20,
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Wear it with the ears up. The wolves hate it. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "Back",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "As you like, as you like. What else?"
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "label": "Body",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Only one coat on my rack, my friend. The armourer in the warriors' town has the rest. Tell her Idris sent you; she'll charge you more for it."
-                  },
-                  {
-                    "kind": "anchor",
-                    "name": "body"
-                  },
-                  {
-                    "kind": "choices",
-                    "options": [
-                      {
-                        "label": "{item:wolfskin-coat} — 5 wolf skins, 40 gold",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:wolfskin-coat}. Two points, and five against sharp blows. Five wolf skins and forty gold. Count them: five."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wolf-skin",
-                                "count": 5
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "wolfskin-coat",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 40,
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "A wolf could not bite through it. I've watched one try. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "body"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "body"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
                         "label": "Back",
                         "then": [
                           {
@@ -10976,102 +10801,6 @@
                         ]
                       },
                       {
-                        "label": "{item:steel-sabatons} — 5 skins, 30 gold",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:steel-sabatons}. Two points, and two against sharp blows. Steel toes on my soles. Heavy, yes, yes."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "skin",
-                                "count": 5
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "steel-sabatons",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 30,
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Heavy, and worth it. Lift your knees. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:wolfskin-boots} — 3 wolf skins, 20 gold",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:wolfskin-boots}. One point, and three against sharp blows. Three wolf skins and twenty gold."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wolf-skin",
-                                "count": 3
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "wolfskin-boots",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 20,
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Quiet on the floor. Even Tove won't hear you. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
                         "label": "Back",
                         "then": [
                           {
@@ -11089,58 +10818,11 @@
                 ]
               },
               {
-                "label": "{item:leather-backpack} — 15 skins",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "{item:leather-backpack}. Eight more things carried, on your back where your hands stay free. Fifteen skins, I know, I know. Count the stitches and tell me it's too much."
-                  },
-                  {
-                    "kind": "request_trade",
-                    "take": [
-                      {
-                        "tileId": "skin",
-                        "count": 15
-                      }
-                    ],
-                    "give": [
-                      {
-                        "tileId": "leather-backpack",
-                        "count": 1
-                      }
-                    ],
-                    "min": 1,
-                    "max": 1,
-                    "default": 1,
-                    "traded": [
-                      {
-                        "kind": "say",
-                        "text": "Fill it, then come back and sell me what's in it. What else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ],
-                    "cancel": [
-                      {
-                        "kind": "say",
-                        "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
                 "label": "Sell",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Selling? Better still. I pay gold for anything you cut off a beast. Show me, show me."
+                    "text": "Selling? Skins I buy, every one. The little bits, tails and fangs, take to Jory. The big trophies, take to the collector in the druids' depot."
                   },
                   {
                     "kind": "anchor",
@@ -11166,737 +10848,6 @@
                             ],
                             "give": [],
                             "giveCash": 2,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:wolf-skin} — 3 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "3 gold for each {item:wolf-skin}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wolf-skin",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 3,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:bone} — 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold for each {item:bone}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "bone",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:rat-tail} — 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold for each {item:rat-tail}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "rat-tail",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:bat-wing} — 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold for each {item:bat-wing}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "bat-wing",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:rabbit-foot} — 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold for each {item:rabbit-foot}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "rabbit-foot",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:raccoon-tail} — 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold for each {item:raccoon-tail}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "raccoon-tail",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:snake-fang} — 2 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "2 gold for each {item:snake-fang}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "snake-fang",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 2,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:boar-tusk} — 2 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "2 gold for each {item:boar-tusk}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "boar-tusk",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 2,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:imp-horn} — 3 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "3 gold for each {item:imp-horn}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "imp-horn",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 3,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:bear-claw} — 5 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "5 gold for each {item:bear-claw}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "bear-claw",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 5,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:troll-tusk} — 6 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "6 gold for each {item:troll-tusk}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "troll-tusk",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 6,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:yeti-fur} — 20 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "20 gold for each {item:yeti-fur}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "yeti-fur",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 20,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:cyclops-eye} — 25 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "25 gold for each {item:cyclops-eye}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "cyclops-eye",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 25,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:wyvern-horn} — 50 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "50 gold for each {item:wyvern-horn}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wyvern-horn",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 50,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:green-wyvern-scale} — 40 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "40 gold for each {item:green-wyvern-scale}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "green-wyvern-scale",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 40,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:red-wyvern-scale} — 60 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "60 gold for each {item:red-wyvern-scale}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "red-wyvern-scale",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 60,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:grey-wyvern-scale} — 90 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "90 gold for each {item:grey-wyvern-scale}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "grey-wyvern-scale",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 90,
                             "min": 1,
                             "max": 99,
                             "default": 1,
@@ -15398,7 +14349,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Oi, squire! Rat tails, bat wings, bones. I pay a little. The towns pay more, honest, but the towns are a long way off, and I'm right here, ain't I?"
+            "text": "Oi, squire! Rat tails, bat wings, slime jelly. I pay a little. The towns pay more, honest, but the towns are a long way off, and I'm right here, ain't I?"
           },
           {
             "kind": "anchor",
@@ -15594,49 +14545,6 @@
                         ]
                       },
                       {
-                        "label": "{item:bone} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:bone}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "bone",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
                         "label": "{item:snake-fang} - 2 gold each",
                         "then": [
                           {
@@ -15696,6 +14604,264 @@
                             ],
                             "give": [],
                             "giveCash": 2,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done and done. Anything else, squire?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:nature-slime-jelly} - 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold per {item:nature-slime-jelly}. Robbery, I know, but it's the honest kind."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "nature-slime-jelly",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done and done. Anything else, squire?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:water-slime-jelly} - 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold per {item:water-slime-jelly}. Robbery, I know, but it's the honest kind."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "water-slime-jelly",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done and done. Anything else, squire?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:fire-slime-jelly} - 1 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "1 gold per {item:fire-slime-jelly}. Robbery, I know, but it's the honest kind."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "fire-slime-jelly",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 1,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done and done. Anything else, squire?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wisp-ash} - 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold per {item:wisp-ash}. Robbery, I know, but it's the honest kind."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wisp-ash",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done and done. Anything else, squire?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wisp-dew} - 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold per {item:wisp-dew}. Robbery, I know, but it's the honest kind."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wisp-dew",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
+                            "min": 1,
+                            "max": 99,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Done and done. Anything else, squire?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "spoils"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wisp-spore} - 3 gold each",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "3 gold per {item:wisp-spore}. Robbery, I know, but it's the honest kind."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wisp-spore",
+                                "count": 1
+                              }
+                            ],
+                            "give": [],
+                            "giveCash": 3,
                             "min": 1,
                             "max": 99,
                             "default": 1,
@@ -19972,6 +19138,441 @@
                               {
                                 "kind": "goto",
                                 "name": "robes"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Of course. What else?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Armour",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "Not cloth, all of it. Leather and padding, for people who get hit before they cast. Halina makes heavier. I make it so you can still move."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "armour"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:padded-gambeson} - 50",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:padded-gambeson}. Two points, and four against blunt. Quilted, many layers, slowly. Fifty gold."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [],
+                            "give": [
+                              {
+                                "tileId": "padded-gambeson",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 50,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:leather-jerkin} - 50",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:leather-jerkin}. Two points, and two against blades and arrows. Fifty gold. Idris cut the leather; I did the stitching."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [],
+                            "give": [
+                              {
+                                "tileId": "leather-jerkin",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 50,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:knights-helm} - 5 skins, 50 gold",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:knights-helm}. Three points, and three against sharp blows. Five skins for the lining, and fifty gold."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "skin",
+                                "count": 5
+                              }
+                            ],
+                            "give": [
+                              {
+                                "tileId": "knights-helm",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 50,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:steel-sabatons} - 5 skins, 30 gold",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:steel-sabatons}. Two points, and two against sharp blows. Five skins for the soles, and thirty gold. Heavy, I know."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "skin",
+                                "count": 5
+                              }
+                            ],
+                            "give": [
+                              {
+                                "tileId": "steel-sabatons",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 30,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:leather-backpack} - 15 skins",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:leather-backpack}. Eight more things carried, and your hands stay free. Fifteen skins."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "skin",
+                                "count": 15
+                              }
+                            ],
+                            "give": [
+                              {
+                                "tileId": "leather-backpack",
+                                "count": 1
+                              }
+                            ],
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "armour"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Of course. What else?"
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Wolfskin",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "The wolves come to the plots at night, so the wolves give us coats. The druids wear them in the woods. They smell of moss after a while; that is good."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "wolfskin"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:wolfskin-hood} - 3 wolf skins, 20 gold",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:wolfskin-hood}. One point, and three against sharp blows. Three wolf skins and twenty gold."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolf-skin",
+                                "count": 3
+                              }
+                            ],
+                            "give": [
+                              {
+                                "tileId": "wolfskin-hood",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 20,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "wolfskin"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "wolfskin"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-coat} - 5 wolf skins, 40 gold",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:wolfskin-coat}. Two points, and five against sharp blows. Five wolf skins and forty gold."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolf-skin",
+                                "count": 5
+                              }
+                            ],
+                            "give": [
+                              {
+                                "tileId": "wolfskin-coat",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 40,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "wolfskin"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "wolfskin"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:wolfskin-boots} - 3 wolf skins, 20 gold",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:wolfskin-boots}. One point, and three against sharp blows. Three wolf skins and twenty gold. Quiet in the woods."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [
+                              {
+                                "tileId": "wolf-skin",
+                                "count": 3
+                              }
+                            ],
+                            "give": [
+                              {
+                                "tileId": "wolfskin-boots",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 20,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Wear it well, and it will learn your shape. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "wolfskin"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "No hurry, no hurry. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "wolfskin"
                               }
                             ]
                           }
@@ -27297,6 +26898,209 @@
                           {
                             "kind": "say",
                             "text": "Keep it in mind, then. One of us should."
+                          },
+                          {
+                            "kind": "goto",
+                            "name": "main"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Old weapons",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "My old kit. I climbed with all of it. I think I did. Fifty gold each. Fifty. I don't need the gold either, but Rosalind says I must charge."
+                  },
+                  {
+                    "kind": "anchor",
+                    "name": "weapons"
+                  },
+                  {
+                    "kind": "choices",
+                    "options": [
+                      {
+                        "label": "{item:knights-sword} - 50",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:knights-sword}. Balanced. Sharp. I kept it sharp for somebody. Fifty gold."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [],
+                            "give": [
+                              {
+                                "tileId": "knights-sword",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 50,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Look after it. I didn't. Anything else? Did I ask that?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "It'll be here. I'll be here. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:broad-axe} - 50",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:broad-axe}. Heavy at the head. You'll want your back strong as well as your arm. Fifty gold."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [],
+                            "give": [
+                              {
+                                "tileId": "broad-axe",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 50,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Look after it. I didn't. Anything else? Did I ask that?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "It'll be here. I'll be here. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:iron-mace} - 50",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:iron-mace}. For the skeletons. Blades go through them; this doesn't. Fifty gold."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [],
+                            "give": [
+                              {
+                                "tileId": "iron-mace",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 50,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Look after it. I didn't. Anything else? Did I ask that?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "It'll be here. I'll be here. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "{item:hunting-bow} - 50",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "{item:hunting-bow}. Longer than Runa's and further. Fifty gold. Fifty."
+                          },
+                          {
+                            "kind": "request_trade",
+                            "take": [],
+                            "give": [
+                              {
+                                "tileId": "hunting-bow",
+                                "count": 1
+                              }
+                            ],
+                            "takeCash": 50,
+                            "min": 1,
+                            "max": 1,
+                            "default": 1,
+                            "traded": [
+                              {
+                                "kind": "say",
+                                "text": "Look after it. I didn't. Anything else? Did I ask that?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ],
+                            "cancel": [
+                              {
+                                "kind": "say",
+                                "text": "It'll be here. I'll be here. Anything else?"
+                              },
+                              {
+                                "kind": "goto",
+                                "name": "weapons"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Back",
+                        "then": [
+                          {
+                            "kind": "say",
+                            "text": "Back. Yes. Where were we?"
                           },
                           {
                             "kind": "goto",
@@ -207182,7 +206986,7 @@
                 ]
               },
               {
-                "label": "Your old bow?",
+                "label": "Buy {item:simple-bow} — 10 gold",
                 "then": [
                   {
                     "kind": "if",

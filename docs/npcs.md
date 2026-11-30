@@ -224,7 +224,9 @@ placement.
 
 - **Where**: the camp, under a canvas awning beside the path.
 - **What he does**: leatherworker. He trades skins for the first set of gear: a
-  cap, a jerkin, boots and a small bag. He buys skins and rabbit feet for gold.
+  cap and boots for five skins each, and an iron helm and hobnailed boots for
+  skins and gold. He buys skins for gold, and sends everything else to Jory or
+  the collector in the druids' depot.
   He works through the day and sleeps under the awning.
 - **Before Wyrd**: aged 41. He came to the island as a young saddler on a
   trading ship and stayed for a woman who later left him. He kept a saddlery on
@@ -340,8 +342,9 @@ placement.
 
 - **Where**: the camp, by a barrow at the path's fork towards the two towns.
 - **What he does**: rag-and-bone man. He buys the small spoils of the first hunts:
-  rat tails, bat wings, rabbit feet, bones. He pays less than the towns, and says
-  so. By day he sits at the barrow; at night he sleeps in a lean-to behind it.
+  rat tails, bat wings, rabbit feet, raccoon tails, snake fangs, boar tusks,
+  slime jelly and wisp dust: what lives round the camp. He says the towns pay
+  more; they pay the same. By day he sits at the barrow; at night he sleeps in a lean-to behind it.
 - **Before Wyrd**: aged 23. Born on the island. A harbour pickpocket.
 - **Backstory**: he likes the island now, because nobody can hang him. He has
   died fourteen times, more than anyone else at the camp, because he once tried
@@ -354,8 +357,8 @@ placement.
   before anybody can catch him in it. A harbour pickpocket's patter: keep the
   mark laughing so they don't watch your hands. He is afraid of exactly one
   person, and very polite about him.
-  - "Rat tails, bat wings, bones. I pay a little. The towns pay more, but the
-    towns are a long way off."
+  - "Rat tails, bat wings, slime jelly. I pay a little. The towns pay more, but
+    the towns are a long way off."
   - "Brannoc killed me four times for one stolen knife. Fair, I suppose."
   - "Twenty-three for a hundred and thirty years. My mother said I'd never grow
     up. She was right."
@@ -533,7 +536,10 @@ on the same stash.
 
 - **Where**: the druids' town, the weaving house on the temple square.
 - **What he does**: weaves caster's robes, hoods and gloves, the gear that helps
-  a caster rather than stopping a blade. He buys leather and moss for dye. By
+  a caster rather than stopping a blade. He also sells the town's armour (a
+  gambeson, a jerkin, the knight's helm, steel sabatons and the leather
+  backpack, stitched over Idris's leather) and the druids' wolfskin set. He
+  buys wool. By
   day he weaves at the window; at night he sleeps upstairs.
 - **Before Wyrd**: aged 37. He came from a mountain country across the sea and
   had a sailcloth loom on the harbour.
@@ -745,7 +751,9 @@ on the same stash.
   room in the ledger house.
 - **What he does**: retired adventurer. He sits on the temple steps and tells
   anyone who will listen how to reach Maren's floor of the lighthouse. He sells
-  nothing; he gives advice and the odd old weapon.
+  old weapons: the second rung of sword, axe, mace and bow, fifty gold each,
+  because Rosalind tells him to charge. He gave away his rusty sword long ago,
+  and gives it away again to anyone who asks.
 - **Before Wyrd**: aged 27. He came from abroad as a deckhand and was rowing in
   Tove's whaleboat that year.
 - **Backstory**: he has climbed the lighthouse more times than anyone, and
