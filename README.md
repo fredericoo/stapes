@@ -496,6 +496,13 @@ an agent drives", lists every call.
   `scripts/beast-sheet.ts`. The brains and battlers in the script
   are only what a new tile starts with. `PREVIEW=<dir>` writes the sheet
   enlarged instead
+- `bun run generate:fire-beasts` — draw `data/tilesets/fire-beasts.png` and
+  write the `dune-vulture`, `cinder-toad`, `salamander-matriarch`,
+  `salamander-hatchling` and `salamander-egg` tiles, from
+  `scripts/fire-beasts-model.ts` the same way. The vulture hovers and beats
+  its wings standing still as well as moving; the hatchling is the matriarch's
+  model at half her size and in the egg's orange. The egg is cast by
+  `scripts/model-caster.ts`. `PREVIEW=<dir>` as above
 - `bun run generate:mountain-beasts` — draw
   `data/tilesets/mountain-beasts.png` and write the `ridge-goat` tile from
   `scripts/goat-model.ts`, on the deer's frame and legs, coloured like a

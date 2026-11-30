@@ -467,5 +467,12 @@
     "file": "mountain-beasts.png",
     "width": 200,
     "height": 160
+  },
+  {
+    "id": "fire-beasts",
+    "name": "Fire beasts",
+    "file": "fire-beasts.png",
+    "width": 200,
+    "height": 560
   }
 ]
