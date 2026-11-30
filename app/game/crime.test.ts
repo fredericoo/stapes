@@ -79,7 +79,7 @@ describe("witnessed", () => {
 
 const CERTAIN = { accuracy: 100, spd: 100, variance: 0 };
 
-function body(id: string, brain?: BrainDef): TileDef {
+function body(id: string, brain?: BrainDef, damage = 1): TileDef {
   return tile({
     id,
     name: id,
@@ -91,7 +91,7 @@ function body(id: string, brain?: BrainDef): TileDef {
       battler: {
         baseHp: 999,
         masteries: {},
-        naturalWeapon: { type: "weapon", damage: 1, def: 0, mastery: "blunt", ...CERTAIN },
+        naturalWeapon: { type: "weapon", damage, def: 0, mastery: "blunt", ...CERTAIN },
         pvp: true,
       },
       ...(brain ? { brain } : {}),
@@ -250,5 +250,58 @@ describe("a report", () => {
     run(session, COMBAT_DURATION_MS);
     expect(session.setPvp(false)).toBe(true);
     expect(session.isWanted(LOCAL_ACTOR_ID)).toBe(false);
+  });
+});
+
+const wardenBrain: BrainDef = {
+  initial: "watching",
+  states: {
+    watching: { do: [{ action: "hold" }] },
+    hunting: {
+      do: [
+        { action: "attack", of: slot("culprit") },
+        { action: "step_toward", of: slot("culprit") },
+        { action: "hold" },
+      ],
+    },
+  },
+  transitions: [
+    {
+      from: "watching",
+      if: { cond: "alerted" },
+      bind: { culprit: ATTACKER_SELECTOR },
+      to: "hunting",
+    },
+    {
+      from: "hunting",
+      if: { cond: "out_of_range", of: slot("culprit"), cells: 40 },
+      to: "watching",
+    },
+  ],
+};
+
+/** Kills the test player, whose `baseHp` is 999, in a few blows. */
+const DEADLY_DAMAGE = 500;
+
+const wardenTiles: TileDef[] = [...tiles, body("warden", wardenBrain, DEADLY_DAMAGE)];
+
+describe("a culprit who dies", () => {
+  it("is not hunted again when it comes back", () => {
+    const session = new GameSession(
+      street([
+        [1, "townsfolk"],
+        [-1, "warden"],
+      ]),
+      wardenTiles,
+      { actorIds: [LOCAL_ACTOR_ID] },
+    );
+    strike(session, 1);
+    run(session, 3_000);
+    expect(session.drainDeaths().map((death) => death.id)).toContain(LOCAL_ACTOR_ID);
+
+    session.spawn(LOCAL_ACTOR_ID, { at: { x: 0, y: 0, z: 0 }, pvp: false });
+    run(session, 3_000);
+
+    expect(session.drainDeaths()).toEqual([]);
   });
 });
