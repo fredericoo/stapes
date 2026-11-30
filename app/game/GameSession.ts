@@ -544,6 +544,7 @@ import {
 } from "./decay";
 import { Weathering, findWeatheringCells, stackWeathers } from "./weathering";
 import { Shedding, findSheddingCells, shedLanding, stackSheds, type DueShed } from "./shedding";
+import { ShelterIndex } from "./shelterIndex";
 import { CLEAR_SKY, underOpenSky, weatherOn, weatherOver, type Sky } from "./weatherOn";
 import {
   EndureIndex,
@@ -1164,6 +1165,7 @@ export class GameSession implements PlaySession {
   private readonly decay: DecayIndex;
   private readonly weathering: Weathering;
   private readonly shedding: Shedding;
+  private readonly shelterIndex = new ShelterIndex();
   private sky: Sky = CLEAR_SKY;
   private readonly afflictCells = new Map<string, AfflictCell>();
   private readonly endure: EndureIndex;
@@ -1731,6 +1733,7 @@ export class GameSession implements PlaySession {
     this.looseGravityCells.forgetChunks(keys);
     this.weathering.forgetChunks(keys);
     this.shedding.forgetChunks(keys);
+    this.shelterIndex.forgetChunks(keys);
     for (const index of [this.wiredCells, this.afflictCells]) {
       for (const [key, entry] of index) {
         const cell = "cell" in entry ? entry.cell : entry;
@@ -1871,6 +1874,7 @@ export class GameSession implements PlaySession {
   private reindexCells(cells: Iterable<Coord>, fresh = false) {
     const tiles = this.tilesById;
     for (const cell of cells) {
+      this.shelterIndex.forgetCell(cell);
       const key = cellKey(cell);
       let stack = getStack(this.map, cell.x, cell.y, cell.z);
       let has = this.indexesOf(stack);
@@ -5656,6 +5660,11 @@ export class GameSession implements PlaySession {
       return known.at;
     }
 
+    if (!this.mayShelterWithin(actor, loc, shelterFrom, cells)) {
+      actor.shelter = { at: null, from, shelterFrom, cells, atMs: this.elapsedMs };
+      return null;
+    }
+
     const self = { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex };
     const flood = reachableCells(
       this.map,
@@ -5673,6 +5682,25 @@ export class GameSession implements PlaySession {
     }
     actor.shelter = { at: best?.at ?? null, from, shelterFrom, cells, atMs: this.elapsedMs };
     return actor.shelter.at;
+  }
+
+  private mayShelterWithin(
+    actor: ActorRuntime,
+    loc: ActorLocation,
+    shelterFrom: ShelterFrom,
+    cells: number,
+  ): boolean {
+    const def = this.defFor(actor);
+    if (flies(def)) return true;
+    const abs = standingAbs(this.map, loc.x, loc.y, loc.z, loc.stackIndex, this.tilesById);
+    return this.shelterIndex.mayShelterWithin(
+      this.map,
+      this.sky,
+      { x: loc.x, y: loc.y, abs },
+      cells,
+      shelterFrom,
+      this.tilesById,
+    );
   }
 
   private exposedAt(at: Coord, shelterFrom: ShelterFrom): boolean {

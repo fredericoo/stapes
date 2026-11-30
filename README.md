@@ -546,7 +546,8 @@ an agent drives", lists every call.
   with players standing in a few scenarios, and print what a tick costs and
   how many bytes it puts on the wire. `--scenario <name>` for one,
   `--seconds <n>` for a shorter run, `--scale <n>` to put `n` of every resident
-  on the map, each copy on a nearby cell with the same floor
+  on the map, each copy on a nearby cell with the same floor, `--weather rain`
+  (or `fog`) to tick it under that sky everywhere
 - `bun run bench:respawn` — take respawning items off their cells on
   `data/map.json`, one per checkpoint, and print what each checkpoint costs
   and how many bytes it writes
