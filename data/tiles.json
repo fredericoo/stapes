@@ -66018,7 +66018,7 @@
     "name": "Wooden Box",
     "height": 2,
     "type": "simple",
-    "kind": "prop",
+    "kind": "item",
     "attributes": {},
     "anchor": {
       "tilesetId": "tiny-ranch-tiles",
@@ -66027,6 +66027,11 @@
     },
     "affectedByGravity": true,
     "interactions": {
+      "item": {
+        "type": "container",
+        "size": 2,
+        "equippable": false
+      },
       "push": {
         "climb": "half",
         "moveOnTileIds": [

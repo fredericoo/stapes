@@ -316,7 +316,7 @@ describe("planBuilding", () => {
         for (let x = 5; x <= 11; x++) {
           for (const p of getStack(map, x, y, 0)) {
             if (!p.contents) continue;
-            const size = { sack: 1, "crate-chest": 2 }[p.tileId];
+            const size = { sack: 1, "crate-chest": 2, "wooden-box": 2 }[p.tileId];
             expect(size, p.tileId).toBeDefined();
             expect(p.contents.length).toBeLessThanOrEqual(size!);
             for (const item of p.contents) {

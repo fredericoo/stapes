@@ -1497,6 +1497,10 @@ Open would go, labelled Open and ranked as Open (`opens`), so a
 wooden box lists. `generate-shore-beasts` copies the box into it on every run,
 so the two only differ if somebody edits one and not the other.
 
+`wooden-box` became an item with a container for this. Items always let
+light and sight through (`lightPassingForced`), so a box no longer blocks a
+look, stacked or not.
+
 ## A dialog is a script, and the brain only asks whether anybody is talking
 
 `interactions.dialog` (`app/lib/dialog.ts`, run by `app/game/dialogRuntime.ts`)
