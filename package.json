@@ -59,6 +59,7 @@
     "generate:spiders": "bun scripts/generate-spiders.ts",
     "generate:gold": "bun scripts/generate-gold.ts",
     "generate:spinner": "bun scripts/generate-crystal-spinner.ts",
+    "sprite:pull": "bun scripts/pull-sprite.ts",
     "build:map": "bun scripts/build-map.ts",
     "build:world": "bun --smol server/worldMap.ts data/world.json data/tiles.json data/map.json",
     "generate:island": "bun scripts/generate-island.ts",

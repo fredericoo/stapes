@@ -59,6 +59,11 @@ so accounts need no configuration. See [SETUP.md](SETUP.md).
   builds the map from. Its Save writes the world's tree, `data/world.json`
   under `bun dev`
 - `/admin/tiles` and `/admin/statuses` — the tile and status catalogues
+- `/admin/sprite` — a pixel editor for the sheets in `data/tilesets/`, made for
+  a phone as much as a desktop. It draws only in the project palette, keeps an
+  indexed sheet indexed, previews a tile's frames standing and walking on the
+  map, and saves each version to the world's database rather than to `data/`.
+  `bun run sprite:pull` brings a saved version into a checkout
 - `/admin/voxel` — builds a sprite out of voxels and exports it as a tileset
 - `/admin/npcs` — composes a walking character sheet from the `human_*.png`
   parts in `data/tilesets/`, with a skin tone and hair colour, and saves it as
@@ -121,6 +126,11 @@ an agent drives", lists every call.
 - `bunx changeset add` — write the line this pull request adds to the
   changelog, for players; `--empty` for one they cannot notice. CI fails a pull
   request without one. `.changeset/README.md` has how to word it
+- `bun run sprite:pull --url <world>` — list the sheets saved in
+  `/admin/sprite` on that world, newest first; `--id <n>` writes one over its
+  sheet in `data/tilesets/`, `--file <png>` the newest of one sheet and
+  `--latest` the newest of every sheet. `--pr <n>` stands for that pull
+  request's preview. The sprite-design skill has the whole pickup
 - `bun run generate` — overwrite `data/tilesets.json`, `data/tiles.json`,
   `data/map.json` and `data/tilesets/basic.png` with an eight-by-eight test
   world. It replaces the authored world rather than adding to it, so it is not a

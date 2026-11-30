@@ -111,6 +111,37 @@ Whichever you use:
   cost grows with the frame's area times its height. Cast the sheet alone and
   scale it up to look at it.
 
+## Picking up art drawn in `/admin/sprite`
+
+Freddie draws on his phone in `/admin/sprite`, on a PR's preview, staging or a
+local world. Every Save there is a new numbered version in that world's
+database (`sprite_edit`, `server/spriteEdits.ts`); nothing reaches `data/`
+until a session pulls it. When he says he drew or fixed something there:
+
+```bash
+bun run sprite:pull --pr 806                 # list what was saved on #806's preview
+bun run sprite:pull --pr 806 --file manhole.png   # write the newest manhole.png
+bun run sprite:pull --url https://… --id 12  # or one version from any world
+```
+
+`--pr` needs the preview domain, read from `PREVIEW_DOMAIN` or
+`gh variable get PREVIEW_DOMAIN`; when neither works, ask for the preview URL
+and use `--url`. The list and the PNGs need no sign-in. The script checks the
+bytes against the hash the server stored and says how many pixels changed.
+
+Then treat the sheet like any other change to `data/tilesets/`: look at the
+diff (a crop scaled up, before and after), check it in `bun run scene`, and
+commit the PNG with a message saying it is Freddie's drawing. Do not re-save it
+through another tool; the editor already kept the sheet's mode and, for an
+indexed sheet, every palette index. A pulled sheet that grew needs its
+`data/tilesets.json` `width` and `height` raised to match, and a new frame needs
+its tile pointed at it.
+
+A preview's database is deleted when its pull request closes
+(`scripts/prune-preview-volumes.sh`), so pull before merging. A generator that
+draws the same sheet (`scripts/generate-*.ts`) overwrites a hand-drawn edit
+the next time it runs: take that tile out of the generator, or tell Freddie.
+
 ## Looking at it in the game
 
 Judge it in the renderer, at the size a player sees it, next to the things it
