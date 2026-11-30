@@ -5197,6 +5197,36 @@ cells while the world is 440,000. If it ever needs to be *smaller* than this,
 the lever is the light cache — `LIGHT_CHUNK_SIZE` and `LIGHT_APRON` are 47 of
 the 71 — and not the subscription, which is only as wide as what it must cover.
 
+### New ground goes out one frame at a time, each answered
+
+Walking into new chunks hands over 300–500KB of raw JSON: about six frames of
+`CHUNKS_STREAMED_PER_TICK` chunks, all levels each. Every tick's patch goes
+out on the same socket behind them, and a step is confirmed only in a tick's
+patch. The client predicts at most `MAX_STEPS_AHEAD` steps unconfirmed, so on
+a link slower than the burst a player holding a walk key stopped while the
+ground drained: on staging, and in Chromium throttled to 2Mbps, steps stopped
+for 0.7–1.6s at a chunk crossing, and the confirmations arrived together the
+moment the last frame did.
+
+So each handover frame carries a `handover` id, the client answers it with
+`handoverAck` once it has applied the frame, and `streamEnteredChunks` sends a
+player no further ground while one is unanswered. At most one frame now
+stands between a tick's patch and the client. Ground arrives a round trip per
+frame slower, which is nothing beside the frame itself on a slow link.
+
+- **The server cannot see the queue itself.** `getBufferedAmount()` counts
+  only what Bun could not hand to the kernel. Behind Coolify's Traefik and a
+  send buffer that autotunes to 4MB, it reads nothing while half a megabyte is
+  still on its way, so only the client can say a frame has arrived.
+- **An answer that never comes is given up on after
+  `HANDOVER_ACK_TIMEOUT_MS`**, and a `hello` or a lost connection forgets the
+  frame, so a lost ack slows a player's ground and does not stop it.
+
+Measured on the dev server with Chromium emulating a Pixel 7 (CPU four times
+slower, 2Mbps down, 60ms latency), walking up from the wreck for 10s: before,
+33 and 39 steps with gaps up to 1,636ms and 721ms; after, 49, 46 and 47 steps
+with no gap over 411ms. Fifty is a step every 200ms.
+
 ## The tick stream is scoped, and terrain and bodies are scoped differently
 
 The join scaled with the player and the tick stream did not: every client was

@@ -676,6 +676,8 @@ export class RemoteSession implements PlaySession {
     this.forgetDeparted(leaving);
     if (this.dropsGroundOutOfReach && message.cells.length) this.dropOutOfReach();
     this.rebuildPredicted();
+    if (message.handover !== undefined)
+      this.send({ type: "handoverAck", handover: message.handover });
   };
 
   private setExtracting(extracting: Extraction | null) {

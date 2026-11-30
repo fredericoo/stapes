@@ -446,6 +446,8 @@ export type ServerMessage =
       extractions: ExtractionPatch[];
       castings: CastingPatch[];
       aims: AimPatch[];
+      /** Set on a frame of newly subscribed ground; the client answers it with `handoverAck`. */
+      handover?: number;
     }
   | {
       type: "chat";
@@ -488,6 +490,7 @@ export type ClientMessage =
       preferDescend: boolean;
     }
   | { type: "face"; direction: "n" | "e" | "s" | "w" }
+  | { type: "handoverAck"; handover: number }
   | { type: "interact"; ref: { x: number; y: number; z: number; stackIndex: number } }
   | { type: "pickUp"; ref: { x: number; y: number; z: number; stackIndex: number } }
   | { type: "equip"; ref: { x: number; y: number; z: number; stackIndex: number } }
@@ -656,6 +659,10 @@ const clientMessageSchema = v.variant("type", [
   }),
   v.object({
     type: v.literal("rebirth"),
+  }),
+  v.object({
+    type: v.literal("handoverAck"),
+    handover: v.pipe(v.number(), v.integer(), v.minValue(0)),
   }),
 ]);
 
@@ -927,6 +934,7 @@ const serverMessageSchema = v.variant("type", [
     extractions: v.optional(v.array(extractionPatchSchema), () => []),
     castings: v.optional(v.array(castingPatchSchema), () => []),
     aims: v.optional(v.array(aimPatchSchema), () => []),
+    handover: v.optional(v.number()),
   }),
   v.object({
     type: v.literal("chat"),
@@ -988,7 +996,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
 
 export const GAME_SOCKET_PATH = "/online/ws";
 
-export const PROTOCOL_VERSION = 44;
+export const PROTOCOL_VERSION = 45;
 
 export const MAX_STEPS_AHEAD = 5;
 
