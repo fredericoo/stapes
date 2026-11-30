@@ -18386,10 +18386,16 @@ things keep that safe, and each is load-bearing:
 - **`tryLocate` compares `chunkWritesInPlace` as well as the chunk object.**
   It takes an unchanged chunk to mean an unmoved body, and a chunk written in
   place keeps its identity.
-- **An edit in a chunk holding a multi-cell tile still copies.** `settleSpans`
+- **A body edit next to a footprint part still copies.** `settleSpans`
   reads what a cell held before the edit, which an edit in place overwrites.
-  It only reads chunks holding such a tile, so the draft is safe everywhere
-  else.
+  It only reads chunks holding a multi-cell tile, and a step or a turn changes
+  only the body's own placement, so `writeBodyEdit` copies only when such a
+  chunk is involved *and* one of the edited cells holds a footprint part, a
+  multi-cell tile or water with no current (which `settleFlow` would give
+  one). Anywhere else neither pass can change anything, so the draft is safe.
+  Before, every turn in a chunk holding a multi-cell tile copied its level
+  (5,035 chunks on level 0) and left it unowned, so the next draft write
+  copied it again.
 
 The `MapFile` and its `levels` record are still new on every edit, so a
 changed map is still a new object.

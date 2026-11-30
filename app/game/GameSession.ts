@@ -568,7 +568,7 @@ import {
 } from "./endure";
 import { COMBAT_STATUS, COMBAT_STATUS_ID, type StatusDef } from "../lib/status";
 import { settleAllSpans, settleSpans, spanAnchor, spanningTileIds } from "../lib/footprint";
-import { settleFlow } from "../lib/waterFlow";
+import { awaitsCurrent, settleFlow } from "../lib/waterFlow";
 import { withTraits, type TraitCatalogue } from "../lib/traits";
 import { projectileEffect, projectileTiles, resolveProjectile } from "../lib/projectile";
 import {
@@ -8158,15 +8158,30 @@ export class GameSession implements PlaySession {
 
   /**
    * `settleSpans` reads what a cell held before the edit, which an edit in
-   * place overwrites. It only looks at chunks holding a multi-cell tile, so
-   * anywhere else the edit can skip it and be written through the draft.
+   * place overwrites. It only looks at chunks holding a multi-cell tile, and a
+   * body edit changes only the body's own placement, so the settling can change
+   * something only where one of the cells holds a footprint part or water with
+   * no current. Anywhere else the edit is written through the draft.
    */
   private writeBodyEdit(cells: readonly Coord[], edit: (draft?: MapDraft) => MapFile) {
-    if (cells.some((cell) => this.chunkHoldsSpanning(cell))) {
+    if (
+      cells.some((cell) => this.chunkHoldsSpanning(cell)) &&
+      cells.some((cell) => this.cellSettlesOnWrite(cell))
+    ) {
       this.map = edit();
       return;
     }
     this.board = edit(this.draft);
+  }
+
+  private cellSettlesOnWrite(cell: Coord): boolean {
+    const spanning = spanningTileIds(this.tilesById);
+    return getStack(this.map, cell.x, cell.y, cell.z).some(
+      (placed) =>
+        placed.span !== undefined ||
+        spanning.has(placed.tileId) ||
+        awaitsCurrent(placed, this.tilesById),
+    );
   }
 
   private chunkHoldsSpanning(cell: Coord): boolean {
