@@ -137,12 +137,12 @@ export function BattleTab({ draft, onChange, tiles, statusDefs = {}, battlerIssu
             checked={battler.rating !== undefined}
             onCheckedChange={(on) => setRating(on ? fromStats : undefined)}
             label="Author the rating"
-            info="The star shown over this body, which experience and creature behaviour are weighed against. Off, it is worked out from masteries and Base HP, which counts no spells and no kit. `bun run verify ratings` prints the level a player fights it even at."
+            info="One number for the star over this body, the creature behaviour weighed against it, and experience. Off, the star is the rating of a player whose damage and hit points match its own, counting its spells, pace and flight, and experience is weighed against its masteries and Base HP. `bun run verify ratings` prints both."
           />
           {battler.rating !== undefined ? (
             <StatField
               label="Rating"
-              hint={`From its stats it would be ${fromStats}.`}
+              hint={`Experience would otherwise be weighed against ${fromStats}.`}
               value={battler.rating}
               min={MIN_RATING}
               max={MAX_AUTHORED_RATING}

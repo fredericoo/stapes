@@ -522,6 +522,7 @@ import {
   reachesInArea,
 } from "./area";
 import { Rng } from "./rng";
+import { creatureRating } from "./creatureRating";
 import { chooseStep, type StepRequest } from "./stepping";
 import { evictionsFor } from "./doorway";
 import { cellKey, findPlateCells, plateIndex, settlePlates, stackHasPlate } from "./pressurePlates";
@@ -1376,6 +1377,13 @@ export class GameSession implements PlaySession {
    * A resumed board names its residents but not where they belong, so the
    * server hands over the cells its stored spawn points were authored at.
    */
+  /** Rates every creature in the catalogue now, so no tick pays for the first sight of one. */
+  rateCreatures() {
+    for (const def of Object.values(this.tilesById)) {
+      if (def.id !== PLAYER_TILE_ID && resolveBattler(def)) creatureRating(def, this.tilesById);
+    }
+  }
+
   setResidentHomes(points: readonly Pick<SpawnPoint, "ownerId" | "cell">[]) {
     for (const point of points) {
       if (!point.ownerId) continue;
@@ -2861,9 +2869,9 @@ export class GameSession implements PlaySession {
       nameOf: (id) => this.bodyName(id),
       ratingOf: (id) => {
         const body = this.actors.get(id);
-        return body ? this.ratingOf(body) : null;
+        return body ? this.shownRatingOf(body) : null;
       },
-      ownRating: () => this.ratingOf(actor),
+      ownRating: () => this.shownRatingOf(actor),
       reaches: (id, route) => this.reaches(actor, loc, id, route),
       fade: () => {
         fading = true;
@@ -5089,6 +5097,15 @@ export class GameSession implements PlaySession {
   private ratingOf(actor: ActorRuntime): number | null {
     const body = this.bodyOf(actor);
     return body ? battlerRating(body) : null;
+  }
+
+  /** The star over a body, which creature brains also weigh. Experience reads `ratingOf`. */
+  private shownRatingOf(actor: ActorRuntime): number | null {
+    if (!actor.resident) return this.ratingOf(actor);
+    const loc = this.tryLocate(actor);
+    const def = loc ? this.tilesById[loc.placed.tileId] : undefined;
+    if (!def || !resolveBattler(def)) return null;
+    return creatureRating(def, this.tilesById);
   }
 
   /**
@@ -7791,7 +7808,7 @@ export class GameSession implements PlaySession {
         : 0,
       hp: this.hpOf(actor, stats),
       maxHp: (hpUnset ? this.battlerOf(actor) : stats)?.maxHp ?? null,
-      rating: this.ratingOf(actor),
+      rating: this.shownRatingOf(actor),
       statuses: actor.statuses,
       carriedLights: actor.carriedLights,
       outfit: actor.outfit,

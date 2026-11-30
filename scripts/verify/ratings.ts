@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { statusesById } from "../../app/lib/status";
+import { traitsById, withTraits } from "../../app/lib/traits";
 import { normalizeTiles } from "../../app/lib/types";
 import type { BattleOptions, Catalogue } from "../../app/verify/battle";
 import { type RatingRow, type RatingsReport, runRatings } from "../../app/verify/ratings";
@@ -12,7 +13,8 @@ const DEFAULT_SEEDS = 100;
 const DEFAULT_MAX_SECONDS = 120;
 
 async function catalogue(): Promise<Catalogue> {
-  const tiles = normalizeTiles(await Bun.file(join(DATA, "tiles.json")).json());
+  const traits = traitsById(await Bun.file(join(DATA, "traits.json")).json());
+  const tiles = withTraits(normalizeTiles(await Bun.file(join(DATA, "tiles.json")).json()), traits);
   return {
     tilesById: Object.fromEntries(tiles.map((tile) => [tile.id, tile])),
     statusDefs: statusesById(await Bun.file(join(DATA, "statuses.json")).json()),
@@ -33,19 +35,20 @@ function ratingsText(report: RatingsReport): string {
   const setup = `${report.seeds.toLocaleString("en")} seeds a level, each fought both ways round · statuses ${report.statuses ? "on" : "off"} · kit ${report.kit} · undecided after ${report.maxSeconds} s`;
   const rows = table(
     [
-      ["creature", "rating", "authored", "even level", "heaviest blow"],
+      ["creature", "star", "xp rating", "authored", "even level", "heaviest blow"],
       ...report.rows.map((row) => [
         row.key,
+        String(row.star),
         String(row.rating),
         row.authored ? "yes" : "no",
         evenText(row),
         heaviestText(row),
       ]),
     ],
-    [1, 3, 4],
+    [1, 2, 4, 5],
   );
   const key =
-    "Even level: the lowest level at which a player with Sharp, Toughness and Agility at that level, holding that level's sword, wins at least as often as it loses. The Arena's Duel casts no spells, so a body that fights with them is harder than its even level. Heaviest blow: the most one swing of any weapon in its kit can be worth before armour, and its share of the hit points of a player whose Toughness is the creature's rating.";
+    "Star: what the creature shows and brains weigh, the rating of a player whose damage per second and lasting hit points match its own, with the spells its brain casts counted, then moved by its pace, flight, reach and whether it attacks players unprovoked (`creatureRating`). No fight goes into it. Xp rating: what experience is weighed against, from masteries and Base HP. Even level: the lowest level at which a player with Sharp, Toughness and Agility at that level, holding that level's sword, wins at least as often as it loses. The Arena's Duel casts no spells, so a body that fights with them is harder than its even level. Heaviest blow: the most one swing of any weapon in its kit can be worth before armour, and its share of the hit points of a player whose Toughness is the creature's xp rating.";
   return [setup, rows, key].join("\n\n");
 }
 

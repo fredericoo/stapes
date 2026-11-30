@@ -1039,6 +1039,7 @@ export class GameServer {
       clock: () => this.minutesOfDay(),
       depots: this.depots,
     });
+    this.session.rateCreatures();
     this.dead = new Set(board ? (checkpoint!.dead ?? []) : []);
     this.broadcastMap = this.session.getMap();
     /**
@@ -2843,6 +2844,7 @@ export class GameServer {
         clock: () => this.minutesOfDay(),
         depots: this.depots,
       });
+      session.rateCreatures();
     } catch (error) {
       await this.reloadStoredWorld();
       throw error;
