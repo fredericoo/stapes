@@ -1,7 +1,7 @@
 # Trade
 
 The design for buying and selling with an NPC in one trade window, after the
-trade screen in Gothic 1 and 2. Prices, categories, the `merchant` block, the server side of a deal and the trade window are built; the shops have not moved to it yet. It replaces the
+trade screen in Gothic 1 and 2. Prices, categories, the `merchant` block, the server side of a deal and the trade window are built, and the camp's shops trade through it; the other shops are still menus of `request_trade`. It replaces the
 shop menus of `request_trade` commands described in `docs/notes.md` under
 *A shop with a catalogue is a menu of menus*.
 

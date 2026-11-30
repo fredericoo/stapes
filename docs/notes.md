@@ -1924,6 +1924,21 @@ everything it sells would do nothing except roll a kit nothing reads. A
 to a `merchant` block and the `open_trade` command; see `docs/trade.md`. The
 kit is not read there either.
 
+### The camp's shops are merchants
+
+Idris Kaya, Ifeoma Nwachukwu, Jory Thistlewood, Peregrine Voss and Wenna
+Pascoe trade through `open_trade` and a `merchant` block (`docs/trade.md`),
+and their racks of `request_trade` are gone. Runa Hask's bow stays a scripted
+trade, because it is her one spare and the tag that says so is the point.
+Idris takes only `skin`, at its full price, keeps none of it (`buyback:
+false`) and starts with no cash, so a cap or boots cost skins and gold makes
+up the rest; the gold he is paid is what he could later pay out. Jory buys
+exactly the spoils he bought before, at half their authored price, which is
+what he paid. `rusty-sword` is priced at 1 so that no merchant pays anything
+for the sword Fen hands out free.
+
+The shops below are still menus.
+
 ### A shop with a catalogue is a menu of menus, and two limits shape it
 
 Most shops are authored this way. The largest are Brannoc Hale
