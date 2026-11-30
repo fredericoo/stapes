@@ -1,7 +1,7 @@
 # Trade
 
 The design for buying and selling with an NPC in one trade window, after the
-trade screen in Gothic 1 and 2. Nothing here is built yet. It replaces the
+trade screen in Gothic 1 and 2. Only prices and categories are built so far. It replaces the
 shop menus of `request_trade` commands described in `docs/notes.md` under
 *A shop with a catalogue is a menu of menus*.
 
@@ -25,28 +25,38 @@ Players never see each other's carried items as a merchant's stock.
 
 ## Prices
 
-Every item has a price, computed from its stats the way `battlerRating` computes
-a creature's rating, with an authored override that wins:
+Built: `app/lib/price.ts`. Every item has a price, computed from its stats the
+way `battlerRating` computes a creature's rating, with an authored override
+that wins:
 
 ```ts
-price(def) = def.interactions.item.price ?? computedPrice(def);
+itemPrice(def) = resolvePriceOverride(def) ?? computedPrice(item);
 ```
 
-- **Weapons** from damage at their required mastery, accuracy and speed.
-- **Armour and shields** from defence and resistances.
-- **Consumables** from hit points and the statuses they grant.
-- **Stones** from the effect and its cooldown.
-- **Charms** from what they give and how often.
-- **Spoils** (`artifact` items: bones, skins) have no stats, so each one a
-  merchant buys needs `price`. `bun run verify` reports one that has none.
+- **Weapons and stones** from `rating(requirements)`: the rating of a body
+  that just meets them, times `PRICE_PER_RATING`, plus a base. Damage per
+  second does not work here, because each family is balanced at its rung by
+  other means: a bow does less damage per second than a sword at its rung and
+  is worth as much, since it is fired from out of reach.
+- **Armour** from defence, resistances, wearer's elements, mastery bonus
+  (negative for a malus) and knockback immunity. **Shields** from defence.
+- **Charms** from hit points a minute and the statuses they grant.
+- **Consumables** from hit points and the mean minutes of `fed` they grant.
+  Any other status counts nothing, so a potion that grants one, such as
+  `luminous-potion`, needs an authored price.
+- **Containers** from their squares.
+- **Spoils** (`artifact` items: bones, skins) have no stats and are 0 until
+  `price` is authored. A merchant does not trade an item whose price is 0.
 
 `price` is not `worth`. `worth` makes an item money (`gold` 1, `gold-bar`
-100); `price` is what a merchant values an item at.
+100), and money has no price and no category: cash is its own field on each
+side of a trade. The Price field in the item editor shows the computed price
+beside any override.
 
-The formula is calibrated against the prices the shops charge today, which
-`shopWorth` in `app/lib/shopArbitrage.ts` already extracts. An item the
-formula cannot match closely gets an override rather than a new term in the
-formula.
+The authored spoils prices are twice what the shops paid for them, so that a
+merchant buying at the starting `buyRate` of 0.5 pays what the shops paid.
+`bun run verify prices` lists every price beside what the dialog shops charge
+today, and the items with no price.
 
 ## Categories
 
@@ -64,6 +74,8 @@ the item already is, not from a tag:
 | `food`      | a consumable that grants `fed`               |
 | `potion`    | any other consumable                         |
 | `spoils`    | `type: "artifact"`                           |
+
+`itemCategory` reads it, and returns null for money.
 
 A tag field is added only when an item turns out to be in the wrong
 category by this reading.

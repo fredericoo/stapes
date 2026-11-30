@@ -264,6 +264,14 @@ describe("itemForSave", () => {
     expect(itemForSave({ ...DEFAULT_WEAPON, worth: 5 })).toEqual({ ...DEFAULT_WEAPON, worth: 5 });
   });
 
+  it("keeps a price override on any type of item", () => {
+    expect(itemForSave({ type: "artifact", pile: 25, price: 4 })).toEqual({
+      type: "artifact",
+      pile: 25,
+      price: 4,
+    });
+  });
+
   it("drops fields belonging to the other arm of the union", () => {
     const draft = { ...DEFAULT_WEAPON, size: 4, equippable: true } as never;
     expect(itemForSave(draft)).toEqual(DEFAULT_WEAPON);

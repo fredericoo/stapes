@@ -683,6 +683,10 @@ an agent drives", lists every call.
     creature's rating. It is the figure to compare a creature's rating
     against. The Arena casts no spells, so a caster is harder than its even
     level
+  - `prices` lists every item's price, whether it was computed from the
+    item's stats or authored, beside what the dialog shops charge for it
+    today, and names the items with no price, which no merchant trades.
+    `--category <name>` shows one category
 - `bun run scene <scene.json> --out <file.png>` — draw a few hand-written cells
   with the game's own renderer and no game behind it, and screenshot them. A
   scene lists tile stacks by cell, each tile with an optional facing, plus the
