@@ -4,7 +4,6 @@ import { type Facing, FACINGS, cast, frameOf, posesOf } from "./quadruped-caster
 import { CRATE_MIMIC, MIMIC_LID_DEG, MIMIC_LIFT_PX } from "./shore-beasts-model";
 import { paint, paletteRgba } from "./tileset-output";
 
-const OUTLINE = 0;
 const MAW = 0;
 const INNER_WALL = 11;
 const TOOTH = 28;
@@ -12,7 +11,6 @@ const TONGUE = 10;
 const EYE = 19;
 const LID_UNDERSIDE = 11;
 const LID_EDGE = 2;
-const SAMPLES = 4;
 
 /** The way a facing points on the ground: x is east and y is south. */
 const AHEAD: Record<Facing, [number, number]> = {
@@ -57,20 +55,86 @@ function lidCoords(facing: Facing, i: number, j: number, side: number) {
   return { d: side - i, along: j };
 }
 
+type LidView = { px: number; ground: number; zTop: number; side: number; lidArt: Pixel[] };
+
+/** A square of the lid from how far it is from the hinge and along it: `lidCoords` the other way round. */
+function squareOf(facing: Facing, d: number, along: number, side: number): [number, number] {
+  const [ax, ay] = AHEAD[facing];
+  if (ay === 1) return [along, d];
+  if (ay === -1) return [along, side - 1 - d];
+  if (ax === 1) return [d, along];
+  return [side - 1 - d, along];
+}
+
+/**
+ * The lid open `deg` about its hinge, the size of the box's top and a pixel
+ * thick. Each pixel is cast back along the projection's ray onto the lid's
+ * top and underside, and shows the one square of the art the nearer hit
+ * lands on. Pushing the lid's squares forward through the projection
+ * instead drew some art pixels twice where the lid is foreshortened. It has
+ * no outline of its own: the top's art already carries the box's edge.
+ */
+function lidAt(
+  facing: Facing,
+  deg: number,
+  { px, ground, zTop, side, lidArt }: LidView,
+): Int16Array {
+  const [ax, ay] = AHEAD[facing];
+  const rad = (deg * Math.PI) / 180;
+  const shown = (-ax - ay) * Math.sin(rad) + Math.cos(rad) > 0;
+  const normal = [-ax * Math.sin(rad), -ay * Math.sin(rad), Math.cos(rad)] as const;
+  const along3 = [ax === 0 ? 1 : 0, ax === 0 ? 0 : 1, 0] as const;
+  const out3 = [ax * Math.cos(rad), ay * Math.cos(rad), Math.sin(rad)] as const;
+  const hinge = [ax === -1 ? side : 0, ay === -1 ? side : 0, zTop] as const;
+  const slope = normal[0] + normal[1] + normal[2];
+  const lid = new Int16Array(px * px).fill(-1);
+
+  for (let v = 0; v < px; v++) {
+    for (let u = 0; u < px; u++) {
+      const U = u + 0.5 - ground;
+      const V = v + 0.5 - ground;
+      let best: { t: number; index: number } | null = null;
+      for (const offset of [0, -1]) {
+        if (Math.abs(slope) < 1e-6) continue;
+        const t =
+          (offset -
+            normal[0] * (U - hinge[0]) -
+            normal[1] * (V - hinge[1]) +
+            normal[2] * hinge[2]) /
+          slope;
+        const rel = [U + t - hinge[0], V + t - hinge[1], t - hinge[2]] as const;
+        const d = rel[0] * out3[0] + rel[1] * out3[1] + rel[2] * out3[2];
+        const along = rel[0] * along3[0] + rel[1] * along3[1];
+        if (d < 0 || d >= side || along < 0 || along >= side) continue;
+        if (best && best.t >= t) continue;
+        const facingUp = offset === 0 ? shown : !shown;
+        const [i, j] = squareOf(facing, Math.floor(d), Math.floor(along), side);
+        let index = LID_EDGE;
+        if (facingUp && offset === 0) index = lidArt[j * side + i] ?? LID_EDGE;
+        else if (facingUp) {
+          index = d >= side - 1.5 && Math.floor(along) % 2 === 1 ? TOOTH : LID_UNDERSIDE;
+        }
+        best = { t, index: index < 0 ? LID_EDGE : index };
+      }
+      if (best) lid[v * px + u] = best.index;
+    }
+  }
+
+  return lid;
+}
+
 /**
  * One frame of the mimic: its legs as cast, the box's own art lifted over
- * them, and with the lid open, the inside of the box and the lid itself. The
- * lid is the box's top face swung about its hinge and put through the
- * projection a quarter of a pixel at a time, so it is the size the top was
- * and its art is the top's art, foreshortened. Answers palette indices, -1
- * where empty, `px` square.
+ * them, and with the lid open, the inside of the box and the lid itself.
+ * Shut, it is the box's art and nothing else, so it matches `wooden-box`
+ * pixel for pixel apart from the legs. Answers palette indices, -1 where
+ * empty, `px` square.
  */
 function mimicFrame(box: BoxArt, facing: Facing, pose: number): Int16Array {
   const { px, base } = frameOf(CRATE_MIMIC);
   const poses = posesOf(CRATE_MIMIC);
-  const out =
-    pose === 0 ? new Int16Array(px * px).fill(-1) : cast(CRATE_MIMIC, facing, poses[pose]!);
-  const lift = pose === 0 ? 0 : MIMIC_LIFT_PX - poses[pose]!.dropPx;
+  const out = cast(CRATE_MIMIC, facing, poses[pose]!);
+  const lift = MIMIC_LIFT_PX - poses[pose]!.dropPx;
   const deg = MIMIC_LID_DEG[pose] ?? 0;
   const spritePx = box.cells * CELL_SIZE;
   const left = (base - box.base) * CELL_SIZE - lift;
@@ -82,6 +146,7 @@ function mimicFrame(box: BoxArt, facing: Facing, pose: number): Int16Array {
       if (index >= 0) out[(top + v) * px + left + u] = index;
     }
   }
+
   if (deg === 0) return out;
 
   const side = CELL_SIZE;
@@ -105,62 +170,15 @@ function mimicFrame(box: BoxArt, facing: Facing, pose: number): Int16Array {
     }
   }
 
-  const [ax, ay] = AHEAD[facing];
-  const rad = (deg * Math.PI) / 180;
-  const shown = (-ax - ay) * Math.sin(rad) + Math.cos(rad) > 0;
-  const normal = [-ax * Math.sin(rad), -ay * Math.sin(rad), Math.cos(rad)];
-  const ground = base * CELL_SIZE;
-  const zTop = box.heightPx + lift;
-  const nearest = new Float32Array(px * px).fill(-Infinity);
-  const lid = new Int16Array(px * px).fill(-1);
-  for (let j = 0; j < side; j++) {
-    for (let i = 0; i < side; i++) {
-      for (let sj = 0; sj < SAMPLES; sj++) {
-        for (let si = 0; si < SAMPLES; si++) {
-          const fi = i + (si + 0.5) / SAMPLES;
-          const fj = j + (sj + 0.5) / SAMPLES;
-          const { d } = lidCoords(facing, fi, fj, side);
-          const hingeX = ax === 0 ? fi : ax === 1 ? 0 : side;
-          const hingeY = ay === 0 ? fj : ay === 1 ? 0 : side;
-          for (const [layer, depth] of [
-            [0, 0],
-            [1, -1],
-          ] as const) {
-            const x = hingeX + ax * d * Math.cos(rad) + normal[0]! * depth;
-            const y = hingeY + ay * d * Math.cos(rad) + normal[1]! * depth;
-            const z = zTop + d * Math.sin(rad) + normal[2]! * depth;
-            const u = Math.floor(ground + x - z);
-            const v = Math.floor(ground + y - z);
-            if (u < 0 || v < 0 || u >= px || v >= px) continue;
-            const n = v * px + u;
-            const near = x + y + z;
-            if (near <= nearest[n]!) continue;
-            nearest[n] = near;
-            const facingUp = layer === 0 ? shown : !shown;
-            let index = LID_EDGE;
-            if (facingUp && layer === 0) index = lidArt[j * side + i] ?? LID_EDGE;
-            else if (facingUp) {
-              const { along } = lidCoords(facing, i, j, side - 1);
-              index = d > side - 1.5 && along % 2 === 1 ? TOOTH : LID_UNDERSIDE;
-            }
-            lid[n] = index < 0 ? LID_EDGE : index;
-          }
-        }
-      }
-    }
-  }
+  const lid = lidAt(facing, deg, {
+    px,
+    ground: base * CELL_SIZE,
+    zTop: box.heightPx + lift,
+    side,
+    lidArt,
+  });
 
-  const filledLid = (u: number, v: number) =>
-    u >= 0 && v >= 0 && u < px && v < px && lid[v * px + u]! >= 0;
   for (let n = 0; n < lid.length; n++) if (lid[n]! >= 0) out[n] = lid[n]!;
-  for (let n = 0; n < lid.length; n++) {
-    if (out[n]! >= 0) continue;
-    const u = n % px;
-    const v = Math.floor(n / px);
-    if (filledLid(u - 1, v) || filledLid(u + 1, v) || filledLid(u, v - 1) || filledLid(u, v + 1)) {
-      out[n] = OUTLINE;
-    }
-  }
   return out;
 }
 

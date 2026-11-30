@@ -488,13 +488,14 @@ an agent drives", lists every call.
   `scripts/shore-beasts-model.ts`. The eel's body runs under the ground plane,
   which the cast never draws, so only its reared neck and the crests of its
   coils show. The mimic's frames are put together by `scripts/mimic-art.ts`
-  from `wooden-box`'s own art: standing still it is the box, and walking its
-  lid is the box's top swung open on its hinge, over cast legs. The script
-  also writes `mimic-crate`, a copy of `wooden-box` whose Open turns it into
-  the mimic. The crab is modelled claws-forward and turned a quarter, because
-  it walks sideways. Frames of different sizes are stacked down the sheet by
-  `scripts/beast-sheet.ts`. The brains and battlers in the script
-  are only what a new tile starts with. `PREVIEW=<dir>` writes the sheet
+  from `wooden-box`'s own art: up on cast legs, gnawing standing and walking,
+  its lid the box's top swung open on its hinge and drawn by casting each
+  pixel back onto it. Shut, it is the box on legs. The script also writes
+  `mimic-crate`, a copy of `wooden-box` whose Open turns it into the mimic.
+  The crab is modelled claws-forward and turned a quarter, because it walks
+  sideways. Frames of different sizes are stacked down the sheet by
+  `scripts/beast-sheet.ts`. The brains and battlers in the script are only
+  what a new tile starts with. `PREVIEW=<dir>` writes the sheet
   enlarged instead
 - `bun run generate:fire-beasts` — draw `data/tilesets/fire-beasts.png` and
   write the `dune-vulture`, `cinder-toad`, `salamander-matriarch`,
