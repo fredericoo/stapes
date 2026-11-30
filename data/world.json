@@ -3686,7 +3686,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 19,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -3695,7 +3695,18 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0--1-7",
+                "key": "druid-depot-booth-0--1-5",
+                "props": {
+                  "tile": "counter-top",
+                  "at": {
+                    "x": 18,
+                    "y": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-depot-booth-0--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
@@ -3706,34 +3717,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0--1-8",
+                "key": "druid-depot-booth-0-1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
-                    "x": 18,
-                    "y": 47
+                    "x": 20,
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-0-1-7",
+                "key": "druid-depot-booth-0-1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 20,
                     "y": 46
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "druid-depot-booth-0-1-8",
-                "props": {
-                  "tile": "counter-top",
-                  "at": {
-                    "x": 20,
-                    "y": 47
                   }
                 }
               },
@@ -3744,7 +3744,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 23,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -3753,7 +3753,18 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1--1-7",
+                "key": "druid-depot-booth-1--1-5",
+                "props": {
+                  "tile": "counter-top",
+                  "at": {
+                    "x": 22,
+                    "y": 45
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "druid-depot-booth-1--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
@@ -3764,34 +3775,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1--1-8",
+                "key": "druid-depot-booth-1-1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
-                    "x": 22,
-                    "y": 47
+                    "x": 24,
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-1-1-7",
+                "key": "druid-depot-booth-1-1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 24,
                     "y": 46
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "druid-depot-booth-1-1-8",
-                "props": {
-                  "tile": "counter-top",
-                  "at": {
-                    "x": 24,
-                    "y": 47
                   }
                 }
               },
@@ -3802,7 +3802,7 @@
                   "tile": "silver-chest",
                   "at": {
                     "x": 27,
-                    "y": 47
+                    "y": 45
                   },
                   "placement": {
                     "depotTag": "druid-town"
@@ -3811,23 +3811,23 @@
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-2--1-7",
+                "key": "druid-depot-booth-2--1-5",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 26,
-                    "y": 46
+                    "y": 45
                   }
                 }
               },
               {
                 "type": "tile",
-                "key": "druid-depot-booth-2--1-8",
+                "key": "druid-depot-booth-2--1-6",
                 "props": {
                   "tile": "counter-top",
                   "at": {
                     "x": 26,
-                    "y": 47
+                    "y": 46
                   }
                 }
               },
@@ -6955,10 +6955,10 @@
             "type": "group",
             "key": "camp",
             "frame": {
-              "x": 426,
-              "y": 712,
-              "w": 26,
-              "h": 18
+              "x": 422,
+              "y": 709,
+              "w": 30,
+              "h": 21
             },
             "children": [
               {
@@ -6987,8 +6987,8 @@
                 "type": "fill",
                 "key": "camp-ground",
                 "frame": {
-                  "x": 8,
-                  "y": 6,
+                  "x": 12,
+                  "y": 9,
                   "w": 14,
                   "h": 10
                 },
@@ -7027,8 +7027,8 @@
                 "frame": {
                   "x": 0,
                   "y": 0,
-                  "w": 10,
-                  "h": 9
+                  "w": 14,
+                  "h": 12
                 },
                 "children": [
                   {
@@ -7079,12 +7079,48 @@
               },
               {
                 "type": "tile",
+                "key": "camp-pub-rune-chest",
+                "props": {
+                  "tile": "silver-chest",
+                  "at": {
+                    "x": 11,
+                    "y": 4
+                  },
+                  "placement": {
+                    "depotTag": "druid-town"
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "camp-pub-lantern-1",
+                "props": {
+                  "tile": "lantern",
+                  "at": {
+                    "x": 1,
+                    "y": 4
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "camp-pub-lantern-2",
+                "props": {
+                  "tile": "lantern",
+                  "at": {
+                    "x": 12,
+                    "y": 8
+                  }
+                }
+              },
+              {
+                "type": "tile",
                 "key": "camp-fire",
                 "props": {
                   "tile": "flame",
                   "at": {
-                    "x": 15,
-                    "y": 10
+                    "x": 19,
+                    "y": 13
                   }
                 }
               },
@@ -7094,8 +7130,8 @@
                 "props": {
                   "tile": "cauldron",
                   "at": {
-                    "x": 15,
-                    "y": 10
+                    "x": 19,
+                    "y": 13
                   },
                   "placement": {
                     "foot": 2
@@ -7108,8 +7144,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 13,
-                    "y": 10
+                    "x": 17,
+                    "y": 13
                   }
                 }
               },
@@ -7119,8 +7155,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 17,
-                    "y": 11
+                    "x": 21,
+                    "y": 14
                   }
                 }
               },
@@ -7130,8 +7166,8 @@
                 "props": {
                   "tile": "respawn-point",
                   "at": {
-                    "x": 15,
-                    "y": 13
+                    "x": 19,
+                    "y": 16
                   }
                 }
               },
@@ -7141,8 +7177,8 @@
                 "props": {
                   "tile": "tent",
                   "at": {
-                    "x": 13,
-                    "y": 6
+                    "x": 17,
+                    "y": 9
                   }
                 }
               },
@@ -7153,8 +7189,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 13,
-                    "y": 7
+                    "x": 17,
+                    "y": 10
                   }
                 }
               },
@@ -7164,8 +7200,8 @@
                 "props": {
                   "tile": "barrel",
                   "at": {
-                    "x": 11,
-                    "y": 6
+                    "x": 15,
+                    "y": 9
                   },
                   "placement": {
                     "contents": [
@@ -7183,8 +7219,8 @@
                 "props": {
                   "tile": "wooden-box",
                   "at": {
-                    "x": 11,
-                    "y": 7
+                    "x": 15,
+                    "y": 10
                   },
                   "placement": {
                     "contents": [
@@ -7202,8 +7238,8 @@
                 "props": {
                   "tile": "tent-2",
                   "at": {
-                    "x": 19,
-                    "y": 6
+                    "x": 23,
+                    "y": 9
                   }
                 }
               },
@@ -7214,8 +7250,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 19,
-                    "y": 7
+                    "x": 23,
+                    "y": 10
                   }
                 }
               },
@@ -7225,8 +7261,8 @@
                 "props": {
                   "tile": "sack",
                   "at": {
-                    "x": 17,
-                    "y": 6
+                    "x": 21,
+                    "y": 9
                   }
                 }
               },
@@ -7236,8 +7272,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 20,
-                    "y": 7
+                    "x": 24,
+                    "y": 10
                   }
                 }
               },
@@ -7247,8 +7283,8 @@
                 "props": {
                   "tile": "tent",
                   "at": {
-                    "x": 24,
-                    "y": 11
+                    "x": 28,
+                    "y": 14
                   }
                 }
               },
@@ -7259,8 +7295,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 24,
-                    "y": 12
+                    "x": 28,
+                    "y": 15
                   }
                 }
               },
@@ -7270,8 +7306,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 22,
-                    "y": 12
+                    "x": 26,
+                    "y": 15
                   }
                 }
               },
@@ -7281,8 +7317,8 @@
                 "props": {
                   "tile": "tent-2",
                   "at": {
-                    "x": 24,
-                    "y": 16
+                    "x": 28,
+                    "y": 19
                   }
                 }
               },
@@ -7293,8 +7329,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 24,
-                    "y": 17
+                    "x": 28,
+                    "y": 20
                   }
                 }
               },
@@ -7304,8 +7340,8 @@
                 "props": {
                   "tile": "sack",
                   "at": {
-                    "x": 22,
-                    "y": 16
+                    "x": 26,
+                    "y": 19
                   }
                 }
               },
@@ -7315,8 +7351,8 @@
                 "props": {
                   "tile": "barrel",
                   "at": {
-                    "x": 22,
-                    "y": 17
+                    "x": 26,
+                    "y": 20
                   }
                 }
               },
@@ -7326,8 +7362,8 @@
                 "props": {
                   "tile": "tent",
                   "at": {
-                    "x": 4,
-                    "y": 15
+                    "x": 8,
+                    "y": 18
                   }
                 }
               },
@@ -7338,8 +7374,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 4,
-                    "y": 16
+                    "x": 8,
+                    "y": 19
                   }
                 }
               },
@@ -7349,8 +7385,8 @@
                 "props": {
                   "tile": "wooden-box",
                   "at": {
-                    "x": 5,
-                    "y": 15
+                    "x": 9,
+                    "y": 18
                   }
                 }
               },
@@ -7360,8 +7396,8 @@
                 "props": {
                   "tile": "tanning-rack",
                   "at": {
-                    "x": 7,
-                    "y": 12
+                    "x": 11,
+                    "y": 15
                   }
                 }
               },
@@ -7371,8 +7407,8 @@
                 "props": {
                   "tile": "tent-2",
                   "at": {
-                    "x": 11,
-                    "y": 16
+                    "x": 15,
+                    "y": 19
                   }
                 }
               },
@@ -7383,8 +7419,8 @@
                   "tile": "bedroll",
                   "facing": "e",
                   "at": {
-                    "x": 11,
-                    "y": 17
+                    "x": 15,
+                    "y": 20
                   }
                 }
               },
@@ -7394,8 +7430,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 12,
-                    "y": 16
+                    "x": 16,
+                    "y": 19
                   }
                 }
               },
@@ -7405,8 +7441,8 @@
                 "props": {
                   "tile": "training-dummy",
                   "at": {
-                    "x": 18,
-                    "y": 17
+                    "x": 22,
+                    "y": 20
                   }
                 }
               },
@@ -7416,8 +7452,8 @@
                 "props": {
                   "tile": "stool",
                   "at": {
-                    "x": 16,
-                    "y": 10
+                    "x": 20,
+                    "y": 13
                   }
                 }
               },
@@ -7427,8 +7463,8 @@
                 "props": {
                   "tile": "ifeoma-nwachukwu",
                   "at": {
-                    "x": 16,
-                    "y": 10
+                    "x": 20,
+                    "y": 13
                   },
                   "facing": "w",
                   "placement": {
@@ -7436,6 +7472,11 @@
                       "bed": {
                         "x": 479,
                         "y": 759,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 468,
+                        "y": 751,
                         "z": 0
                       }
                     }
@@ -7448,8 +7489,8 @@
                 "props": {
                   "tile": "cat-biscuit",
                   "at": {
-                    "x": 17,
-                    "y": 8
+                    "x": 21,
+                    "y": 11
                   },
                   "placement": {
                     "direction": "s"
@@ -7462,8 +7503,8 @@
                 "props": {
                   "tile": "peregrine-voss",
                   "at": {
-                    "x": 13,
-                    "y": 11
+                    "x": 17,
+                    "y": 14
                   },
                   "placement": {
                     "direction": "e",
@@ -7471,6 +7512,11 @@
                       "bed": {
                         "x": 485,
                         "y": 759,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 471,
+                        "y": 754,
                         "z": 0
                       }
                     }
@@ -7483,8 +7529,8 @@
                 "props": {
                   "tile": "jory-thistlewood",
                   "at": {
-                    "x": 17,
-                    "y": 12
+                    "x": 21,
+                    "y": 15
                   },
                   "placement": {
                     "direction": "w",
@@ -7492,6 +7538,11 @@
                       "bed": {
                         "x": 490,
                         "y": 764,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 472,
+                        "y": 753,
                         "z": 0
                       }
                     }
@@ -7504,8 +7555,8 @@
                 "props": {
                   "tile": "idris-kaya",
                   "at": {
-                    "x": 4,
-                    "y": 11
+                    "x": 8,
+                    "y": 14
                   },
                   "placement": {
                     "direction": "s",
@@ -7513,6 +7564,11 @@
                       "bed": {
                         "x": 470,
                         "y": 768,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 466,
+                        "y": 753,
                         "z": 0
                       }
                     }
@@ -7525,8 +7581,8 @@
                 "props": {
                   "tile": "wenna-pascoe",
                   "at": {
-                    "x": 20,
-                    "y": 15
+                    "x": 24,
+                    "y": 18
                   },
                   "placement": {
                     "direction": "w",
@@ -7534,6 +7590,11 @@
                       "bed": {
                         "x": 490,
                         "y": 769,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 467,
+                        "y": 756,
                         "z": 0
                       }
                     }
@@ -7546,8 +7607,8 @@
                 "props": {
                   "tile": "runa-hask",
                   "at": {
-                    "x": 14,
-                    "y": 15
+                    "x": 18,
+                    "y": 18
                   },
                   "placement": {
                     "direction": "s",
@@ -7555,6 +7616,11 @@
                       "bed": {
                         "x": 477,
                         "y": 769,
+                        "z": 0
+                      },
+                      "shelter": {
+                        "x": 470,
+                        "y": 756,
                         "z": 0
                       }
                     }

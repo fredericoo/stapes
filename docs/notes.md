@@ -11194,6 +11194,16 @@ cell the named weather is not on, and `shelter_near` holds when there is one.
   is why the deer's `flee` and `cornered` and the cat's `answering` and
   `following` carry one now; without it rain would pull a fleeing deer out of
   its flight.
+- **`shelters-at` sends a body to a `shelter` spot of its own instead.** The
+  camp's people all shelter in its pub, and `take_shelter` could not get them
+  there: the nearest dry cell for every one of them is the cell just inside a
+  door, so the first to arrive stands in the doorway and the rest cannot pass,
+  and the flood stops at `SHELTER_MAX_NODES`, short of the pub for the tents
+  furthest out. Each placement names its own cell in the pub, the trait walks
+  there while it rains overhead and goes back to `rest` when it stops, and
+  `returns-home` takes the body back to its post. A `shelter` spot on a stool
+  can be one the walk never arrives on, depending on which side of the table
+  it stands, so the camp's spots are on open floor, except Peregrine Voss's.
 - **`sky` is something to shelter from, beside the weathers.** It is on every
   cell `underOpenSky` holds for, whatever the weather, so `take_shelter` and
   `shelter_near` with `from: "sky"` walk to and ask about the nearest covered
@@ -14492,6 +14502,19 @@ with the tag `town` is a second door onto the same contents, and one tagged
 
 Time stops for what is in a depot: `DecayIndex` is armed only from the map and
 from kits, so nothing in a stash rots or burns out.
+
+The world's depot tile is the rune chest, still `silver-chest` by id because
+a rename would need an entry in `TILE_ID_RENAMES` and buy nothing. There are
+four, all tagged `druid-town`: three in the druids' depot and one in the
+camp's pub. In the lore (`docs/lore.md`, *Rune chests*) every rune chest opens
+on one room of its opener's own, which is why they share the tag; a chest with
+a tag of its own would contradict it. The tag keeps its name because the
+stash is stored under it, and renaming it would orphan every stash already
+kept. `scripts/generate-rune-chest.ts` draws it from the hand-drawn silver
+chest in `tiny-ranch-tiles.png`, so a change to that drawing reaches it on the
+next run. It cuts two cyan runes into the front and adds a glint that runs
+down the outline every few seconds, and a faint light that is the same on
+every frame, so the glint does not cost a light bake per frame.
 
 ## A sign is read to you; everything else waits to be asked
 

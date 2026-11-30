@@ -159,6 +159,13 @@ castaway trades, and the people here are the first to explain the island and to
 point the way to both towns. They chose to live here, near the wrecks, rather
 than in either town.
 
+Each of them has a tent and a bedroll. The one building is the pub, a bar
+with tables downstairs and rooms upstairs, and it holds the camp's rune chest,
+the only depot outside the druids' town. When it rains, everyone at the camp
+goes into the pub, each to their own place, and back to their post when it
+stops. In the game that is `shelters-at` with a `shelter` spot on each
+placement.
+
 ### Tove Arnesdatter
 
 - **Where**: the camp. Her lean-to is at the beach end of the camp.
@@ -248,7 +255,8 @@ than in either town.
 
 - **Where**: the camp, at the cookfire in its middle.
 - **What she does**: the camp cook. She sells stew and bread and buys raw meat
-  and rabbit. She cooks all day and keeps the fire going at night. Her cat
+  and rabbit. She cooks all day and keeps the fire going at night. In the rain
+  she cooks behind the pub's bar instead. Her cat
   Biscuit keeps the rats out of the food store.
 - **Before Wyrd**: aged 52. She came from abroad twenty years before Wyrd and
   ran the busiest eating house on the harbour.
@@ -406,9 +414,13 @@ the roof. Mirela Dobos stands behind a counter in the north-west of the room,
 and Abel Strand stands in the open corner facing the square, with his sign
 beside him, so the first person a player meets coming in from the square is
 the one who buys their spoils.
-Its three chests stand in booths along the south wall, and all carry the tag
-`druid-town`, so each opens the same stash, and players at one chest do not
-get in each other's way. It is the only depot on the island.
+Its three rune chests stand in booths open to the south, a row in from the
+south wall, so a player opens one from the cell south of it, facing the front
+the sprite draws; a chest set against a south wall would have nowhere to stand
+in front of it. All three carry the tag `druid-town`, so each opens the same
+stash, and players at one chest do not get in each other's way. The fourth
+rune chest on the island is in the camp's pub, with the same tag, so it opens
+on the same stash.
 
 ### Iolanthe Sarno
 
@@ -824,9 +836,11 @@ get in each other's way. It is the only depot on the island.
 - **Where**: the druids' town, behind the counter in the depot, west of the
   temple square. She never leaves it.
 - **What she does**: keeps the depot. She explains how it works to anybody
-  who asks: every chest there opens on that person's own things, what is left
-  in it survives a death, and nothing in it spoils. She sells nothing. She does
-  not sleep, so the depot is never shut.
+  who asks: Hesper cut the runes on its chests, and each one opens on a room
+  only the opener's hands can reach, the same room from every rune chest,
+  including the one in the camp's pub. What is left in it survives a death,
+  and nothing in it spoils. She sells nothing. She does not sleep, so the
+  depot is never shut.
 - **Before Wyrd**: aged 54. She came from abroad as a customs clerk and kept the
   bonded warehouse on the harbour, where every crate off a ship waited until its
   duty was paid.
@@ -836,7 +850,10 @@ get in each other's way. It is the only depot on the island.
 - **Voice**: precise and dry, with the patience of somebody who has explained
   the same rule ten thousand times. She closes on practical advice ("Mind your
   bag on the road").
-  - "Open any chest here and you see your own things, nobody else's."
+  - "Lift a lid and you are not looking into a box. You are looking into a
+    room that only your own hands can reach."
+  - "That is the room showing through the cuts, Hesper says. I say it saves me
+    a candle."
   - "Bread you leave today is bread in a hundred years. I would know."
 - **Game support**: a dialog and a brain that holds her post. She has no
   `keeps-hours`, no `potters` and no bed: the counter pens her in, and

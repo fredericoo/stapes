@@ -10545,7 +10545,7 @@
             }
           },
           {
-            "trait": "shelters-from-rain",
+            "trait": "shelters-at",
             "with": {
               "pace": 450
             }
@@ -12658,7 +12658,7 @@
             }
           },
           {
-            "trait": "shelters-from-rain",
+            "trait": "shelters-at",
             "with": {
               "pace": 450
             }
@@ -13675,6 +13675,12 @@
               "talk": "chatting",
               "pace": 700
             }
+          },
+          {
+            "trait": "shelters-at",
+            "with": {
+              "pace": 450
+            }
           }
         ]
       },
@@ -14468,7 +14474,7 @@
             }
           },
           {
-            "trait": "shelters-from-rain",
+            "trait": "shelters-at",
             "with": {
               "pace": 450
             }
@@ -15378,6 +15384,12 @@
               "leash": 1,
               "near": 1,
               "pace": 600
+            }
+          },
+          {
+            "trait": "shelters-at",
+            "with": {
+              "pace": 450
             }
           }
         ]
@@ -30557,7 +30569,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Welcome to the depot, {partner}. The chests along the back wall are yours."
+            "text": "Welcome to the depot, {partner}. The rune chests in the booths are yours."
           },
           {
             "kind": "anchor",
@@ -30571,11 +30583,24 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Open any chest here and you see your own things, nobody else's. Put something in, and it is waiting for you the next time you open any of them."
+                    "text": "Hesper cut the runes on these chests. Lift a lid and you are not looking into a box. You are looking into a room that only your own hands can reach."
                   },
                   {
                     "kind": "say",
-                    "text": "Three chests, one store. Use whichever is free; the stranger at the next one sees only theirs."
+                    "text": "Put something in, and it waits for you in there. Two people at one chest reach into two different rooms, so use whichever is free."
+                  },
+                  {
+                    "kind": "goto",
+                    "name": "main"
+                  }
+                ]
+              },
+              {
+                "label": "Why do the chests glow?",
+                "then": [
+                  {
+                    "kind": "say",
+                    "text": "That is the room showing through the cuts, Hesper says. I say it saves me a candle."
                   },
                   {
                     "kind": "goto",
@@ -30588,7 +30613,7 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Death takes your bag. It does not take what you left here. Most people come straight back to this counter after."
+                    "text": "Death takes your bag. It cannot reach into that room. Most people come straight back to a chest after."
                   },
                   {
                     "kind": "goto",
@@ -30614,7 +30639,7 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Not on this island. If you want something kept, bring it here."
+                    "text": "One more, in the pub at the camp by the wreck beach. Every rune chest opens on the same room, so what you leave here you can take out there."
                   },
                   {
                     "kind": "goto",
@@ -70510,15 +70535,15 @@
   },
   {
     "id": "silver-chest",
-    "name": "Depot Chest",
+    "name": "Rune Chest",
     "height": 2,
     "type": "simple",
     "kind": "prop",
     "attributes": {},
     "anchor": {
-      "tilesetId": "tiny-ranch-tiles",
-      "x": 16,
-      "y": 12
+      "tilesetId": "rune-chest",
+      "x": 0,
+      "y": 0
     },
     "lightPassing": true,
     "affectedByGravity": true,
@@ -70542,7 +70567,112 @@
               "y": 1
             }
           },
-          "durationMs": 200
+          "durationMs": 2600,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 2,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 4,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 6,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 10,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 90,
+          "light": {
+            "radius": 3,
+            "intensity": 0.85,
+            "color": "#53d5cf"
+          }
         }
       ]
     }
@@ -207002,6 +207132,12 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          },
+          {
+            "trait": "shelters-at",
+            "with": {
+              "pace": 450
             }
           }
         ]
