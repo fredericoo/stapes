@@ -69523,7 +69523,8 @@
     "affectedByGravity": true,
     "interactions": {
       "item": {
-        "type": "artifact"
+        "type": "artifact",
+        "price": 3
       }
     },
     "sprite": {
@@ -77035,7 +77036,8 @@
           }
         ],
         "leaves": "empty-bottle",
-        "pile": 4
+        "pile": 4,
+        "price": 14
       }
     },
     "sprite": {
@@ -77074,7 +77076,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 12
+        "pile": 12,
+        "price": 4
       }
     },
     "sprite": {
@@ -83799,7 +83802,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 5
+        "pile": 5,
+        "price": 16
       }
     },
     "sprite": {
@@ -83839,7 +83843,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 10
+        "pile": 10,
+        "price": 2
       }
     },
     "sprite": {
@@ -98112,7 +98117,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
@@ -103202,7 +103208,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 8
       }
     },
     "sprite": {
@@ -191102,7 +191109,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 99
+        "pile": 99,
+        "price": 8
       }
     },
     "sprite": {
@@ -191603,7 +191611,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -191645,7 +191654,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -191687,7 +191697,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -191729,7 +191740,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
@@ -191771,7 +191783,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -191813,7 +191826,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 10
       }
     },
     "sprite": {
@@ -191855,7 +191869,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 12
       }
     },
     "sprite": {
@@ -191897,7 +191912,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 40
       }
     },
     "sprite": {
@@ -191939,7 +191955,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 50
       }
     },
     "sprite": {
@@ -191981,7 +191998,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -192023,7 +192041,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -192065,7 +192084,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -192107,7 +192127,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -192149,7 +192170,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -192191,7 +192213,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -210636,7 +210659,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
@@ -210678,7 +210702,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -219319,7 +219344,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 80
       }
     },
     "sprite": {
@@ -219360,7 +219386,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 120
       }
     },
     "sprite": {
@@ -219401,7 +219428,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 180
       }
     },
     "sprite": {
@@ -219442,7 +219470,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 100
       }
     },
     "sprite": {
@@ -219499,7 +219528,8 @@
     "lightPassing": true,
     "interactions": {
       "item": {
-        "type": "artifact"
+        "type": "artifact",
+        "price": 10
       },
       "switch": {
         "targetTileId": "armed-trap",
@@ -220052,7 +220082,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
