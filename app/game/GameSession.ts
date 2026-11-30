@@ -424,6 +424,8 @@ import {
 } from "./mapMutations";
 import {
   canWalk,
+  type CanWalkOpts,
+  type WalkCheck,
   DIR_DELTA,
   flies,
   groundWalkSpeedPercent,
@@ -1094,6 +1096,14 @@ export type Death = {
   at: Coord | null;
   name: string | null;
   blame: Blame | null;
+};
+
+type StepChecks = {
+  map: MapFile;
+  loc: ActorLocation;
+  def: TileDef;
+  walks: Partial<Record<Direction, WalkCheck>>;
+  leaves: Partial<Record<Direction, boolean>>;
 };
 
 export class GameSession implements PlaySession {
@@ -5276,7 +5286,52 @@ export class GameSession implements PlaySession {
     return emitters.map((e) => `${e.channel}=${e.value}`).join(",");
   }
 
+  /**
+   * A random step asks `canWalk` and `stepLeavesGround` of the same cell up to
+   * four times per direction before it takes it: the drop check, the hazard
+   * check, its landing and `chooseStep`. Both read only the board, so the
+   * answers are kept until the board, the body's cell or its tile changes.
+   */
+  private stepChecks: StepChecks | null = null;
+
+  private stepChecksAt(loc: ActorLocation, def: TileDef): StepChecks {
+    const known = this.stepChecks;
+    if (
+      known !== null &&
+      known.map === this.map &&
+      known.def === def &&
+      known.loc.x === loc.x &&
+      known.loc.y === loc.y &&
+      known.loc.z === loc.z &&
+      known.loc.stackIndex === loc.stackIndex
+    ) {
+      return known;
+    }
+    const fresh = { map: this.map, loc, def, walks: {}, leaves: {} };
+    this.stepChecks = fresh;
+    return fresh;
+  }
+
+  private walkCheck(
+    loc: ActorLocation,
+    direction: Direction,
+    def: TileDef,
+    opts?: CanWalkOpts,
+  ): WalkCheck {
+    const from = { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex };
+    if (opts?.preferDescend || opts?.flyToLevel !== undefined) {
+      return canWalk(this.map, from, direction, def, this.tilesById, opts);
+    }
+    const checks = this.stepChecksAt(loc, def);
+    return (checks.walks[direction] ??= canWalk(this.map, from, direction, def, this.tilesById));
+  }
+
   private stepLeavesGround(loc: ActorLocation, direction: Direction, def: TileDef): boolean {
+    const checks = this.stepChecksAt(loc, def);
+    return (checks.leaves[direction] ??= this.leavesGround(loc, direction, def));
+  }
+
+  private leavesGround(loc: ActorLocation, direction: Direction, def: TileDef): boolean {
     if (flies(def)) return false;
     const { dx, dy } = DIR_DELTA[direction];
     const fromAbs = standingAbs(this.map, loc.x, loc.y, loc.z, loc.stackIndex, this.tilesById);
@@ -5297,13 +5352,7 @@ export class GameSession implements PlaySession {
     direction: Direction,
   ): boolean {
     const def = this.defFor(actor);
-    const check = canWalk(
-      this.map,
-      { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex },
-      direction,
-      def,
-      this.tilesById,
-    );
+    const check = this.walkCheck(loc, direction, def);
     if (!check.ok) return false;
 
     const landing = this.stepLandingCell(loc, direction, def, check.to);
@@ -8076,13 +8125,15 @@ export class GameSession implements PlaySession {
     if (request.directions.length === 0) return false;
     if (this.incapacitated(actor)) return false;
     const loc = this.locate(actor);
+    const def = this.defFor(actor);
     const choice = chooseStep(
       this.map,
       { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex },
       request,
-      this.defFor(actor),
+      def,
       this.tilesById,
       (to) => this.destinationTaken(to, actor),
+      (direction, opts) => this.walkCheck(loc, direction, def, opts),
     );
     if (!choice) return false;
 
