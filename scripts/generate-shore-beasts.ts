@@ -8,6 +8,7 @@ import { type BoxArt, paintMimic } from "./mimic-art";
 import {
   CRATE_MIMIC,
   DROWNED_SAILOR,
+  MIMIC_GNAW,
   SHORE_BEASTS,
   SURF_EEL,
   WRECK_CRAB,
@@ -336,17 +337,23 @@ const tiles: TileDef[] = [
       respawn: { fromMs: 120000, toMs: 240000 },
     },
   } as Partial<TileDef>),
-  beastTile(TILESET_ID, CRATE_MIMIC, topOf(CRATE_MIMIC.id), {
-    ...creature,
-    height: 2,
-    walkable: false,
-    walkDurationMs: 170,
-    interactions: {
-      brain: MIMIC_BRAIN,
-      battler: MIMIC_BATTLER,
-      respawn: { fromMs: 300000, toMs: 600000 },
-    },
-  } as Partial<TileDef>),
+  beastTile(
+    TILESET_ID,
+    CRATE_MIMIC,
+    topOf(CRATE_MIMIC.id),
+    {
+      ...creature,
+      height: 2,
+      walkable: false,
+      walkDurationMs: 170,
+      interactions: {
+        brain: MIMIC_BRAIN,
+        battler: MIMIC_BATTLER,
+        respawn: { fromMs: 300000, toMs: 600000 },
+      },
+    } as Partial<TileDef>,
+    MIMIC_GNAW,
+  ),
   beastTile(TILESET_ID, DROWNED_SAILOR, topOf(DROWNED_SAILOR.id), {
     ...creature,
     height: 3,

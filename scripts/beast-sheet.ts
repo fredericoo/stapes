@@ -41,20 +41,22 @@ export function stackBeasts(beasts: readonly Beast<string>[], extraCells = 0) {
 
 /**
  * A creature tile drawn from `stackBeasts`: standing still in the first pose,
- * walking through the rest. A beast that `hovers` beats its wings standing
- * still as it does moving, so it stands through its walk too.
+ * walking through the rest. `standing` true plays the walk standing still as
+ * well, for a beast that hovers and beats its wings either way; a list of
+ * poses plays those standing still, a step's time each.
  */
 export function beastTile<P extends string>(
   tilesetId: string,
   beast: Beast<P>,
   topCell: number,
   fields: Partial<TileDef>,
-  hovers = false,
+  standing: boolean | readonly number[] = false,
 ): TileDef {
   const frame = frameOf(beast);
-  const still = hovers
-    ? facingFrames(0, walkOf(beast), beast.stepMs, frame)
-    : facingFrames(0, [0], beast.stepMs * 2, frame);
+  const still =
+    standing === false
+      ? facingFrames(0, [0], beast.stepMs * 2, frame)
+      : facingFrames(0, standing === true ? walkOf(beast) : standing, beast.stepMs, frame);
   return {
     id: beast.id,
     name: beast.name,
