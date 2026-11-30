@@ -17,6 +17,7 @@ import { canPlace, tilesByIdFromList } from "../app/lib/validation";
 import { normalizeTileDef, parseCoordKey } from "../app/lib/types";
 import type { Coord, MapFile, PlacedTile, TileDef } from "../app/lib/types";
 import type { CellPatch } from "../app/net/protocol";
+import { isWeatherKind, WEATHER_KINDS, type WeatherKind } from "../app/lib/weather";
 
 const MAP_PATH = "data/map.json";
 const TILES_PATH = "data/tiles.json";
@@ -201,8 +202,10 @@ async function runScenario(
   statuses: ReturnType<typeof statusesById>,
   traits: TraitCatalogue,
   seconds: number,
+  weather: WeatherKind,
 ): Promise<Report> {
   const session = new GameSession(map, tiles, { actorIds: [], statuses, traits });
+  session.setSky({ weather, areas: [] });
   positions.forEach((at, index) => {
     session.spawn(`bench:${index}`, at ? { at } : {});
   });
@@ -295,6 +298,11 @@ async function main() {
     throw new Error(`--scale takes a whole number from 1, not "${argValue("--scale")}"`);
   }
 
+  const weather = argValue("--weather") ?? "clear";
+  if (!isWeatherKind(weather)) {
+    throw new Error(`--weather takes one of ${WEATHER_KINDS.join(", ")}, not "${weather}"`);
+  }
+
   const tiles: TileDef[] = (JSON.parse(await Bun.file(TILES_PATH).text()) as unknown[]).map((raw) =>
     normalizeTileDef(raw),
   );
@@ -311,7 +319,7 @@ async function main() {
 
   const rows: Report[] = [];
   for (const [name, positions] of Object.entries(chosen)) {
-    rows.push(await runScenario(name, positions!, map, tiles, statuses, traits, seconds));
+    rows.push(await runScenario(name, positions!, map, tiles, statuses, traits, seconds, weather));
   }
 
   const header = [
