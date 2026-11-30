@@ -1919,8 +1919,10 @@ rack regardless.
 
 That is worth writing down because the opposite is the obvious guess, and it is
 the guess an author would act on: authoring a shopkeeper carrying one of
-everything it sells would do nothing except roll a kit nothing reads. If stock
-is ever wanted, it is a feature to build and not a field to fill in.
+everything it sells would do nothing except roll a kit nothing reads. A
+`request_trade` still works this way. Stock and cash that can run out belong
+to a `merchant` block and the `open_trade` command; see `docs/trade.md`. The
+kit is not read there either.
 
 ### A shop with a catalogue is a menu of menus, and two limits shape it
 

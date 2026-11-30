@@ -479,6 +479,20 @@ function CommandBlocks({
   if (command.kind === "request_trade") {
     return <TradeBlocks path={path} trade={command} ctx={ctx} onChange={onChange} />;
   }
+  if (command.kind === "open_trade") {
+    return (
+      <div className="flex flex-col gap-2 pl-6">
+        <div className="flex flex-col gap-1 border-l-2 border-border/40 pl-2">
+          <span className="text-[10px] font-bold uppercase text-muted">When traded</span>
+          <CommandList listPath={[...path, 0]} commands={command.traded} ctx={ctx} />
+        </div>
+        <div className="flex flex-col gap-1 border-l-2 border-border/40 pl-2">
+          <span className="text-[10px] font-bold uppercase text-muted">When closed</span>
+          <CommandList listPath={[...path, 1]} commands={command.cancel} ctx={ctx} />
+        </div>
+      </div>
+    );
+  }
   if (command.kind === "if") {
     return <IfBlocks path={path} command={command} ctx={ctx} onChange={onChange} />;
   }

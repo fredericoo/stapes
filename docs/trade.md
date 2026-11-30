@@ -1,7 +1,7 @@
 # Trade
 
 The design for buying and selling with an NPC in one trade window, after the
-trade screen in Gothic 1 and 2. Only prices and categories are built so far. It replaces the
+trade screen in Gothic 1 and 2. Prices, categories, the `merchant` block and the server side of a deal are built; the trade window and the move of the shops are not. It replaces the
 shop menus of `request_trade` commands described in `docs/notes.md` under
 *A shop with a catalogue is a menu of menus*.
 
@@ -90,6 +90,8 @@ interactions.merchant = {
   buys: Array<{ category: Category } | { tileId: string }>;
   /** What an item it buys is worth to it, as a share of `price`. At most 1. */
   buyRate: number; // 0.5 to start with
+  /** False: what it buys is gone, and never joins its stock. Absent is true. */
+  buyback?: boolean;
   cash: number;
   stock: Array<{ tileId: string; count: number }>;
 };
@@ -126,9 +128,9 @@ Selling a leather cap priced 30 to a merchant that buys armour at 0.5:
 
 The head and foot pieces are paid in skins today so that a player hunts for
 them. That survives as a merchant whose `buys` names `skin` and nothing else,
-with `buyRate: 1` and `cash: 0`. It cannot pay cash for anything, so the only
-trade it agrees to is skins of equal price for an item from its stock. The
-skins it takes go into its stock and are for sale like anything else.
+with `buyRate: 1`, `cash: 0` and `buyback: false`. It cannot pay cash for
+anything, so the only trade it agrees to is skins of equal price for an item
+from its stock, and the skins it takes are gone rather than offered for sale.
 
 ### Stock and cash
 
@@ -138,13 +140,38 @@ skins it takes go into its stock and are for sale like anything else.
 - **Keyed by the NPC's spawn point** (`SpawnPoint.key`), not its body. A
   merchant who is killed and respawns at the same placement keeps the stock and
   cash it had, so killing one does not refill the shop.
-- **Bought items go to the end of the stock list**, after the authored stock.
+- **Bought items go to the end of the stock list**, after the authored stock,
+  unless `buyback` is false: then they are gone. `buyRate` stays capped at 1
+  either way, because another merchant may sell what this one buys.
 - **Shared by every player.** Two players can both have the last sword on the
   merchant's side. The server plans the trade again when Trade is pressed and
   refuses the second, as it does today when a `request_trade` the client
   previewed no longer fits.
 - **Containers are bought only empty.** `takeUnits` refuses to take a
   container, since its contents would go with it.
+
+### How it is built
+
+- **`app/lib/merchant.ts`** holds the block, its schema (which refuses a
+  `buyRate` above 1), `buyPrice`, the stock helpers and `merchantIssues`,
+  which `bun run verify content` reports.
+- **`settleDeal` in `app/game/trade.ts`** is the whole rule: it checks each
+  side, appraises it, asks `agrees`, plans the kit and returns the merchant's
+  next cash and stock, or the `DealRefusal` that stopped it. The client will
+  run the same call to grey the Trade button.
+- **`GameSession.merchants`** is keyed by the NPC's actor id. A resident keeps
+  its id through death and respawn, which is what keeps its stock.
+- **The conversation carries the merchant's cash and stock** (`merchant`) only
+  while the script waits on an `open_trade`, and a deal by one player updates
+  every other open window on that merchant.
+- **`talk` takes a `deal`**: `mine.items` by item id and count, `theirs.items`
+  by tile id and count, and cash on each side. A refusal adds a note from
+  `REFUSAL_NOTES` and keeps the window open; a deal that goes through runs
+  `traded`, and closing the window runs `cancel`.
+- **Stock is counted by tile**, so an inscribed or engraved item sold to a
+  merchant is resold plain.
+- **The bots step out of a trade window** (`bots/shops.ts`) until they learn
+  to deal, so they keep buying from `request_trade` shops.
 
 ## Room in the backpack
 

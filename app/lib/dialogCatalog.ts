@@ -38,6 +38,11 @@ export const DIALOG_COMMANDS: Record<DialogCommandKind, CatalogEntry> = {
       cancel: [],
     }),
   },
+  open_trade: {
+    label: "open trade",
+    hint: "Open the trade window with this NPC's merchant stock and cash. Trade continues one way, closing the window the other. Needs a merchant block on the tile.",
+    make: () => ({ kind: "open_trade", traded: [], cancel: [] }),
+  },
   if: {
     label: "if",
     hint: "Run one list when the conditions hold and the other when they do not.",

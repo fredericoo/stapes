@@ -466,18 +466,18 @@ import {
 } from "./navigation";
 import { brainReach, resolveBrain } from "../lib/brain";
 import { resolveDialog, type SwitchTo } from "../lib/dialog";
+import { openingState, resolveMerchant, type Deal, type MerchantState } from "../lib/merchant";
 import { dialogPlainText, pixelFontText } from "../lib/dialogText";
 import {
-  acceptTrade,
-  cancelTrade,
-  chooseOption,
   openConversation,
+  respond,
+  waitingOn,
   type Conversation,
   type DialogEffectDef,
   type PartnerView,
   type TalkAction,
 } from "./dialogRuntime";
-import { planDeal } from "./trade";
+import { planDeal, settleDeal, type DealRefusal } from "./trade";
 import { bodyNameFor } from "./displayName";
 import {
   enterBrainState,
@@ -1157,6 +1157,12 @@ export class GameSession implements PlaySession {
   private readonly equipmentChanged = new Set<string>();
   readonly depots: DepotLedger;
   private readonly conversationChanged = new Set<string>();
+  /**
+   * Keyed by the NPC's actor id, which a resident keeps through death and
+   * respawn, so killing a merchant does not refill it. Never checkpointed:
+   * every start opens each merchant from its authored block.
+   */
+  private readonly merchants = new Map<string, MerchantState>();
   private readonly tagsChanged = new Set<string>();
   private readonly extractionChanged = new Set<string>();
   private readonly masteriesChanged = new Set<string>();
@@ -2455,13 +2461,7 @@ export class GameSession implements PlaySession {
     const dialog = this.dialogOf(current.npcId);
     if (!dialog) return this.setConversation(actor, null);
 
-    const view = this.partnerViewFor(actor);
-    const next =
-      action.kind === "cancel"
-        ? cancelTrade(dialog, current, view)
-        : action.kind === "trade"
-          ? acceptTrade(dialog, current, action.amount, view)
-          : chooseOption(dialog, current, action.index, view);
+    const next = respond(dialog, current, action, this.partnerViewFor(actor));
     if (!next) return false;
     return this.settleConversation(actor, next);
   }
@@ -2506,9 +2506,54 @@ export class GameSession implements PlaySession {
 
   private setConversation(actor: ActorRuntime, next: Conversation | null): boolean {
     if (actor.conversation === next) return false;
-    actor.conversation = next;
+    actor.conversation = next && this.withMerchantView(next);
     this.conversationChanged.add(actor.id);
     return true;
+  }
+
+  private withMerchantView(conversation: Conversation): Conversation {
+    const { merchant: _shown, ...rest } = conversation;
+    const dialog = this.dialogOf(conversation.npcId);
+    if (!dialog || waitingOn(dialog, conversation)?.kind !== "open_trade") return rest;
+    const state = this.merchantStateOf(conversation.npcId);
+    return state ? { ...rest, merchant: state } : rest;
+  }
+
+  private merchantStateOf(npcId: string): MerchantState | null {
+    const known = this.merchants.get(npcId);
+    if (known) return known;
+    const npc = this.actors.get(npcId);
+    const merchant = npc && resolveMerchant(this.defFor(npc));
+    if (!merchant) return null;
+    const opened = openingState(merchant);
+    this.merchants.set(npcId, opened);
+    return opened;
+  }
+
+  private attemptDeal(partner: ActorRuntime, deal: Deal): DealRefusal | null {
+    const npcId = partner.conversation?.npcId;
+    const npc = npcId ? this.actors.get(npcId) : undefined;
+    const merchant = npc && resolveMerchant(this.defFor(npc));
+    const state = npcId && this.merchantStateOf(npcId);
+    if (!npcId || !merchant || !state) return "not-bought";
+    const outcome = settleDeal(
+      this.tilesById,
+      merchant,
+      state,
+      partner.equipment,
+      deal,
+      mintItemId,
+    );
+    if (!outcome.ok) return outcome.refusal;
+    this.setEquipment(partner, outcome.equipment);
+    this.merchants.set(npcId, outcome.state);
+    for (const actor of this.actors.values()) {
+      const shown = actor.conversation;
+      if (actor === partner || shown?.npcId !== npcId || !shown.merchant) continue;
+      actor.conversation = { ...shown, merchant: outcome.state };
+      this.conversationChanged.add(actor.id);
+    }
+    return null;
   }
 
   private tickConversations() {
@@ -2556,6 +2601,7 @@ export class GameSession implements PlaySession {
       rating: () => this.ratingOf(partner) ?? MIN_RATING,
       channelOn: (channel) => this.channelOn(channel),
       attempt: (effects) => this.attemptDialogEffects(partner.id, effects),
+      deal: (deal) => this.attemptDeal(partner, deal),
     };
   }
 

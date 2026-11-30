@@ -74,6 +74,7 @@ export function nextTalk(
   if (waiting.kind === "request_trade") {
     return samePath(conversation.pc, target) ? { kind: "trade", amount } : { kind: "cancel" };
   }
+  if (waiting.kind === "open_trade") return { kind: "cancel" };
   const options = waiting.options;
   for (let index = 0; index < options.length; index++) {
     const branch = [...conversation.pc, index];

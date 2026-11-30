@@ -1,9 +1,7 @@
 import { useMemo, useState } from "react";
 import {
-  acceptTrade,
-  cancelTrade,
-  chooseOption,
   openConversation,
+  respond,
   type Conversation,
   type DialogEffectDef,
   type PartnerView,
@@ -77,6 +75,7 @@ function pretendPartner(
       apply(next);
       return true;
     },
+    deal: () => "empty",
   };
 }
 
@@ -140,12 +139,7 @@ export function DialogTryOut({ dialog, tiles, tilesets, statusDefs, className = 
     if (action.kind === "open") return settle(openConversation(dialog, npc, view));
     if (action.kind === "close") return setConversation(null);
     if (!conversation) return;
-    const next =
-      action.kind === "cancel"
-        ? cancelTrade(dialog, conversation, view)
-        : action.kind === "trade"
-          ? acceptTrade(dialog, conversation, action.amount, view)
-          : chooseOption(dialog, conversation, action.index, view);
+    const next = respond(dialog, conversation, action, view);
     if (next) settle(next);
   };
 

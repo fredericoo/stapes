@@ -8,6 +8,8 @@ import {
   type CraftOutput,
 } from "./interactions";
 import { isItem } from "./item";
+import { resolveMerchant } from "./merchant";
+import { itemPrice } from "./price";
 import type { TileDef } from "./types";
 
 export type ExchangeSide = { tileId: string; count: number; chance: number | null };
@@ -42,9 +44,10 @@ export function itemSources(
     if (isItem(tile)) sources.set(tile.id, { finds: [], obtained: [], usedIn: [] });
   }
 
+  const tilesById = new Map(tiles.map((tile) => [tile.id, tile]));
   const exchanges = new Map<string, Exchange>();
   for (const tile of tiles) {
-    for (const exchange of exchangesAt(tile)) {
+    for (const exchange of exchangesAt(tile, tilesById)) {
       exchanges.set(JSON.stringify(exchange), exchange);
     }
   }
@@ -78,7 +81,7 @@ export function itemSources(
 
 const FIND_ORDER: Record<FindKind, number> = { start: 0, gather: 1, fall: 2, drop: 3, decay: 4 };
 
-function exchangesAt(tile: TileDef): Exchange[] {
+function exchangesAt(tile: TileDef, tilesById: ReadonlyMap<string, TileDef>): Exchange[] {
   const out: Exchange[] = [];
   const dialog = resolveDialog(tile);
   if (dialog) {
@@ -94,6 +97,19 @@ function exchangesAt(tile: TileDef): Exchange[] {
         ...(command.giveCash ? { giveCash: command.giveCash } : {}),
       });
     }
+  }
+  const merchant = resolveMerchant(tile);
+  for (const entry of merchant?.stock ?? []) {
+    const sold = tilesById.get(entry.tileId);
+    if (!sold) continue;
+    out.push({
+      kind: "trade",
+      at: tile.id,
+      name: null,
+      take: [],
+      give: [{ tileId: entry.tileId, count: 1, chance: null }],
+      takeCash: itemPrice(sold),
+    });
   }
   const craft = resolveCraft(tile);
   if (craft) {

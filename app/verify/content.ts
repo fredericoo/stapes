@@ -3,7 +3,8 @@ import { PLAYER_TILE_ID } from "../game/constants";
 import { findPlayers } from "../game/player";
 import { battlerIssues, resolveBattler } from "../lib/battler";
 import { needsExpansion, resolveBrain, validateBrain } from "../lib/brain";
-import { resolveDialog, validateDialog } from "../lib/dialog";
+import { resolveDialog, validateDialog, walkCommands } from "../lib/dialog";
+import { merchantIssues, resolveMerchant } from "../lib/merchant";
 import { parseFormula, statusesNamedIn } from "../lib/formula";
 import {
   MAX_CRAFT_RECIPES,
@@ -128,6 +129,7 @@ export class Findings {
 const RESOLVERS: { [K in keyof TileInteractions]-?: (def: TileDef) => unknown } = {
   brain: resolveBrain,
   dialog: resolveDialog,
+  merchant: resolveMerchant,
   battler: resolveBattler,
   item: resolveItem,
   projectile: resolveProjectile,
@@ -617,7 +619,27 @@ function checkBrainAndDialog(def: TileDef, catalogue: ContentCatalogue, findings
     }
   }
 
+  const merchant = resolveMerchant(def);
+  if (merchant) {
+    for (const issue of merchantIssues(merchant, catalogue.tilesById)) {
+      const message = `The merchant ${issue.message}.`;
+      if (issue.severity === "error") findings.error(def.id, "interactions.merchant", message);
+      else findings.warn(def.id, "interactions.merchant", message);
+    }
+  }
+
   const dialog = resolveDialog(def);
+  if (
+    dialog &&
+    !merchant &&
+    walkCommands(dialog).some(({ command }) => command.kind === "open_trade")
+  ) {
+    findings.warn(
+      def.id,
+      "interactions.dialog",
+      "The dialog opens a trade, but the tile has no merchant block, so the trade window has nothing in it.",
+    );
+  }
   if (dialog) {
     const issues = validateDialog(dialog, {
       tilesById: catalogue.tilesById,

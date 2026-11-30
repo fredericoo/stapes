@@ -24,10 +24,15 @@ import {
   transitionSchema,
 } from "../lib/tileTransition";
 import { AREA_SHAPES, MAX_AREA_RADIUS, MIN_AREA_RADIUS } from "../lib/area";
-import { MAX_REACH_HEIGHT, STONE_SUBJECTS, type AreaBurst } from "../lib/item";
+import { MAX_REACH_HEIGHT, MAX_WORTH, STONE_SUBJECTS, type AreaBurst } from "../lib/item";
 import { particleEmitterSchema } from "../lib/particleVfx";
 import { MAX_CHAT_RAW_LENGTH } from "./chat";
 import { MAX_COMMAND_LENGTH, type CommandReply } from "../game/commands";
+import { MAX_DEAL_LINES, MAX_STOCK_COUNT } from "../lib/merchant";
+
+const dealCount = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_STOCK_COUNT));
+
+const dealCash = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_WORTH));
 
 const coordSchema = v.object({
   x: v.number(),
@@ -616,6 +621,25 @@ const clientMessageSchema = v.variant("type", [
         kind: v.literal("trade"),
         amount: v.pipe(v.number(), v.integer(), v.minValue(1)),
       }),
+      v.object({
+        kind: v.literal("deal"),
+        deal: v.object({
+          mine: v.object({
+            items: v.pipe(
+              v.array(v.object({ itemId: v.pipe(v.string(), v.minLength(1)), count: dealCount })),
+              v.maxLength(MAX_DEAL_LINES),
+            ),
+            cash: dealCash,
+          }),
+          theirs: v.object({
+            items: v.pipe(
+              v.array(v.object({ tileId: v.pipe(v.string(), v.minLength(1)), count: dealCount })),
+              v.maxLength(MAX_DEAL_LINES),
+            ),
+            cash: dealCash,
+          }),
+        }),
+      }),
       v.object({ kind: v.literal("cancel") }),
       v.object({ kind: v.literal("close") }),
     ]),
@@ -735,6 +759,12 @@ const serverMessageSchema = v.variant("type", [
         tileId: v.string(),
         pc: v.array(v.pipe(v.number(), v.integer(), v.minValue(0))),
         transcript: v.array(v.object({ who: v.picklist(["npc", "note"]), text: v.string() })),
+        merchant: v.optional(
+          v.object({
+            cash: v.pipe(v.number(), v.integer(), v.minValue(0)),
+            stock: v.array(v.object({ tileId: v.string(), count: dealCount })),
+          }),
+        ),
       }),
     ),
   }),
