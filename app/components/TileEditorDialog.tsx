@@ -1,3 +1,4 @@
+import { resolveMerchant } from "../lib/merchant";
 import { useEffect, useMemo, useState } from "react";
 import { HARMLESS_TAG, VILLAGER_TAG } from "../lib/foes";
 import { HumanTab } from "./HumanTab";
@@ -1463,6 +1464,7 @@ export function TileEditorDialog({
           <TabPanel value={TAB_DIALOG} className="flex flex-col gap-3">
             <DialogEditor
               dialog={draft.interactions?.dialog}
+              merchant={draft.interactions?.merchant ? resolveMerchant(draft) : null}
               tiles={tiles}
               tilesets={tilesets}
               statusDefs={statusDefs}

@@ -1,7 +1,7 @@
 # Trade
 
 The design for buying and selling with an NPC in one trade window, after the
-trade screen in Gothic 1 and 2. Prices, categories, the `merchant` block and the server side of a deal are built; the trade window and the move of the shops are not. It replaces the
+trade screen in Gothic 1 and 2. Prices, categories, the `merchant` block, the server side of a deal and the trade window are built; the shops have not moved to it yet. It replaces the
 shop menus of `request_trade` commands described in `docs/notes.md` under
 *A shop with a catalogue is a menu of menus*.
 
@@ -187,27 +187,41 @@ from wherever `takeUnits` finds one first.
 
 ## The window
 
-The trade window is inside the conversation bubble, not a separate panel, so
-the backpack and containers stay open and draggable beside it. The two sides
-stack vertically and the bubble body scrolls:
+The trade window is inside the conversation bubble, and nothing outside it
+changes while it is open: the bag, the equipment and their squares look and
+behave as they always do. The bubble body scrolls through one box per party,
+the merchant's first because most visits are to buy:
 
-1. **Your side**: the items you give, each removable or changed in count, and
-   a cash field capped at the cash you carry.
-2. **Totals and Trade**: what each side is worth to the merchant, and the Trade
-   button.
-3. **The merchant's side**: the items you take and a cash field capped at the
-   merchant's cash.
-4. **The merchant's stock**: a container grid with each item's price under it
-   in yellow. Tapping an item moves one to the merchant's side; holding it opens
-   its `ItemCard`.
+1. **The merchant**, by name: a tinted line per item asked for with − / + / ×
+   and its price, its cash, the total, then its available goods with each
+   price. A tap on a square moves one onto the line items.
+2. **You**: your available goods (only what the merchant buys, with what it
+   pays under each), then the line items, your cash and the total the
+   merchant values your side at.
+3. **Trade and Close**, side by side at the end, under the reason the merchant
+   refuses when it does. Trade is filled in the accent colour and faded while
+   the merchant would refuse.
 
-While the window is open, your backpack and containers grey out what the
-merchant does not buy and show what it pays for the rest, `price × buyRate`,
-in yellow at the bottom right of the square. You drag an item from them onto
-your side with `useItemDrag`.
+A side with no line items is not trading any; nothing says so. The goods wrap
+onto as many rows as they need. A cash field takes no more than the party
+holds: a larger amount is cut to it. Holding a square on a phone, or hovering
+it with a mouse, opens its `ItemCard`. Pay and Ask put the cash that levels
+the deal into a cash field.
 
-The bubble's 75% cap and `MARGIN_BRICKS` are unchanged; the trade window is a
-taller stage, and it scrolls like any long stage.
+### How the window is built
+
+- **`TradeWindow`** (`app/components/TradeWindow.tsx`) is drawn by
+  `ConversationBubble` while the script waits on `open_trade` and the
+  conversation carries the merchant's cash and stock. It holds the draft
+  deal itself, keyed by the stage of the script, and empties it on Trade.
+- **`fitDeal`** (`app/game/tradeDraft.ts`) trims the draft on every render to
+  what is still carried and still in stock, so another player's purchase or
+  the player's own moves never leave a line that cannot be traded.
+- **Your goods** are every carried item with a category, not money and not a
+  container with something in it.
+- **Pay and Ask** use `levelling`.
+- **The dialog editor's try-out** trades with the tile's merchant block, with
+  stock and cash of its own.
 
 ## Order of work
 

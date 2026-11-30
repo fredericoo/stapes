@@ -1,3 +1,4 @@
+import type { MerchantDef } from "../lib/merchant";
 import { DragDropProvider, useDroppable } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { useMemo, useState } from "react";
@@ -36,6 +37,7 @@ import { EditorIssues } from "./EditorIssues";
 
 type Props = {
   dialog: DialogDef | undefined;
+  merchant?: MerchantDef | null;
   tiles: TileDef[];
   tilesets: TilesetDef[];
   statusDefs: Record<string, StatusDef>;
@@ -132,7 +134,14 @@ type EditorContext = {
   append: (listPath: CommandPath, kind: DialogCommandKind) => void;
 };
 
-export function DialogEditor({ dialog, tiles, tilesets, statusDefs, onChange }: Props) {
+export function DialogEditor({
+  dialog,
+  merchant = null,
+  tiles,
+  tilesets,
+  statusDefs,
+  onChange,
+}: Props) {
   const tilesById = useMemo(() => tilesByIdFromList(tiles), [tiles]);
   const giveOptions = useMemo(
     () =>
@@ -208,6 +217,7 @@ export function DialogEditor({ dialog, tiles, tilesets, statusDefs, onChange }: 
 
       <DialogTryOut
         dialog={dialog}
+        merchant={merchant}
         tiles={tiles}
         tilesets={tilesets}
         statusDefs={statusDefs}

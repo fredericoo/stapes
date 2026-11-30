@@ -19,6 +19,7 @@ import {
 import { splitCash } from "../lib/cash";
 import { dialogPlainText } from "../lib/dialogText";
 import { mintItemId } from "../lib/itemInstance";
+import { resolveMerchant, type MerchantDef } from "../lib/merchant";
 import type { MasteryXp } from "../lib/mastery";
 import type { StatusDef } from "../lib/status";
 import type { TileDef, TilesetDef } from "../lib/types";
@@ -30,7 +31,8 @@ import { placeTalkBubble, type TalkAnchor, type TalkAnchorChannel } from "../ren
 import { ANCHOR_CLEARANCE_EMS, BRICKS_PER_EM } from "../render/textLabels";
 import { DialogText } from "./DialogText";
 import { ItemCatalogueContext, ItemMention, type ItemCatalogue } from "./ItemMention";
-import { useKeyboardLikely } from "./useKeyboardLikely";
+import { TalkOption } from "./TalkOption";
+import { TradeWindow } from "./TradeWindow";
 import { useTap } from "./useTap";
 
 const NO_MASTERY_XP: MasteryXp = {};
@@ -51,6 +53,8 @@ type Props = {
   statusDefs?: Record<string, StatusDef>;
   onTalk: (action: TalkAction) => void;
   dialog?: DialogDef;
+  /** Stands in for the tile's own merchant block, as `dialog` does for its dialog. */
+  merchant?: MerchantDef | null;
   speaker?: string;
   hotkeys?: boolean;
   ref?: React.Ref<HTMLElement>;
@@ -70,6 +74,7 @@ export function ConversationBubble({
   statusDefs = NO_STATUS_DEFS,
   onTalk,
   dialog: draft,
+  merchant: draftMerchant,
   speaker,
   hotkeys = false,
   ref,
@@ -83,6 +88,7 @@ export function ConversationBubble({
   const dialog = draft ?? (def ? resolveDialog(def) : null);
   const title = speaker ?? def?.name ?? conversation.tileId;
   const waiting = dialog ? waitingOn(dialog, conversation) : null;
+  const merchant = draftMerchant ?? (def ? resolveMerchant(def) : null);
 
   const instant = useReducedMotion();
   const { typingIndex, typing, onTyped, skip } = useTypingCursor(conversation, instant);
@@ -231,8 +237,22 @@ export function ConversationBubble({
                 hotkeys={hotkeys && !typing}
               />
             ) : null}
-            {waiting?.kind === "open_trade" ? (
+            {waiting?.kind === "open_trade" && merchant && conversation.merchant ? (
+              <TradeWindow
+                key={stage}
+                merchant={merchant}
+                state={conversation.merchant}
+                speaker={title}
+                equipment={equipment}
+                tilesById={tilesById}
+                tilesets={tilesets}
+                onTalk={onTalk}
+                hotkeys={hotkeys && !typing}
+              />
+            ) : null}
+            {waiting?.kind === "open_trade" && !(merchant && conversation.merchant) ? (
               <div className="talk-options">
+                <p className="talk-bubble__note">{title} has nothing to trade.</p>
                 <TalkOption hint={null} onPress={() => onTalk({ kind: "cancel" })}>
                   Close
                 </TalkOption>
@@ -322,39 +342,6 @@ function nextNpcLine(transcript: readonly TranscriptEntry[], from: number): numb
   let i = from;
   while (i < transcript.length && transcript[i]!.who !== "npc") i++;
   return i;
-}
-
-function TalkOption({
-  hint,
-  label,
-  disabled = false,
-  onPress,
-  children,
-}: {
-  hint: string | null;
-  label?: string;
-  disabled?: boolean;
-  onPress: () => void;
-  children: React.ReactNode;
-}) {
-  const press = useTap(() => {
-    if (!disabled) onPress();
-  });
-  const keyboard = useKeyboardLikely();
-  return (
-    <button
-      type="button"
-      {...press}
-      aria-label={label}
-      aria-disabled={disabled}
-      className="talk-option"
-    >
-      <span aria-hidden="true" className="talk-option__key">
-        {hint && keyboard ? hint : ">"}
-      </span>
-      <span className="talk-option__label">{children}</span>
-    </button>
-  );
 }
 
 function TradeOffer({
