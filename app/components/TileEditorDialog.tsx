@@ -623,6 +623,7 @@ export function TileEditorDialog({
       actor: draft.actor ? true : undefined,
       walkDurationMs: isActor ? draft.walkDurationMs : undefined,
       swims: isActor && draft.swims ? true : undefined,
+      movesOn: isActor && draft.movesOn?.length ? draft.movesOn : undefined,
       walkSpeedPercent: draft.walkSpeedPercent || undefined,
       wade: draft.wade ? true : undefined,
       footprint:
@@ -1726,6 +1727,18 @@ export function TileEditorDialog({
                 />
                 Swims
               </label>
+            ) : null}
+
+            {isActor ? (
+              <TileIdMultiSelect
+                tiles={tiles.filter((t) => t.id !== draft.id)}
+                tilesets={tilesets}
+                selectedIds={draft.movesOn ?? []}
+                onChange={(movesOn) => setDraft({ ...draft, movesOn })}
+                label="Moves on"
+                info="Its brain never walks it into a cell that holds none of these: an eel kept to water. It still finds its way back if something puts it elsewhere. Turn on Swims as well for water."
+                emptyHint="Anywhere it can walk."
+              />
             ) : null}
 
             <label className="flex items-center gap-2 text-xs">

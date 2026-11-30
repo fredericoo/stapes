@@ -3386,6 +3386,22 @@ A non-swimmer with water between it and its target reads the river as a wall:
 it walks to a crossing inside `PATH_DETOUR_SLACK`, or the search fails and the
 brain's `stuck` fires.
 
+### `movesOn` keeps a body to the tiles it names
+
+`swims` lets a body into water; `movesOn` keeps it there. A tile's `movesOn`
+lists tile ids, and its brain never steps it into a cell whose stack holds
+none of them: `findPath` and `findRefuge` treat such a cell like a flame
+(`avoidRule`), a planned route with a leg onto one is not used
+(`settlePlan`), and `stepLandsInHazard` refuses it for `step_random` and
+`walk_n_steps`. The `surf-eel` moves on `water` and `deep-water` and swims, so
+it chases along the shore and never up the beach.
+
+**Only from a cell it is allowed in** (`keepsTo`), on the same terms as
+`keepsDry`: an eel shoved onto the sand searches as if it could go anywhere,
+so it can get back, and the rule applies again from the first step that lands
+it in water. `reachableCells`, which finds shelter, ignores it, as it ignores
+water.
+
 ## The world is 129 levels deep, and drawing pays for the 17 near the viewer
 
 `MIN_LEVEL` and `MAX_LEVEL` are -64 and 64. They were -8 and 8, and moving them

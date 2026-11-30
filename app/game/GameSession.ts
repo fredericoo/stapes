@@ -444,6 +444,8 @@ import {
   reachableCells,
   HOME_DETOUR_SLACK,
   HOME_PATH_MAX_NODES,
+  keepsTo,
+  movesOnto,
   PATH_MAX_NODES,
   REFUGE_MAX_NODES,
   type PathStep,
@@ -907,6 +909,7 @@ type PlanSearch = {
   allowDrops: boolean | undefined;
   board: MapFile;
   keepsDry: boolean;
+  keepsTo: readonly string[] | undefined;
   search: RouteSearch;
 };
 
@@ -5184,6 +5187,9 @@ export class GameSession implements PlaySession {
     if (unsafeToStepOn(this.map, landing, this.tilesById, this.statusDefs, def, actor.id)) {
       return true;
     }
+    if (keepsTo(this.map, loc, def.movesOn) && !movesOnto(this.map, landing, def.movesOn)) {
+      return true;
+    }
     if (def.swims) return false;
     return !wadesAt(this.map, loc, this.tilesById) && wadesIn(this.map, landing, this.tilesById);
   }
@@ -5252,6 +5258,7 @@ export class GameSession implements PlaySession {
       allowDrops: order.allowDrops,
       board,
       keepsDry: !def.swims && !wadesIn(board, from, this.tilesById),
+      keepsTo: keepsTo(board, from, def.movesOn),
       search: new RouteSearch(
         world,
         from,
@@ -5309,14 +5316,15 @@ export class GameSession implements PlaySession {
   }
 
   private settlePlan(pending: PlanSearch, outcome: NavOutcome) {
-    const { actor, board, keepsDry } = pending;
+    const { actor, board, keepsDry, keepsTo: movesOn } = pending;
     const usable =
       outcome.ok &&
       outcome.legs.length > 0 &&
       outcome.legs.every(
         (leg) =>
           (leg.kind === "use" || !leg.drop || pending.allowDrops === true) &&
-          !(keepsDry && wadesIn(board, leg.to, this.tilesById)),
+          !(keepsDry && wadesIn(board, leg.to, this.tilesById)) &&
+          movesOnto(board, leg.to, movesOn),
       );
     if (!outcome.ok || !usable) {
       actor.failedPlan = { key: pending.key, atMs: this.elapsedMs };
@@ -5444,6 +5452,7 @@ export class GameSession implements PlaySession {
         drops: allowDrops ? "anywhere" : "never",
         arrive: corner ? cornerOf(at) : arrive,
         avoidWade: !def.swims,
+        movesOn: def.movesOn,
         ...(homeward
           ? { maxNodes: HOME_PATH_MAX_NODES, detourSlack: HOME_DETOUR_SLACK }
           : { maxNodes, detourSlack: detourSlackFor(maxNodes) }),
@@ -5626,6 +5635,7 @@ export class GameSession implements PlaySession {
         maxNodes: route.search ?? REFUGE_MAX_NODES,
         seenFrom: (cell) => hasLineOfSight(this.map, this.tilesById, threat, cell, def.height),
         avoidWade: !def.swims,
+        movesOn: def.movesOn,
       },
     );
     /**

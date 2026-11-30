@@ -693,6 +693,16 @@ describe("chasing round an obstacle", () => {
       swims: true,
       interactions: { brain: huntBrain() },
     }),
+    tile({
+      id: "river-hunter",
+      height: 2,
+      actor: true,
+      affectedByGravity: true,
+      walkable: false,
+      swims: true,
+      movesOn: ["water"],
+      interactions: { brain: huntBrain() },
+    }),
     tile({ id: "water", height: 0, walkSpeedPercent: -50, wade: true }),
   ];
 
@@ -834,6 +844,34 @@ describe("chasing round an obstacle", () => {
 
   it("wades across to them when it swims", () => {
     const session = acrossRiver("swimming-hunter");
+
+    advance(session, BRAIN_TICK_MS * 10);
+
+    expect(between(session)).toBe(1);
+  });
+
+  function inRiver(hunterId: string): GameSession {
+    let map = field(9);
+    map = replaceStack(map, -9, -9, 0, [{ tileId: "grass" }]);
+    for (let y = -9; y <= 9; y++) map = replaceStack(map, 1, y, 0, [{ tileId: "water" }]);
+    map = replaceStack(map, 1, 0, 0, [{ tileId: "water" }, { tileId: hunterId }]);
+    map = withPlayerAt(map, 4, 0);
+    return new GameSession(map, hunters, {
+      actorIds: ["alice"],
+      spawnAt: { x: -9, y: -9, z: 0, stackIndex: 1 },
+    });
+  }
+
+  it("stays in the water it moves on however near the bank somebody stands", () => {
+    const session = inRiver("river-hunter");
+
+    advance(session, BRAIN_TICK_MS * 10);
+
+    expect(between(session)).toBe(3);
+  });
+
+  it("climbs out after them when it swims and keeps to nothing", () => {
+    const session = inRiver("swimming-hunter");
 
     advance(session, BRAIN_TICK_MS * 10);
 
@@ -1445,6 +1483,40 @@ describe("watching where it puts its feet", () => {
 
   it("wanders into water when it swims", () => {
     const visited = wanderedThrough(wadingCorridor("otter"), WANDER_MS);
+
+    expect(visited.has(`${CORRIDOR_END},0`)).toBe(true);
+  });
+
+  function poolCorridor(swimmerId: string): GameSession {
+    let map = emptyMap();
+    map = replaceStack(map, 0, 0, 0, [{ tileId: "water" }, { tileId: swimmerId }]);
+    for (let x = 1; x < CORRIDOR_END; x++) {
+      map = replaceStack(map, x, 0, 0, [{ tileId: "water" }]);
+    }
+    map = replaceStack(map, CORRIDOR_END, 0, 0, [{ tileId: "grass" }]);
+    map = withPlayerAt(map, 0, WATCHER_Y);
+    const deer = hazardTiles.find((def) => def.id === "deer")!;
+    return new GameSession(
+      map,
+      [
+        ...hazardTiles,
+        tile({ id: "water", height: 0, walkSpeedPercent: -50, wade: true }),
+        { ...deer, id: "otter", swims: true },
+        { ...deer, id: "eel", swims: true, movesOn: ["water"] },
+      ],
+      { actorIds: ["alice"], statuses },
+    );
+  }
+
+  it("never wanders off the tiles it moves on", () => {
+    const visited = wanderedThrough(poolCorridor("eel"), WANDER_MS);
+
+    expect(visited.has(`${CORRIDOR_END},0`)).toBe(false);
+    expect(visited.has("1,0")).toBe(true);
+  });
+
+  it("wanders out of the water when it keeps to nothing", () => {
+    const visited = wanderedThrough(poolCorridor("otter"), WANDER_MS);
 
     expect(visited.has(`${CORRIDOR_END},0`)).toBe(true);
   });
