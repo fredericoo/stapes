@@ -1094,22 +1094,28 @@ frame. The scroller carries the padding inside itself instead.
 On a phone the same panels render as `HudWindow`s outside a stack, with no
 minimise button, because only one shows at a time.
 
-## The spells sit beside the board, not in the sidebar
+## The rune belt sits under the statuses, not beside the board
 
-On a desktop the spell bar is a column on the left of the board, at the bottom,
-in its own slot the width of `SPELL_RAIL_WIDTH_PX` in `GameViewport`. The
-board and the slot are centred together, so on a screen wider than it is tall
-the slot takes width the board was not using, and the board keeps its size.
-The slot is there with no spells in it, so equipping the first stone does not
-move the board sideways.
+On a desktop the rune belt is the first thing in the sidebar after the window
+that holds health and statuses (`RuneBelt` in `GameViewport`). It has no frame,
+no title and no close button, because it is not a window: it is the thing cast
+from, and a cast is pressed in the middle of a fight, so it must not be
+closable or move when a window above it opens. Nothing above it changes height
+in play except the status strip.
 
-The spells are drawn as bare circles with no window around them, which keeps
-the slot narrow.
+It used to be a column of bare circles on the left of the board, in a slot
+`SPELL_RAIL_WIDTH_PX` wide. That slot is gone, so the board is centred on its
+own again. On a touch screen the belt is where the spells were, above the pad.
 
-It was a window in the sidebar before, where it sat under equipment and bag
-and moved down whenever one of them grew. A cast is pressed in the middle of
-a fight, so it has a fixed place next to what it is aimed at, as the phone's
-spells have above the pad.
+The belt is drawn as a leather strip with three round iron sockets (`.rune-belt` and
+`.rune-socket` in `app.css`), always three, filled or not, so `Q`, `E` and `F`
+are always over the same sockets. A socket is at most `SOCKET_PX` across and
+shrinks with the others when the column is narrower, so all three fit beside a
+phone's pad; the strip is thinner than the sockets and fades out at both ends,
+so the sockets alone set the belt's height. A socket shows the rune's cooldown ring
+while it cools and flares once when the rune is ready again
+(`useReadyFlare`); a ready rune keeps a faint glow, so a glance across the belt
+tells which are ready without reading the rings.
 
 ## A touch screen held sideways puts the controls beside the board
 
@@ -6951,7 +6957,9 @@ somebody nobody had looked at.
   without swinging, and every press after that is what space does. That first
   press is the keyboard's way to *choose* a body, and it is not a key choosing
   for you — the player read the number off the row naming the creature.
-- **`Q`, `E`, `F` cast the stones** in the order the spell bar draws them. They
+- **`Q`, `E`, `F` cast the rune on the first, second and third belt square**
+  (`beltSpell`), whatever is on the squares before it, so an empty first
+  square does not move the second rune onto `Q`. They
   were `1`, `2`, `3` until the digits went to the list, which is longer and
   changes as you walk, so it is the one that needs an index read off the screen.
 - **Space swings at whoever is picked, or stops** (`bindAttackKey`). It was `E`.
@@ -8072,21 +8080,55 @@ those shades to one in another set, on the body and head layers only. A new
 part drawn in other shades is left as drawn. Clothes, shoes and hats are never
 recoloured, and `#6e2727` and `#ae2334` appear in the clothes for that reason.
 
+## A rune is cast from the belt, and the belt changes only at a rune forge
+
+Every player has a rune belt of three squares, `rune1` to `rune3` in
+`Equipment` and `RUNE_SLOTS` in `app/lib/kit.ts`, and a stone is cast from
+there and from nowhere else: `CAST_SQUARES` is the belt. A hand and the
+accessory square no longer take a stone (`handAccepts`, `wornAccepts`), so a
+stone in the bag is only carried.
+
+**The belt is three equipment squares rather than a list of its own** so that
+everything an equipped item already had came with it: it is saved with the
+kit, sent on the wire, dropped on death, cooled by `cooledEquipment`, and moved
+by `applyItemMove` with every rule a move already has, including that a
+cooling stone cannot be moved (`stoneLocked`). The drag and drop in the belt is
+the same `useItemDrag` the equipment panel uses.
+
+**A rune goes on or comes off only beside a rune forge.** A tile with the
+`runeBelt` interaction opens the belt to anybody within `REACH_CELLS` of it
+(`atRuneForge`), which is the eight cells around it and no further.
+`beltOpenFor` refuses any move, drop or pick-up into a belt square anywhere
+else, so `applyItemMove`, `dropCandidate` and `equipSlotFrom` all ask it, and
+the client asks the same function to decide whether the belt sockets glow and
+take drags. Choosing three runes is then a decision made at the temple, not in
+the middle of a fight. A trade neither counts nor takes what is on the belt
+(`tradeable` in `trade.ts`), or selling to a shopkeeper would be a way to
+change it anywhere.
+
+**A saved kit with a stone in a hand or the accessory square puts it on the
+belt** when it is restored (`beltedStones` in `equipment.ts`), in the first
+free square. There are three old squares and three belt squares, so every
+stone fits and nobody loses one to the change.
+
+**Bots put runes on at the forge too.** `awaitsBelting` says when a rune in the
+bag would do better on the belt, which adds a `BeltOrder` to the forge goal;
+the bot walks to the rune forge and stands there while `dress` makes the move,
+which it only tries while `beltOpen` is true. An arcane bot no longer gives up
+its weapon for stones (`stoneHanded` is gone), since a stone no longer takes a
+hand.
+
 ## Magic is a stone you carry, and there is nothing else to it
 
 There is no mana, no spell book and no spell slots. What a caster can do is
 decided by which **arcane stones** they are carrying, how recently each was used
-and how far past or short of what one asks the caster has got. The whole of a loadout is two hands and a charm, which is why the desktop
-binding is `Q`, `E`, `F` and stops there.
+and how far past or short of what one asks the caster has got. The whole of a
+loadout is the three squares of the rune belt, which is why the desktop binding
+is `Q`, `E`, `F` and stops there.
 
 A stone is an arm of the item union beside weapon, armour, shield, consumable,
-container and artifact, and it is a kind of its own for the reason a shield is:
-both hands swing, so anything held that is not meant to be swung has to be
-refusable by the rotation. `weaponSwungBy` refuses everything that is not a
-`WeaponItem`, and that one existing line is the whole of "a stone in a hand
-never swings". One stone and a sword swings the sword every turn; two stones
-falls back to fists, because the rotation already skips a hand with nothing in
-it. Nothing was written for either.
+container and artifact, and it is a kind of its own because it is the one
+thing the rune belt takes and the one thing a hand refuses.
 
 ### The effect vocabulary is two things, and closed
 
@@ -8121,16 +8163,13 @@ something that happens without you. The Arcane Necklace of Life is one — a poi
 every ten seconds — and `automatic`, `automaticFires`, `StoneHolder` and the
 `automatic` cast refusal went with it.
 
-**Which is what finally makes a stone a stone.** A hand takes every stone now,
-the charm square takes stones on exactly a hand's terms, and it takes charms
-because nothing else will have them. The squares differ in what they *cost* and
-in nothing else.
+**The accessory square takes charms, lights and armour made for it**, and no
+stones: those go on the rune belt.
 
 **On screen the square is called Accessory, and in the code it is still
 `charm`.** The key was named when a charm was the only thing that went in it,
-and it now takes four kinds — armour authored for it, an arcane stone, a
-`CharmItem`, and a light. Naming the square after one of its four made the other
-three look misplaced. The key does not move for the reason `ARMOR_SLOTS` gives
+and it now takes three kinds — armour authored for it, a `CharmItem`, and a
+light. Naming the square after one of them made the others look misplaced. The key does not move for the reason `ARMOR_SLOTS` gives
 for keeping the chest square as `armor`: it is on the wire, in `data/tiles.json`
 on every ring and amulet, and in every saved kit, so renaming it would take the
 amulet off everybody wearing one. The word is `SLOT_LABELS` and
@@ -8548,7 +8587,7 @@ would re-render the page and put a whole inventory on the wire thirty times a
 second, for ever, for a number nothing can show that finely.
 
 **The ring is smooth anyway, and that is the browser's work, not React's.**
-Drawn straight from the figures, the arc in `app/components/SpellBar.tsx` jumped
+Drawn straight from the figures, the arc in `app/components/RuneBelt.tsx` jumped
 once a second. Each new figure now starts a Web Animations API animation on the
 arc's `stroke-dashoffset`, from wherever it currently is to one
 `COOLDOWN_STEP_MS` lower over one step. The page still renders once a second.
@@ -11665,18 +11704,21 @@ player from a quest chest (`troll-stone`) where the troll's own forge used to
 stand. A first-timer who kills the troll with friends still gets a stone; more
 trolls still yield more, just rarely.
 
-### The rune forges shape blanks
+### The rune forge shapes blanks
 
-The rune temple has one forge per material (`bone-forge`, `crystal-forge`,
-`obsidian-forge`), each a `craft` with the verb Shape and one recipe that turns
-its material into its blank. A blank is not a rune: only the runemaster carves
-one (see *The runemaster carves a blank into a random rune*).
+The rune temple has one `rune-forge`, a `craft` with the verb Shape and one
+recipe per material that turns it into its blank. It was three forges, one per
+material, until the forge also became where the rune belt is changed (see *A
+rune is cast from the belt, and the belt changes only at a rune forge*): a
+player changing their belt should not have to know which of three identical
+basins does it. A blank is not a rune: only the runemaster carves one (see
+*The runemaster carves a blank into a random rune*).
 
-| forge            | spends              | gives                 |
-| ---------------- | ------------------- | --------------------- |
-| `bone-forge`     | 3 `bone`            | `rune-blank-bone`     |
-| `crystal-forge`  | 4 `arcane-shard`    | `rune-blank-crystal`  |
-| `obsidian-forge` | 5 `obsidian-shard`  | `rune-blank-obsidian` |
+| recipe | spends             | gives                 |
+| ------ | ------------------ | --------------------- |
+| 0      | 3 `bone`           | `rune-blank-bone`     |
+| 1      | 4 `arcane-shard`   | `rune-blank-crystal`  |
+| 2      | 5 `obsidian-shard` | `rune-blank-obsidian` |
 
 Each price is about one trip's worth of its material. A skeleton drops two
 bones on average and the temple buys bone at 1 gold, so a bone blank is a

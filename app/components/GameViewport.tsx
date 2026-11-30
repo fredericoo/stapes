@@ -28,7 +28,7 @@ import { CraftPanel } from "./CraftPanel";
 import { InteractionList } from "./InteractionList";
 import type { ActionButtonSize } from "./actionButton";
 import { DEFAULT_PAD_SIDE, type PadSide } from "./padSide";
-import { SpellBar } from "./SpellBar";
+import { RuneBelt } from "./RuneBelt";
 import { BagButton, EquipmentToggle, StatsToggle } from "./PanelToggle";
 import { PvpToggle } from "./PvpToggle";
 import { RatingUpBanner } from "./RatingUpBanner";
@@ -50,8 +50,6 @@ const NO_SPELLS: SpellButton[] = [];
 const INTERACTION_PANEL_WIDTH_PX = 240;
 
 const INTERACTION_LIST_MIN_WIDTH_PX = 168;
-
-const SPELL_RAIL_WIDTH_PX = 80;
 
 const TOUCH_TOOLBAR_CELL_PX = 44;
 
@@ -95,6 +93,7 @@ export function GameViewport({
   onDragOverWorld,
   onDropOnWorld,
   spells = NO_SPELLS,
+  beltOpen = false,
   onCast,
   onStopCast,
   tiles = [],
@@ -132,6 +131,7 @@ export function GameViewport({
   onDragOverWorld?: (drag: { from: SlotRef; tileId: string; x: number; y: number } | null) => void;
   onDropOnWorld?: (from: SlotRef, point: { x: number; y: number }, count?: number) => void;
   spells?: SpellButton[];
+  beltOpen?: boolean;
   onCast?: (slot: CastSlot) => void;
   onStopCast?: () => void;
   tiles?: TileDef[];
@@ -427,6 +427,20 @@ export function GameViewport({
     />
   ) : null;
 
+  const runeBelt = (layout: "sidebar" | "touch") => (
+    <RuneBelt
+      equipment={equipment}
+      spells={spells}
+      open={beltOpen}
+      drag={drag}
+      onCast={cast}
+      onStopCast={stopCast}
+      tilesById={tilesById}
+      tilesets={tilesets}
+      layout={layout}
+    />
+  );
+
   const board = createPortal(
     <>
       <canvas
@@ -500,14 +514,7 @@ export function GameViewport({
          * the effects strip.
          */}
         <div className="mt-auto flex w-full flex-col gap-2">
-          <SpellBar
-            spells={spells}
-            onCast={cast}
-            onStopCast={stopCast}
-            tilesById={tilesById}
-            tilesets={tilesets}
-            className="justify-center"
-          />
+          {runeBelt("touch")}
           <div className="flex w-full justify-center">
             <DirectionPad onPress={press} onRelease={release} />
           </div>
@@ -577,22 +584,7 @@ export function GameViewport({
               {stage}
             </div>
           ) : (
-            <div className="flex w-full min-h-0 flex-1 items-stretch justify-center">
-              <div
-                className="flex shrink-0 flex-col items-center justify-end pb-3"
-                style={{ width: SPELL_RAIL_WIDTH_PX }}
-              >
-                <SpellBar
-                  spells={spells}
-                  onCast={cast}
-                  onStopCast={stopCast}
-                  tilesById={tilesById}
-                  tilesets={tilesets}
-                  layout="column"
-                />
-              </div>
-              {stage}
-            </div>
+            <div className="flex w-full min-h-0 flex-1 items-stretch justify-center">{stage}</div>
           )}
 
           {coarse ? <HealthGauge vitals={vitals} /> : null}
@@ -634,6 +626,7 @@ export function GameViewport({
               <StatusStrip statuses={statuses} interactive tilesets={tilesets} />
               <div className="flex items-center gap-1">{panelButtons("compact")}</div>
             </div>
+            {runeBelt("sidebar")}
             <WindowStack
               className="scrolls-in-chrome flex-1 overflow-y-auto overscroll-contain"
               windows={{

@@ -560,7 +560,7 @@ describe("itemCard", () => {
         { arcane: xpForLevel(4) },
       )!;
 
-      expect(card.kind).toBe("Arcane stone");
+      expect(card.kind).toBe("Rune belt");
       const bolt = damageBandOf(9, 20);
       expect(statAt(card.stats, "damage").value).toBe(bandLabel(bolt.min, bolt.max));
       expect(card.stats.some((stat) => stat.term === "target")).toBe(false);

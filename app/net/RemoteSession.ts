@@ -52,7 +52,10 @@ import {
   type ActorLocation,
 } from "../game/actors";
 import type { Conversation, TalkAction } from "../game/dialogRuntime";
+import { isRuneSlot } from "../lib/kit";
 import {
+  atRuneForge,
+  BELT_CLOSED_NOTICE,
   canConsumeFrom,
   canTalkFrom,
   canDropAt,
@@ -1612,6 +1615,11 @@ export class RemoteSession implements PlaySession {
     return context ? castableSpells(context) : [];
   }
 
+  beltOpen(): boolean {
+    const loc = this.kitLocation();
+    return loc != null && atRuneForge(this.map, this.tilesById, loc);
+  }
+
   cast(slot: CastSlot): boolean {
     const context = this.castContext();
     if (!context) return false;
@@ -1840,7 +1848,12 @@ export class RemoteSession implements PlaySession {
   }
 
   moveItem(from: SlotRef, to: SlotRef, count?: number): boolean {
-    if (!this.canMoveItem(from, to, count)) return false;
+    if (!this.canMoveItem(from, to, count)) {
+      if ((isRuneSlot(from.kind) || isRuneSlot(to.kind)) && !this.beltOpen()) {
+        this.pendingNotices.push({ text: BELT_CLOSED_NOTICE, heardAtMs: this.now() });
+      }
+      return false;
+    }
     this.send(
       count === undefined ? { type: "moveItem", from, to } : { type: "moveItem", from, to, count },
     );

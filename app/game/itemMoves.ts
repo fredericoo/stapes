@@ -12,14 +12,21 @@ import {
   stowFits,
   withCount,
 } from "../lib/piles";
-import { EQUIP_SLOTS, type EquipSlot } from "../lib/kit";
+import { EQUIP_SLOTS, type EquipSlot, isRuneSlot } from "../lib/kit";
 import type { MapFile, PlacedTile, TileDef } from "../lib/types";
-import { equipSlotsFor, reachableItemDefAt, type Actor, type ObjectRef } from "./affordances";
+import {
+  beltOpenFor,
+  equipSlotsFor,
+  reachableItemDefAt,
+  type Actor,
+  type ObjectRef,
+} from "./affordances";
 import {
   type Equipment,
   type Hand,
   handAccepts,
   handHasRoomFor,
+  runeAccepts,
   stoneLocked,
   wornAccepts,
 } from "./equipment";
@@ -32,6 +39,9 @@ export type SlotRef =
   | { kind: "charm" }
   | { kind: "footwear" }
   | { kind: "bag" }
+  | { kind: "rune1" }
+  | { kind: "rune2" }
+  | { kind: "rune3" }
   | { kind: "contents"; index: number; of?: "weapon" | "offhand" }
   | { kind: "ground"; ref: ObjectRef; index: number }
   | { kind: "depot"; ref: ObjectRef; index: number };
@@ -136,6 +146,7 @@ export function slotAccepts(
 export function slotTakes(kind: SlotKind, def: TileDef): boolean {
   if (kind === "weapon" || kind === "offhand") return handAccepts(def);
   if (kind === "bag") return resolveContainer(def)?.equippable === true;
+  if (isRuneSlot(kind)) return runeAccepts(def);
   if (kind === "contents" || kind === "ground" || kind === "depot") {
     return resolveContainer(def) == null;
   }
@@ -380,6 +391,8 @@ export function applyItemMove(
   count?: number,
 ): ItemMoveResult | null {
   if (slotKey(from) === slotKey(to)) return null;
+  if (!beltOpenFor(from.kind, map, tilesById, actor)) return null;
+  if (!beltOpenFor(to.kind, map, tilesById, actor)) return null;
 
   const instance = itemInSlot(map, tilesById, actor, equipment, from);
   if (!instance) return null;

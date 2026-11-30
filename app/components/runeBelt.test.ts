@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Castability, CastRefusal } from "../game/casting";
-import { castTimeNote, cooldownShare, spellAppearance } from "./SpellBar";
+import { castTimeNote, cooldownShare, spellAppearance } from "./RuneBelt";
 
 const press = (castability: Castability, approach = false) => ({ castability, approach });
 

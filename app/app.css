@@ -206,7 +206,8 @@
   border-radius: 9999px !important;
 }
 
-.spell-disc {
+/* Round so a rune's cooldown ring runs along the socket's own rim. */
+.rune-socket {
   border-radius: 9999px !important;
 }
 
@@ -1405,6 +1406,168 @@ body {
   .health-gauge--low {
     animation: none;
     border-color: var(--color-danger-on-ink);
+  }
+}
+
+/* The rune belt: a leather strip behind three round iron sockets, thinner than
+   they are, so the sockets set the belt's height and it needs no padding. It
+   fades out at both ends rather than stopping at an edge, and runs a little
+   past the row so the fade shows even when the sockets fill it. The stitching is a
+   dashed line two pixels in from each long edge. */
+.rune-belt {
+  position: absolute;
+  inset-inline: -10px;
+  top: 50%;
+  height: 56%;
+  translate: 0 -50%;
+  pointer-events: none;
+  background-color: #6b4226;
+  background-image:
+    var(--noise-fine), var(--noise-coarse),
+    linear-gradient(to bottom, #8a5a36 0, #6b4226 30%, #573420 75%, #3f2616 100%);
+  background-blend-mode: overlay, normal, normal;
+  border-top: 1px solid #a5734a;
+  border-bottom: 1px solid #24160c;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.45);
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  transition: filter 200ms ease-out;
+}
+
+.rune-belt::before,
+.rune-belt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgb(240 212 170 / 0.45);
+  pointer-events: none;
+}
+
+.rune-belt::before {
+  top: 2px;
+}
+
+.rune-belt::after {
+  bottom: 2px;
+}
+
+.rune-belt-row[data-open] .rune-belt {
+  filter: brightness(1.18) saturate(1.1);
+}
+
+.rune-socket {
+  position: relative;
+  background-color: #2a2c30;
+  background-image:
+    radial-gradient(circle at 50% 5px, #a9adb3 0 1.5px, #3b3e43 2px, transparent 2.5px),
+    radial-gradient(
+      circle at 50% calc(100% - 5px),
+      #a9adb3 0 1.5px,
+      #3b3e43 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(circle at 5px 50%, #a9adb3 0 1.5px, #3b3e43 2px, transparent 2.5px),
+    radial-gradient(
+      circle at calc(100% - 5px) 50%,
+      #a9adb3 0 1.5px,
+      #3b3e43 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(circle at 35% 30%, #6d7279 0%, #474b51 45%, #2e3135 100%);
+  border-width: 2px;
+  border-style: solid;
+  border-color: #8d9299 #1b1c1f #1b1c1f #8d9299;
+  box-shadow:
+    inset 0 0 0 3px rgb(0 0 0 / 0.35),
+    1px 1px 0 rgb(0 0 0 / 0.5);
+  transition:
+    box-shadow 200ms ease-out,
+    border-color 200ms ease-out;
+}
+
+/* At a rune forge the sockets light with the forge's warmth, so the belt
+   says it can be changed before anything is dragged. */
+.rune-belt-row[data-open] .rune-socket {
+  border-color: #ffd98a #8a5a1c #8a5a1c #ffd98a;
+  box-shadow:
+    inset 0 0 0 3px rgb(0 0 0 / 0.25),
+    0 0 6px 1px rgb(255 196 92 / 0.75),
+    1px 1px 0 rgb(0 0 0 / 0.5);
+}
+
+.rune-socket[data-landing] {
+  border-color: var(--color-interact);
+  box-shadow:
+    inset 0 0 0 3px rgb(0 0 0 / 0.25),
+    0 0 10px 3px rgb(255 204 0 / 0.9);
+}
+
+.rune-socket[data-source] {
+  opacity: 0.5;
+}
+
+/* A socket shrinks to fit its column, and the sprite's canvas is drawn at a
+   fixed size, so the canvas is scaled to its share of the socket instead. */
+.rune-socket__rune {
+  display: flex;
+  width: 60%;
+  height: 60%;
+  transition:
+    filter 200ms ease-out,
+    opacity 200ms ease-out;
+}
+
+.rune-socket__rune canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.rune-socket[data-state="ready"] .rune-socket__rune {
+  filter: drop-shadow(0 0 2px rgb(140 220 255 / 0.85));
+}
+
+.rune-socket[data-state="cooling"] .rune-socket__rune,
+.rune-socket[data-state="unavailable"] .rune-socket__rune {
+  filter: grayscale(0.7) brightness(0.6);
+}
+
+.rune-socket[data-state="casting"] .rune-socket__rune {
+  filter: drop-shadow(0 0 3px rgb(255 204 0 / 0.95));
+}
+
+/* The moment a rune comes off cooldown it flares once, so a ready rune is
+   noticed without reading the ring. */
+@keyframes rune-ready-flare {
+  0% {
+    box-shadow:
+      inset 0 0 0 3px rgb(0 0 0 / 0.35),
+      0 0 0 0 rgb(140 220 255 / 0);
+  }
+  30% {
+    box-shadow:
+      inset 0 0 8px 2px rgb(170 235 255 / 0.8),
+      0 0 12px 4px rgb(140 220 255 / 0.95);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 0 3px rgb(0 0 0 / 0.35),
+      0 0 0 0 rgb(140 220 255 / 0);
+  }
+}
+
+.rune-socket[data-flare] {
+  animation: rune-ready-flare 900ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rune-belt,
+  .rune-socket,
+  .rune-socket__rune {
+    transition: none;
+  }
+
+  .rune-socket[data-flare] {
+    animation: none;
   }
 }
 

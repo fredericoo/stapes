@@ -37,7 +37,7 @@ import {
   resolveWeapon,
 } from "../lib/item";
 import { type Element, ELEMENTS } from "../lib/element";
-import { EQUIP_SLOTS, type EquipSlot } from "../lib/kit";
+import { EQUIP_SLOTS, type EquipSlot, isRuneSlot, RUNE_SLOTS, type RuneSlot } from "../lib/kit";
 import {
   type Masteries,
   MASTERIES,
@@ -59,6 +59,9 @@ export type Equipment = {
   charm: ItemInstance | null;
   footwear: ItemInstance | null;
   bag: ItemInstance | null;
+  rune1: ItemInstance | null;
+  rune2: ItemInstance | null;
+  rune3: ItemInstance | null;
 };
 
 export const HANDS = ["weapon", "offhand"] as const;
@@ -77,7 +80,45 @@ export function emptyEquipment(): Equipment {
   return Object.fromEntries(EQUIPMENT_SLOTS.map((slot) => [slot, null])) as Equipment;
 }
 
-export function restoredEquipment(saved: Equipment, tilesById: Record<string, TileDef>): Equipment {
+/**
+ * Before the rune belt a stone was cast from a hand or the accessory square,
+ * and a saved kit can still hold one there; it moves onto the first free
+ * belt square rather than being lost. Three old squares and three belt
+ * squares means one always fits.
+ */
+function beltedStones(saved: Equipment, tilesById: Record<string, TileDef>): Equipment {
+  const belt = Object.fromEntries(
+    RUNE_SLOTS.map((slot) => {
+      const instance = saved[slot] ?? null;
+      const def = instance ? tilesById[instance.tileId] : undefined;
+      return [slot, instance && def && runeAccepts(def) ? instance : null];
+    }),
+  ) as Record<RuneSlot, ItemInstance | null>;
+  const next: Equipment = { ...saved, ...belt };
+  for (const square of ["weapon", "offhand", "charm"] as const) {
+    const instance = saved[square];
+    const def = instance ? tilesById[instance.tileId] : undefined;
+    if (!instance || !def || !resolveStone(def)) continue;
+    const free = RUNE_SLOTS.find((slot) => next[slot] == null);
+    if (!free) continue;
+    next[free] = instance;
+    next[square] = null;
+  }
+  return next;
+}
+
+export function restoredEquipment(
+  savedKit: Equipment,
+  tilesById: Record<string, TileDef>,
+): Equipment {
+  const saved = beltedStones(savedKit, tilesById);
+  const belt = Object.fromEntries(
+    RUNE_SLOTS.map((slot) => {
+      const instance = saved[slot];
+      const def = instance ? tilesById[instance.tileId] : undefined;
+      return [slot, instance && def ? restoredInstance(instance, def) : null];
+    }),
+  ) as Record<RuneSlot, ItemInstance | null>;
   const weaponDef = saved.weapon ? tilesById[saved.weapon.tileId] : undefined;
   const weapon =
     saved.weapon && weaponDef && handAccepts(weaponDef)
@@ -105,7 +146,7 @@ export function restoredEquipment(saved: Equipment, tilesById: Record<string, Ti
   const bagDef = saved.bag ? tilesById[saved.bag.tileId] : undefined;
   const container = bagDef ? resolveContainer(bagDef) : null;
   if (!saved.bag || !container?.equippable) {
-    return { ...worn, weapon: hands.weapon, offhand, bag: null };
+    return { ...worn, ...belt, weapon: hands.weapon, offhand, bag: null };
   }
 
   const contents = (saved.bag.contents ?? [])
@@ -118,6 +159,7 @@ export function restoredEquipment(saved: Equipment, tilesById: Record<string, Ti
 
   return {
     ...worn,
+    ...belt,
     weapon: hands.weapon,
     offhand,
     bag: { ...identified(saved.bag), contents },
@@ -531,15 +573,19 @@ export function handHasRoomFor(
 export function handAccepts(def: TileDef): boolean {
   const item = resolveItem(def);
   if (!item) return false;
-  if (resolveCharm(def)) return false;
+  if (resolveCharm(def) || resolveStone(def)) return false;
   return item.type !== "container" || item.equippable;
 }
 
 export function wornAccepts(slot: ArmorSlot, def: TileDef): boolean {
   if (armorForSlot(slot, def)) return true;
   if (slot !== "charm") return false;
-  if (resolveStone(def) != null || resolveCharm(def) != null) return true;
+  if (resolveCharm(def) != null) return true;
   return resolveLight(def) != null;
+}
+
+export function runeAccepts(def: TileDef): boolean {
+  return resolveStone(def) != null;
 }
 
 export function stoneIn(
@@ -584,6 +630,7 @@ export function takesEffect(
   }
 
   if (slot === "bag") return resolveContainer(def) != null;
+  if (isRuneSlot(slot)) return false;
 
   if (armorForSlot(slot, def)) return true;
   return slot === "charm" && resolveCharm(def) != null;

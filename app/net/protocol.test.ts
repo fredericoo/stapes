@@ -289,6 +289,9 @@ describe("a kit that will not parse", () => {
     charm: null,
     footwear: null,
     bag: null,
+    rune1: null,
+    rune2: null,
+    rune3: null,
   };
 
   function helloWith(equipment: unknown) {

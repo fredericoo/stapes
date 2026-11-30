@@ -15862,7 +15862,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Welcome to the temple, {partner}. Mind the forges; they are older than the town, and they do not care who touches them. Now. What would you like to learn?"
+            "text": "Welcome to the temple, {partner}. Mind the forge; it is older than the town, and it does not care who touches it. Now. What would you like to learn?"
           },
           {
             "kind": "anchor",
@@ -15872,11 +15872,11 @@
             "kind": "choices",
             "options": [
               {
-                "label": "What are the forges for?",
+                "label": "What is the forge for?",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Three forges, three materials. The first forge takes bone. The second, crystal. The third, the deep ore. Shape your blank there, and bring it here to me."
+                    "text": "One forge, three materials: bone, crystal and the deep ore. Shape your blank there, and bring it here to me. And stand beside it when you change the runes on your belt. Nowhere else will let them go."
                   },
                   {
                     "kind": "say",
@@ -17200,11 +17200,11 @@
                 ]
               },
               {
-                "label": "Sell for the forges",
+                "label": "Sell for the forge",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "The temple buys what the forges take, at the temple's prices. They are fixed, so please don't haggle."
+                    "text": "The temple buys what the forge takes, at the temple's prices. They are fixed, so please don't haggle."
                   },
                   {
                     "kind": "anchor",
@@ -27275,7 +27275,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Temple's open, {partner}. Forges are inside, the runemaster's at the back."
+            "text": "Temple's open, {partner}. The forge is inside, the runemaster's at the back."
           },
           {
             "kind": "anchor",
@@ -27333,7 +27333,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Dagny sells them at the desk inside, by the steps. Hesper carves them at the back, between the forges."
+                            "text": "Dagny sells them at the desk inside, by the steps. Hesper carves them at the back, by the forge."
                           },
                           {
                             "kind": "goto",
@@ -189630,8 +189630,8 @@
     }
   },
   {
-    "id": "bone-forge",
-    "name": "Bone Forge",
+    "id": "rune-forge",
+    "name": "Rune Forge",
     "height": 3,
     "type": "simple",
     "kind": "prop",
@@ -189847,72 +189847,7 @@
                 }
               ]
             }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "crystal-forge",
-    "name": "Crystal Forge",
-    "height": 3,
-    "type": "simple",
-    "kind": "prop",
-    "attributes": {},
-    "anchor": {
-      "tilesetId": "rune-temple",
-      "x": 0,
-      "y": 0
-    },
-    "walkable": false,
-    "sprite": {
-      "frames": [
-        {
-          "sprite": {
-            "rect": {
-              "x": 0,
-              "y": 2,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
           },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#43d1f4"
-          }
-        },
-        {
-          "sprite": {
-            "rect": {
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
-          },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#43d1f4"
-          }
-        }
-      ]
-    },
-    "interactions": {
-      "craft": {
-        "actionName": "Shape",
-        "recipes": [
           {
             "name": "Crystal Blank",
             "inputs": [
@@ -189930,72 +189865,7 @@
                 }
               ]
             }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "obsidian-forge",
-    "name": "Obsidian Forge",
-    "height": 3,
-    "type": "simple",
-    "kind": "prop",
-    "attributes": {},
-    "anchor": {
-      "tilesetId": "rune-temple",
-      "x": 0,
-      "y": 0
-    },
-    "walkable": false,
-    "sprite": {
-      "frames": [
-        {
-          "sprite": {
-            "rect": {
-              "x": 0,
-              "y": 4,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
           },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#fb6b1d"
-          }
-        },
-        {
-          "sprite": {
-            "rect": {
-              "x": 2,
-              "y": 4,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
-          },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#fb6b1d"
-          }
-        }
-      ]
-    },
-    "interactions": {
-      "craft": {
-        "actionName": "Shape",
-        "recipes": [
           {
             "name": "Obsidian Blank",
             "inputs": [
@@ -190015,7 +189885,8 @@
             }
           }
         ]
-      }
+      },
+      "runeBelt": {}
     }
   },
   {
@@ -190062,7 +189933,7 @@
           "sprite": {
             "rect": {
               "x": 0,
-              "y": 6,
+              "y": 2,
               "w": 2,
               "h": 2
             },
@@ -190120,7 +189991,7 @@
           "sprite": {
             "rect": {
               "x": 2,
-              "y": 6,
+              "y": 2,
               "w": 2,
               "h": 2
             },
@@ -190160,7 +190031,7 @@
           "sprite": {
             "rect": {
               "x": 4,
-              "y": 6,
+              "y": 2,
               "w": 1,
               "h": 1
             },

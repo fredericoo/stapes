@@ -3930,8 +3930,8 @@ describe("casting", () => {
               baseHp: 8,
               ...battler,
               kit: [
-                { slot: "charm", tileId: STONE_TILE_ID, chance: 100 },
-                { slot: "weapon", tileId: BOLT_TILE_ID, chance: 100 },
+                { slot: "rune3", tileId: STONE_TILE_ID, chance: 100 },
+                { slot: "rune1", tileId: BOLT_TILE_ID, chance: 100 },
                 ...((battler.kit as unknown[]) ?? []),
               ],
             },
@@ -3945,9 +3945,9 @@ describe("casting", () => {
 
   function charmCooldown(message: Record<string, unknown>): number | undefined {
     const equipment = message.equipment as {
-      charm: { tileId: string; cooldownMs?: number } | null;
+      rune3: { tileId: string; cooldownMs?: number } | null;
     };
-    return equipment.charm?.cooldownMs;
+    return equipment.rune3?.cooldownMs;
   }
 
   beforeEach(async () => {
@@ -3959,7 +3959,7 @@ describe("casting", () => {
     const { ws, hello } = await connect(freshPlayer());
     expect(charmCooldown(hello)).toBeUndefined();
 
-    send(ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     const kit = await equipmentWithin(ws);
     expect(kit).not.toBeNull();
     expect(charmCooldown(kit!)).toBe(STONE_COOLDOWN_MS);
@@ -3977,7 +3977,7 @@ describe("casting", () => {
     const hits = eventsWithin(thrower.ws, "damage", 400);
 
     send(thrower.ws, { type: "target", actorId: victimId });
-    send(thrower.ws, { type: "cast", slot: { from: "square", square: "weapon" } });
+    send(thrower.ws, { type: "cast", slot: { from: "square", square: "rune1" } });
 
     expect((await shots).map((shot) => shot.tileId)).toContain("arrow");
     expect(await hits).not.toHaveLength(0);
@@ -3986,7 +3986,7 @@ describe("casting", () => {
   it("brings the cooldown back after the world has been evicted", async () => {
     const who = freshPlayer();
     const first = await connect(who);
-    send(first.ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(first.ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     await equipmentWithin(first.ws);
     await leave(first.ws);
 
@@ -4050,8 +4050,8 @@ describe("saving authored content", () => {
               baseHp: 8,
               ...battler,
               kit: [
-                ...((battler.kit as KitEntry[]) ?? []).filter((entry) => entry.slot !== "charm"),
-                { slot: "charm", tileId: STONE_TILE_ID, chance: 100 },
+                ...((battler.kit as KitEntry[]) ?? []).filter((entry) => entry.slot !== "rune3"),
+                { slot: "rune3", tileId: STONE_TILE_ID, chance: 100 },
               ],
             },
           },
@@ -4068,9 +4068,9 @@ describe("saving authored content", () => {
 
   function charm(message: Record<string, unknown>) {
     const equipment = message.equipment as {
-      charm: { tileId: string; cooldownMs?: number } | null;
+      rune3: { tileId: string; cooldownMs?: number } | null;
     };
-    return equipment.charm;
+    return equipment.rune3;
   }
 
   beforeEach(async () => {
@@ -4083,14 +4083,14 @@ describe("saving authored content", () => {
     await saveTiles(SHORT_MS);
     await messageWithin(ws, "hello", 2000);
 
-    send(ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     const kit = await equipmentWithin(ws);
     expect(charm(kit!)?.cooldownMs).toBe(SHORT_MS);
   });
 
   it("clamps a running cooldown to the shortened stone", async () => {
     const { ws } = await connect(freshPlayer());
-    send(ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     expect(charm((await equipmentWithin(ws))!)?.cooldownMs).toBe(LONG_MS);
 
     await saveTiles(SHORT_MS);
@@ -4151,6 +4151,7 @@ describe("tile transitions", () => {
       { tileId: STONE, itemId: "stone-1" },
       { tileId: "player", direction: "s", owner: "alice" },
     ];
+    ground["0,0"] = [{ tileId: "grass" }, { tileId: "rune-forge" }];
     return {
       map: { version: MAP_FILE_VERSION, levels: { "0": ground } } as FlatMapFile,
       spawn: { x: 1, y: 0, z: 0, stackIndex: 1 },
@@ -4171,14 +4172,14 @@ describe("tile transitions", () => {
     send(alice.ws, {
       type: "moveItem",
       from: { kind: "contents", index },
-      to: { kind: "offhand" },
+      to: { kind: "rune2" },
     });
     await equipmentWithin(alice.ws);
 
     send(alice.ws, { type: "command", text: "/mastery arcane 10", requestId: 0 });
     await nextMessageOfType(alice.ws, "masteries");
 
-    send(alice.ws, { type: "cast", slot: { from: "square", square: "offhand" } });
+    send(alice.ws, { type: "cast", slot: { from: "square", square: "rune2" } });
     const formed = await eventWithin(
       alice.ws,
       "tileTransition",
@@ -4333,8 +4334,8 @@ describe("a cast somebody else is making", () => {
               ...stoneAsks(),
             },
             kit: [
-              ...(battler.kit as KitEntry[]).filter((entry) => entry.slot !== "charm"),
-              { slot: "charm", tileId: STONE, chance: 100 },
+              ...(battler.kit as KitEntry[]).filter((entry) => entry.slot !== "rune3"),
+              { slot: "rune3", tileId: STONE, chance: 100 },
             ],
           },
         },
@@ -4374,7 +4375,7 @@ describe("a cast somebody else is making", () => {
     const bob = await connect("bob");
 
     const starting = castWithin(bob.ws, "alice");
-    send(alice.ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(alice.ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     const started = await starting;
     const progress = started?.progress as {
       remainingMs: number;
@@ -4383,7 +4384,7 @@ describe("a cast somebody else is making", () => {
     };
     expect(progress.durationMs).toBeGreaterThan(0);
     expect(progress.remainingMs).toBeLessThanOrEqual(progress.durationMs);
-    expect(progress.slot).toEqual({ from: "square", square: "charm" });
+    expect(progress.slot).toEqual({ from: "square", square: "rune3" });
 
     expect(await castWithin(bob.ws, "alice")).toEqual({
       actorId: "alice",
@@ -4397,7 +4398,7 @@ describe("a cast somebody else is making", () => {
     const bob = await connect("bob");
 
     const starting = castWithin(bob.ws, "alice");
-    send(alice.ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(alice.ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     expect((await starting)?.progress).not.toBeNull();
 
     const ending = castWithin(bob.ws, "alice");
@@ -4405,14 +4406,14 @@ describe("a cast somebody else is making", () => {
     expect(await ending).toEqual({ actorId: "alice", progress: null });
 
     const again = castWithin(bob.ws, "alice");
-    send(alice.ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(alice.ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     expect((await again)?.progress).not.toBeNull();
   });
 
   it("is handed to somebody who arrives part-way through it", async () => {
     await harness.blobs.put("tiles.json", JSON.stringify(tilesWithArcanist()), JSON_TYPE);
     const alice = await connect("alice");
-    send(alice.ws, { type: "cast", slot: { from: "square", square: "charm" } });
+    send(alice.ws, { type: "cast", slot: { from: "square", square: "rune3" } });
     await messageWithin(alice.ws, "patch", MESSAGE_TIMEOUT_MS);
 
     const bob = await connect("bob");

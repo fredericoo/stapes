@@ -295,6 +295,9 @@ export type ExtractInteraction = {
   pulled?: Transition;
 };
 
+/** Standing within reach of a tile with this lets a player change what is on their rune belt. */
+export type RuneBeltInteraction = Record<string, never>;
+
 export type TileInteractions = {
   brain?: AuthoredBrain;
   dialog?: DialogDef;
@@ -307,6 +310,7 @@ export type TileInteractions = {
   reward?: RewardInteraction;
   depot?: DepotInteraction;
   craft?: CraftInteraction;
+  runeBelt?: RuneBeltInteraction;
   extract?: ExtractInteraction;
   teleport?: TeleportInteraction;
   addStatus?: AddStatusInteraction;
@@ -330,6 +334,8 @@ export const DEFAULT_SWITCH: SwitchInteraction = {
 export const DEFAULT_REWARD: RewardInteraction = {
   actionName: "",
 };
+
+export const DEFAULT_RUNE_BELT: RuneBeltInteraction = {};
 
 export const DEFAULT_DEPOT: DepotInteraction = {
   size: MAX_CONTAINER_SIZE,
@@ -657,6 +663,11 @@ const craftSchema = v.object({
 });
 
 const craftCache = new WeakMap<TileDef, CraftInteraction | null>();
+
+export function resolveRuneBelt(def: TileDef): RuneBeltInteraction | null {
+  const raw = def.interactions?.runeBelt;
+  return raw != null && typeof raw === "object" ? DEFAULT_RUNE_BELT : null;
+}
 
 export function resolveCraft(def: TileDef): CraftInteraction | null {
   const cached = craftCache.get(def);
@@ -1168,6 +1179,7 @@ export function hasAnyInteraction(interactions: TileInteractions | undefined): b
     interactions?.reward ||
     interactions?.depot ||
     interactions?.craft ||
+    interactions?.runeBelt ||
     interactions?.extract ||
     interactions?.teleport ||
     interactions?.addStatus ||
@@ -1219,6 +1231,7 @@ export function interactionsForSave(
     : undefined;
   const savedDepot = interactions?.depot ? { size: interactions.depot.size } : undefined;
   const savedCraft = interactions?.craft ? craftForSave(interactions.craft) : undefined;
+  const savedRuneBelt = interactions?.runeBelt ? {} : undefined;
   const extract = interactions?.extract;
   const savedSlots = (extract?.slots ?? []).flatMap((slot) => {
     const tileId = slot.tileId.trim();
@@ -1424,6 +1437,7 @@ export function interactionsForSave(
     !savedReward &&
     !savedDepot &&
     !savedCraft &&
+    !savedRuneBelt &&
     !savedExtract &&
     !savedTeleport &&
     !savedAddStatus &&
@@ -1452,6 +1466,7 @@ export function interactionsForSave(
     ...(savedReward ? { reward: savedReward } : {}),
     ...(savedDepot ? { depot: savedDepot } : {}),
     ...(savedCraft ? { craft: savedCraft } : {}),
+    ...(savedRuneBelt ? { runeBelt: savedRuneBelt } : {}),
     ...(savedExtract ? { extract: savedExtract } : {}),
     ...(savedTeleport ? { teleport: savedTeleport } : {}),
     ...(savedAddStatus ? { addStatus: savedAddStatus } : {}),

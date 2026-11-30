@@ -56,6 +56,7 @@ import {
   type BoltTarget,
   boltsPerSecond,
   bestMend,
+  beltOrders,
   forgeOrders,
   castingReach,
   conjures,
@@ -70,7 +71,7 @@ import { ALLY_CELLS, alliesBeside, COMPANY_CELLS, companyGoal, leaderOf } from "
 import { nextDressing } from "./dress";
 import { creatureSwing, fightOdds, noticeCells, slowsItsTarget, swingsOf } from "./odds";
 import { Economy, FOOD_RESERVE, mintNothing, type BankMove, type Deal } from "./economy";
-import { bodyOf, rangedReach, wornWorth } from "./gear";
+import { awaitsBelting, bodyOf, rangedReach, wornWorth } from "./gear";
 import { between, DEFAULT_TEMPERAMENT, type Temperament } from "./temperament";
 import {
   describeGoal,
@@ -322,6 +323,7 @@ export type BotBody = Pick<
   | "craft"
   | "cast"
   | "spells"
+  | "beltOpen"
 >;
 
 export type BotOptions = {
@@ -364,6 +366,11 @@ type Course =
       readonly kind: "craft";
       readonly ref: ObjectRef;
       readonly recipe: number;
+      readonly sinceMs: number;
+    }
+  | {
+      readonly kind: "belt";
+      readonly ref: ObjectRef;
       readonly sinceMs: number;
     }
   | {
@@ -639,6 +646,11 @@ export class Bot {
 
     if (this.course.kind === "craft") {
       this.forge(this.course, nowMs);
+      return;
+    }
+
+    if (this.course.kind === "belt") {
+      this.belt(snapshot, this.course, nowMs);
       return;
     }
 
@@ -1624,6 +1636,7 @@ export class Bot {
         this.economy.forges(tileId),
       spends: (tileId) => this.economy.isMoney(tileId) || this.economy.bought(tileId),
       refused: (tileId) => (this.dressRefused.get(tileId) ?? 0) > nowMs,
+      beltOpen: this.body.beltOpen(),
     });
     if (!dressing) return;
 
@@ -1684,6 +1697,9 @@ export class Bot {
         return;
       case "craft":
         this.course = { kind: "craft", ref: act.ref, recipe: act.recipe, sinceMs: nowMs };
+        return;
+      case "belt":
+        this.course = { kind: "belt", ref: act.ref, sinceMs: nowMs };
         return;
       case "bank":
         this.course = {
@@ -1875,6 +1891,23 @@ export class Bot {
     if (nowMs - course.sinceMs > CRAFT_GIVE_UP_MS) {
       this.skipped.add(refKey(course.ref));
       this.happen(`could not craft at ${course.ref.x},${course.ref.y}`);
+      this.course = { kind: "idle" };
+    }
+  }
+
+  /**
+   * Stands at the rune forge it walked to while `dress` puts its runes on the
+   * belt, one move at a time, until none in the bag would do better there.
+   */
+  private belt(snapshot: GameSnapshot, course: Extract<Course, { kind: "belt" }>, nowMs: number) {
+    const body = bodyOf(this.tilesById, snapshot.masteryXp);
+    if (!body || !awaitsBelting(snapshot.equipment, this.tilesById, body, this.economy.taste)) {
+      this.course = { kind: "idle" };
+      return;
+    }
+    if (nowMs - course.sinceMs > CRAFT_GIVE_UP_MS) {
+      this.skipped.add(refKey(course.ref));
+      this.happen(`could not put a rune on the belt at ${course.ref.x},${course.ref.y}`);
       this.course = { kind: "idle" };
     }
   }
@@ -2302,14 +2335,21 @@ export class Bot {
     };
   }
 
-  /** Whether the bot carries stones worth forging and has seen, or remembers, where. */
+  /**
+   * Whether the bot carries stones worth forging, or a rune worth putting on
+   * its belt, and has seen, or remembers, where.
+   */
   private knowsAForge(
     knowledge: Knowledge,
     equipment: Equipment,
     body: BattlerDef,
     self: Coord,
   ): boolean {
-    const orders = forgeOrders(this.tilesById, this.statusDefs, equipment, body);
+    const waiting = awaitsBelting(equipment, this.tilesById, body, this.economy.taste);
+    const orders = [
+      ...forgeOrders(this.tilesById, this.statusDefs, equipment, body),
+      ...beltOrders(this.tilesById, waiting),
+    ];
     if (orders.length === 0) return false;
     const crafters = new Set(orders.map((order) => order.crafter));
     const seen = knowledge.placements(crafters);
@@ -2447,6 +2487,7 @@ function busyWithHands(course: Course): boolean {
     course.kind === "gather" ||
     course.kind === "press" ||
     course.kind === "craft" ||
+    course.kind === "belt" ||
     course.kind === "bank" ||
     course.kind === "cook"
   );
@@ -2461,6 +2502,7 @@ function skipKey(act: Act): string {
     case "press":
     case "gather":
     case "craft":
+    case "belt":
     case "bank":
       return refKey(act.ref);
     case "talk":

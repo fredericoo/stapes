@@ -44,7 +44,7 @@ function body(
           ...weapon,
         },
         ...(kit.length
-          ? { kit: kit.map((tileId) => ({ slot: "weapon", tileId, chance: 100 })) }
+          ? { kit: kit.map((tileId) => ({ slot: "rune1", tileId, chance: 100 })) }
           : {}),
         ...battler,
       },
@@ -165,7 +165,7 @@ function cellOf(play: GameSession, id: string): Coord | null {
 
 function castAt(play: GameSession, at: Coord) {
   play.setTarget(ratId(at));
-  expect(play.cast(squareSlot("weapon"))).toBe(true);
+  expect(play.cast(squareSlot("rune1"))).toBe(true);
 }
 
 function east(of: Coord, cells = 1): Coord {
@@ -289,7 +289,7 @@ describe("an area that knocks back", () => {
     const northRat: Coord = { ...CASTER, y: CASTER.y - 2 };
     const play = session(withRat(withRat(withCaster(field()), eastRat), northRat), "blast-stone");
 
-    expect(play.cast(squareSlot("weapon"))).toBe(true);
+    expect(play.cast(squareSlot("rune1"))).toBe(true);
 
     expect(cellOf(play, ratId(eastRat))).toEqual(east(eastRat));
     expect(cellOf(play, ratId(northRat))).toEqual({ ...northRat, y: northRat.y - 1 });

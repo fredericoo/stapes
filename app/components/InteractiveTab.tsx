@@ -32,6 +32,7 @@ import {
   DEFAULT_SHED,
   MAX_SHED,
   DEFAULT_DEPOT,
+  DEFAULT_RUNE_BELT,
   DEFAULT_EMIT,
   DEFAULT_EXTRACT,
   DEFAULT_EXTRACT_VERB,
@@ -202,6 +203,7 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
   const sw = draft.interactions?.switch;
   const reward = draft.interactions?.reward;
   const depot = draft.interactions?.depot;
+  const runeBelt = draft.interactions?.runeBelt;
   const craft = draft.interactions?.craft;
   const extract = draft.interactions?.extract;
   const teleport = draft.interactions?.teleport;
@@ -275,6 +277,10 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
 
   const setDepot = (next: DepotInteraction | undefined) => {
     patchKind("depot", next ?? null);
+  };
+
+  const setRuneBelt = (on: boolean) => {
+    patchKind("runeBelt", on ? { ...DEFAULT_RUNE_BELT } : null);
   };
 
   const setCraft = (next: CraftInteraction | undefined) => {
@@ -618,6 +624,15 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
             </label>
           </div>
         ) : null}
+      </section>
+
+      <section className="flex flex-col gap-3 border-2 border-border bg-panel p-3">
+        <SectionSwitch
+          on={Boolean(runeBelt)}
+          onToggle={setRuneBelt}
+          label="Rune belt"
+          info="A player standing next to this can put runes on their belt, take them off and swap them around. Anywhere else the belt is fixed."
+        />
       </section>
 
       <section className="flex flex-col gap-3 border-2 border-border bg-panel p-3">

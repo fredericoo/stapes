@@ -2187,33 +2187,11 @@
               },
               {
                 "type": "tile",
-                "key": "bone-forge",
+                "key": "rune-forge",
                 "props": {
-                  "tile": "bone-forge",
-                  "at": {
-                    "x": 44,
-                    "y": 19
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "crystal-forge",
-                "props": {
-                  "tile": "crystal-forge",
+                  "tile": "rune-forge",
                   "at": {
                     "x": 48,
-                    "y": 19
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "obsidian-forge",
-                "props": {
-                  "tile": "obsidian-forge",
-                  "at": {
-                    "x": 52,
                     "y": 19
                   }
                 }

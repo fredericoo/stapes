@@ -27,12 +27,22 @@ import {
   type Hand,
 } from "./equipment";
 import { capacityOf } from "./itemMoves";
+import { isRuneSlot, RUNE_SLOTS } from "../lib/kit";
 
 type Place = { holder: keyof Equipment } | { holder: "weapon" | "offhand" | "bag"; index: number };
 
 const HAND_HOLDERS: readonly Hand[] = ["weapon", "offhand"];
 
-const WORN_HOLDERS = EQUIPMENT_SLOTS.filter((slot) => slot !== "weapon" && slot !== "offhand");
+/** The rune belt changes only at a rune forge, so a trade neither counts nor takes what is on it. */
+const WORN_HOLDERS = EQUIPMENT_SLOTS.filter(
+  (slot) => slot !== "weapon" && slot !== "offhand" && !isRuneSlot(slot),
+);
+
+function tradeable(equipment: Equipment): ItemInstance[] {
+  const offBelt = { ...equipment };
+  for (const slot of RUNE_SLOTS) offBelt[slot] = null;
+  return carriedInstances(offBelt);
+}
 
 export function carriedCount(
   tilesById: Record<string, TileDef>,
@@ -40,7 +50,7 @@ export function carriedCount(
   tileId: string,
 ): number {
   let total = 0;
-  for (const instance of carriedInstances(equipment)) {
+  for (const instance of tradeable(equipment)) {
     if (instance.tileId !== tileId) continue;
     if (isContainer(tilesById, instance.tileId)) continue;
     total += countOf(instance);
@@ -51,7 +61,7 @@ export function carriedCount(
 /** The worth of everything carried that has one. */
 export function carriedCash(tilesById: Record<string, TileDef>, equipment: Equipment): number {
   let total = 0;
-  for (const instance of carriedInstances(equipment)) {
+  for (const instance of tradeable(equipment)) {
     const def = tilesById[instance.tileId];
     if (!def || isContainer(tilesById, instance.tileId)) continue;
     total += countOf(instance) * resolveWorth(def);

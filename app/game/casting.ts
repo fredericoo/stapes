@@ -22,13 +22,14 @@ import { canPlace } from "../lib/validation";
 import { canReach } from "./combat";
 import type { ReachPoint } from "./distance";
 import type { Equipment } from "./equipment";
+import { RUNE_SLOTS } from "../lib/kit";
 import { afflictionFor, resolveAddStatus, resolveEndure } from "../lib/interactions";
 import { MAX_CLIMB_HEIGHT } from "./constants";
 import { isSupported } from "./gravity";
 import { canWalk, DIR_DELTA } from "./movement";
 import type { Progress } from "./progress";
 
-export const CAST_SQUARES = ["weapon", "offhand", "charm"] as const;
+export const CAST_SQUARES = RUNE_SLOTS;
 
 export type CastSquare = (typeof CAST_SQUARES)[number];
 
@@ -488,6 +489,15 @@ export function spellPress({
   if (castability.reason === "noTarget") return "cast";
   if (castability.reason === "underway") return "stop";
   return null;
+}
+
+/** The button on the belt square that the cast key at `index` presses, whatever sits on the squares before it. */
+export function beltSpell(buttons: readonly SpellButton[], index: number): SpellButton | null {
+  const square = CAST_SQUARES[index];
+  if (!square) return null;
+  return (
+    buttons.find((button) => button.slot.from === "square" && button.slot.square === square) ?? null
+  );
 }
 
 export function coolingNotice(name: string): string {

@@ -1,3 +1,4 @@
+import { isRuneSlot } from "../lib/kit";
 import type { NoiseStyle } from "../lib/noiseStyle";
 import type { ShelterFrom, WeatherKind } from "../lib/weather";
 import {
@@ -149,6 +150,9 @@ import {
   canClaimRewardFrom,
   canSwitchFrom,
   canTeleportFrom,
+  atRuneForge,
+  BELT_CLOSED_NOTICE,
+  beltOpenFor,
   equipSlotFrom,
   equipSlotsFor,
   interactiveDefAt,
@@ -794,6 +798,8 @@ export interface PlaySession {
   setAttackMode(enabled: boolean): void;
   setPvp(enabled: boolean): boolean;
   spells(): SpellButton[];
+  /** Whether the player stands at a rune forge, where the belt can be changed. */
+  beltOpen(): boolean;
   cast(slot: CastSlot): boolean;
   cancelCast(): boolean;
   canInteract(ref: ObjectRef): boolean;
@@ -4407,6 +4413,12 @@ export class GameSession implements PlaySession {
     return context ? castableSpells(context) : [];
   }
 
+  beltOpen(id: string = LOCAL_ACTOR_ID): boolean {
+    const actor = this.actors.get(id);
+    const loc = actor ? this.tryLocate(actor) : null;
+    return loc != null && atRuneForge(this.map, this.tilesById, loc);
+  }
+
   cast(slot: CastSlot, id: string = LOCAL_ACTOR_ID): boolean {
     const actor = this.actors.get(id);
     if (!actor) return false;
@@ -6449,6 +6461,7 @@ export class GameSession implements PlaySession {
 
     if (this.noteCoolingRefusal(actor, loc, from)) return false;
     if (isBodySlot(to) && this.noteCoolingRefusal(actor, loc, to)) return false;
+    if (this.noteBeltRefusal(actor, loc, from, to)) return false;
 
     return this.applyKitChange(id, (at, equipment, depots) =>
       applyDepotMove(this.map, this.tilesById, at, equipment, depots, from, to, count),
@@ -6501,6 +6514,16 @@ export class GameSession implements PlaySession {
     return this.dropCandidate(from, to, id, count) != null;
   }
 
+  private noteBeltRefusal(
+    actor: ActorRuntime,
+    loc: ActorLocation,
+    ...slots: readonly SlotRef[]
+  ): boolean {
+    if (slots.every((slot) => beltOpenFor(slot.kind, this.map, this.tilesById, loc))) return false;
+    this.say(actor.id, BELT_CLOSED_NOTICE);
+    return true;
+  }
+
   private noteCoolingRefusal(actor: ActorRuntime, loc: ActorLocation, from: SlotRef): boolean {
     const instance = itemInSlot(this.map, this.tilesById, loc, actor.equipment, from);
     if (!instance || !stoneLocked(instance, this.tilesById)) return false;
@@ -6531,6 +6554,7 @@ export class GameSession implements PlaySession {
     const def = this.tilesById[instance.tileId];
     if (!def) return null;
     if (stoneLocked(held, this.tilesById)) return null;
+    if (!beltOpenFor(from.kind, this.map, this.tilesById, loc)) return null;
     const destination = dropDestinationAt(this.map, this.tilesById, loc, to, def);
     if (!destination) return null;
     return { actor, instance, destination };
@@ -6540,6 +6564,7 @@ export class GameSession implements PlaySession {
     const thrower = this.actors.get(id);
     const at = thrower ? this.tryLocate(thrower) : null;
     if (thrower && at && this.noteCoolingRefusal(thrower, at, from)) return false;
+    if (thrower && at && this.noteBeltRefusal(thrower, at, from)) return false;
 
     const candidate = this.dropCandidate(from, to, id, count);
     if (!candidate) return false;
@@ -7125,9 +7150,9 @@ export class GameSession implements PlaySession {
     if (!def) return { ok: false, refusal: { kind: "unknownTile", typed: command.tileId } };
     if (!isItem(def)) return { ok: false, refusal: { kind: "notAnItem", typed: command.tileId } };
 
-    const slot = giveSlot(def, command.square);
-    const instance: ItemInstance = { id: mintItemId(), tileId: def.id };
     const { equipment } = actor;
+    const slot = giveSlot(def, command.square, equipment);
+    const instance: ItemInstance = { id: mintItemId(), tileId: def.id };
     const into: SlotRef = slot === "contents" ? { kind: "contents", index: 0 } : { kind: slot };
     const placed = placeInSlot(this.map, this.tilesById, loc, equipment, into, instance);
     if (!placed) return { ok: false, refusal: this.refusedGift(equipment, name, def, slot) };
@@ -8341,8 +8366,12 @@ export class GameSession implements PlaySession {
  * Named `bag`, a bag goes on the back and anything else goes into the bag.
  * Named nothing, an item goes where `equipSlotsFor` wears it first, or into the bag.
  */
-function giveSlot(def: TileDef, square: GiveCommand["square"]): GiveSlot {
-  if (square === null) return equipSlotsFor(def)[0] ?? "contents";
+function giveSlot(def: TileDef, square: GiveCommand["square"], equipment: Equipment): GiveSlot {
+  if (square === null) {
+    const homes = equipSlotsFor(def);
+    if (!homes.every(isRuneSlot)) return homes[0] ?? "contents";
+    return homes.find((home) => equipment[home] == null) ?? "contents";
+  }
   if (square === "bag" && !resolveContainer(def)) return "contents";
   return square;
 }

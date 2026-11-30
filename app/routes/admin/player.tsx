@@ -45,6 +45,9 @@ const SLOT_LABELS: Record<keyof Equipment, string> = {
   charm: "Charm",
   footwear: "Feet",
   bag: "Bag",
+  rune1: "Rune 1",
+  rune2: "Rune 2",
+  rune3: "Rune 3",
 };
 
 const ITEM_SPRITE_PX = 32;

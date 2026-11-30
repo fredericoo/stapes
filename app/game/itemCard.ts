@@ -405,7 +405,7 @@ function kindOf(item: ItemDef): string {
   }
   if (item.type === "armor") return ARMOR_SLOT_LABELS[armorSlotOf(item)];
   if (item.type === "shield") return "Either hand";
-  if (item.type === "stone") return "Arcane stone";
+  if (item.type === "stone") return "Rune belt";
   if (item.type === "charm") return "Charm";
   if (item.type === "artifact") return "Object";
   if (item.type === "consumable") return consumeVerb(item);
