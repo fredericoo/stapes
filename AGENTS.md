@@ -65,6 +65,9 @@ an oblique cabinet projection with Three.js.
   wander, with terrain steering them through a designed path, and the guided
   start from the wreck to the first camp that follows from it. Read it before
   moving a camp, a road or a hill near the start.
+- **`docs/trade.md`** — the intended design of trading with an NPC: item
+  prices, what a merchant buys and agrees to, its stock and cash, and the
+  trade window in the conversation bubble. Read it before building any of it.
 - **`docs/lighthouse.md`** — the lighthouse dungeon's intended design: its
   tiers, the tiles it is built from, how its pedestals open doors and the
   limits that shape its layout. Read it before building any of it.
