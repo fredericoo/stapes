@@ -569,7 +569,7 @@ describe("itemCard", () => {
       expect(card.requirements).toEqual([{ mastery: "arcane", required: 12, have: 4, met: false }]);
     });
 
-    it("says a harmful stone deals arcane damage, or physical when it is a physical blow", () => {
+    it("says a harmful stone deals arcane damage, or the kind of physical blow it is", () => {
       const bolt = (extra: object) =>
         itemCard(
           tileWith({
@@ -582,7 +582,7 @@ describe("itemCard", () => {
           NOTHING_LEARNT,
         )!;
       expect(statAt(bolt({}).stats, "blow").value).toBe("Arcane");
-      expect(statAt(bolt({ physical: "blunt" }).stats, "blow").value).toBe("Physical (Blunt)");
+      expect(statAt(bolt({ physical: "blunt" }).stats, "blow").value).toBe("Blunt");
     });
 
     it("reads a mending stone as mending rather than as negative damage", () => {
