@@ -1,4 +1,6 @@
 import { resolveDialog, walkCommands, type DialogTrade, type TradeSide } from "./dialog";
+import { buyPrice, resolveMerchant, type MerchantDef } from "./merchant";
+import { itemPrice } from "./price";
 import type { TileDef } from "./types";
 
 export type ShopTrade = {
@@ -15,14 +17,39 @@ export type Arbitrage = {
   profit: number;
 };
 
+/** Every scripted trade, and one sale and one purchase for each thing a merchant sells or buys. */
 export function shopTrades(tiles: readonly TileDef[]): ShopTrade[] {
   return tiles.flatMap((def) => {
     const dialog = resolveDialog(def);
-    if (!dialog) return [];
-    return walkCommands(dialog).flatMap(({ command }) =>
-      command.kind === "request_trade" ? [toShopTrade(def.id, command)] : [],
-    );
+    const scripted = dialog
+      ? walkCommands(dialog).flatMap(({ command }) =>
+          command.kind === "request_trade" ? [toShopTrade(def.id, command)] : [],
+        )
+      : [];
+    const merchant = resolveMerchant(def);
+    return merchant ? [...scripted, ...merchantTrades(def.id, merchant, tiles)] : scripted;
   });
+}
+
+function merchantTrades(
+  sellerId: string,
+  merchant: MerchantDef,
+  tiles: readonly TileDef[],
+): ShopTrade[] {
+  const byId = new Map(tiles.map((def) => [def.id, def]));
+  const sells = merchant.stock.flatMap(({ tileId }) => {
+    const def = byId.get(tileId);
+    if (!def) return [];
+    const give = [{ tileId, count: 1 }];
+    return [{ sellerId, take: [], give, takeCash: itemPrice(def), giveCash: 0 }];
+  });
+  const buys = tiles.flatMap((def) => {
+    const paid = buyPrice(merchant, def);
+    if (paid === 0) return [];
+    const take = [{ tileId: def.id, count: 1 }];
+    return [{ sellerId, take, give: [], takeCash: 0, giveCash: paid }];
+  });
+  return [...sells, ...buys];
 }
 
 function toShopTrade(sellerId: string, trade: DialogTrade): ShopTrade {
