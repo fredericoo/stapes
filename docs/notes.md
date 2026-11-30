@@ -2073,6 +2073,25 @@ trip on their own until the wyverns, which have more hit points again (2000 to
 does not undercut the leather prices: five skins sell for ten
 gold, and a leather cap costs those five skins.
 
+**Used gear sells back at 40% of the cheapest shop price.** Mateo Ferran buys
+weapons, Halina Brzeska buys hats, boots, body armour, shields and charms,
+and Abel Strand buys all of it, so a cap a bog imp dropped is worth something.
+A piece bought with skins is priced with each skin at the most a shop pays
+for one (2 gold, 4 for a wolf skin): the leather cap costs 10 and sells for
+4. Heavy boots are sold nowhere and only skeletons drop them, so their 30
+gold was chosen by hand. The rusty sword is not bought, because Fen
+Achterberg gives it away as often as he is asked. The greatsword and the
+basic staff have no shop and no drop, so they are not bought either.
+
+**No run of trades between shops ends with more gold.**
+`app/lib/shopArbitrage.ts` gives every tile a worth: the cheapest a shop
+hands it over for, with what that shop takes priced the same way, or the
+most a shop pays for a tile no shop hands over. `shopArbitrage.test.ts` fails
+when any dialog trade gives a player more worth than it takes, which covers
+a shop that pays more for an item than another charges, a barter that turns
+cheap items into dear ones, and a loop of barters. It counts a trade behind a
+one-time tag as repeatable, and it does not read craft recipes.
+
 **Every creature with an element also drops that element's essence**, rarely,
 as the first thing in the same bag, so a crowded bag never crowds it out. A
 creature with no `elements` drops none, and nor do the spawned small slimes
