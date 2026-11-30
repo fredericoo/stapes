@@ -11220,6 +11220,22 @@ cell the named weather is not on, and `shelter_near` holds when there is one.
   weather area counts as much as a roof. It expands at most
   `SHELTER_MAX_NODES` cells and the answer is kept for `SHELTER_MEMORY_MS`
   from the cell it was asked on, because a brain asks every round.
+- **The flood is skipped when no roof is within reach.** `ShelterIndex`
+  (`app/game/shelterIndex.ts`) keeps, per chunk, every standing surface with
+  something sealing the column above it, read the first time a body asks and
+  dropped when `reindexCells` writes a cell in the chunk. Before flooding,
+  `nearestShelter` asks it whether any such surface, or any weather area the
+  rain stops in, is within `cells` across and `cells * MAX_CLIMB_HEIGHT` up or
+  down. Every leg of the flood moves one cell across, climbs at most
+  `MAX_CLIMB_HEIGHT` and costs at least one, so a "no" from the index is a
+  "no" the flood would have given. Fog and flying bodies always flood. Without
+  it, every creature in open country flooded about 300 cells on every turn
+  and found nothing. With six players spread over the map and the chunks
+  outside their reach unloaded, `bench:server --scenario spread --weather
+  rain` took a tick p95 of 5.9ms against 0.6ms in clear weather; with the
+  index it is 1.6ms. Without residency the bench wakes all 1,476 creatures,
+  and rain cost 35ms against 4ms.
+  The floods left are creatures with a roof or a cave inside that box.
 - **`shelters-from-rain` in `data/traits.json` is the authored use**: a trigger
   into an `errand` state, so it interrupts only `idle` and `roam` states, and
   it leaves once the rain overhead ends. A state with no band is `idle`, which
