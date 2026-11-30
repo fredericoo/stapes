@@ -54,7 +54,7 @@ strong ones stand out.
   Dagny Rook, Amaru Quispe, Noor Halabi, Casimir Wren, Rosalind Peake, Orrin
   Fask, Absalom Grieve, Selin Arslan, Halina Brzeska, Bertha Oyelaran, Magda
   Fenwick, Tobiah Marsh, Rukmini Desai, Gideon Okafor, Margit Oslund, Kofi
-  Asante, Anselm Quaye, Mirela Dobos.
+  Asante, Anselm Quaye, Mirela Dobos, Abel Strand.
 - **Plain**: Suvi Kallio, Taavi Kask, Nadia Ferreira, Brannoc Hale, Edda Kell,
   Aurelio Benedetti, Sigrun Halde, Liv Sandvik, Runa Hask.
 
@@ -122,6 +122,7 @@ This is new detail, offered as a proposal for `docs/lore.md`.
 | Taavi Kask | Druids' town, temple door | Day warden (guard) |
 | Nadia Ferreira | Druids' town, streets at night | Night warden (guard) |
 | Mirela Dobos | Druids' town, the depot | Keeps the depot, day and night |
+| Abel Strand | Druids' town, the depot | The collector; buys every spoil at the shops' prices |
 | Ragna Holt | Warriors' town, longhall | Chief; leads the town |
 | Absalom Grieve | Warriors' town, drill yard | Drillmaster; second to Ragna |
 | Brannoc Hale | Warriors' town, smithy | Blacksmith; swords, axes and maces |
@@ -145,7 +146,7 @@ This is new detail, offered as a proposal for `docs/lore.md`.
 | Hamid Sarraf | The roads | Pedlar between the towns |
 | Yeva Kostenko | The roads | Courier between the towns |
 
-That is 45 characters: 7 at the camp, 15 in the druids' town, 16 in the
+That is 46 characters: 7 at the camp, 16 in the druids' town, 16 in the
 warriors' town, 3 at the inn, 1 at the witch's house and 3 on the roads. Each
 town has a leader (Iolanthe Sarno and Ragna Holt) and guards (Taavi Kask and
 Nadia Ferreira for the druids; Edda Kell, Gideon Okafor and Liv Sandvik for the
@@ -401,7 +402,10 @@ shop has a sign at its door.
 The depot is a house with its north-east corner open: two `mask` children take
 the wall and window tiles out of the east half of the north wall and the north
 half of the east wall, and the corner cell keeps its wall as a lone post under
-the roof. Mirela Dobos stands behind a counter in the north-west of the room.
+the roof. Mirela Dobos stands behind a counter in the north-west of the room,
+and Abel Strand stands in the open corner facing the square, with his sign
+beside him, so the first person a player meets coming in from the square is
+the one who buys their spoils.
 Its three chests stand in booths along the south wall, and all carry the tag
 `druid-town`, so each opens the same stash, and players at one chest do not
 get in each other's way. It is the only depot on the island.
@@ -836,7 +840,35 @@ get in each other's way. It is the only depot on the island.
   - "Bread you leave today is bread in a hundred years. I would know."
 - **Game support**: a dialog and a brain that holds her post. She has no
   `keeps-hours`, no `potters` and no bed: the counter pens her in, and
-  `returns-home` brings her back to her cell if anything moves her.
+  `returns-home` brings her back to her cell if anything moves her. Asked
+  where to sell spoils, she sends the player to Abel Strand.
+
+### Abel Strand
+
+- **Where**: the druids' town, in the open north-east corner of the depot,
+  facing the temple square, beside a sign that reads "The collector". He
+  never leaves it. In the game he is "Collector Abel".
+- **What he does**: buys everything any other character buys for gold, at the
+  price the shops pay: small spoils, trophies, jellies and wisp leavings, used
+  weapons and food. A player who does not know which shop wants a rat tail or
+  a troll tusk sells it here. He sells nothing.
+- **Before Wyrd**: ran the auction house on the quay. Whatever a ship left
+  behind, an unclaimed cargo or a dead sailor's chest, went under his hammer by
+  the afternoon.
+- **Backstory**: no ships come in to sell from, so he buys from the castaways
+  instead. He has died three times: twice to wolves, once in a fall from the
+  granary roof, which he will not explain.
+- **Ties**: Mirela Dobos's bonded warehouse fed his auctions, and the two
+  shared the quay's paperwork for twenty years.
+- **Voice**: an auctioneer's patter, quick and cheerful. Everything is a "lot",
+  a sale is "Sold!", and he says goodbye as a hammer falls.
+  - "Spoils, trophies, old blades! I buy the lot!"
+  - "Going, going, gone. Bring me more."
+- **Game support**: a sell-only shop dialog in five menus, a brain that holds
+  his post, and `calls-out`. Where a shop pays more than another for the same
+  thing, he pays Idris Kaya's rate, so the council's wolf-skin bounty still
+  pays more. `app/game/collector.test.ts` fails when another character buys
+  something he does not, so a new spoil needs a row in his dialog too.
 
 ## The warriors' town
 
