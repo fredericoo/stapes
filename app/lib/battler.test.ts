@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import tilesJson from "../../data/tiles.json";
-import { PLAYER_TILE_ID } from "../game/constants";
 import {
   battlerIssues,
-  battlerRating,
   castingSkill,
   DEFAULT_BASE_HP,
   DEFAULT_BATTLER,
@@ -14,15 +11,12 @@ import {
   MAX_CHANCE,
   MIN_CHANCE,
   MIN_HANDLING,
-  PLAYER_BASE_HP,
   weaponHandling,
   spellPower,
   resolveBattler,
 } from "./battler";
 import { MELEE_REACH, MIN_STONE_COOLDOWN_MS, type WeaponItem } from "./item";
-import { MAX_MASTERY, rating } from "./mastery";
 import { tile } from "./testTile";
-import { normalizeTiles } from "./types";
 
 function weapon(overrides: Partial<WeaponItem> = {}): WeaponItem {
   return {
@@ -58,59 +52,8 @@ describe("hit points and flee", () => {
   });
 });
 
-describe("battlerRating", () => {
+describe("an authored rating", () => {
   const fighter = { sharp: 20, toughness: 10, agility: 10 };
-
-  it("rates the player's own body on its masteries alone, at every Toughness", () => {
-    const playerTile = normalizeTiles(tilesJson as unknown[]).find((t) => t.id === PLAYER_TILE_ID);
-    const player = playerTile && resolveBattler(playerTile);
-    expect(player?.baseHp).toBe(PLAYER_BASE_HP);
-    for (let toughness = 0; toughness <= MAX_MASTERY; toughness++) {
-      const masteries = { ...fighter, toughness };
-      expect(battlerRating({ ...player!, masteries })).toBe(rating(masteries));
-    }
-  });
-
-  it("does not mark down a body born with fewer hit points than a player", () => {
-    expect(battlerRating({ ...body(fighter), baseHp: 1 })).toBe(rating(fighter));
-  });
-
-  it("rates hit points born past a player's as the Toughness that would have grown them", () => {
-    const grownFrom10To40 = maxHpFrom(PLAYER_BASE_HP, 40) - maxHpFrom(PLAYER_BASE_HP, 10);
-    const born = { ...body(fighter), baseHp: PLAYER_BASE_HP + grownFrom10To40 };
-    expect(battlerRating(born)).toBe(rating({ ...fighter, toughness: 40 }));
-  });
-
-  it("leaves out the hit points of a body that cannot hurt anybody", () => {
-    const dummy = {
-      ...body(fighter),
-      baseHp: 10_000,
-      naturalWeapon: { ...DEFAULT_BATTLER.naturalWeapon, damage: 0 },
-    };
-    expect(battlerRating(dummy)).toBe(rating(fighter));
-  });
-
-  it("leaves out the hit points of a body whose only spell mends itself", () => {
-    const dummy = {
-      ...body(fighter),
-      baseHp: 10_000,
-      naturalWeapon: { ...DEFAULT_BATTLER.naturalWeapon, damage: 0 },
-      spells: [
-        {
-          type: "stone" as const,
-          name: "Restuff",
-          effect: { kind: "bolt" as const, on: "caster" as const, damage: -999 },
-          cooldownMs: MIN_STONE_COOLDOWN_MS,
-        },
-      ],
-    };
-    expect(battlerRating(dummy)).toBe(rating(fighter));
-  });
-
-  it("shows an authored rating in place of the one its stats give", () => {
-    const authored = { ...body(fighter), baseHp: 500, rating: 7 };
-    expect(battlerRating(authored)).toBe(7);
-  });
 
   it("keeps an authored rating through the schema", () => {
     const wolf = tile({

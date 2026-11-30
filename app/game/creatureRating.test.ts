@@ -3,7 +3,6 @@ import statusesJson from "../../data/statuses.json";
 import tilesJson from "../../data/tiles.json";
 import {
   type BattlerDef,
-  battlerRating,
   fightingStats,
   type NaturalSpell,
   PLAYER_BASE_HP,
@@ -264,7 +263,7 @@ describe("creatureRating reads what a body holds and does to you", () => {
 });
 
 describe("a creature's star in the world", () => {
-  it("is read from its fight, not the battler rating experience is weighed against", () => {
+  it("is read from what it does, not from its masteries the way a player's is", () => {
     let map = emptyMap();
     map = replaceStack(map, 0, 0, 0, [{ tileId: "grass" }, { tileId: "player", direction: "e" }]);
     map = replaceStack(map, 3, 0, 0, [{ tileId: "grass" }, { tileId: "wolf" }]);
@@ -274,6 +273,6 @@ describe("a creature's star in the world", () => {
       .find((actor) => actor.id !== "me" && actor.rating !== null)!.rating;
 
     expect(shown).toBeGreaterThan(MIN_RATING);
-    expect(shown).toBeLessThan(battlerRating(wolfBattler));
+    expect(shown).toBeLessThan(rating(wolfBattler.masteries));
   });
 });

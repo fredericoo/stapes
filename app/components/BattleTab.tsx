@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import type { BattlerDef } from "../lib/battler";
 import {
-  computedRating,
   DEFAULT_BATTLER,
   fightingStats,
   MAX_AUTHORED_RATING,
@@ -9,6 +8,7 @@ import {
   MIN_BASE_HP,
 } from "../lib/battler";
 import { attackIntervalMs, dodgeChance } from "../game/combat";
+import { readCreatureRating } from "../game/creatureRating";
 import type { Element } from "../lib/element";
 import { hasAnyInteraction, type TileInteractions } from "../lib/interactions";
 import type { WeaponItem } from "../lib/item";
@@ -70,7 +70,15 @@ export function BattleTab({ draft, onChange, tiles, statusDefs = {}, battlerIssu
 
   const setBaseHp = (baseHp: number) => setBattler({ ...battler, baseHp });
 
-  const fromStats = computedRating(battler);
+  const fromStats = useMemo(() => {
+    const unauthored: TileDef = {
+      ...draft,
+      interactions: { ...draft.interactions, battler: { ...battler, rating: undefined } },
+    };
+    const tilesById = Object.fromEntries(tiles.map((tile) => [tile.id, tile]));
+    tilesById[draft.id] = unauthored;
+    return readCreatureRating(unauthored, { tilesById, statusDefs }).rating;
+  }, [draft, battler, tiles, statusDefs]);
   const setRating = (rating: number | undefined) => setBattler({ ...battler, rating });
 
   const setMastery = (mastery: Mastery, level: number) => {
@@ -137,12 +145,12 @@ export function BattleTab({ draft, onChange, tiles, statusDefs = {}, battlerIssu
             checked={battler.rating !== undefined}
             onCheckedChange={(on) => setRating(on ? fromStats : undefined)}
             label="Author the rating"
-            info="One number for the star over this body, the creature behaviour weighed against it, and experience. Off, the star is the rating of a player whose damage and hit points match its own, counting what it holds and wears, its spells and the statuses they leave, its immunities, pace, flight and swimming, and experience is weighed against its masteries and Base HP. `bun run verify ratings` prints both."
+            info="The star over this body, which experience and creature behaviour are weighed against. Off, it is the rating of a player whose damage and hit points match its own, counting what it holds and wears, its spells and the statuses they leave, its immunities, pace, flight and swimming. `bun run verify ratings` prints it for every creature."
           />
           {battler.rating !== undefined ? (
             <StatField
               label="Rating"
-              hint={`Experience would otherwise be weighed against ${fromStats}.`}
+              hint={`From its stats it would be ${fromStats}.`}
               value={battler.rating}
               min={MIN_RATING}
               max={MAX_AUTHORED_RATING}

@@ -5,7 +5,6 @@ import {
   fightingStats,
   maxHpFrom,
   type NaturalSpell,
-  PLAYER_BASE_HP,
   resolveBattler,
   spellPower,
   stoneHitChance,
@@ -228,7 +227,8 @@ function statusWorth(
   const durationMs = (range.fromMs + range.toMs) / 2;
   if (durationMs <= 0) return null;
 
-  const maxHp = maxHpFrom(PLAYER_BASE_HP, victimLevel);
+  const player = resolveBattler(context.tilesById[PLAYER_TILE_ID]!)!;
+  const maxHp = maxHpFrom(player.baseHp, victimLevel);
   let statuses: readonly StatusInstance[] = [
     {
       defId: def.id,
@@ -457,7 +457,7 @@ const NO_FACTORS: RatingFactors = {
  * wears as `effectiveBattler` reads them: the rating of the player whose damage
  * and staying power match its own, counting the spells its brain casts at its
  * prey and the statuses its blows and spells leave, then moved by how hard it
- * is to walk away from. Experience is still weighed against `battlerRating`.
+ * is to walk away from. Experience is weighed against it too.
  */
 export function rateBody(
   def: TileDef,

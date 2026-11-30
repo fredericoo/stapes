@@ -4,7 +4,6 @@ import { readCreatureRating } from "../game/creatureRating";
 import { swordAtLevel } from "../game/swordLadder";
 import {
   type BattlerDef,
-  battlerRating,
   fightingStats,
   hurtsAnybody,
   maxHpFrom,
@@ -76,7 +75,6 @@ export function heaviestBlow(battler: BattlerDef, tilesById: Record<string, Tile
 export type RatingRow = {
   key: string;
   name: string;
-  star: number;
   rating: number;
   authored: boolean;
   harmless: boolean;
@@ -101,13 +99,11 @@ export function runRatings(catalogue: Catalogue, options: BattleOptions): Rating
   const rows = creatures.map((creature) => {
     const battler = resolveBattler(creature)!;
     const harmless = !hurtsAnybody(battler);
-    const rating = battlerRating(battler);
-    const star = readCreatureRating(creature, catalogue).rating;
+    const rating = readCreatureRating(creature, catalogue).rating;
     const blow = heaviestBlow(battler, catalogue.tilesById);
     return {
       key: creature.id,
       name: creature.name,
-      star,
       rating,
       authored: battler.rating !== undefined,
       harmless,

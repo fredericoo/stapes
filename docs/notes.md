@@ -6177,63 +6177,34 @@ already do — and the nine creatures in `data/tiles.json` were migrated onto it
 8, which is what the constant used to be for all of them. `DEFAULT_BASE_HP` is
 now only the editor's starting value; nothing derives hit points from it.
 
-#### A rating reads the hit points a body was born with
-
-`rating` in `app/lib/mastery.ts` reads masteries alone, and for a player that
-is the whole of it: every player is born with the `player` tile's `baseHp`.
-A creature is not, and before this a skeleton born with 110 hit points was
-rated 13, on Sharp 15, Toughness 10 and Agility 10. In the Arena it beats a
-player rated 15 three times in four.
-
-**`battlerRating` (`app/lib/battler.ts`) rates the hit points a body was born
-with past `PLAYER_BASE_HP` as the Toughness that would have grown them.**
-`ratedToughness` inverts the curve `maxHpFrom` climbs, so a point of born hit
-points is rated at whatever a point of Toughness would have cost at that height
-on the curve, and no exchange rate is tuned. `computedRating` is that reading.
-
-- **Fewer than a player's is not marked down.** A body born with 8 is rated on
-  its masteries alone. Only a body born with more moves.
-- **A body that cannot hurt anybody is rated on its masteries alone**
-  (`hurtsAnybody`, which bots' `canHurt` also reads). The training dummy is
-  born with 10,000 hit points so it never dies; counted, they rate it 286, and
-  experience against it would pay double to every player in the game. A spell
-  whose only effect is a bolt on the caster does not count as hurting anybody,
-  so the dummy's `Restuff` leaves its rating where it was.
-- **The dummy restuffs itself below half health.** Its brain casts `Restuff`
-  (999 hit points on itself, once a second) until it is above half again, so an
-  archer shooting it all day, as Runa Hask does at the first camp, never brings
-  it down.
-- **Above a player's ceiling, it keeps climbing.** The cyclops's 2,000 hit
-  points rate it 165, past the 150 no player reaches, because the curve is not
-  clamped at `MAX_MASTERY`. Experience stops paying more at `MAX_XP_MULTIPLIER`
-  long before that, so the number only says how far out of reach it is.
-
 #### A creature's rating can be authored
 
-`battlerRating` returns the `rating` written on the battler block when there is
-one, and `computedRating` otherwise. It is what `GameSession.ratingOf` reads,
-and so the number experience is weighed against. An authored rating is also
-the creature's star and the number its brain compares; without one, those read
-`rateBody` (see *A creature's star is the player whose stats match its own*).
-The tile editor's Battle tab has the field.
+`rateBody` returns the `rating` written on the battler block when there is one.
+It is then the creature's star, the number experience is weighed against and
+the number its brain compares. The tile editor's Battle tab has the field, and
+shows beside it what the creature's stats would give.
 
 **No creature in `data/tiles.json` carries one.** The field is there for a
 creature whose computed rating is wrong in a way its stats cannot say.
 
 - **An authored rating does not follow the creature's stats.** After a change
-  to its masteries, hit points or spells, the number has to be written again.
+  to its masteries, hit points, kit or spells, the number has to be written
+  again.
 - **The player tile must not carry one.** A player's star is `rating` of what
   they have trained; an authored number on the tile would show on every
   player. `verify content` fails on it.
 
-**`bun run verify ratings` measures how far a rating is from how hard the
-creature is to fight.** For each creature it bisects the *even level*: the
-lowest level at which a player with Sharp, Toughness and Agility at that level,
-holding that level's sword and the kit a player is born with, wins at least as
-often as it loses in the Arena's `Duel`. The computed ratings run well above
-it: the wolf computes 31 and fights even at 15. The `Duel` casts no spells, so
-a caster's even level leaves its spells out. The report prints the star beside
-both.
+**The training dummy restuffs itself below half health.** Its brain casts
+`Restuff` (999 hit points on itself, once a second) until it is above half
+again, so an archer shooting it all day, as Runa Hask does at the first camp,
+never brings it down. It does no damage, so it is rated 1 and pays nothing.
+
+**`bun run verify ratings` prints each creature's rating beside its *even
+level***: the lowest level at which a player with Sharp, Toughness and Agility
+at that level, holding that level's sword and the kit a player is born with,
+wins at least as often as it loses in the Arena's `Duel`. Nothing in the rating
+reads it; it is there to compare against. The `Duel` casts no spells, so a
+caster's even level leaves its spells out.
 
 The report also prints each creature's heaviest blow: the most one swing of its
 natural weapon or any weapon its kit can roll is worth before armour, and that
@@ -6247,10 +6218,14 @@ masteries the way a player's does and ran 1.5 to 3 times the level a player
 beats them at: the wolf showed 31 and fights even at 15, the rat 9 against 1,
 the bat 13 against 1.
 
-**`rateBody` (`app/game/creatureRating.ts`) is the star and the number brains
-compare (`rated_below_self`, `rated_at_most_self`).** Experience still reads
-`battlerRating`, so what a fight pays did not move with it. A player's star is
-unchanged.
+**`rateBody` (`app/game/creatureRating.ts`) is a creature's star, the number
+experience is weighed against, and the number brains compare
+(`rated_below_self`, `rated_at_most_self`).** A player's star is `rating` of
+what they have trained, as before; `GameSession.ratingOf` reads one or the
+other. The rating a creature had before, its masteries read the way a player's
+are with its born hit points counted as Toughness (`battlerRating`), is gone.
+See *Experience pays the top rate for a fair fight* for what that did to
+experience.
 
 **It is a formula over the body's own stats. No fight is fought, simulated or
 solved,** because a standing exchange of blows is not how a player meets a
@@ -6326,6 +6301,52 @@ hand, wearing nothing, for `verify ratings`, where there is no body yet.
   did not move.
 - **The factors and shares are judgement, not measurement.** They are named
   constants at the top of the file.
+
+#### Experience pays the top rate for a fair fight
+
+Experience is weighed against the same rating a creature shows
+(`experienceMultiplier` in `app/lib/mastery.ts`), and the curve was retuned when
+that rating stopped being inflated. With `r` the creature's rating over the
+mastery's own level (or the player's rating, for Toughness and Agility):
+
+- **`r` at or above 1 pays `MAX_XP_MULTIPLIER`, 2.** The rating is the level of
+  the player the creature matches, so a fair fight is already a fight worth
+  taking. The old curve paid 1 at `r` = 1 and rose as `r²` to 2, but against the
+  old ratings a fair fight sat at `r` near 2, so nearly every fight a player
+  could win paid the cap anyway.
+- **Below 1 it pays `2 × r⁴`** (`BENEATH_YOU_EXPONENT`), down from `r⁵`.
+- **Below a quarter it pays nothing** (`NOTHING_BELOW_RATIO`), down from a
+  third. A creature stops paying a mastery at four times its rating.
+
+The constants were chosen by comparing, for every creature and every level
+from 1 to 100, what a blow paid under the old ratings and old curve with what it
+pays under the new ones, and keeping the candidate that stayed closest while
+keeping a cliff. Leaving the old curve in place on the new ratings would have
+paid a fair fight 1 where it had paid about 1.9, and cut experience over a
+whole career to 68%. A curve with no cliff matched more closely but let a spider
+pay half rate at level 45 and a wolf at 90.
+
+| creature | rating, old → new | Sharp 5 | Sharp 10 | Sharp 20 | Sharp 40 | pays over 0.05× until |
+|---|---|---|---|---|---|---|
+| rat | 9 → 2 | 2.00 → 0.05 | 0.59 → 0 | 0.02 → 0 | 0 → 0 | 16 → 5 |
+| bat | 13 → 2 | 2.00 → 0.05 | 1.69 → 0 | 0.12 → 0 | 0 → 0 | 23 → 5 |
+| small fire slime | 17 → 3 | 2.00 → 0.26 | 2.00 → 0.02 | 0.44 → 0 | 0.01 → 0 | 30 → 7 |
+| snake | 20 → 11 | 2.00 → 2.00 | 2.00 → 2.00 | 1.00 → 0.18 | 0.03 → 0.01 | 36 → 27 |
+| wolf | 31 → 24 | 2.00 → 2.00 | 2.00 → 2.00 | 2.00 → 2.00 | 0.28 → 0.26 | 56 → 60 |
+| skeleton | 48 → 25 | 2.00 → 2.00 | 2.00 → 2.00 | 2.00 → 2.00 | 1.44 → 0.31 | 87 → 62 |
+| spider | 29 → 29 | 2.00 → 2.00 | 2.00 → 2.00 | 2.00 → 2.00 | 0.20 → 0.55 | 52 → 72 |
+
+Summed over every creature and level, experience is 83% of what it was.
+
+- **The creatures at the start stop paying early.** A rat or a bat pays its
+  last useful experience by Sharp 5, where it used to pay into the teens,
+  because the old rating made them four or five times what they are. Past that
+  a player moves to slimes, raccoons, crabs and snakes, which is what their
+  ratings say they should.
+- **A creature that leaves statuses pays for longer than it did.** The spider's
+  venom kept its rating where it was while everything else came down.
+- **`PREY_EXPERIENCE_RATIO` in `bots/combat.ts` is `NOTHING_BELOW_RATIO`**, so
+  bots hunt prey a quarter of their rating or above first.
 
 #### The skeleton and the bog imp hold lighter weapons than they drop
 
@@ -9163,17 +9184,16 @@ holds it, with `rewardTag` `tutorial-spark-stone`; a death clears tags, so each
 life takes it once. Every life starts at the player tile's authored Arcane 1,
 two short of Spark, so the stone waits on the Light presses above. After that a
 damage spell pays a point per point of damage, doubled against anything rated
-well above the caster's Arcane (`experienceMultiplier`), so Arcane 3 to 10 is
-about fifty Spark hits on bats and seventy-five on rats.
+at or above the caster's Arcane (`experienceMultiplier`).
 
-**The slimes are rated 15 so Arcane 10 to 15 has something to practise on.**
-Casting is weighed against the target's rating, and the creatures near the
-start are rated 7 to 10, so past Arcane 10 they pay almost nothing
-(`BENEATH_YOU_EXPONENT`): Arcane 10 to 15 was about five hundred Spark hits on
-rats. A slime at 15 pays double until Arcane 10 and its plain rate at 15. It
-was rated 20, which paid double until Arcane 14 and made slimes, beaten by a
-player at level 8, the cheapest experience on the island. Lowering a slime's
-masteries moves that wall back.
+**Casting is weighed against the target's rating, so the ladder of practice
+targets is the ladder of ratings.** Rats and bats are rated 2 and pay Spark's
+practice into the low Arcane single figures: at Arcane 4 a hit pays an eighth
+of the top rate, and past 8 nothing. From there the small slimes and salamander
+hatchlings (3 to 5), the slimes, cats, crabs and raccoons (6 to 8), then snakes
+(11) and boars and ember wisps (15 to 16) take over. Lowering a creature's
+masteries, or taking a status off its bite, lowers its rating and moves where
+on that ladder it stops paying.
 
 **The two mends are the other direction of the same arm.** Verdance is the
 two-element example — a mend of twenty asking Water 8 and Nature 8, elemental in
@@ -10328,15 +10348,15 @@ sandbagging must never pay — and the argument was too broad. What it was reall
 protecting against is a maxed player farming rats for real progress, and that is
 not what this opens: **the farming only works at the bottom of the mastery being
 trained, and stops dead well before the mastery is worth anything.** A rat pays
-nothing once Sharp passes about three times the rat's own Rating, which is around
-24 on a scale of 100. Nobody sandbags their way to a good sword arm; they
+nothing once Sharp passes four times the rat's own Rating of 2, at 8 on a scale
+of 100. Nobody sandbags their way to a good sword arm; they
 sandbag their way to being allowed to start.
 
 Two things hold that ceiling down, and the second is the other half of this
 change:
 
 - `NOTHING_BELOW_RATIO` — a creature stops paying a mastery once that mastery is
-  three times its Rating, so each creature has a level it is useless past, and
+  four times its Rating, so each creature has a level it is useless past, and
   the world's easiest creature has the lowest one.
 - **`cappedToHealth` trims a blow to the health the body was standing up with**,
   so one rat is worth one rat however large the thing that killed it. Before it,
@@ -19948,7 +19968,7 @@ each such rat in turn was a route search that failed every frame or so.
 `hunt` picks prey with `choosePrey`: a creature the bot expects to beat by
 its `courage` (about 1.6), judged together with every creature that can hurt
 within `GANG_CELLS` of it, and never one within `waryCells` of a threat. It
-takes a creature rated at least a third of the bot's own rating before one
+takes a creature rated at least a quarter of the bot's own rating before one
 rated lower, because below that a kill earns no experience. When it can see no
 prey, it explores the way `explore` does. An archer counts only `KITED_SHARE`
 of what a creature it outwalks would do, since it keeps that creature at a

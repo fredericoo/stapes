@@ -262,7 +262,6 @@ import {
 } from "./constants";
 import {
   type BattlerDef,
-  battlerRating,
   type NaturalSpell,
   DEFAULT_BATTLER,
   isImmune,
@@ -276,6 +275,7 @@ import { foeTileIds } from "../lib/foes";
 import {
   experienceMultiplier,
   masteryMultiplier,
+  rating,
   hasExperience,
   levelForXp,
   MASTERIES,
@@ -1383,7 +1383,7 @@ export class GameSession implements PlaySession {
    */
   /** Rates every body on the board now, so no tick pays for the first sight of one. */
   rateCreatures() {
-    for (const actor of this.actors.values()) this.shownRatingOf(actor);
+    for (const actor of this.actors.values()) this.ratingOf(actor);
   }
 
   setResidentHomes(points: readonly Pick<SpawnPoint, "ownerId" | "cell">[]) {
@@ -2871,9 +2871,9 @@ export class GameSession implements PlaySession {
       nameOf: (id) => this.bodyName(id),
       ratingOf: (id) => {
         const body = this.actors.get(id);
-        return body ? this.shownRatingOf(body) : null;
+        return body ? this.ratingOf(body) : null;
       },
-      ownRating: () => this.shownRatingOf(actor),
+      ownRating: () => this.ratingOf(actor),
       reaches: (id, route) => this.reaches(actor, loc, id, route),
       fade: () => {
         fading = true;
@@ -5096,14 +5096,16 @@ export class GameSession implements PlaySession {
     return body;
   }
 
+  /**
+   * The star over a body, which experience and creature brains weigh too. A
+   * player's is what they have trained; every other body's is `rateBody` over
+   * what it holds and wears.
+   */
   private ratingOf(actor: ActorRuntime): number | null {
-    const body = this.bodyOf(actor);
-    return body ? battlerRating(body) : null;
-  }
-
-  /** The star over a body, which creature brains also weigh. Experience reads `ratingOf`. */
-  private shownRatingOf(actor: ActorRuntime): number | null {
-    if (!actor.resident) return this.ratingOf(actor);
+    if (!actor.resident) {
+      const body = this.bodyOf(actor);
+      return body ? rating(body.masteries) : null;
+    }
     const loc = this.tryLocate(actor);
     const def = loc ? this.tilesById[loc.placed.tileId] : undefined;
     const body = def ? resolveBattler(def) : null;
@@ -5115,12 +5117,12 @@ export class GameSession implements PlaySession {
     const braced =
       body.knockbackImmune || wornStopsKnockback(actor.equipment, this.tilesById, body.masteries);
     const worn = { ...body, knockbackImmune: braced };
-    const { rating } = rateBody(def, worn, swingsWith(worn, actor.equipment, this.tilesById), {
+    const reading = rateBody(def, worn, swingsWith(worn, actor.equipment, this.tilesById), {
       tilesById: this.tilesById,
       statusDefs: this.statusDefs,
     });
-    this.shownRatings.set(actor.id, { def, held, rating });
-    return rating;
+    this.shownRatings.set(actor.id, { def, held, rating: reading.rating });
+    return reading.rating;
   }
 
   /**
@@ -7823,7 +7825,7 @@ export class GameSession implements PlaySession {
         : 0,
       hp: this.hpOf(actor, stats),
       maxHp: (hpUnset ? this.battlerOf(actor) : stats)?.maxHp ?? null,
-      rating: this.shownRatingOf(actor),
+      rating: this.ratingOf(actor),
       statuses: actor.statuses,
       carriedLights: actor.carriedLights,
       outfit: actor.outfit,
