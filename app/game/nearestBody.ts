@@ -145,14 +145,41 @@ export class TileColumns {
     entry.x = loc.x;
     entry.y = loc.y;
     entry.onTile = loc.tileId === this.tileId;
-    const key = `${loc.levelKey}|${loc.chunkKey}`;
-    let seen = seenNow.get(key);
-    if (!seen) {
-      seen = new ChunkSeen(loc.levelKey, loc.chunkKey, loc.chunk, board.writesInPlace(loc.chunk));
-      seenNow.set(key, seen);
-    }
-    entry.seen = seen;
+    entry.seen = loc.chunk ? sharedSeen(loc, loc.chunk, board) : seenIn(seenNow, loc, board);
   }
+}
+
+/**
+ * One `ChunkSeen` per chunk as it stands now, whichever tile's list or refresh
+ * found a body in it, so a version of the board compares each chunk once
+ * rather than once per list that has a body there.
+ */
+const seenByChunk = new WeakMap<ChunkCells, ChunkSeen>();
+
+function sharedSeen(loc: Located, chunk: ChunkCells, board: BodyBoard): ChunkSeen {
+  const writes = board.writesInPlace(chunk);
+  const known = seenByChunk.get(chunk);
+  if (
+    known !== undefined &&
+    known.writes === writes &&
+    known.levelKey === loc.levelKey &&
+    known.chunkKey === loc.chunkKey
+  ) {
+    return known;
+  }
+  const seen = new ChunkSeen(loc.levelKey, loc.chunkKey, chunk, writes);
+  seenByChunk.set(chunk, seen);
+  return seen;
+}
+
+function seenIn(seenNow: Map<string, ChunkSeen>, loc: Located, board: BodyBoard): ChunkSeen {
+  const key = `${loc.levelKey}|${loc.chunkKey}`;
+  let seen = seenNow.get(key);
+  if (!seen) {
+    seen = new ChunkSeen(loc.levelKey, loc.chunkKey, loc.chunk, board.writesInPlace(loc.chunk));
+    seenNow.set(key, seen);
+  }
+  return seen;
 }
 
 function stillThere(seen: ChunkSeen | null, version: unknown, board: BodyBoard): boolean {

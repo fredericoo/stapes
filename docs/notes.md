@@ -5156,9 +5156,16 @@ At a thousand walking players, three runs of each taken in turn against
 main: the search went from 6.8–7.9% of samples to 2.0–2.4%, `tickBrains`
 from 2.13–2.18ms a tick to 1.49–1.61ms, and the tick's p99 from 21.9–28.3ms
 to 22.5–26.2ms. The p99 follows how many players were reborn during the run
-more closely than it follows either build. What is left is the pass that
-compares each body's chunk with the board's. Grouping bodies by chunk would
-compare each chunk once rather than once per body.
+more closely than it follows either build.
+
+**Each chunk is compared once per board, whichever list asks.** The pass that
+compares a body's chunk with the board's used one `ChunkSeen` per chunk per
+refresh, so bodies relocated in different refreshes, or listed under
+different tiles, compared the same chunk again on every board. `sharedSeen`
+keeps one per chunk object and write count in a `WeakMap`, so the comparison
+is made once per board version. Its inputs are the same either way, so the
+answer is too; a body whose chunk is not known (`loc.chunk` undefined) still
+gets a per-refresh one.
 
 **A list rebuilt on every new board was tried first and was no cheaper.**
 The board is replaced between most questions, because a brain turning to
