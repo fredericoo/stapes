@@ -28,6 +28,7 @@ table. `bun run verify --help` lists the commands, and
 | `data/map.json`, or anything in how a body walks, climbs, drops or teleports | `bun run verify stranded` | Starting where a player starts, is there anywhere they can get to and not get back from? |
 | combat numbers, a weapon, a creature's stats | `bun run verify battle <a> <b> --against main`, for example `bun run verify battle wolf player:sharp=15,agility=15,toughness=15,weapon=knights-sword --against main` | Who wins, how often and how fast, sampled over seeds beside the closed-form figures, and how far each figure moved from `main`? |
 | a creature's masteries, hit points, weapon, spells or kit, or its `rating` | `bun run verify ratings` | At what level does a player fight each creature even, how does that compare with the rating it shows, and how much of such a player's hit points is its heaviest blow? |
+| an item's stats or its `price`, or the price formula in `app/lib/price.ts` | `bun run verify prices` | What does each item sell for, is that from its stats or authored, how far is it from what the shops charge today, and which items have no price? |
 
 `verify content` exits 1 on an error in tiles, statuses or tilesets and prints
 each finding with its file, the id and what is wrong. What it finds in

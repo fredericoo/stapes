@@ -30,10 +30,12 @@ import {
   MAX_SOUND_LENGTH,
   MAX_CONTAINER_SIZE,
   MAX_PILE,
+  MAX_PRICE,
   MAX_WORTH,
   MIN_PILE,
   pileOf,
 } from "../lib/item";
+import { computedPrice } from "../lib/price";
 import { hasAnyInteraction, type TileInteractions } from "../lib/interactions";
 import { SLOT_LABELS } from "../lib/kit";
 import { ENCUMBRANCE_PER_POINT_SHORT, MAX_ENCUMBRANCE } from "../lib/battler";
@@ -545,6 +547,17 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
             onChange={(worth) => setItem({ ...item, worth: worth > 0 ? worth : undefined })}
             readout={item.worth ? `Worth ${item.worth} cash each.` : "Not money."}
           />
+          {item.worth ? null : (
+            <StatField
+              label="Price"
+              info="What a merchant sells one for. 0 uses the price computed from the item's stats; spoils have none, so a merchant trades one only once it is set."
+              value={item.price ?? 0}
+              min={0}
+              max={MAX_PRICE}
+              onChange={(price) => setItem({ ...item, price: price > 0 ? price : undefined })}
+              readout={priceReadout(item.price, computedPrice(item))}
+            />
+          )}
         </div>
 
         {wearable ? (
@@ -577,4 +590,10 @@ function describeDefence(def: number): string {
 function describeShift(value: number, up: string, down: string): string {
   if (value === 0) return "No effect.";
   return `${value > 0 ? up : down} by ${Math.abs(value)}.`;
+}
+
+function priceReadout(override: number | undefined, computed: number): string {
+  if (override) return `${override} cash each; its stats alone price it at ${computed}.`;
+  if (computed > 0) return `${computed} cash each, from its stats.`;
+  return "No price: no merchant trades it.";
 }

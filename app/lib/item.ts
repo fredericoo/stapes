@@ -247,7 +247,7 @@ export type ItemDef = (
   | ArtifactItem
   | ArcaneStoneItem
   | CharmItem
-) & { worth?: number };
+) & { worth?: number; price?: number };
 
 export type ItemType = ItemDef["type"];
 
@@ -284,6 +284,8 @@ export const MIN_PILE = 1;
 export const MAX_PILE = 100;
 
 export const MAX_WORTH = 1_000_000;
+
+export const MAX_PRICE = MAX_WORTH;
 
 export const DEFAULT_PILE = 8;
 
@@ -697,6 +699,14 @@ export function resolveWorth(def: TileDef): number {
   return raw !== undefined && v.is(worthSchema, raw) ? raw : 0;
 }
 
+const priceSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_PRICE));
+
+/** Read beside `resolveItem` for the same reason as `resolveWorth`. */
+export function resolvePriceOverride(def: TileDef): number | null {
+  const raw = def.kind === "item" && resolveItem(def) ? def.interactions?.item?.price : undefined;
+  return raw !== undefined && v.is(priceSchema, raw) ? raw : null;
+}
+
 export function isItem(def: TileDef): boolean {
   return resolveItem(def) !== null;
 }
@@ -846,7 +856,12 @@ export function itemForSave(item: ItemDef | undefined): ItemDef | undefined {
   if (!item) return undefined;
   const saved = itemFieldsForSave(item);
   const worth = item.worth !== undefined && v.is(worthSchema, item.worth) ? item.worth : 0;
-  return worth > 0 ? { ...saved, worth } : saved;
+  const price = item.price !== undefined && v.is(priceSchema, item.price) ? item.price : 0;
+  return {
+    ...saved,
+    ...(worth > 0 ? { worth } : {}),
+    ...(price > 0 ? { price } : {}),
+  };
 }
 
 function itemFieldsForSave(item: ItemDef): ItemDef {
