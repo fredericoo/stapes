@@ -453,5 +453,12 @@
     "file": "rune-chest.png",
     "width": 96,
     "height": 16
+  },
+  {
+    "id": "shore-beasts",
+    "name": "Shore beasts",
+    "file": "shore-beasts.png",
+    "width": 160,
+    "height": 480
   }
 ]

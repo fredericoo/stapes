@@ -3415,6 +3415,10 @@ so it can get back, and the rule applies again from the first step that lands
 it in water. `reachableCells`, which finds shelter, ignores it, as it ignores
 water.
 
+The eel's drawing relies on the cast as well: its body is modelled running
+under the ground plane, and `castModel` marches no lower than `z = 0`, so
+only the reared neck and the crests of its coils are drawn.
+
 ## The world is 129 levels deep, and drawing pays for the 17 near the viewer
 
 `MIN_LEVEL` and `MAX_LEVEL` are -64 and 64. They were -8 and 8, and moving them
