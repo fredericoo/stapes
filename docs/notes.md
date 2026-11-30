@@ -14931,6 +14931,26 @@ it under a damage receiver has to place the tile *and* `reindexCells` its cell,
 or that tile never ages. That is the same index discipline plates and wires
 already require.
 
+### A body a switch or a decay makes is adopted where it stands
+
+A switch and a decay swap a placement's tile id and nothing else, so either
+can turn a thing into a body: the `mimic-crate` switches into the
+`crate-mimic`, and a `salamander-egg` decays into a `salamander-hatchling`.
+A body on the board always has an actor, so `reindexCells`, which every write
+that changes a stack ends in, adopts any body it finds with no `owner`
+(`adoptBodiesIn`): a new resident id, an actor, the cell as its home, and the
+item id, count and contents it had as a thing dropped. The player's tile is
+left out, since an authored player with no owner is the spawn mark. A fresh
+re-read of a chunk skips it; the constructor's `adoptResidents` covers the
+starting board.
+
+A thing never turns into a body while it is carried or in a container:
+`turnOf` asks `isItem` of what a slot would hold, and a body is not an item,
+so an egg in a bag waits and hatches once it is on the floor. A body made
+this way has no respawn point, so a hatchling that dies is gone, and the
+board is rebuilt from the tree at every start, which takes away every
+hatchling and every opened mimic.
+
 ### A thing is keyed by which thing it is, not by where it is
 
 Anything carrying an item id counts down under that id (`itemEntryKey`). This is

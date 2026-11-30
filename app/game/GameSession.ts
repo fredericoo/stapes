@@ -770,6 +770,7 @@ const STACK_PLATE = 1 << 4;
 const STACK_WIRED = 1 << 5;
 const STACK_LOOSE_GRAVITY = 1 << 6;
 const STACK_AFFLICTS = 1 << 7;
+const STACK_UNOWNED_BODY = 1 << 8;
 
 const SHELTER_MAX_NODES = 256;
 
@@ -1887,6 +1888,11 @@ export class GameSession implements PlaySession {
         has = this.indexesOf(stack);
       }
       if (fresh && has === 0) continue;
+      if (has & STACK_UNOWNED_BODY && !fresh) {
+        this.adoptBodiesIn(cell);
+        stack = getStack(this.map, cell.x, cell.y, cell.z);
+        has = this.indexesOf(stack);
+      }
       if (has & STACK_DECAYS) this.decay.armStack(cell, stack, tiles);
       if (has & STACK_WEATHERS || !fresh) this.weathering.mark(cell, (has & STACK_WEATHERS) !== 0);
       if (has & STACK_SHEDS || !fresh) this.shedding.mark(cell, (has & STACK_SHEDS) !== 0);
@@ -1933,9 +1939,47 @@ export class GameSession implements PlaySession {
       (stackHasPlate(stack, tiles) ? STACK_PLATE : 0) |
       (stackIsWired(stack) ? STACK_WIRED : 0) |
       (stackHasLooseGravity(stack, tiles) ? STACK_LOOSE_GRAVITY : 0) |
-      (stackAfflicts(stack, tiles) ? STACK_AFFLICTS : 0);
+      (stackAfflicts(stack, tiles) ? STACK_AFFLICTS : 0) |
+      (stack.some((placed) => this.isUnownedBody(placed)) ? STACK_UNOWNED_BODY : 0);
     if (pooled) this.stackIndexes.set(stack, has);
     return has;
+  }
+
+  /** The player's tile is left out: an authored player with no owner is the spawn mark, not a body. */
+  private isUnownedBody(placed: PlacedTile): boolean {
+    if (placed.owner || placed.tileId === PLAYER_TILE_ID) return false;
+    const def = this.tilesById[placed.tileId];
+    return def !== undefined && resolveActor(def);
+  }
+
+  /**
+   * A switch or a decay can turn a thing into a body, a mimic's crate or an
+   * egg, and a body on the board always has an actor. This gives each new one
+   * an actor where it stands, with that cell as its home, and drops what it
+   * carried as a thing: its item id, count and contents.
+   */
+  private adoptBodiesIn(cell: Coord) {
+    const stack = getStack(this.map, cell.x, cell.y, cell.z);
+    const taken = new Set(stack.flatMap((placed) => (placed.owner ? [placed.owner] : [])));
+    const adopted: { owner: string; tileId: string; stackIndex: number }[] = [];
+    const next = stack.map((placed, stackIndex) => {
+      if (!this.isUnownedBody(placed)) return placed;
+      const owner = this.residentIds.mint(taken);
+      taken.add(owner);
+      adopted.push({ owner, tileId: placed.tileId, stackIndex });
+      const { itemId: _itemId, count: _count, contents: _contents, ...body } = placed;
+      const def = this.tilesById[placed.tileId]!;
+      return {
+        ...body,
+        ...(isDirectional(def) && !body.direction ? { direction: DEFAULT_FACING } : {}),
+        owner,
+      };
+    });
+    this.map = replaceStack(this.map, cell.x, cell.y, cell.z, next);
+    for (const { owner, tileId, stackIndex } of adopted) {
+      this.residentHomes.set(owner, { x: cell.x, y: cell.y, z: cell.z });
+      this.addResident(owner, tileId, { ...cell, stackIndex });
+    }
   }
 
   private settleBoardNow() {
