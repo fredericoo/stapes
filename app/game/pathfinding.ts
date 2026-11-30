@@ -1,5 +1,6 @@
 import {
-  canWalk,
+  canFlyFrom,
+  canWalkOnto,
   DIR_DELTA,
   findLandingAbs,
   flies,
@@ -269,14 +270,16 @@ function neighbours(
     const x = at.x + dx;
     const y = at.y + dy;
 
-    const grounded =
-      surfacesInClimbBand(map, { x: at.x, y: at.y, abs: fromAbs }, x, y, tilesById).length > 0;
+    const band = surfacesInClimbBand(map, { x: at.x, y: at.y, abs: fromAbs }, x, y, tilesById);
+    const grounded = band.length > 0;
     const mayFallTo = grounded ? null : mayDropTo;
     if (!grounded && !mayFallTo) continue;
 
-    const check = canWalk(
+    const check = canWalkOnto(
       map,
       { ...at, stackIndex: NOBODY_IN_THIS_STACK },
+      fromAbs,
+      band,
       direction,
       tileDef,
       tilesById,
@@ -308,16 +311,10 @@ function flights(
   avoid: (cell: Coord) => boolean,
 ): PathStep[] {
   const out: PathStep[] = [];
+  const fromAbs = standingAbs(map, at.x, at.y, at.z, NOBODY_IN_THIS_STACK, tilesById);
   for (const direction of DIRECTIONS) {
     for (const rise of FLIGHT_LEVELS) {
-      const check = canWalk(
-        map,
-        { ...at, stackIndex: NOBODY_IN_THIS_STACK },
-        direction,
-        tileDef,
-        tilesById,
-        { flyToLevel: at.z + rise },
-      );
+      const check = canFlyFrom(map, at, fromAbs, direction, tileDef, tilesById, at.z + rise);
       if (check.ok && !avoid(check.to)) out.push({ direction, to: check.to });
     }
   }
