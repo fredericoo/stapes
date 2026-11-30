@@ -6,6 +6,7 @@ import { carriedCash, carriedCount, planDeal, scaleTerms } from "../app/game/tra
 import type { BattlerDef } from "../app/lib/battler";
 import { resolveCraft, type CraftRecipe } from "../app/lib/interactions";
 import { resolveWorth } from "../app/lib/item";
+import { openingState, resolveMerchant, stockCount, type MerchantState } from "../app/lib/merchant";
 import { countOf, stow } from "../app/lib/piles";
 import type { StatusDef } from "../app/lib/status";
 import { resolveLight } from "../app/lib/tileResolve";
@@ -150,9 +151,8 @@ export class Economy {
       const side = offer.take[0]!;
       if (saving?.take.some((s) => s.tileId === side.tileId)) continue;
       const surplus = carriedCount(this.tilesById, equipment, side.tileId) - this.keep(side.tileId);
-      const amount = Math.min(offer.max, Math.floor(surplus / side.count));
-      if (amount < offer.min) continue;
-      if (this.affordable(offer, equipment, amount) < amount) continue;
+      const amount = this.affordable(offer, equipment, Math.floor(surplus / side.count));
+      if (amount < Math.max(1, offer.min)) continue;
       out.push({ offer, amount, why: "sale" });
     }
     return out;
@@ -341,11 +341,36 @@ export class Economy {
 
   /** How many times, up to `wanted`, the bot could make this trade with what it carries. */
   affordable(offer: Offer, equipment: Equipment, wanted: number): number {
-    for (let amount = Math.min(wanted, offer.max); amount >= Math.max(1, offer.min); amount--) {
+    const most = Math.min(wanted, offer.max, this.merchantCan(offer));
+    for (let amount = most; amount >= Math.max(1, offer.min); amount--) {
       const terms = scaleTerms(offer, amount);
       if (planDeal(this.tilesById, equipment, terms, mintNothing) !== null) return amount;
     }
     return 0;
+  }
+
+  /** What a bot last saw of each merchant's cash and stock, by the merchant's tile id. */
+  private readonly merchants = new Map<string, MerchantState>();
+
+  /** Records what an open trade window shows, so later plans ask for no more than is there. */
+  noteMerchant(npcTileId: string, state: MerchantState) {
+    this.merchants.set(npcTileId, state);
+  }
+
+  /**
+   * How many times a merchant can make an offer: as many as its stock holds
+   * of what it sells, or as its cash pays for what it buys. Until the bot has
+   * seen the window it trusts the authored stock and cash.
+   */
+  private merchantCan(offer: Offer): number {
+    if (!offer.merchant) return Infinity;
+    const npc = this.tilesById[offer.npc];
+    const authored = npc && resolveMerchant(npc);
+    const state = this.merchants.get(offer.npc) ?? (authored ? openingState(authored) : null);
+    if (!state) return 0;
+    const sold = offer.give[0];
+    if (sold) return Math.floor(stockCount(state.stock, sold.tileId) / sold.count);
+    return offer.giveCash > 0 ? Math.floor(state.cash / offer.giveCash) : Infinity;
   }
 
   foodCount(equipment: Equipment): number {
@@ -387,6 +412,6 @@ function soleGive(offer: Offer): string | null {
   return offer.give.length === 1 && offer.give[0]!.count === 1 ? offer.give[0]!.tileId : null;
 }
 
-function mintNothing(): string {
+export function mintNothing(): string {
   return "planned";
 }

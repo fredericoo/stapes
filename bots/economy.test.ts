@@ -33,3 +33,22 @@ it("moves nothing at a depot while it can pay, and takes out only for a seller i
   expect(economy.bankMoves(carrying(0), body, stashOf(PLENTY), everySeller)).toEqual(takeOut);
   expect(economy.bankMoves(carrying(PLENTY), body, stashOf(PLENTY), noSeller)).toEqual(putIn);
 });
+
+it("sells a merchant no more than the cash it was last seen holding pays for", () => {
+  const economy = new Economy(tilesById, {}, "blunt");
+  const tails: Equipment = {
+    ...emptyEquipment(),
+    bag: { id: "bag", tileId: "basic-bag", contents: [{ id: "t", tileId: "rat-tail", count: 10 }] },
+  };
+  const toJory = () =>
+    economy
+      .sales(tails, body)
+      .filter((deal) => deal.offer.npc === "jory-thistlewood")
+      .map((deal) => deal.amount);
+
+  expect(toJory()).toEqual([10]);
+  economy.noteMerchant("jory-thistlewood", { cash: 3, stock: [] });
+  expect(toJory()).toEqual([3]);
+  economy.noteMerchant("jory-thistlewood", { cash: 0, stock: [] });
+  expect(toJory()).toEqual([]);
+});
