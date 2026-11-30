@@ -2180,8 +2180,8 @@
                 },
                 "props": {
                   "height": 3,
-                  "gap": 1,
-                  "base": "podium",
+                  "gap": 2,
+                  "base": "step",
                   "roof": "gabled"
                 }
               },
