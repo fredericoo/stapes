@@ -17,6 +17,7 @@ export default [
     index("routes/admin/_index.tsx"),
     route("sign-in", "routes/admin/signIn.tsx"),
     route("tiles", "routes/admin/tiles.tsx"),
+    route("sprite", "routes/admin/sprite.tsx"),
     route("statuses", "routes/admin/statuses.tsx"),
     route("traits", "routes/admin/traits.tsx"),
     route("play", "routes/admin/play.tsx"),

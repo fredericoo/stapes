@@ -21238,3 +21238,28 @@ refused. The cyclops is the one creature authored immune, and Heavy Boots
 (`heavy-boots`: Defence 4, Toughness 18 to wear, Agility −6) are the one piece
 of gear. One skeleton in a hundred wears them (a `footwear` kit entry at chance 1), and
 that is the only way to come by a pair.
+
+## The sprite editor saves to the world, and a session pulls it
+
+`/admin/sprite` exists so art can be drawn on a phone without Aseprite. What it
+saves has to reach a branch without anybody copying a file, from a world that
+may be a PR's preview, so a Save is a new row in that world's `sprite_edit`
+table, never a write to `data/` or to the world's own tileset. The world keeps
+playing the sheet its image seeded; only `bun run sprite:pull` puts a version
+into a checkout, where it is reviewed like any other change. Writing to the
+store's tileset instead would have shown the art in the preview's game, and
+been overwritten by the next push's seed.
+
+Sheets are read and written by `app/lib/spriteSheet.ts`, not by `pngjs` or a
+canvas, because a canvas only hands back RGBA and ten sheets are indexed. A
+sheet is held as indices into its own colour table: an indexed sheet keeps its
+`PLTE` order and every pixel keeps its index, a new colour is appended to the
+palette, and an RGBA sheet is written back as RGBA. It inflates and deflates
+with the Compression Streams API, which Bun and every browser the editor runs
+in have, so the same file runs on both sides.
+
+On a touch screen one finger draws and two pinch and pan. A pinch starts with
+one finger down, so the stroke that finger began is undone when the second one
+lands (`StrokeHandlers.cancel`). A tab the phone drops in the background loses
+nothing: the sheet is kept in `localStorage` as it changes and offered back on
+the next visit until it is saved or thrown away.
