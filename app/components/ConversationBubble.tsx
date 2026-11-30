@@ -231,6 +231,13 @@ export function ConversationBubble({
                 hotkeys={hotkeys && !typing}
               />
             ) : null}
+            {waiting?.kind === "open_trade" ? (
+              <div className="talk-options">
+                <TalkOption hint={null} onPress={() => onTalk({ kind: "cancel" })}>
+                  Close
+                </TalkOption>
+              </div>
+            ) : null}
             {leaves ? (
               <div className="talk-options">
                 <TalkOption

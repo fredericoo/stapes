@@ -3,6 +3,20 @@ import type { DialogTrade, TradeSide, TradeTerms } from "../lib/dialog";
 import { resolveContainer, resolveWorth } from "../lib/item";
 import type { ItemInstance } from "../lib/itemInstance";
 import { countOf, fuses, stow, withCount } from "../lib/piles";
+import {
+  addToStock,
+  agrees,
+  buyPrice,
+  buysBack,
+  isEmptyDeal,
+  takeFromStock,
+  type Appraisal,
+  type Deal,
+  type MerchantDef,
+  type MerchantState,
+  type StockEntry,
+} from "../lib/merchant";
+import { itemPrice } from "../lib/price";
 import type { TileDef } from "../lib/types";
 import {
   carriedInstances,
@@ -296,4 +310,100 @@ function put(equipment: Equipment, place: Place, instance: ItemInstance | null):
 function isContainer(tilesById: Record<string, TileDef>, tileId: string): boolean {
   const def = tilesById[tileId];
   return def != null && resolveContainer(def) != null;
+}
+
+export type DealRefusal =
+  | "empty"
+  | "not-carried"
+  | "not-bought"
+  | "not-empty"
+  | "out-of-stock"
+  | "merchant-cash"
+  | "your-cash"
+  | "not-worth-it"
+  | "no-room";
+
+export type DealOutcome =
+  | { ok: true; appraisal: Appraisal; equipment: Equipment; state: MerchantState }
+  | { ok: false; appraisal: Appraisal; refusal: DealRefusal };
+
+/**
+ * Checks a deal in the order a player would fix it: what is on each side,
+ * then whether the merchant agrees to the values, then whether the result
+ * fits. The kit is planned the way `planDeal` plans one: everything handed
+ * over leaves first, so a square it empties takes what comes back.
+ */
+export function settleDeal(
+  tilesById: Record<string, TileDef>,
+  merchant: MerchantDef,
+  state: MerchantState,
+  equipment: Equipment,
+  deal: Deal,
+  mintId: () => string,
+): DealOutcome {
+  const appraisal = appraise(tilesById, merchant, deal, equipment);
+  const refuse = (refusal: DealRefusal): DealOutcome => ({ ok: false, appraisal, refusal });
+  if (isEmptyDeal(deal)) return refuse("empty");
+
+  let kit: Equipment | null = equipment;
+  const sold: StockEntry[] = [];
+  for (const line of deal.mine.items) {
+    const held = carriedInstances(kit).find((instance) => instance.id === line.itemId);
+    if (!held || countOf(held) < line.count) return refuse("not-carried");
+    const def = tilesById[held.tileId];
+    if (!def || buyPrice(merchant, def) === 0) return refuse("not-bought");
+    if ((held.contents?.length ?? 0) > 0) return refuse("not-empty");
+    kit = takeInstance(kit, line.itemId, line.count);
+    if (!kit) return refuse("not-carried");
+    sold.push({ tileId: held.tileId, count: line.count });
+  }
+  const left = takeFromStock(state.stock, deal.theirs.items);
+  if (!left) return refuse("out-of-stock");
+  if (deal.theirs.cash > state.cash) return refuse("merchant-cash");
+  if (deal.mine.cash > carriedCash(tilesById, kit)) return refuse("your-cash");
+  if (!agrees(appraisal)) return refuse("not-worth-it");
+
+  if (deal.mine.cash > 0) kit = payCash(tilesById, kit, deal.mine.cash, mintId);
+  if (kit) kit = giveSides(tilesById, kit, deal.theirs.items, mintId);
+  if (kit && deal.theirs.cash > 0) {
+    kit = giveSides(tilesById, kit, splitCash(tilesById, deal.theirs.cash), mintId);
+  }
+  if (!kit) return refuse("no-room");
+
+  const cash = state.cash + deal.mine.cash - deal.theirs.cash;
+  const stock = buysBack(merchant) ? addToStock(left, sold) : left;
+  return { ok: true, appraisal, equipment: kit, state: { cash, stock } };
+}
+
+/** An item the merchant does not buy, or one not carried, counts nothing. */
+export function appraise(
+  tilesById: Record<string, TileDef>,
+  merchant: MerchantDef,
+  deal: Deal,
+  carried: Equipment,
+): Appraisal {
+  const held = carriedInstances(carried);
+  let mine = deal.mine.cash;
+  for (const line of deal.mine.items) {
+    const tileId = held.find((instance) => instance.id === line.itemId)?.tileId;
+    const def = tileId ? tilesById[tileId] : undefined;
+    if (def) mine += line.count * buyPrice(merchant, def);
+  }
+  let theirs = deal.theirs.cash;
+  for (const line of deal.theirs.items) {
+    const def = tilesById[line.tileId];
+    if (def) theirs += line.count * itemPrice(def);
+  }
+  return { mine, theirs };
+}
+
+function takeInstance(equipment: Equipment, itemId: string, count: number): Equipment | null {
+  for (const place of sources(equipment)) {
+    const held = at(equipment, place);
+    if (held?.id !== itemId) continue;
+    const left = countOf(held) - count;
+    if (left < 0) return null;
+    return put(equipment, place, left === 0 ? null : withCount(held, left));
+  }
+  return null;
 }

@@ -7,6 +7,7 @@ import { WEATHER_KINDS, type WeatherKind } from "./weather";
 import { ELEMENTS } from "./element";
 import type { ItemDef } from "./item";
 import { kitForSave } from "./kit";
+import { merchantForSave, type MerchantDef } from "./merchant";
 import {
   itemForSave,
   stoneForSave,
@@ -297,6 +298,7 @@ export type ExtractInteraction = {
 export type TileInteractions = {
   brain?: AuthoredBrain;
   dialog?: DialogDef;
+  merchant?: MerchantDef;
   battler?: BattlerDef;
   item?: ItemDef;
   projectile?: ProjectileBlock;
@@ -1157,6 +1159,7 @@ export function hasAnyInteraction(interactions: TileInteractions | undefined): b
   return Boolean(
     interactions?.brain ||
     interactions?.dialog ||
+    interactions?.merchant ||
     interactions?.battler ||
     interactions?.item ||
     interactions?.projectile ||
@@ -1347,6 +1350,7 @@ export function interactionsForSave(
     : undefined;
   const savedBrain = interactions?.brain;
   const savedDialog = interactions?.dialog;
+  const savedMerchant = merchantForSave(interactions?.merchant);
   const battler = interactions?.battler;
   const savedKit = kitForSave(battler?.kit);
   const savedHide = WEAPON_MASTERIES.flatMap((mastery) => {
@@ -1411,6 +1415,7 @@ export function interactionsForSave(
   if (
     !savedBrain &&
     !savedDialog &&
+    !savedMerchant &&
     !savedBattler &&
     !savedItem &&
     !savedProjectile &&
@@ -1438,6 +1443,7 @@ export function interactionsForSave(
   return {
     ...(savedBrain ? { brain: savedBrain } : {}),
     ...(savedDialog ? { dialog: savedDialog } : {}),
+    ...(savedMerchant ? { merchant: savedMerchant } : {}),
     ...(savedBattler ? { battler: savedBattler } : {}),
     ...(savedItem ? { item: savedItem } : {}),
     ...(savedProjectile ? { projectile: savedProjectile } : {}),
