@@ -18406,7 +18406,11 @@ on the chunk, and `setStacks` hands each copy its source's array with the edits
 applied, so a read builds no `"x,y"` string. That is only correct while a chunk
 is only written by `setStacks`, which also updates the array when a draft
 writes in place: a chunk edited any other way keeps answering with the stacks
-it held when it was first read. Fractional
+it held when it was first read. `viewWithoutTileAt` is the one other writer: every
+route search makes one, so its chunk is a prototype view over the source's
+with the one cell shadowed, and it gets the source's array with that slot
+changed. Spreading the chunk and rebuilding the array by parsing all 256 cell
+keys were a third of a search. Fractional
 coordinates are not slots and go through the cell key as before. On the fixture
 town it took a `getStack` call from about 155ns to 95ns.
 
