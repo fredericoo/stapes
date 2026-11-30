@@ -128,6 +128,16 @@ const tiles: TileDef[] = [
     interactions: { switch: { targetTileId: "door-closed" } },
   }),
   tile({
+    id: "lurking-box",
+    height: 2,
+    kind: "item",
+    interactions: {
+      item: { type: "container", size: 2, equippable: false },
+      switch: { targetTileId: "lurker", actionName: "Open", onOpen: true },
+    },
+  }),
+  tile({ id: "lurker", height: 2, actor: true, walkable: false }),
+  tile({
     id: "door-tall",
     height: 4,
     walkable: false,
@@ -1719,6 +1729,16 @@ describe("GameSession switch", () => {
       "grass",
       "door-open",
     ]);
+  });
+
+  it("gives a body it switches into an actor of its own, at home where it stood", () => {
+    const session = new GameSession(mapWithSwitchable("lurking-box"), tiles);
+
+    expect(session.activateSwitch(doorRef)).toBe(true);
+    const [, lurker] = getStack(session.getSnapshot().map, 1, 0, 0);
+    expect(lurker?.tileId).toBe("lurker");
+    expect(lurker?.itemId).toBeUndefined();
+    expect(session.isResident(lurker!.owner!)).toBe(true);
   });
 
   it("toggles back when the target also has switch", () => {

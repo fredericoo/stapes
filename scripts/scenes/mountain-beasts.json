@@ -1,0 +1,15 @@
+{
+  "time": "12:00",
+  "zoom": 6,
+  "look": [5, 3],
+  "cells": [
+    { "from": [-6, -6], "to": [16, 12], "tiles": ["snow"] },
+    { "at": [0, 4], "tiles": ["snow", "snowy-rock"] },
+    { "at": [1, 1], "tiles": ["snow", { "tile": "ridge-goat", "facing": "s" }] },
+    { "at": [4, 1], "tiles": ["snow", { "tile": "ridge-goat", "facing": "e" }] },
+    { "at": [7, 1], "tiles": ["snow", { "tile": "ridge-goat", "facing": "n" }] },
+    { "at": [10, 1], "tiles": ["snow", { "tile": "ridge-goat", "facing": "w" }] },
+    { "at": [4, 4], "tiles": ["snow", { "tile": "snow-wolf", "facing": "e" }] },
+    { "at": [7, 4], "tiles": ["snow", { "tile": "player", "facing": "s" }] }
+  ]
+}

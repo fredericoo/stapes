@@ -239,6 +239,11 @@ export type TileDef = StateSprites & {
   actor?: boolean;
   walkDurationMs?: number;
   swims?: boolean;
+  /**
+   * The tiles a body may stand among: its brain never steps it onto a cell
+   * whose stack holds none of them. Empty or absent means anywhere.
+   */
+  movesOn?: string[];
   walkSpeedPercent?: number;
   wade?: boolean;
   colorCycle?: TileColorCycle;

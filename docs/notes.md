@@ -1488,6 +1488,19 @@ The two halves of the metal door are both `any`. The wooden door's halves used
 to be `any` to open and `all` to close, which with two emitters on one channel and
 only one of them on opens the door on one settle and closes it on the next.
 
+### A switch can hide behind a container's Open
+
+A `switch` with `onOpen` is thrown by opening its tile as a container and is
+never offered as a verb of its own. `listInteractionOptions` puts it where
+Open would go, labelled Open and ranked as Open (`opens`), so a
+`mimic-crate`, a copy of `wooden-box` with this switch, lists exactly what a
+wooden box lists. `generate-shore-beasts` copies the box into it on every run,
+so the two only differ if somebody edits one and not the other.
+
+`wooden-box` became an item with a container for this. Items always let
+light and sight through (`lightPassingForced`), so a box no longer blocks a
+look, stacked or not.
+
 ## A dialog is a script, and the brain only asks whether anybody is talking
 
 `interactions.dialog` (`app/lib/dialog.ts`, run by `app/game/dialogRuntime.ts`)
@@ -3385,6 +3398,26 @@ applies again from the first leg that lands on the bank.
 A non-swimmer with water between it and its target reads the river as a wall:
 it walks to a crossing inside `PATH_DETOUR_SLACK`, or the search fails and the
 brain's `stuck` fires.
+
+### `movesOn` keeps a body to the tiles it names
+
+`swims` lets a body into water; `movesOn` keeps it there. A tile's `movesOn`
+lists tile ids, and its brain never steps it into a cell whose stack holds
+none of them: `findPath` and `findRefuge` treat such a cell like a flame
+(`avoidRule`), a planned route with a leg onto one is not used
+(`settlePlan`), and `stepLandsInHazard` refuses it for `step_random` and
+`walk_n_steps`. The `surf-eel` moves on `water` and `deep-water` and swims, so
+it chases along the shore and never up the beach.
+
+**Only from a cell it is allowed in** (`keepsTo`), on the same terms as
+`keepsDry`: an eel shoved onto the sand searches as if it could go anywhere,
+so it can get back, and the rule applies again from the first step that lands
+it in water. `reachableCells`, which finds shelter, ignores it, as it ignores
+water.
+
+The eel's drawing relies on the cast as well: its body is modelled running
+under the ground plane, and `castModel` marches no lower than `z = 0`, so
+only the reared neck and the crests of its coils are drawn.
 
 ## The world is 129 levels deep, and drawing pays for the 17 near the viewer
 
@@ -14905,6 +14938,26 @@ at once — which is the shape that survives a fight's worth of blood.
 it under a damage receiver has to place the tile *and* `reindexCells` its cell,
 or that tile never ages. That is the same index discipline plates and wires
 already require.
+
+### A body a switch or a decay makes is adopted where it stands
+
+A switch and a decay swap a placement's tile id and nothing else, so either
+can turn a thing into a body: the `mimic-crate` switches into the
+`crate-mimic`, and a `salamander-egg` decays into a `salamander-hatchling`.
+A body on the board always has an actor, so `reindexCells`, which every write
+that changes a stack ends in, adopts any body it finds with no `owner`
+(`adoptBodiesIn`): a new resident id, an actor, the cell as its home, and the
+item id, count and contents it had as a thing dropped. The player's tile is
+left out, since an authored player with no owner is the spawn mark. A fresh
+re-read of a chunk skips it; the constructor's `adoptResidents` covers the
+starting board.
+
+A thing never turns into a body while it is carried or in a container:
+`turnOf` asks `isItem` of what a slot would hold, and a body is not an item,
+so an egg in a bag waits and hatches once it is on the floor. A body made
+this way has no respawn point, so a hatchling that dies is gone, and the
+board is rebuilt from the tree at every start, which takes away every
+hatchling and every opened mimic.
 
 ### A thing is keyed by which thing it is, not by where it is
 

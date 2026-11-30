@@ -482,6 +482,33 @@ an agent drives", lists every call.
   a new tile starts with. `PREVIEW=<dir>` writes the sheet enlarged instead; a
   full cast takes about four minutes. `scripts/scenes/spiders.json` shows every
   facing beside a slime and a snake, with webs on grass and dirt
+- `bun run generate:shore-beasts` — draw `data/tilesets/shore-beasts.png` and
+  write the `wreck-crab`, `surf-eel`, `crate-mimic` and `drowned-sailor`
+  tiles, cast through `scripts/quadruped-caster.ts` from
+  `scripts/shore-beasts-model.ts`. The eel's body runs under the ground plane,
+  which the cast never draws, so only its reared neck and the crests of its
+  coils show. The mimic's frames are put together by `scripts/mimic-art.ts`
+  from `wooden-box`'s own art: standing still it is the box, and walking its
+  lid is the box's top swung open on its hinge, over cast legs. The script
+  also writes `mimic-crate`, a copy of `wooden-box` whose Open turns it into
+  the mimic. The crab is modelled claws-forward and turned a quarter, because
+  it walks sideways. Frames of different sizes are stacked down the sheet by
+  `scripts/beast-sheet.ts`. The brains and battlers in the script
+  are only what a new tile starts with. `PREVIEW=<dir>` writes the sheet
+  enlarged instead
+- `bun run generate:fire-beasts` — draw `data/tilesets/fire-beasts.png` and
+  write the `dune-vulture`, `cinder-toad`, `salamander-matriarch`,
+  `salamander-hatchling` and `salamander-egg` tiles, from
+  `scripts/fire-beasts-model.ts` the same way. The vulture hovers and beats
+  its wings standing still as well as moving; the hatchling is the matriarch's
+  model at half her size and in the egg's orange. The egg is cast by
+  `scripts/model-caster.ts`. `PREVIEW=<dir>` as above
+- `bun run generate:mountain-beasts` — draw
+  `data/tilesets/mountain-beasts.png` and write the `ridge-goat` tile from
+  `scripts/goat-model.ts`, on the deer's frame and legs, coloured like a
+  Valais blackneck. Its horns and beard are outlined one-pixel lines, as the
+  deer's antlers are.
+  `PREVIEW=<dir>` as above
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box

@@ -15201,6 +15201,449 @@
                 }
               }
             ]
+          },
+          {
+            "type": "scatter",
+            "key": "bay-crabs",
+            "frame": {
+              "x": 240,
+              "y": 760,
+              "w": 360,
+              "h": 160
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "wreck-crab",
+                  "weight": 1
+                }
+              ],
+              "density": 0.3,
+              "clumping": 0,
+              "spacing": 4,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "crabs-off-wreck-valley",
+                "frame": {
+                  "x": 180,
+                  "y": -40,
+                  "w": 80,
+                  "h": 110
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract",
+                  "ragged": 0
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "south-shore-crabs",
+            "frame": {
+              "x": 600,
+              "y": 650,
+              "w": 370,
+              "h": 210
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "wreck-crab",
+                  "weight": 1
+                }
+              ],
+              "density": 0.15,
+              "clumping": 0,
+              "spacing": 4,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "crabs-off-farmsteads",
+                "props": {
+                  "op": "subtract",
+                  "from": "farmsteads",
+                  "grow": 8
+                }
+              },
+              {
+                "type": "mask",
+                "key": "crabs-off-wyrd-lighthouse",
+                "props": {
+                  "op": "subtract",
+                  "from": "wyrd-lighthouse",
+                  "grow": 8
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "bay-eels",
+            "frame": {
+              "x": 665,
+              "y": 700,
+              "w": 95,
+              "h": 120
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "surf-eel",
+                  "weight": 1
+                }
+              ],
+              "density": 2.5,
+              "clumping": 0,
+              "spacing": 6,
+              "onlyOn": [
+                "water"
+              ]
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-0",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 700,
+                "y": 722
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-1",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 705,
+                "y": 743
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-2",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 698,
+                "y": 747
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "lighthouse-drowned-sailor-3",
+            "props": {
+              "tile": "drowned-sailor",
+              "at": {
+                "x": 689,
+                "y": 738
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "landing-cargo-0",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 694,
+                "y": 728
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "gold",
+                    "count": 12
+                  },
+                  {
+                    "id": "",
+                    "tileId": "bread"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "landing-cargo-1",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 696,
+                "y": 728
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "apple"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "landing-cargo-mimic",
+            "props": {
+              "tile": "mimic-crate",
+              "at": {
+                "x": 695,
+                "y": 729
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "desert-ruin-box-0",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 1021,
+                "y": 586
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "gold",
+                    "count": 25
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "desert-ruin-box-1",
+            "props": {
+              "tile": "wooden-box",
+              "at": {
+                "x": 1022,
+                "y": 587
+              },
+              "placement": {
+                "contents": [
+                  {
+                    "id": "",
+                    "tileId": "red-potion"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "desert-ruin-mimic",
+            "props": {
+              "tile": "mimic-crate",
+              "at": {
+                "x": 1021,
+                "y": 587
+              }
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "desert-scavengers",
+            "frame": {
+              "x": 880,
+              "y": 240,
+              "w": 240,
+              "h": 440
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "cinder-toad",
+                  "weight": 2
+                },
+                {
+                  "tile": "dune-vulture",
+                  "weight": 1
+                }
+              ],
+              "density": 0.05,
+              "clumping": 0,
+              "spacing": 4,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "scavengers-off-warriors",
+                "frame": {
+                  "x": -120,
+                  "y": 232,
+                  "w": 58,
+                  "h": 44
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tile",
+            "key": "gorge-salamander-0",
+            "props": {
+              "tile": "salamander-matriarch",
+              "at": {
+                "x": 1000,
+                "y": 376,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-0",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 1003,
+                "y": 372,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-1",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 999,
+                "y": 380,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-egg-0",
+            "props": {
+              "tile": "salamander-egg",
+              "at": {
+                "x": 1002,
+                "y": 374,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-salamander-1",
+            "props": {
+              "tile": "salamander-matriarch",
+              "at": {
+                "x": 1016,
+                "y": 399,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-2",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 1019,
+                "y": 397,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-hatchling-3",
+            "props": {
+              "tile": "salamander-hatchling",
+              "at": {
+                "x": 1013,
+                "y": 402,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "gorge-egg-1",
+            "props": {
+              "tile": "salamander-egg",
+              "at": {
+                "x": 1016,
+                "y": 398,
+                "z": -5
+              }
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "peak-goats",
+            "frame": {
+              "x": 448,
+              "y": 56,
+              "w": 304,
+              "h": 216
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "ridge-goat",
+                  "weight": 1
+                }
+              ],
+              "density": 0.12,
+              "clumping": 100,
+              "clumpSize": 8,
+              "spacing": 2,
+              "onlyOn": [
+                "grass",
+                "grass-2"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "goats-off-mountain-road",
+                "props": {
+                  "op": "subtract",
+                  "from": "mountain-road",
+                  "grow": 24
+                }
+              },
+              {
+                "type": "mask",
+                "key": "goats-off-north-road",
+                "props": {
+                  "op": "subtract",
+                  "from": "north-road",
+                  "grow": 24
+                }
+              }
+            ]
           }
         ]
       },
