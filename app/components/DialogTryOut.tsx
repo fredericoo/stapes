@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   openConversation,
   respond,
+  waitingOn,
   type Conversation,
   type DialogEffectDef,
   type PartnerView,
   type TalkAction,
 } from "../game/dialogRuntime";
 import { emptyEquipment, type Equipment } from "../game/equipment";
-import { planDeal, planTrade } from "../game/trade";
+import { planDeal, planTrade, settleDeal } from "../game/trade";
+import { openingState, type MerchantDef, type MerchantState } from "../lib/merchant";
 import type { DialogDef } from "../lib/dialog";
 import { resolveContainer, resolveItem } from "../lib/item";
 import type { ItemInstance } from "../lib/itemInstance";
@@ -23,6 +25,7 @@ const PRETEND_NAME = "you";
 
 type Props = {
   dialog: DialogDef;
+  merchant?: MerchantDef | null;
   tiles: TileDef[];
   tilesets: TilesetDef[];
   statusDefs: Record<string, StatusDef>;
@@ -75,7 +78,7 @@ function pretendPartner(
       apply(next);
       return true;
     },
-    deal: () => "empty",
+    deal: () => "not-bought",
   };
 }
 
@@ -108,7 +111,14 @@ function applyEffect(
   return true;
 }
 
-export function DialogTryOut({ dialog, tiles, tilesets, statusDefs, className = "" }: Props) {
+export function DialogTryOut({
+  dialog,
+  merchant = null,
+  tiles,
+  tilesets,
+  statusDefs,
+  className = "",
+}: Props) {
   const tilesById = useMemo(() => tilesByIdFromList(tiles), [tiles]);
   const bag = useMemo(() => biggestBag(tiles), [tiles]);
   const [conversation, setConversation] = useState<Conversation | null>(null);
@@ -129,11 +139,27 @@ export function DialogTryOut({ dialog, tiles, tilesets, statusDefs, className = 
     .map((tile) => ({ value: tile.id, label: tile.name }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const npc = { id: "pretend", tileId: "pretend" };
-  const view = pretendPartner(pretend, tilesById, statusDefs, setPretend);
+  const shop = useRef<MerchantState | null>(null);
+  if (merchant && !shop.current) shop.current = openingState(merchant);
+  const view: PartnerView = {
+    ...pretendPartner(pretend, tilesById, statusDefs, setPretend),
+    deal: (deal) => {
+      if (!merchant || !shop.current) return "not-bought";
+      const outcome = settleDeal(tilesById, merchant, shop.current, pretend.equipment, deal, mint);
+      if (!outcome.ok) return outcome.refusal;
+      shop.current = outcome.state;
+      setPretend({ ...pretend, equipment: outcome.equipment });
+      return null;
+    },
+  };
+  const withShop = (next: Conversation): Conversation =>
+    shop.current && waitingOn(dialog, next)?.kind === "open_trade"
+      ? { ...next, merchant: shop.current }
+      : next;
 
   const settle = (next: Conversation) => {
     setParting(next.exited ? next.transcript.map((entry) => entry.text) : []);
-    setConversation(next.exited ? null : next);
+    setConversation(next.exited ? null : withShop(next));
   };
   const talk = (action: TalkAction) => {
     if (action.kind === "open") return settle(openConversation(dialog, npc, view));
@@ -256,6 +282,7 @@ export function DialogTryOut({ dialog, tiles, tilesets, statusDefs, className = 
             <ConversationBubble
               conversation={conversation}
               dialog={dialog}
+              merchant={merchant}
               speaker="This body"
               tiles={tiles}
               tilesets={tilesets}
