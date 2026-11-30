@@ -22,7 +22,6 @@ import {
   masteryLevel,
   MAX_MASTERY,
   MIN_RATING,
-  rating,
   requirementShare,
   requirementShortfall,
   spellElements,
@@ -115,13 +114,6 @@ function acceleratingTotal(level: number, atMax: number, acceleration: number): 
   return c * reach + d * reach * reach;
 }
 
-/** The level at which `acceleratingTotal` reaches `total`: the positive root of its quadratic. */
-function levelForTotal(total: number, atMax: number, acceleration: number): number {
-  const { c, d } = acceleratingCurve(atMax, acceleration);
-  if (d === 0) return total / c;
-  return (Math.sqrt(c * c + 4 * d * total) - c) / (2 * d);
-}
-
 export const HP_AT_MAX_TOUGHNESS =
   (HP_PER_TOUGHNESS * MAX_MASTERY * (MASTERY_ACCELERATION + 1)) / 2;
 
@@ -133,18 +125,6 @@ export function maxHpFrom(baseHp: number, toughness: number): number {
 
 export const PLAYER_BASE_HP = 12;
 
-/**
- * The Toughness a body with `PLAYER_BASE_HP` would need to have this body's
- * hit points. Read off the unrounded curve, so a body born with the player's
- * hit points or fewer is rated on its own Toughness to the last decimal.
- */
-export function ratedToughness(baseHp: number, toughness: number): number {
-  const extra = baseHp - PLAYER_BASE_HP;
-  if (extra <= 0) return toughness;
-  const grown = acceleratingTotal(toughness, HP_AT_MAX_TOUGHNESS, MASTERY_ACCELERATION);
-  return levelForTotal(grown + extra, HP_AT_MAX_TOUGHNESS, MASTERY_ACCELERATION);
-}
-
 export function hurtsAnybody(battler: Pick<BattlerDef, "naturalWeapon" | "spells">): boolean {
   if (battler.naturalWeapon.damage > 0) return true;
   return (battler.spells ?? []).some(
@@ -153,27 +133,6 @@ export function hurtsAnybody(battler: Pick<BattlerDef, "naturalWeapon" | "spells
 }
 
 export const MAX_AUTHORED_RATING = 999;
-
-/**
- * Hit points a body cannot hurt anybody with are left out, so a training dummy
- * kept alive by ten thousand of them is not rated far above every player and
- * paid for at the top rate.
- */
-export function computedRating(
-  battler: Pick<BattlerDef, "baseHp" | "masteries" | "naturalWeapon" | "spells">,
-): number {
-  if (!hurtsAnybody(battler)) return rating(battler.masteries);
-  const toughness = masteryLevel(battler.masteries, "toughness");
-  const rated = ratedToughness(battler.baseHp, toughness);
-  if (rated === toughness) return rating(battler.masteries);
-  return rating({ ...battler.masteries, toughness: rated });
-}
-
-export function battlerRating(
-  battler: Pick<BattlerDef, "baseHp" | "masteries" | "naturalWeapon" | "spells" | "rating">,
-): number {
-  return battler.rating ?? computedRating(battler);
-}
 
 export function defFrom(toughness: number): number {
   return Math.round(acceleratingTotal(toughness, DEF_AT_MAX_TOUGHNESS, MASTERY_ACCELERATION));

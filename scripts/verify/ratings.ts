@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { statusesById } from "../../app/lib/status";
+import { traitsById, withTraits } from "../../app/lib/traits";
 import { normalizeTiles } from "../../app/lib/types";
 import type { BattleOptions, Catalogue } from "../../app/verify/battle";
 import { type RatingRow, type RatingsReport, runRatings } from "../../app/verify/ratings";
@@ -12,7 +13,8 @@ const DEFAULT_SEEDS = 100;
 const DEFAULT_MAX_SECONDS = 120;
 
 async function catalogue(): Promise<Catalogue> {
-  const tiles = normalizeTiles(await Bun.file(join(DATA, "tiles.json")).json());
+  const traits = traitsById(await Bun.file(join(DATA, "traits.json")).json());
+  const tiles = withTraits(normalizeTiles(await Bun.file(join(DATA, "tiles.json")).json()), traits);
   return {
     tilesById: Object.fromEntries(tiles.map((tile) => [tile.id, tile])),
     statusDefs: statusesById(await Bun.file(join(DATA, "statuses.json")).json()),
@@ -45,7 +47,7 @@ function ratingsText(report: RatingsReport): string {
     [1, 3, 4],
   );
   const key =
-    "Even level: the lowest level at which a player with Sharp, Toughness and Agility at that level, holding that level's sword, wins at least as often as it loses. The Arena's Duel casts no spells, so a body that fights with them is harder than its even level. Heaviest blow: the most one swing of any weapon in its kit can be worth before armour, and its share of the hit points of a player whose Toughness is the creature's rating.";
+    "Rating: what the creature shows, what brains weigh and what experience is weighed against, averaged over the weapons its kit can put in its hand: the rating of a player whose damage per second and lasting hit points match its own, counting the spells its brain casts, the statuses its blows and spells leave and its immunities, then moved by its pace, flight, swimming, reach, kiting and whether it attacks players unprovoked (`readCreatureRating`). No fight goes into it; in the world each body is rated on what it actually holds. Even level: the lowest level at which a player with Sharp, Toughness and Agility at that level, holding that level's sword, wins at least as often as it loses. The Arena's Duel casts no spells, so a body that fights with them is harder than its even level. Heaviest blow: the most one swing of any weapon in its kit can be worth before armour, and its share of the hit points of a player whose Toughness is the creature's rating.";
   return [setup, rows, key].join("\n\n");
 }
 

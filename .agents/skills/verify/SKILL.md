@@ -61,10 +61,13 @@ every creature against a player at rungs 10, 15 and 33, which is the table to
 show when a change could move more than one creature.
 
 `verify ratings` bisects each creature's even level through the same `Duel`,
-with the kit rolled, and prints it beside the rating the creature shows. A
+with the kit rolled, and prints it beside the rating the creature shows,
+which experience is weighed against too (`readCreatureRating`). A
 creature that carries a `rating` in `data/tiles.json` keeps that number
 whatever its stats become, so a change to one needs the rating written again.
-The `Duel` casts no spells, so a caster is harder than its even level.
+The `Duel` casts no spells, so a caster is harder than its even level. The
+star is a formula over the creature's stats that fights nothing, so the even
+level is a reference beside it, not its source.
 
 `--against <ref>` fights the same battles, on the same seeds, on another commit
 in a temporary git worktree, and adds the change in each figure. That

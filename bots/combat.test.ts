@@ -12,6 +12,7 @@ import {
   creaturesAround,
   healingFood,
   healsAtOnce,
+  PREY_EXPERIENCE_RATIO,
   type PreyChoice,
   type Rated,
 } from "./combat";
@@ -179,7 +180,7 @@ describe("choosePrey", () => {
   });
 
   it("takes prey that teaches something before nearer prey that does not", () => {
-    const tiny = { ...body("deer", 1), rating: newcomer.rating! / 4 };
+    const tiny = { ...body("deer", 1), rating: (newcomer.rating! * PREY_EXPERIENCE_RATIO) / 2 };
     const prey = choosePrey(newcomer, [tiny, body("deer", 6)], tilesById, firstChoice);
     expect(prey?.x).toBe(6);
   });

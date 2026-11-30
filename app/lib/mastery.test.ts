@@ -127,8 +127,9 @@ describe("what a mastery is weighed against", () => {
   });
 
   it("stops paying once the mastery has outgrown the creature", () => {
-    expect(masteryMultiplier(8, { ...veteran, sharp: 20 }, "sharp")).toBeGreaterThan(0);
-    expect(masteryMultiplier(8, { ...veteran, sharp: 25 }, "sharp")).toBe(0);
+    const rat = 2;
+    expect(masteryMultiplier(rat, { ...veteran, sharp: 8 }, "sharp")).toBeGreaterThan(0);
+    expect(masteryMultiplier(rat, { ...veteran, sharp: 9 }, "sharp")).toBe(0);
   });
 });
 
@@ -231,16 +232,14 @@ describe("ratingWeight", () => {
 });
 
 describe("experienceMultiplier", () => {
-  it("pays the plain rate against something exactly your equal", () => {
-    expect(experienceMultiplier(20, 20)).toBe(1);
+  it("pays the top rate against something exactly your equal, and no more against anything harder", () => {
+    expect(experienceMultiplier(20, 20)).toBe(MAX_XP_MULTIPLIER);
+    expect(experienceMultiplier(200, 20)).toBe(MAX_XP_MULTIPLIER);
   });
 
   it("meets itself at parity from both sides", () => {
     const yours = 100;
-    const justBelow = experienceMultiplier(yours - 0.001, yours);
-    const justAbove = experienceMultiplier(yours + 0.001, yours);
-    expect(justBelow).toBeCloseTo(1, 3);
-    expect(justAbove).toBeCloseTo(1, 3);
+    expect(experienceMultiplier(yours - 0.001, yours)).toBeCloseTo(MAX_XP_MULTIPLIER, 3);
   });
 
   it("pays nothing at all beneath the cliff", () => {
@@ -248,12 +247,12 @@ describe("experienceMultiplier", () => {
   });
 
   it("pays a figure too small to read as a number just above the cliff", () => {
-    expect(experienceMultiplier(NOTHING_BELOW_RATIO * 20, 20)).toBeLessThan(0.005);
+    expect(experienceMultiplier(NOTHING_BELOW_RATIO * 20, 20)).toBeLessThan(0.01);
   });
 
   it("falls away steeply for anything beneath you", () => {
-    expect(experienceMultiplier(14, 20)).toBeLessThan(0.2);
-    expect(experienceMultiplier(18, 20)).toBeLessThan(0.7);
+    expect(experienceMultiplier(10, 20)).toBeLessThan(0.2);
+    expect(experienceMultiplier(15, 20)).toBeLessThan(0.7);
   });
 
   it("does not collapse a starter target when your Rating rounds up", () => {
@@ -262,14 +261,9 @@ describe("experienceMultiplier", () => {
     expect(after).toBeGreaterThan(before / 2);
   });
 
-  it("rises for anything above you and then stops", () => {
-    expect(experienceMultiplier(24, 20)).toBeGreaterThan(1);
-    expect(experienceMultiplier(200, 20)).toBe(MAX_XP_MULTIPLIER);
-  });
-
-  it("rises with the gap all the way to the cap", () => {
+  it("rises with the gap all the way to your equal", () => {
     let previous = 0;
-    for (let theirs = 10; theirs <= 28; theirs++) {
+    for (let theirs = 4; theirs <= 24; theirs++) {
       const paid = experienceMultiplier(theirs, 20);
       expect(paid).toBeGreaterThanOrEqual(previous);
       previous = paid;

@@ -1,4 +1,11 @@
 import { describe, expect, it } from "vitest";
+import {
+  type Masteries,
+  MAX_MASTERY,
+  RATING_PER_ARCANE,
+  RATING_PER_BEST_WEAPON,
+  RATING_PER_TOUGHNESS,
+} from "../lib/mastery";
 import tilesJson from "../../data/tiles.json";
 import traitsJson from "../../data/traits.json";
 import type { Selector } from "../lib/brain";
@@ -1055,9 +1062,25 @@ describe("guards-the-town", () => {
       ...extra,
       interactions: {
         ...(extra.interactions as object | undefined),
-        battler: { baseHp: 500, masteries: { sharp: 10 }, naturalWeapon: weapon, rating },
+        battler:
+          id === "player"
+            ? { baseHp: 500, masteries: ratedAt(rating), naturalWeapon: weapon }
+            : { baseHp: 500, masteries: { sharp: 10 }, naturalWeapon: weapon, rating },
       },
     });
+  }
+
+  /**
+   * A player's rating is read off its masteries, never authored. Sharp stays at
+   * the fixture's 10 so the fist hits as hard at every rating; Arcane and then
+   * Toughness make up the rest.
+   */
+  function ratedAt(rating: number): Masteries {
+    const sharp = Math.min(10, rating / RATING_PER_BEST_WEAPON);
+    let rest = rating - sharp * RATING_PER_BEST_WEAPON;
+    const arcane = Math.min(MAX_MASTERY, rest / RATING_PER_ARCANE);
+    rest -= arcane * RATING_PER_ARCANE;
+    return { sharp, arcane, toughness: Math.ceil(rest / RATING_PER_TOUGHNESS) };
   }
 
   const guard = body("guard", GUARD_RATING, {

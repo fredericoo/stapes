@@ -262,7 +262,6 @@ import {
 } from "./constants";
 import {
   type BattlerDef,
-  battlerRating,
   type NaturalSpell,
   DEFAULT_BATTLER,
   isImmune,
@@ -276,6 +275,7 @@ import { foeTileIds } from "../lib/foes";
 import {
   experienceMultiplier,
   masteryMultiplier,
+  rating,
   hasExperience,
   levelForXp,
   MASTERIES,
@@ -319,6 +319,7 @@ import {
   boostedMasteries,
   effectiveBattler,
   emptyEquipment,
+  EQUIPMENT_SLOTS,
   HANDS,
   fightsWithAHand,
   handToSwing,
@@ -522,6 +523,8 @@ import {
   reachesInArea,
 } from "./area";
 import { Rng } from "./rng";
+import { rateBody } from "./creatureRating";
+import { swingsWith } from "./arena";
 import { chooseStep, type StepRequest } from "./stepping";
 import { evictionsFor } from "./doorway";
 import { cellKey, findPlateCells, plateIndex, settlePlates, stackHasPlate } from "./pressurePlates";
@@ -1117,6 +1120,8 @@ export class GameSession implements PlaySession {
    */
   private readonly draft = new MapDraft();
   private readonly actors = new Map<string, ActorRuntime>();
+  /** Kept until the body changes tile or what it holds and wears changes, which is when its star can. */
+  private readonly shownRatings = new Map<string, { def: TileDef; held: string; rating: number }>();
   /**
    * Plans still being searched, advanced by `advancePlanSearches` within
    * `BRAIN_PLAN_TICK_NODES` a tick. Its order is the queue the budget is
@@ -1382,6 +1387,11 @@ export class GameSession implements PlaySession {
    * A resumed board names its residents but not where they belong, so the
    * server hands over the cells its stored spawn points were authored at.
    */
+  /** Rates every body on the board now, so no tick pays for the first sight of one. */
+  rateCreatures() {
+    for (const actor of this.actors.values()) this.ratingOf(actor);
+  }
+
   setResidentHomes(points: readonly Pick<SpawnPoint, "ownerId" | "cell">[]) {
     for (const point of points) {
       if (!point.ownerId) continue;
@@ -5132,9 +5142,33 @@ export class GameSession implements PlaySession {
     return body;
   }
 
+  /**
+   * The star over a body, which experience and creature brains weigh too. A
+   * player's is what they have trained; every other body's is `rateBody` over
+   * what it holds and wears.
+   */
   private ratingOf(actor: ActorRuntime): number | null {
-    const body = this.bodyOf(actor);
-    return body ? battlerRating(body) : null;
+    if (!actor.resident) {
+      const body = this.bodyOf(actor);
+      return body ? rating(body.masteries) : null;
+    }
+    const loc = this.tryLocate(actor);
+    const def = loc ? this.tilesById[loc.placed.tileId] : undefined;
+    const body = def ? resolveBattler(def) : null;
+    if (!def || !body) return null;
+
+    const held = EQUIPMENT_SLOTS.map((slot) => actor.equipment[slot]?.tileId ?? "").join(",");
+    const known = this.shownRatings.get(actor.id);
+    if (known?.def === def && known.held === held) return known.rating;
+    const braced =
+      body.knockbackImmune || wornStopsKnockback(actor.equipment, this.tilesById, body.masteries);
+    const worn = { ...body, knockbackImmune: braced };
+    const reading = rateBody(def, worn, swingsWith(worn, actor.equipment, this.tilesById), {
+      tilesById: this.tilesById,
+      statusDefs: this.statusDefs,
+    });
+    this.shownRatings.set(actor.id, { def, held, rating: reading.rating });
+    return reading.rating;
   }
 
   /**

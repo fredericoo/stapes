@@ -1,11 +1,13 @@
 import type { ArenaFighter } from "../game/arena";
 import { Rating } from "./Rating";
+import { PLAYER_TILE_ID } from "../game/constants";
+import { rateBody } from "../game/creatureRating";
+import type { StatusDef } from "../lib/status";
 import { bodyOf, equipmentOf, fighterForTile, swingsOf, tilesForSlot } from "../game/arena";
 import { type Hand, HANDS, weaponInHand, weaponSwungBy } from "../game/equipment";
 import {
   ACCURACY_AT_MAX_MASTERY,
   type BattlerDef,
-  battlerRating,
   DAMAGE_AT_MAX_MASTERY,
   type FightingStats,
   weaponHandling,
@@ -33,6 +35,7 @@ export function ArenaFighterPanel({
   tilesById,
   tilesets,
   battlers,
+  statusDefs,
 }: {
   title: string;
   fighter: ArenaFighter;
@@ -41,6 +44,7 @@ export function ArenaFighterPanel({
   tilesById: Record<string, TileDef>;
   tilesets: TilesetDef[];
   battlers: TileDef[];
+  statusDefs: Record<string, StatusDef>;
 }) {
   const body = bodyOf(fighter, tilesById);
   const swings = swingsOf(fighter, tilesById);
@@ -71,7 +75,11 @@ export function ArenaFighterPanel({
       <Masteries
         title={title}
         fighter={fighter}
-        stars={body ? battlerRating(body) : rating(fighter.masteries)}
+        stars={
+          body && fighter.tileId !== PLAYER_TILE_ID
+            ? rateBody(tilesById[fighter.tileId]!, body, swings, { tilesById, statusDefs }).rating
+            : rating(fighter.masteries)
+        }
         onChange={onChange}
       />
 
