@@ -310,6 +310,7 @@ export function equipVerb(def: TileDef): string {
   if (item.type === "container") return "Put on";
   if (item.type === "armor") return "Wear";
   if (item.type === "weapon") return "Wield";
+  if (item.type === "stone") return "Belt";
   return "Hold";
 }
 

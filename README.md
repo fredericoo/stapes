@@ -552,9 +552,8 @@ an agent drives", lists every call.
   palette index per letter, with a dark edge under every pixel that has
   nothing below it. Their drop chances and prices are authored, not generated
 - `bun run generate:rune-temple` — draw `data/tilesets/rune-temple.png` and
-  write the rune temple's props: `bone-forge`, `crystal-forge` and
-  `obsidian-forge`, which are `stone-forge` recoloured for each material (the
-  bone forge with its basin filled flat and a shimmer sweeping across it); two
+  write the rune temple's props: `rune-forge`, which is `stone-forge`
+  recoloured, with its basin filled flat and a shimmer sweeping across it; two
   mineable `obsidian-vein` faces; and the `obsidian-shard` item they drop. The veins
   and the item are cast by `scripts/model-caster.ts`; `PREVIEW=<dir>` also
   writes each cast four times larger

@@ -204,6 +204,9 @@ const equipmentSchema = v.object({
   charm: v.optional(v.nullable(itemInstanceSchema), null),
   footwear: v.optional(v.nullable(itemInstanceSchema), null),
   bag: v.nullable(itemInstanceSchema),
+  rune1: v.optional(v.nullable(itemInstanceSchema), null),
+  rune2: v.optional(v.nullable(itemInstanceSchema), null),
+  rune3: v.optional(v.nullable(itemInstanceSchema), null),
 });
 
 const depotsSchema = v.record(v.string(), v.array(itemInstanceSchema));
@@ -216,6 +219,9 @@ const tolerantEquipmentSchema = v.fallback(equipmentSchema, {
   charm: null,
   footwear: null,
   bag: null,
+  rune1: null,
+  rune2: null,
+  rune3: null,
 });
 
 const tolerantMasteryXpSchema = v.fallback(masteryXpBlockSchema, {});
@@ -534,6 +540,9 @@ const inboundSlotRefSchema = v.variant("kind", [
   v.object({ kind: v.literal("charm") }),
   v.object({ kind: v.literal("footwear") }),
   v.object({ kind: v.literal("bag") }),
+  v.object({ kind: v.literal("rune1") }),
+  v.object({ kind: v.literal("rune2") }),
+  v.object({ kind: v.literal("rune3") }),
   v.object({
     kind: v.literal("contents"),
     index: v.pipe(v.number(), v.integer(), v.minValue(0)),

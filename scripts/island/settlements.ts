@@ -78,9 +78,7 @@ export function buildDruids(b: Builder, site: Site) {
     b.board.push(px, py, town.z, tile("marble-pillar-bottom"), tile("marble-pillar-middle"));
   }
   const mid = (x0 + x1) >> 1;
-  b.put(mid - 3, y0 + 3, town.z, "bone-forge");
-  b.put(mid, y0 + 3, town.z, "crystal-forge");
-  b.put(mid + 3, y0 + 3, town.z, "obsidian-forge");
+  b.put(mid, y0 + 3, town.z, "rune-forge");
   b.put(mid, y0 + 5, town.z, "table");
   b.put(mid + 3, temple.rect.y1 - 2, town.z, "counter-top");
   b.put(mid + 4, temple.rect.y1 - 2, town.z, "bookshelf");

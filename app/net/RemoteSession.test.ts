@@ -929,7 +929,7 @@ describe("RemoteSession casting", () => {
     castings: [
       {
         actorId: SELF,
-        progress: progress ? { ...progress, slot: { from: "square", square: "charm" } } : null,
+        progress: progress ? { ...progress, slot: { from: "square", square: "rune3" } } : null,
       },
     ],
   });

@@ -50,6 +50,7 @@ import {
   takesEffect,
   weaponInHand,
   weaponSwungBy,
+  runeAccepts,
   wornAccepts,
   wornDefence,
   wornMasteryBonus,
@@ -480,6 +481,33 @@ describe("restoredEquipment", () => {
   function bag(tileId: string, contents: Array<{ id: string; tileId: string }>) {
     return { id: "itm_bag", tileId, contents };
   }
+
+  it("moves a stone saved in a hand or the accessory square onto the belt", () => {
+    const spark = {
+      type: "stone",
+      cooldownMs: 4_000,
+      effect: { kind: "bolt", on: "target", damage: 3 },
+    };
+    const withStone = tilesByIdFromList([...Object.values(tiles), itemTile("spark", spark)]);
+    const restored = restoredEquipment(
+      {
+        ...emptyEquipment(),
+        weapon: { id: "itm_w", tileId: "sword" },
+        offhand: { id: "itm_s1", tileId: "spark" },
+        charm: { id: "itm_s2", tileId: "spark" },
+        rune1: { id: "itm_s0", tileId: "spark" },
+      },
+      withStone,
+    );
+    expect(restored.weapon?.id).toBe("itm_w");
+    expect(restored.offhand).toBeNull();
+    expect(restored.charm).toBeNull();
+    expect([restored.rune1?.id, restored.rune2?.id, restored.rune3?.id]).toEqual([
+      "itm_s0",
+      "itm_s1",
+      "itm_s2",
+    ]);
+  });
 
   it("hands back a kit the world still agrees with", () => {
     const saved = {
@@ -1508,9 +1536,10 @@ describe("wornAccepts", () => {
     }
   });
 
-  it("takes a stone, on a hand's terms and without the swing", () => {
-    expect(wornAccepts("charm", tiles.spark!)).toBe(true);
+  it("leaves a stone to the rune belt", () => {
+    expect(wornAccepts("charm", tiles.spark!)).toBe(false);
     expect(wornAccepts("armor", tiles.spark!)).toBe(false);
+    expect(runeAccepts(tiles.spark!)).toBe(true);
   });
 
   it("takes a light, and only in this square", () => {

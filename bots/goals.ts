@@ -7,7 +7,8 @@ import { MAX_LEVEL, MIN_LEVEL, type Coord } from "../app/lib/types";
 import type { ActorSnapshot } from "../app/game/GameSession";
 import type { BattlerDef } from "../app/lib/battler";
 import { rating } from "../app/lib/mastery";
-import { forgeOrders, type ForgeOrder } from "./arcane";
+import { beltOrders, type BeltOrder, forgeOrders, type ForgeOrder } from "./arcane";
+import { awaitsBelting } from "./gear";
 import type { BankMove, Deal, Economy } from "./economy";
 import { inRange, type HomeRange } from "./homeRange";
 import { exploredKey, type Knowledge } from "./knowledge";
@@ -74,7 +75,8 @@ export function describeGoal(goal: Goal): string {
 
 /**
  * What a bot does on arriving: press a thing, talk an NPC through a trade,
- * work a resource until it gives, craft a recipe at a crafter, or move
+ * work a resource until it gives, craft a recipe at a crafter, put a rune on
+ * the belt at a rune forge, or move
  * things between its bag and the stash a depot opens onto.
  */
 export type Act =
@@ -82,6 +84,7 @@ export type Act =
   | { readonly kind: "talk"; readonly deal: Deal; readonly at: Coord }
   | { readonly kind: "gather"; readonly ref: ObjectRef }
   | { readonly kind: "craft"; readonly ref: ObjectRef; readonly recipe: number }
+  | { readonly kind: "belt"; readonly ref: ObjectRef }
   | { readonly kind: "bank"; readonly ref: ObjectRef; readonly tag: string }
   | { readonly kind: "visit"; readonly tileId: string; readonly at: Coord };
 
@@ -190,7 +193,16 @@ export function nextErrand(
     case "forge": {
       if (!holdings.body) return "done";
       const { tilesById, statusDefs } = market.economy;
-      const orders = forgeOrders(tilesById, statusDefs, holdings.equipment, holdings.body);
+      const waiting = awaitsBelting(
+        holdings.equipment,
+        tilesById,
+        holdings.body,
+        market.economy.taste,
+      );
+      const orders = [
+        ...forgeOrders(tilesById, statusDefs, holdings.equipment, holdings.body),
+        ...beltOrders(tilesById, waiting),
+      ];
       if (orders.length === 0) return "done";
       return (
         forgeErrand(orders, knowledge, self, recall, market) ??
@@ -361,7 +373,7 @@ function gatherErrand(
  * else to the nearest the fleet remembers. Null when nobody knows of one.
  */
 function forgeErrand(
-  orders: readonly ForgeOrder[],
+  orders: readonly (ForgeOrder | BeltOrder)[],
   knowledge: Knowledge,
   self: Coord,
   recall: Recall,
@@ -378,7 +390,10 @@ function forgeErrand(
     const order = orders.find((candidate) => candidate.crafter === nearest.tileId)!;
     return {
       nav: knowledge.craftGoal(nearest.ref),
-      act: { kind: "craft", ref: nearest.ref, recipe: order.index },
+      act:
+        "belt" in order
+          ? { kind: "belt", ref: nearest.ref }
+          : { kind: "craft", ref: nearest.ref, recipe: order.index },
       explores: null,
     };
   }
