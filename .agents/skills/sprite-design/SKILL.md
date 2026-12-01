@@ -56,6 +56,13 @@ Two casters live in `scripts/`, and both use the game's own projection:
   `generate-mushrooms.ts` is the example, and its `PREVIEW=<dir>` writes the
   same model cast four times larger, which is the view to judge the shape in.
 
+- **`quadruped-caster.ts`** casts a creature: a `Beast` of ellipsoid trunks,
+  tubes for legs and necks, sheets for wings and fins, 1 px `lines` and
+  `marks`, posed frame by frame. Every `scripts/*-beasts-model.ts` is built
+  from it; `bun run preview:beast <model.ts> <EXPORT> --on <ground tile>`
+  casts one of them, every facing and pose, enlarged on the colour of the
+  ground it will live on, without touching `data/`.
+
 Whichever you use:
 
 - **Colours are palette indices** from `STAPES_PALETTE` (`app/lib/palette.ts`),
@@ -110,6 +117,74 @@ Whichever you use:
 - **A model-caster preview at 6× of a 48 px frame takes many minutes.** The
   cost grows with the frame's area times its height. Cast the sheet alone and
   scale it up to look at it.
+
+## Creatures
+
+- **A generator puts several beasts on one sheet** with `stackBeasts` in
+  `scripts/beast-sheet.ts`, which stacks frames of different sizes, and writes
+  each tile with `beastTile`. Its `standing` argument plays the walk standing
+  still too (a hovering moth, a vulture beating its wings), or a list of
+  poses (a mimic gnawing in place).
+- **A generator re-run rewrites only the art fields** of a tile that exists
+  (`GENERATED_KEYS` in `tileset-output.ts`, and `states`). Its name, `brain`,
+  `battler`, `respawn` and `movesOn` stay as they are in `data/tiles.json`, so
+  a change to them in the script reaches only a new tile; edit the existing
+  one by hand.
+- **A creature that gives light needs it on every sprite frame**, the moving
+  state's included. A light on the standing frame only goes out as soon as it
+  walks.
+- **A facing is the direction of motion.** A crab drawn claws-forward walks
+  backwards and forwards on screen; turn the model so it walks sideways, as
+  `sideways` in `scripts/shore-beasts-model.ts` does.
+- **The wade cut hides a low body in water.** A body standing in shallow water
+  is drawn sunk into it, and a creature only a few pixels tall vanishes. Keep a
+  low creature out of water, or make it taller than the cut.
+
+## Traps found drawing creatures
+
+- **Judge it beside the player and the creature that lives nearest it,** on
+  the ground it lives on, not only `grass-2`. Sand, snow and basalt each eat a
+  different ramp: a pale scorpion is invisible on sand, a white moth on snow.
+  `preview:beast --on <tile>` shows it on each.
+- **A thin feature is a 1 px line with an edge, not a shape.** A horn or antler
+  modelled as a tube a pixel or two wide rounds into a blob, and horns that
+  curl back over the head fill in and read as a hat. Draw them as `lines`
+  with an outlined `mark` at the tip; the deer's antlers and the ridge goat's
+  horns are the examples.
+- **Animate in whole pixels.** A head that bobs by half a pixel snaps between
+  two drawings instead of moving; keep a sway at zero or at a whole pixel
+  (the surf eel's head is still for this reason).
+- **Smear frames do not work at 8 px a tile.** A blurred in-between reads as a
+  different, broken shape, not as speed. Fast motion is fewer, clearer poses
+  at a shorter `stepMs`.
+- **A flapping wing hides the head on the downstroke** when its sheet sweeps
+  in front of the head from that facing. Keep the beat shallow enough that the
+  head clears it in every facing; the dune vulture's east frames needed it.
+- **A plane near 45° to the view is edge-on.** A lid or a wing tilted that way,
+  facing south or east, draws as a line one pixel wide, which is right but
+  easy to mistake for a bug.
+- **A moving part of a hand-drawn sprite must be cast backwards.** Pushing each
+  pixel of the art to where the turned part puts it leaves holes and draws
+  some pixels twice. Instead, follow each output pixel's ray back onto the
+  part's planes and read the art there: `lidAt` in `scripts/mimic-art.ts`.
+- **Do not outline a part whose art already carries its edge.** An outline
+  around the mimic's lid, whose box art had its own dark edge, put a ring of
+  dark pixels around it that the box never had.
+- **Check a moving part against a 3D cast of the same solid.** Hand reasoning
+  about where a hinged lid's edge falls at 30° was wrong by several pixels.
+  `scripts/guide-cast.ts` builds boxes, turns them about a hinge (`rotate`)
+  and joins them (`union`); `bun run guide:cast <guides.ts> --out guide.png`
+  writes the frames for each facing as one sheet to hold the art against:
+
+  ```ts
+  import { box, rotate, union, type Guide } from "./guide-cast";
+  const body = box([0, 0, 2], [8, 8, 5]);
+  const lid = box([0, 0, 5], [8, 8, 6]);
+  export default {
+    projection: { spritePx: 32, groundPx: 16, topPx: 16 },
+    rows: [{ label: "south", frames: [0, 30, 60].map((d) => union(body, rotate(lid, "x", [0, 0, 5], d))) }],
+  } satisfies Guide;
+  ```
 
 ## Looking at it in the game
 
