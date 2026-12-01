@@ -33,12 +33,12 @@ function walledIn(): MapFile {
 }
 
 function holding(tileId: string | null): Equipment {
-  return { ...emptyEquipment(), weapon: tileId ? { id: "itm_rune", tileId } : null };
+  return { ...emptyEquipment(), rune1: tileId ? { id: "itm_rune", tileId } : null };
 }
 
-function climber(weapon: string | null): GameSession {
+function climber(rune: string | null): GameSession {
   const session = new GameSession(walledIn(), tiles);
-  session.spawn("climber", { at: { ...START, direction: "e" }, carrying: holding(weapon) });
+  session.spawn("climber", { at: { ...START, direction: "e" }, carrying: holding(rune) });
   return session;
 }
 
@@ -70,7 +70,7 @@ describe("the Glacier rune", () => {
 
   it("raises an ice cube in front of its caster that is climbed onto the wall and over it", () => {
     const session = climber("rune-glacier");
-    expect(session.cast(squareSlot("weapon"), "climber")).toBe(true);
+    expect(session.cast(squareSlot("rune1"), "climber")).toBe(true);
     runMs(session, 5_000);
     const front = { x: 3, y: ROW, z: 0 };
     expect(cubeAt(session, front)).toBe(true);
@@ -82,7 +82,7 @@ describe("the Glacier rune", () => {
 
   it("melts the cube within half a minute", () => {
     const session = climber("rune-glacier");
-    session.cast(squareSlot("weapon"), "climber");
+    session.cast(squareSlot("rune1"), "climber");
     runMs(session, 5_000);
     const front = { x: 3, y: ROW, z: 0 };
     expect(cubeAt(session, front)).toBe(true);
