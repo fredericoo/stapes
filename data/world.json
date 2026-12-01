@@ -17326,7 +17326,7 @@
                 "inscription": "Torvald's last page",
                 "description": "The summit split under my feet and I fell into the ice. Broke my leg on the ledge. There is a way out east onto the crown's shelf, but a lip of ice rings it, a full storey high, and nobody climbs that. I left Sigrid's Glacier rune in the chest on the shelf. Set it in a slot and it raises a block of ice to stand on; climb it before it melts. My leg will not take me up. Tell Edvard I found the top."
               },
-              "description": "The summit split under my feet and I fell into the ice. Broke my leg on the ledge. Below me, at the very bottom of the pit, stands an old temple with no door, and a chest in its heart. Sigrid swore her Glacier rune was laid there: set it in a slot and it raises a block of ice to stand on, the only way up out of that pit, and over the lip of ice a full storey high that rings the crown's shelf. My leg will not take me down to it. Tell Edvard I found the top."
+              "description": "The summit split under my feet and I fell into the ice. Broke my leg on the ledge. Below me, at the very bottom of the pit, stands an old temple with no door, and a chest in its heart. Sigrid swore her Glacier rune was laid there: set it on your belt at the old rune forge beside the chest and it raises a block of ice to stand on, the only way up out of that pit, and over the lip of ice a full storey high that rings the crown's shelf. My leg will not take me down to it. Tell Edvard I found the top."
             }
           },
           {
@@ -17424,6 +17424,18 @@
                   "gold": 40,
                   "essence-water": 2
                 }
+              }
+            }
+          },
+          {
+            "type": "tile",
+            "key": "mtn-glacier-forge",
+            "props": {
+              "tile": "rune-forge",
+              "at": {
+                "x": 619,
+                "y": 141,
+                "z": -3
               }
             }
           },
