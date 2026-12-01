@@ -32,7 +32,7 @@ const NO_LEGS = {
   stride: 0,
 };
 
-/** A red X painted on the sack's face, five pixels. */
+/** A dark X painted on the sack's face, five pixels. */
 const FACE: Mark[] = [
   [0, 0],
   [-1, -1],
@@ -41,7 +41,7 @@ const FACE: Mark[] = [
   [1, -1],
 ].map(([across, up]) => ({
   at: [1.5, across!, HEAD_UP + up!] as Vec3,
-  index: 10,
+  index: 4,
   side: [1, 0, 0] as Vec3,
 }));
 
@@ -70,7 +70,7 @@ const ARMS: Ellipsoid<Part>[] = SIDES.flatMap((side) => [
  * A straw man to practise on: a post on two crossed planks, a burlap sack
  * stuffed and tied round with cord for a body, a target painted on its chest,
  * stuffed arms on a crossbar with straw coming out of the cuffs, and a sack
- * head with a red X for a face and straw sticking out of the top.
+ * head with a dark X for a face and straw sticking out of the top.
  */
 export const TRAINING_DUMMY: Beast<Part> = {
   id: "training-dummy",
@@ -91,11 +91,11 @@ export const TRAINING_DUMMY: Beast<Part> = {
   fur: "burlap",
   footPart: "wood",
   shade: (part, band) => {
-    if (part === "wood") return [11, 3, 2][band]!;
-    if (part === "rope") return [19, 18, 13][band]!;
-    if (part === "straw") return [21, 19, 17][band]!;
-    if (part === "paint") return [10, 9, 3][band]!;
-    return [18, 13, 11][band]!;
+    if (part === "wood") return [8, 4, 1][band]!;
+    if (part === "rope") return [27, 25, 22][band]!;
+    if (part === "straw") return [21, 19, 18][band]!;
+    if (part === "paint") return [4, 4, 0][band]!;
+    return [19, 18, 13][band]!;
   },
   marks: FACE,
   stepMs: 200,
