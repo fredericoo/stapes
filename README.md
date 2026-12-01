@@ -536,7 +536,8 @@ an agent drives", lists every call.
   three long fingers, beating in four frames standing or moving
 - `bun run generate:training-dummy` — draw `data/tilesets/training-dummy.png`
   and rewrite the `training-dummy`'s art from `scripts/training-dummy-model.ts`,
-  cast facing south: a stuffed burlap man on a post with a target on its chest
+  cast side-on, facing east: a stuffed burlap man on a post with a target on its
+  chest and a plain sack for a head
 - `bun run preview:beast <model.ts> <EXPORT> [--on <ground tile>] [--out <dir>] [--scale <n>]`
   — cast one `Beast` a model module exports, every facing and pose, and
   write `<dir>/<id>.png` enlarged on the commonest colour of the ground tile's

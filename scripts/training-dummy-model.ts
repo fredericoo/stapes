@@ -1,5 +1,4 @@
-import type { Vec3 } from "./limb-caster";
-import type { Beast, Ellipsoid, Mark } from "./quadruped-caster";
+import type { Beast, Ellipsoid } from "./quadruped-caster";
 
 type Part = "wood" | "burlap" | "rope" | "straw" | "paint";
 const SIDES = [1, -1];
@@ -32,19 +31,6 @@ const NO_LEGS = {
   stride: 0,
 };
 
-/** A dark X painted on the sack's face, five pixels. */
-const FACE: Mark[] = [
-  [0, 0],
-  [-1, -1],
-  [1, 1],
-  [-1, 1],
-  [1, -1],
-].map(([across, up]) => ({
-  at: [1.5, across!, HEAD_UP + up!] as Vec3,
-  index: 4,
-  side: [1, 0, 0] as Vec3,
-}));
-
 const ARMS: Ellipsoid<Part>[] = SIDES.flatMap((side) => [
   {
     part: "burlap",
@@ -70,7 +56,7 @@ const ARMS: Ellipsoid<Part>[] = SIDES.flatMap((side) => [
  * A straw man to practise on: a post on two crossed planks, a burlap sack
  * stuffed and tied round with cord for a body, a target painted on its chest,
  * stuffed arms on a crossbar with straw coming out of the cuffs, and a sack
- * head with a dark X for a face and straw sticking out of the top.
+ * head with a plain face and straw sticking out of the top.
  */
 export const TRAINING_DUMMY: Beast<Part> = {
   id: "training-dummy",
@@ -97,7 +83,7 @@ export const TRAINING_DUMMY: Beast<Part> = {
     if (part === "paint") return [4, 4, 0][band]!;
     return [19, 18, 13][band]!;
   },
-  marks: FACE,
+  marks: [],
   stepMs: 200,
   poses: [{ swing: [0, 0, 0, 0], dropPx: 0, lifts: false }],
   walk: [0],

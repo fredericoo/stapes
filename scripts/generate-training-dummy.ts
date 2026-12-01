@@ -8,11 +8,11 @@ const TILESET_ID = "training-dummy";
 const { px, cells, base } = frameOf(TRAINING_DUMMY);
 const sheet = new PNG({ width: px, height: px });
 sheet.data.fill(0);
-cast(TRAINING_DUMMY, "s", posesOf(TRAINING_DUMMY)[0]!).forEach((index, n) => {
+cast(TRAINING_DUMMY, "e", posesOf(TRAINING_DUMMY)[0]!).forEach((index, n) => {
   if (index >= 0) paint(sheet, n % px, Math.floor(n / px), index);
 });
 
-/** Only the art, cast facing south: the dummy's brain and battler are authored in `tiles.json`. */
+/** Only the art, cast side-on, facing east: the dummy's brain and battler are authored in `tiles.json`. */
 const tiles = [
   {
     id: TRAINING_DUMMY.id,
