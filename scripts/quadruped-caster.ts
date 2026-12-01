@@ -32,6 +32,8 @@ export type Ellipsoid<P extends string> = {
   marking?: (along: number, across: number, up: number) => P | null;
   /** Ellipsoids sharing a group are one piece to `lines`; the rest are the body. */
   group?: string;
+  /** A ball inside it, seen through it: drawn as `part` wherever the line of sight from the surface passes through the ball. */
+  core?: { at: Vec3; r: number; part: P };
 };
 
 type Four = [number, number, number, number];
@@ -134,6 +136,11 @@ export type Beast<P extends string> = {
   strokes?: (pose: Pose) => Stroke[];
   /** Its frame, `cells` square with the beast standing on cell `base` from the top left, in place of four with the third. */
   frame?: Frame;
+  /**
+   * A surface turned to reflect the light at the viewer by more than this,
+   * from 0 to 1, is shaded as band 3: the shine on something wet.
+   */
+  gloss?: number;
 };
 
 export type Frame = { cells: number; base: number };
@@ -366,6 +373,17 @@ function triangleHit(p: Vec3, { a, ab, ac, normal }: Triangle, r: number): Vec3 
   return off < 0 ? [-normal[0], -normal[1], -normal[2]] : normal;
 }
 
+/** Whether the line through `point` along `sight` meets the ball, on the far side of `point` from the viewer. */
+function seesThrough(point: Vec3, sight: Vec3, ball: { at: Vec3; r: number }): boolean {
+  const w: Vec3 = [point[0] - ball.at[0], point[1] - ball.at[1], point[2] - ball.at[2]];
+  const t =
+    (w[0] * sight[0] + w[1] * sight[1] + w[2] * sight[2]) /
+    (sight[0] ** 2 + sight[1] ** 2 + sight[2] ** 2);
+  if (t < 0) return false;
+  const miss = [w[0] - t * sight[0], w[1] - t * sight[1], w[2] - t * sight[2]];
+  return miss[0]! ** 2 + miss[1]! ** 2 + miss[2]! ** 2 < ball.r ** 2;
+}
+
 /** A leg's points are in `legUp`, which sits `drop` below the body's `up`. */
 const raised = ([along, across, legUp]: Vec3, drop: number): Vec3 => [along, across, legUp + drop];
 
@@ -412,6 +430,8 @@ export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose:
     ...sheets.flatMap(({ box }) => boxCorners(box)),
     ...boxCorners(legBox),
   ]);
+  /** The way back along the ray towards the viewer, which is one pixel east, south and up per pixel, in the beast's own axes. */
+  const sight: Vec3 = [(ax + ay) / stretch, ax - ay, 1];
   const toWorld = ([nAlong, nAcross, nUp]: Vec3): Vec3 => {
     const n = nAlong / stretch;
     return normalise([n * ax - nAcross * ay, n * ay + nAcross * ax, nUp]);
@@ -440,13 +460,16 @@ export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose:
 
     const inTrunk = inBox(trunkBox, along, across, up);
     for (let i = inTrunk ? trunk.length - 1 : -1; i >= 0; i--) {
-      const { part, at, radii, marking, group } = trunk[i]!;
+      const { part, at, radii, marking, group, core } = trunk[i]!;
       const d0 = along - at[0];
       const d1 = across - at[1];
       const d2 = up - at[2];
       if ((d0 / radii[0]) ** 2 + (d1 / radii[1]) ** 2 + (d2 / radii[2]) ** 2 > 1) continue;
       return {
-        part: marking?.(along, across, up) ?? part,
+        part:
+          (core && seesThrough([along, across, up], sight, core) ? core.part : null) ??
+          marking?.(along, across, up) ??
+          part,
         normal: toWorld([d0 / radii[0] ** 2, d1 / radii[1] ** 2, d2 / radii[2] ** 2]),
         group: group ?? "body",
       };
@@ -485,10 +508,18 @@ export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose:
 
 /** Lit from the south-west and above, as every block here: top bright, south side mid, east side dark. */
 const LIGHT = normalise([-0.5, 0.45, 0.75]);
+/** Halfway between the light and the viewer, who looks down from the south-east. */
+const SHINE = normalise([
+  LIGHT[0] + 1 / Math.sqrt(3),
+  LIGHT[1] + 1 / Math.sqrt(3),
+  LIGHT[2] + 1 / Math.sqrt(3),
+]);
 
 export function shader<P extends string>(beast: Beast<P>) {
   return (hit: Hit<P>): number => {
     const lit = hit.normal[0] * LIGHT[0] + hit.normal[1] * LIGHT[1] + hit.normal[2] * LIGHT[2];
+    const shine = hit.normal[0] * SHINE[0] + hit.normal[1] * SHINE[1] + hit.normal[2] * SHINE[2];
+    if (beast.gloss !== undefined && shine > beast.gloss) return beast.shade(hit.part, 3);
     return beast.shade(hit.part, lit > 0.45 ? 0 : lit > -0.4 ? 1 : 2);
   };
 }
