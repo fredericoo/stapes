@@ -85307,9 +85307,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "animals",
+      "tilesetId": "bog-imp",
       "x": 0,
-      "y": 20
+      "y": 0
     },
     "lightPassing": true,
     "affectedByGravity": true,
@@ -86676,7 +86676,7 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
@@ -86691,41 +86691,7 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 0,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 300
-              }
-            ]
-          },
-          "e": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 6,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 300
+                "durationMs": 105
               },
               {
                 "sprite": {
@@ -86740,16 +86706,12 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
-              }
-            ]
-          },
-          "s": {
-            "frames": [
+                "durationMs": 105
+              },
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
+                    "x": 6,
                     "y": 0,
                     "w": 2,
                     "h": 2
@@ -86759,7 +86721,7 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
               },
               {
                 "sprite": {
@@ -86774,7 +86736,135 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
               }
             ]
           },
@@ -86783,8 +86873,8 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 0,
+                    "x": 2,
+                    "y": 6,
                     "w": 2,
                     "h": 2
                   },
@@ -86793,13 +86883,13 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
               },
               {
                 "sprite": {
                   "rect": {
-                    "x": 12,
-                    "y": 0,
+                    "x": 4,
+                    "y": 6,
                     "w": 2,
                     "h": 2
                   },
@@ -86808,7 +86898,37 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
               }
             ]
           }
@@ -86816,12 +86936,12 @@
       }
     },
     "sprites": {
-      "n": {
+      "s": {
         "frames": [
           {
             "sprite": {
               "rect": {
-                "x": 2,
+                "x": 0,
                 "y": 0,
                 "w": 2,
                 "h": 2
@@ -86831,7 +86951,26 @@
                 "y": 1
               }
             },
-            "durationMs": 200
+            "durationMs": 210
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 2,
+                "w": 2,
+                "h": 2
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 210
           }
         ]
       },
@@ -86840,8 +86979,8 @@
           {
             "sprite": {
               "rect": {
-                "x": 6,
-                "y": 0,
+                "x": 0,
+                "y": 4,
                 "w": 2,
                 "h": 2
               },
@@ -86850,26 +86989,7 @@
                 "y": 1
               }
             },
-            "durationMs": 200
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 10,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 200
+            "durationMs": 210
           }
         ]
       },
@@ -86878,8 +86998,8 @@
           {
             "sprite": {
               "rect": {
-                "x": 14,
-                "y": 0,
+                "x": 0,
+                "y": 6,
                 "w": 2,
                 "h": 2
               },
@@ -86888,7 +87008,7 @@
                 "y": 1
               }
             },
-            "durationMs": 200
+            "durationMs": 210
           }
         ]
       }
