@@ -511,6 +511,16 @@ an agent drives", lists every call.
   Valais blackneck. Its horns and beard are outlined one-pixel lines, as the
   deer's antlers are.
   `PREVIEW=<dir>` as above
+- `bun run preview:beast <model.ts> <EXPORT> [--on <ground tile>] [--out <dir>] [--scale <n>]`
+  — cast one `Beast` a model module exports, every facing and pose, and
+  write `<dir>/<id>.png` enlarged on the commonest colour of the ground tile's
+  art (`grass-2` unless `--on` names another), with a line between frames.
+  For judging a creature on the ground it lives on; `data/` is not touched
+- `bun run guide:cast <guides.ts> [--out <file.png>] [--scale <n>]` — cast
+  the `Guide` a module exports by default, solids built from `box`, `rotate`
+  and `union` in `scripts/guide-cast.ts`, and write its frames as one sheet:
+  where a hinged lid's or a wing's edge falls at each angle, to hold hand-made
+  art against
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box
