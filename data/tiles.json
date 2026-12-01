@@ -74754,9 +74754,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "animals",
+      "tilesetId": "bat",
       "x": 0,
-      "y": 16
+      "y": 0
     },
     "lightPassing": true,
     "affectedByGravity": false,
@@ -74950,19 +74950,19 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
                     "x": 0,
                     "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
@@ -74970,14 +74970,108 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 2,
+                    "x": 4,
                     "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
@@ -74989,14 +75083,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 4,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
@@ -75004,33 +75098,29 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 6,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 4,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
-              }
-            ]
-          },
-          "s": {
-            "frames": [
+              },
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
@@ -75038,14 +75128,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 12,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
@@ -75057,14 +75147,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
@@ -75072,14 +75162,44 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 110
@@ -75090,37 +75210,131 @@
       }
     },
     "sprites": {
-      "n": {
+      "s": {
         "frames": [
           {
             "sprite": {
               "rect": {
                 "x": 0,
                 "y": 0,
-                "w": 2,
-                "h": 2
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
+            "durationMs": 110
           },
           {
             "sprite": {
               "rect": {
-                "x": 2,
+                "x": 4,
                 "y": 0,
-                "w": 2,
-                "h": 2
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
           }
         ]
       },
@@ -75129,66 +75343,62 @@
           {
             "sprite": {
               "rect": {
-                "x": 4,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
+            "durationMs": 110
           },
           {
             "sprite": {
               "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 4,
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
-          }
-        ]
-      },
-      "s": {
-        "frames": [
+            "durationMs": 110
+          },
           {
             "sprite": {
               "rect": {
                 "x": 8,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
+            "durationMs": 110
           },
           {
             "sprite": {
               "rect": {
-                "x": 10,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 12,
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
+            "durationMs": 110
           }
         ]
       },
@@ -75197,32 +75407,62 @@
           {
             "sprite": {
               "rect": {
-                "x": 12,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
+            "durationMs": 110
           },
           {
             "sprite": {
               "rect": {
-                "x": 14,
-                "y": 0,
-                "w": 2,
-                "h": 2
+                "x": 4,
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 160
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 110
           }
         ]
       }
@@ -84964,9 +85204,9 @@
       "villager"
     ],
     "anchor": {
-      "tilesetId": "tiny-ranch-tiles",
-      "x": 12,
-      "y": 10
+      "tilesetId": "training-dummy",
+      "x": 0,
+      "y": 0
     },
     "lightPassing": true,
     "walkable": false,
@@ -85071,12 +85311,12 @@
             "rect": {
               "x": 0,
               "y": 0,
-              "w": 2,
-              "h": 2
+              "w": 4,
+              "h": 4
             },
             "base": {
-              "x": 1,
-              "y": 1
+              "x": 2,
+              "y": 2
             }
           },
           "durationMs": 200
@@ -88815,9 +89055,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "monsters",
+      "tilesetId": "slimes",
       "x": 0,
-      "y": 8
+      "y": 0
     },
     "lightPassing": true,
     "particles": {
@@ -89092,34 +89332,19 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89128,13 +89353,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89142,14 +89367,93 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89162,28 +89466,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89192,13 +89481,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89206,33 +89495,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              }
-            ]
-          },
-          "s": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89240,44 +89510,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89290,28 +89530,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89320,13 +89545,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89334,14 +89559,29 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89352,67 +89592,71 @@
       }
     },
     "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          }
+        ]
+      },
       "n": {
         "frames": [
           {
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -89422,125 +89666,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 4,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -89550,61 +89700,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       }
@@ -89618,9 +89738,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "small-slimes",
+      "tilesetId": "slimes",
       "x": 0,
-      "y": 0
+      "y": 48
     },
     "lightPassing": true,
     "particles": {
@@ -89778,34 +89898,19 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89814,13 +89919,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89828,14 +89933,93 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89848,28 +90032,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89878,13 +90047,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89892,33 +90061,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              }
-            ]
-          },
-          "s": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89926,44 +90076,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -89976,28 +90096,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90006,13 +90111,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90020,14 +90125,29 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90038,67 +90158,71 @@
       }
     },
     "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          }
+        ]
+      },
       "n": {
         "frames": [
           {
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -90108,125 +90232,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 4,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -90236,61 +90266,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       }
@@ -90304,7 +90304,7 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "monsters",
+      "tilesetId": "slimes",
       "x": 0,
       "y": 16
     },
@@ -90583,34 +90583,19 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90619,13 +90604,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90633,14 +90618,93 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90653,28 +90717,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90683,13 +90732,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90697,33 +90746,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              }
-            ]
-          },
-          "s": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90731,44 +90761,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90781,28 +90781,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90811,13 +90796,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90825,14 +90810,29 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -90843,67 +90843,71 @@
       }
     },
     "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          }
+        ]
+      },
       "n": {
         "frames": [
           {
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -90913,125 +90917,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 4,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -91041,61 +90951,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       }
@@ -91109,9 +90989,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "small-slimes",
+      "tilesetId": "slimes",
       "x": 0,
-      "y": 8
+      "y": 64
     },
     "lightPassing": true,
     "particles": {
@@ -91271,34 +91151,19 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91307,13 +91172,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91321,14 +91186,93 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91341,28 +91285,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91371,13 +91300,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91385,33 +91314,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              }
-            ]
-          },
-          "s": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91419,44 +91329,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91469,28 +91349,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91499,13 +91364,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91513,14 +91378,29 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -91531,67 +91411,71 @@
       }
     },
     "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          }
+        ]
+      },
       "n": {
         "frames": [
           {
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -91601,125 +91485,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 4,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -91729,61 +91519,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       }
@@ -91797,9 +91557,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "monsters",
+      "tilesetId": "slimes",
       "x": 0,
-      "y": 24
+      "y": 32
     },
     "lightPassing": true,
     "affectedByGravity": true,
@@ -92036,34 +91796,19 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92072,13 +91817,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92086,14 +91831,93 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92106,28 +91930,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92136,13 +91945,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92150,33 +91959,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              }
-            ]
-          },
-          "s": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92184,44 +91974,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92234,28 +91994,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92264,13 +92009,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92278,14 +92023,29 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92296,67 +92056,71 @@
       }
     },
     "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          }
+        ]
+      },
       "n": {
         "frames": [
           {
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -92366,125 +92130,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 4,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -92494,61 +92164,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       }
@@ -92562,9 +92202,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "small-slimes",
+      "tilesetId": "slimes",
       "x": 0,
-      "y": 16
+      "y": 80
     },
     "lightPassing": true,
     "affectedByGravity": true,
@@ -92697,34 +92337,19 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92733,13 +92358,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92747,14 +92372,93 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 6,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92767,28 +92471,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92797,13 +92486,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92811,33 +92500,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 2,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              }
-            ]
-          },
-          "s": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92845,44 +92515,14 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 14,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92895,28 +92535,13 @@
                 "sprite": {
                   "rect": {
                     "x": 8,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 120
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 10,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92925,13 +92550,13 @@
                 "sprite": {
                   "rect": {
                     "x": 12,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92939,14 +92564,29 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 4,
-                    "w": 2,
-                    "h": 2
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
                   },
                   "base": {
-                    "x": 1,
-                    "y": 1
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 120
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
                   }
                 },
                 "durationMs": 120
@@ -92957,67 +92597,71 @@
       }
     },
     "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 420
+          }
+        ]
+      },
       "n": {
         "frames": [
           {
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 6,
-                "w": 2,
-                "h": 2
+                "y": 4,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 6,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -93027,125 +92671,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 2,
-                "w": 2,
-                "h": 2
+                "y": 8,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 2,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 0,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 4,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       },
@@ -93155,61 +92705,31 @@
             "sprite": {
               "rect": {
                 "x": 0,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
                 "x": 2,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
+                "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 420
           },
           {
             "sprite": {
               "rect": {
                 "x": 4,
-                "y": 4,
-                "w": 2,
-                "h": 2
+                "y": 12,
+                "w": 4,
+                "h": 4
               },
               "base": {
-                "x": 1,
-                "y": 1
+                "x": 2,
+                "y": 2
               }
             },
-            "durationMs": 220
-          },
-          {
-            "sprite": {
-              "rect": {
-                "x": 6,
-                "y": 4,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 220
+            "durationMs": 420
           }
         ]
       }
