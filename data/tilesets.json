@@ -474,5 +474,12 @@
     "file": "fire-beasts.png",
     "width": 200,
     "height": 560
+  },
+  {
+    "id": "bog-imp",
+    "name": "Bog imp",
+    "file": "bog-imp.png",
+    "width": 80,
+    "height": 64
   }
 ]

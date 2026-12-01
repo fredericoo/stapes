@@ -144,8 +144,14 @@ Whichever you use:
   backwards and forwards on screen; turn the model so it walks sideways, as
   `sideways` in `scripts/shore-beasts-model.ts` does.
 - **The wade cut hides a low body in water.** A body standing in shallow water
-  is drawn sunk into it, and a creature only a few pixels tall vanishes. Keep a
-  low creature out of water, or make it taller than the cut.
+  is drawn sunk into it, and a creature only a few pixels tall vanishes. The
+  cut keeps a point `a` pixels east or south of the middle of the body only
+  when it is more than `a + 1` pixels high. Keep a low creature out of water,
+  or put what it is recognised by above that: the bog imp is 8px tall and its
+  head starts 3px up.
+- **A wading body's ring is a quarter of its frame's width.** A small creature
+  in the default four-cell frame stands in a ring 8px in radius. Give it the
+  smallest `frame` it fits; the bog imp's is two cells.
 
 ## Traps found drawing creatures
 

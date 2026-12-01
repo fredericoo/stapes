@@ -50,6 +50,7 @@
     "generate:lighthouse": "bun scripts/generate-lighthouse.ts",
     "generate:bear": "bun scripts/generate-bear.ts",
     "generate:cyclops": "bun scripts/generate-cyclops.ts",
+    "generate:bog-imp": "bun scripts/generate-bog-imp.ts",
     "generate:deer": "bun scripts/generate-deer.ts",
     "generate:wyvern": "bun scripts/generate-wyvern.ts",
     "generate:sheep": "bun scripts/generate-sheep.ts",

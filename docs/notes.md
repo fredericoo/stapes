@@ -13533,8 +13533,7 @@ up, or fails so the line below it — the `attack` — gets its turn.
 
 ## The bog imp and the cyclops
 
-Two creatures on the green goblin and the cyclops in `animals.png`, authored in
-`data/tiles.json`. Two brain changes came with them: `attack_range`, and a
+Two creatures authored in `data/tiles.json`, each drawn by its own generator. Two brain changes came with them: `attack_range`, and a
 `cast` with no target that lays a conjure in front of the caster.
 
 ### The bog imp
@@ -13620,6 +13619,23 @@ eats raw meat and berries off the ground, picks bushes into its bag and eats
 from there as the deer does, and is immune to food poisoning. The bag holds a
 torch and, half the time, a second one. Torches in a bag light nothing —
 `carriedLightTileIds` reads worn squares — so they are loot, not a lamp.
+
+**Its drawing is cast from `scripts/bog-imp-model.ts`** by
+`bun run generate:bog-imp`, into `data/tilesets/bog-imp.png`: a lime goblin
+with a head over half its height, pink ears out to the sides and two pale
+horns. It stands 8px tall with the horns, where the player's tile is 6px, and
+its frame is two cells square with the feet on the south-east one, the same as
+the player's. Two things in the model follow from the wade:
+
+- **The head starts 3px up.** The wade shader keeps only the pixels at least
+  1px above and left of the middle of the foot cell, on a sprite already sunk
+  2px. A point `a` pixels east or south of the middle of the body is drawn
+  only when it is more than `a + 1` pixels high, so the legs and the belly go
+  and the head, ears and horns stay in every facing.
+- **The frame is two cells, not the casters' four.** A wading body's ring is a
+  quarter of its sprite's width, so the same imp in a four-cell frame stood in
+  a ring 8px in radius, twice the player's. Two cells leave 3px south-east of
+  the middle of the foot cell, which is why the stride is short.
 
 ### The cyclops
 
