@@ -7,7 +7,7 @@ const WALK_FRAMES = 4;
 type Side = 1 | -1;
 const SIDES: Side[] = [1, -1];
 
-const NO_LEGS = {
+export const NO_LEGS = {
   legs: [] as [number, number][],
   hipUp: 0,
   thigh: 0,
@@ -18,7 +18,7 @@ const NO_LEGS = {
 };
 
 /** The standing frame, then four frames a quarter of a step apart. */
-function cyclePoses(dropEvery: number): Pose[] {
+export function cyclePoses(dropEvery: number): Pose[] {
   return [
     { swing: [0, 0, 0, 0], dropPx: 0, lifts: false },
     ...Array.from({ length: WALK_FRAMES }, (_, i): Pose => ({
@@ -30,7 +30,7 @@ function cyclePoses(dropEvery: number): Pose[] {
   ];
 }
 
-type LegSet = {
+export type LegSet = {
   anglesDeg: number[];
   rootOut: number;
   rootUp: number;
@@ -49,7 +49,7 @@ type LegSet = {
  * a pair's legs on the two sides are in opposite sets, and so are neighbouring
  * pairs on one side. `rootUp` rises with `raise`, for a body lifted off the ground.
  */
-function splayedLegs<P extends string>(
+export function splayedLegs<P extends string>(
   set: LegSet,
   pose: Pose,
   size: number,

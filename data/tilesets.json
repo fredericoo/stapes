@@ -481,5 +481,12 @@
     "file": "bog-imp.png",
     "width": 80,
     "height": 64
+  },
+  {
+    "id": "wild-beasts",
+    "name": "Wild beasts",
+    "file": "wild-beasts.png",
+    "width": 160,
+    "height": 640
   }
 ]

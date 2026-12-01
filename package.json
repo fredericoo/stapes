@@ -63,6 +63,7 @@
     "generate:mountain-beasts": "bun scripts/generate-mountain-beasts.ts",
     "guide:cast": "bun scripts/guide-cast.ts",
     "preview:beast": "bun scripts/preview-beast.ts",
+    "generate:wild-beasts": "bun scripts/generate-wild-beasts.ts",
     "generate:gold": "bun scripts/generate-gold.ts",
     "generate:spinner": "bun scripts/generate-crystal-spinner.ts",
     "build:map": "bun scripts/build-map.ts",
