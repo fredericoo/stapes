@@ -105,8 +105,9 @@ an agent drives", lists every call.
   the same `.dev/stapes.db` as yours, playing `data/world-staging.json`, so stop
   your `bun dev` in that worktree first: only one process can hold the
   database, and your next `bun dev` builds the whole island back. `CHROMIUM_PATH` overrides the
-  browser it launches, for a machine whose installed Chromium is not the build
-  this version of Playwright downloads
+  browser it launches; without it, a machine that lacks the build this version
+  of Playwright downloads falls back to `/opt/pw-browsers/chromium`
+  (`scripts/chromium-path.ts`)
 - `bun run typecheck` — route typegen, then all three tsconfigs
 - `bun run lint` — oxlint, run under Bun so it can load the TypeScript plugin
   in `lint/plugin.ts`, whose `stapes/no-comments` rule rejects every comment
@@ -510,6 +511,16 @@ an agent drives", lists every call.
   Valais blackneck. Its horns and beard are outlined one-pixel lines, as the
   deer's antlers are.
   `PREVIEW=<dir>` as above
+- `bun run preview:beast <model.ts> <EXPORT> [--on <ground tile>] [--out <dir>] [--scale <n>]`
+  — cast one `Beast` a model module exports, every facing and pose, and
+  write `<dir>/<id>.png` enlarged on the commonest colour of the ground tile's
+  art (`grass-2` unless `--on` names another), with a line between frames.
+  For judging a creature on the ground it lives on; `data/` is not touched
+- `bun run guide:cast <guides.ts> [--out <file.png>] [--scale <n>]` — cast
+  the `Guide` a module exports by default, solids built from `box`, `rotate`
+  and `union` in `scripts/guide-cast.ts`, and write its frames as one sheet:
+  where a hinged lid's or a wing's edge falls at each angle, to hold hand-made
+  art against
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box

@@ -102,10 +102,10 @@ has to have `verify battle` itself; on an older one it says so and stops.
 - **A world lets in at most 250 players who are not administrators**
   (`MAX_ONLINE_PLAYERS`). A test with a larger crowd has to raise it the way
   `bench:crowd` does, with `GameServer`'s `maxOnlinePlayers` option.
-- **Playwright in the cloud container** needs the browser named, because the
-  one the repo's Playwright expects is not installed there:
-  `CHROMIUM_PATH=/opt/pw-browsers/chromium bun run test:perf`, and the same
-  for `bun run scene`.
+- **Playwright in the cloud container** runs the preinstalled
+  `/opt/pw-browsers/chromium`, because the build the repo's Playwright expects
+  is not installed there. `scripts/chromium-path.ts` falls back to it on its
+  own; `CHROMIUM_PATH` still overrides it.
 - **A CSS animation in a headless screenshot of `/admin/play` is at its first
   keyframe.** The page draws so few frames under SwiftShader that an animation
   started 700ms earlier still reports `currentTime` 0, so anything that fades

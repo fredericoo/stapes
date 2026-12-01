@@ -837,8 +837,9 @@ whole map's light to bake each cost more than the change being checked.
 - **The script starts its own `bun dev`** on free ports and stops it, unless
   `--url` is given, and launches Chromium with software GL
   (`--use-angle=swiftshader`), so the picture does not depend on a GPU.
-  `CHROMIUM_PATH` names the browser where the repo's Playwright build is not
-  installed, as in the cloud container.
+  `CHROMIUM_PATH` names the browser; unset, `scripts/chromium-path.ts` uses
+  the repo's Playwright build if it is installed and the cloud container's
+  `/opt/pw-browsers/chromium` if not.
 
 ## `window.__stapes` is the page an agent drives
 
