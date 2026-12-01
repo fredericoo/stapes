@@ -1,3 +1,4 @@
+import type { MerchantDef } from "../lib/merchant";
 import { DragDropProvider, useDroppable } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { useMemo, useState } from "react";
@@ -36,6 +37,7 @@ import { EditorIssues } from "./EditorIssues";
 
 type Props = {
   dialog: DialogDef | undefined;
+  merchant?: MerchantDef | null;
   tiles: TileDef[];
   tilesets: TilesetDef[];
   statusDefs: Record<string, StatusDef>;
@@ -132,7 +134,14 @@ type EditorContext = {
   append: (listPath: CommandPath, kind: DialogCommandKind) => void;
 };
 
-export function DialogEditor({ dialog, tiles, tilesets, statusDefs, onChange }: Props) {
+export function DialogEditor({
+  dialog,
+  merchant = null,
+  tiles,
+  tilesets,
+  statusDefs,
+  onChange,
+}: Props) {
   const tilesById = useMemo(() => tilesByIdFromList(tiles), [tiles]);
   const giveOptions = useMemo(
     () =>
@@ -208,6 +217,7 @@ export function DialogEditor({ dialog, tiles, tilesets, statusDefs, onChange }: 
 
       <DialogTryOut
         dialog={dialog}
+        merchant={merchant}
         tiles={tiles}
         tilesets={tilesets}
         statusDefs={statusDefs}
@@ -478,6 +488,20 @@ function CommandBlocks({
   }
   if (command.kind === "request_trade") {
     return <TradeBlocks path={path} trade={command} ctx={ctx} onChange={onChange} />;
+  }
+  if (command.kind === "open_trade") {
+    return (
+      <div className="flex flex-col gap-2 pl-6">
+        <div className="flex flex-col gap-1 border-l-2 border-border/40 pl-2">
+          <span className="text-[10px] font-bold uppercase text-muted">When traded</span>
+          <CommandList listPath={[...path, 0]} commands={command.traded} ctx={ctx} />
+        </div>
+        <div className="flex flex-col gap-1 border-l-2 border-border/40 pl-2">
+          <span className="text-[10px] font-bold uppercase text-muted">When closed</span>
+          <CommandList listPath={[...path, 1]} commands={command.cancel} ctx={ctx} />
+        </div>
+      </div>
+    );
   }
   if (command.kind === "if") {
     return <IfBlocks path={path} command={command} ctx={ctx} onChange={onChange} />;

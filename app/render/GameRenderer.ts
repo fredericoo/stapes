@@ -306,6 +306,8 @@ export class GameRenderer {
   private vitalsSent: Vitals | null = null;
   private onMasteries: ((masteryXp: MasteryXp) => void) | null = null;
   private onSpells: ((spells: SpellButton[]) => void) | null = null;
+  private onBeltOpen: ((open: boolean) => void) | null = null;
+  private beltOpenSent: boolean | null = null;
   private spellsSent: string | null = null;
   private masteriesSent: MasteryXp | null = null;
   private interactionsEquipment: Equipment | null = null;
@@ -583,6 +585,19 @@ export class GameRenderer {
   setOnSpells(cb: ((spells: SpellButton[]) => void) | null) {
     this.onSpells = cb;
     this.spellsSent = null;
+  }
+
+  setOnBeltOpen(cb: ((open: boolean) => void) | null) {
+    this.onBeltOpen = cb;
+    this.beltOpenSent = null;
+  }
+
+  private pushBeltOpen() {
+    if (!this.onBeltOpen) return;
+    const open = this.session.beltOpen();
+    if (open === this.beltOpenSent) return;
+    this.beltOpenSent = open;
+    this.onBeltOpen(open);
   }
 
   private pushSpells(snap: GameSnapshot, nowMs: number) {
@@ -924,6 +939,7 @@ export class GameRenderer {
     this.world.setProfiler(null);
     this.onEquipment = null;
     this.onSpells = null;
+    this.onBeltOpen = null;
     this.onOpenedContainer = null;
     this.onCrafting = null;
     this.onInteractions = null;
@@ -2224,6 +2240,7 @@ export class GameRenderer {
     this.pushTalkAnchor(snap, camera, drawn, cut, fit.cssScale);
     this.pushMasteries(snap);
     this.pushSpells(snap, nowMs);
+    this.pushBeltOpen();
     this.stepWalkTo(snap, camera);
     this.stepApproach(snap, nowMs);
     this.stepCastApproach(snap);

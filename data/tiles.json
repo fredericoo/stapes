@@ -10566,326 +10566,32 @@
             "kind": "choices",
             "options": [
               {
-                "label": "Head",
+                "label": "Trade",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Caps and helms. Every one of them starts as a skin, my friend. The iron is only riveted onto my leather, so you pay for my leather first."
+                    "text": "Leather for leather, my friend. Show me your skins and I'll show you what they buy. Gold makes up the difference."
                   },
                   {
-                    "kind": "anchor",
-                    "name": "head"
-                  },
-                  {
-                    "kind": "choices",
-                    "options": [
+                    "kind": "open_trade",
+                    "traded": [
                       {
-                        "label": "{item:leather-cap} — 5 skins",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:leather-cap}. One point, five skins. The cheapest thing I sell, and still better than nothing on your head."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "skin",
-                                "count": 5
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "leather-cap",
-                                "count": 1
-                              }
-                            ],
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Better than your hair, eh? What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ]
-                          }
-                        ]
+                        "kind": "say",
+                        "text": "Counted, and counted again. Wolves go for the legs first, remember. What else?"
                       },
                       {
-                        "label": "{item:iron-helm} — 5 skins, 30 gold",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:iron-helm}. Two points, and two more against blunt. Five skins and thirty gold, and you'll thank me the first time a club finds your head."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "skin",
-                                "count": 5
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "iron-helm",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 30,
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "That is what a helm is for, my friend. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "head"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "Back",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "As you like, as you like. What else?"
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ]
+                        "kind": "goto",
+                        "name": "main"
                       }
-                    ]
-                  }
-                ]
-              },
-              {
-                "label": "Feet",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Boots! Now we are talking. A good sole is a good hide, and I have the hides. Wolves go for the legs, remember."
-                  },
-                  {
-                    "kind": "anchor",
-                    "name": "feet"
-                  },
-                  {
-                    "kind": "choices",
-                    "options": [
+                    ],
+                    "cancel": [
                       {
-                        "label": "{item:worn-boots} — 5 skins",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:worn-boots}. One point, five skins, and soft enough to walk in on the first day. No blisters, or your skins back. Almost."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "skin",
-                                "count": 5
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "worn-boots",
-                                "count": 1
-                              }
-                            ],
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "They'll do. Better than sand between your toes. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ]
-                          }
-                        ]
+                        "kind": "say",
+                        "text": "As you like, as you like. What else?"
                       },
                       {
-                        "label": "{item:hobnailed-boots} — 5 skins, 20 gold",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "{item:hobnailed-boots}. One point, and three against blunt. The nails come from Wenna, so the price is the price."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "skin",
-                                "count": 5
-                              }
-                            ],
-                            "give": [
-                              {
-                                "tileId": "hobnailed-boots",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 20,
-                            "min": 1,
-                            "max": 1,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Nailed through. You'll hear yourself coming. What else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "It stays on the hook, then. It will wait for you. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "feet"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "Back",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "Fair enough, fair enough. What else?"
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "label": "Sell",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Selling? Skins I buy, every one. The little bits, tails and fangs, take to Jory. The big trophies, take to the collector in the druids' depot."
-                  },
-                  {
-                    "kind": "anchor",
-                    "name": "sell"
-                  },
-                  {
-                    "kind": "choices",
-                    "options": [
-                      {
-                        "label": "{item:skin} — 2 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "2 gold for each {item:skin}, my friend. Count them out, and I'll count them again."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "skin",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 2,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Counted, and paid. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Keep them, then. My price doesn't go up while you wait. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "sell"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "Back",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "As you like, as you like. What else?"
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ]
+                        "kind": "goto",
+                        "name": "main"
                       }
                     ]
                   }
@@ -11099,6 +10805,34 @@
       "respawn": {
         "fromMs": 1800000,
         "toMs": 3600000
+      },
+      "merchant": {
+        "buys": [
+          {
+            "tileId": "skin"
+          }
+        ],
+        "buyRate": 1,
+        "buyback": false,
+        "cash": 0,
+        "stock": [
+          {
+            "tileId": "leather-cap",
+            "count": 5
+          },
+          {
+            "tileId": "iron-helm",
+            "count": 5
+          },
+          {
+            "tileId": "worn-boots",
+            "count": 5
+          },
+          {
+            "tileId": "hobnailed-boots",
+            "count": 5
+          }
+        ]
       }
     },
     "states": {
@@ -11630,29 +11364,18 @@
             "kind": "choices",
             "options": [
               {
-                "label": "Buy {item:bread}",
+                "label": "Trade",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Two gold a loaf. Pell bakes better in the town, but my bread is here and his is not."
+                    "text": "Hungry? Bread, meat off the fire, cheese from the warriors' town. And bring me raw meat, I pay for it."
                   },
                   {
-                    "kind": "request_trade",
-                    "take": [],
-                    "give": [
-                      {
-                        "tileId": "bread",
-                        "count": 1
-                      }
-                    ],
-                    "takeCash": 2,
-                    "min": 1,
-                    "max": 99,
-                    "default": 1,
+                    "kind": "open_trade",
                     "traded": [
                       {
                         "kind": "say",
-                        "text": "Eat it warm, my dear. Cold bread is a sadness. Anything else?"
+                        "text": "Eat it warm, my dear. Cold food is a sadness. Anything else?"
                       },
                       {
                         "kind": "goto",
@@ -11662,136 +11385,7 @@
                     "cancel": [
                       {
                         "kind": "say",
-                        "text": "Your loss, o. Anything else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "label": "Buy {item:cooked-meat}",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Three gold. Off the fire just now. Blow on it first, you hear?"
-                  },
-                  {
-                    "kind": "request_trade",
-                    "take": [],
-                    "give": [
-                      {
-                        "tileId": "cooked-meat",
-                        "count": 1
-                      }
-                    ],
-                    "takeCash": 3,
-                    "min": 1,
-                    "max": 99,
-                    "default": 1,
-                    "traded": [
-                      {
-                        "kind": "say",
-                        "text": "There. Eat it before Tove sees it. Anything else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ],
-                    "cancel": [
-                      {
-                        "kind": "say",
-                        "text": "Your loss, o. Anything else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "label": "Buy {item:cheese}",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Two gold a piece. It comes from the warriors' town, and it smells like it."
-                  },
-                  {
-                    "kind": "request_trade",
-                    "take": [],
-                    "give": [
-                      {
-                        "tileId": "cheese",
-                        "count": 1
-                      }
-                    ],
-                    "takeCash": 2,
-                    "min": 1,
-                    "max": 99,
-                    "default": 1,
-                    "traded": [
-                      {
-                        "kind": "say",
-                        "text": "There. Eat it before Tove sees it. Anything else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ],
-                    "cancel": [
-                      {
-                        "kind": "say",
-                        "text": "Your loss, o. Anything else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "label": "Sell {item:raw-meat}",
-                "then": [
-                  {
-                    "kind": "say",
-                    "text": "Bring me meat and I will pay you. One gold a cut. Bring me rats and Biscuit will pay you back, ehn?"
-                  },
-                  {
-                    "kind": "request_trade",
-                    "take": [
-                      {
-                        "tileId": "raw-meat",
-                        "count": 1
-                      }
-                    ],
-                    "give": [],
-                    "giveCash": 1,
-                    "min": 1,
-                    "max": 99,
-                    "default": 1,
-                    "traded": [
-                      {
-                        "kind": "say",
-                        "text": "Good meat. This one goes in the pot tonight. Anything else?"
-                      },
-                      {
-                        "kind": "goto",
-                        "name": "main"
-                      }
-                    ],
-                    "cancel": [
-                      {
-                        "kind": "say",
-                        "text": "Your loss, o. Anything else?"
+                        "text": "No? Then sit by the fire a while. Anything else?"
                       },
                       {
                         "kind": "goto",
@@ -12017,6 +11611,29 @@
       "respawn": {
         "fromMs": 1800000,
         "toMs": 3600000
+      },
+      "merchant": {
+        "buys": [
+          {
+            "tileId": "raw-meat"
+          }
+        ],
+        "buyRate": 0.5,
+        "cash": 100,
+        "stock": [
+          {
+            "tileId": "bread",
+            "count": 20
+          },
+          {
+            "tileId": "cooked-meat",
+            "count": 20
+          },
+          {
+            "tileId": "cheese",
+            "count": 20
+          }
+        ]
       }
     },
     "states": {
@@ -12649,25 +12266,14 @@
             "kind": "choices",
             "options": [
               {
-                "label": "Buy {item:trap}",
+                "label": "Trade",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Ten gold. They don't stack, mind. Each one wants its own pocket, same as a cat."
+                    "text": "Ten gold a trap. They don't stack, mind. Each one wants its own pocket, same as a cat."
                   },
                   {
-                    "kind": "request_trade",
-                    "take": [],
-                    "give": [
-                      {
-                        "tileId": "trap",
-                        "count": 1
-                      }
-                    ],
-                    "takeCash": 10,
-                    "min": 1,
-                    "max": 8,
-                    "default": 1,
+                    "kind": "open_trade",
                     "traded": [
                       {
                         "kind": "say",
@@ -12681,7 +12287,7 @@
                     "cancel": [
                       {
                         "kind": "say",
-                        "text": "No? Wise, maybe. Anything else?"
+                        "text": "...Mm. Suit yourself. Anything else?"
                       },
                       {
                         "kind": "goto",
@@ -12924,6 +12530,17 @@
       "respawn": {
         "fromMs": 1800000,
         "toMs": 3600000
+      },
+      "merchant": {
+        "buys": [],
+        "buyRate": 0.5,
+        "cash": 50,
+        "stock": [
+          {
+            "tileId": "trap",
+            "count": 100
+          }
+        ]
       }
     },
     "states": {
@@ -13446,160 +13063,32 @@
             "kind": "choices",
             "options": [
               {
-                "label": "Salvage",
+                "label": "Trade",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Fresh up off the wrecks, still dripping. Lanterns and a few tools, proper stuff."
+                    "text": "Fresh up off the wrecks, still dripping. Lanterns and a few tools, proper stuff. And I'll take any blade the sea gives you."
                   },
                   {
-                    "kind": "anchor",
-                    "name": "salvage"
-                  },
-                  {
-                    "kind": "choices",
-                    "options": [
+                    "kind": "open_trade",
+                    "traded": [
                       {
-                        "label": "{item:hand-lantern} - 3",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "A {item:hand-lantern}. Off a ship's galley, I reckon. It still lights; I tried it myself."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [],
-                            "give": [
-                              {
-                                "tileId": "hand-lantern",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 3,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Lovely! Pleasure doing business. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "salvage"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Your loss, my 'andsome. Somebody'll have it dreckly. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "salvage"
-                              }
-                            ]
-                          }
-                        ]
+                        "kind": "say",
+                        "text": "Lovely! Pleasure doing business. Anything else?"
                       },
                       {
-                        "label": "{item:simple-hammer} - 15",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "A {item:simple-hammer}. Came out of a carpenter's chest, still oiled. Brannoc wants twenty for a new one; this one's fifteen and it's done some work already."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [],
-                            "give": [
-                              {
-                                "tileId": "simple-hammer",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 15,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Lovely! Pleasure doing business. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "salvage"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Your loss, my 'andsome. Somebody'll have it dreckly. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "salvage"
-                              }
-                            ]
-                          }
-                        ]
+                        "kind": "goto",
+                        "name": "main"
+                      }
+                    ],
+                    "cancel": [
+                      {
+                        "kind": "say",
+                        "text": "Right you are. What else?"
                       },
                       {
-                        "label": "{item:simple-axe} - 15",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "A {item:simple-axe}. Off a ship's woodpile, a bit of rust on the cheek, nothing a stone won't sort. Fifteen gold, my 'andsome."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [],
-                            "give": [
-                              {
-                                "tileId": "simple-axe",
-                                "count": 1
-                              }
-                            ],
-                            "takeCash": 15,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Lovely! Pleasure doing business. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "salvage"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Your loss, my 'andsome. Somebody'll have it dreckly. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "salvage"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "Back",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "Right you are. What else?"
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ]
+                        "kind": "goto",
+                        "name": "main"
                       }
                     ]
                   }
@@ -13808,6 +13297,29 @@
       "respawn": {
         "fromMs": 1800000,
         "toMs": 3600000
+      },
+      "merchant": {
+        "buys": [
+          {
+            "category": "weapon"
+          }
+        ],
+        "buyRate": 0.5,
+        "cash": 150,
+        "stock": [
+          {
+            "tileId": "hand-lantern",
+            "count": 50
+          },
+          {
+            "tileId": "simple-hammer",
+            "count": 25
+          },
+          {
+            "tileId": "simple-axe",
+            "count": 25
+          }
+        ]
       }
     },
     "states": {
@@ -14359,547 +13871,32 @@
             "kind": "choices",
             "options": [
               {
-                "label": "Sell spoils",
+                "label": "Trade",
                 "then": [
                   {
                     "kind": "say",
                     "text": "Go on, turn out your pockets. I won't touch. Much."
                   },
                   {
-                    "kind": "anchor",
-                    "name": "spoils"
-                  },
-                  {
-                    "kind": "choices",
-                    "options": [
+                    "kind": "open_trade",
+                    "traded": [
                       {
-                        "label": "{item:rat-tail} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:rat-tail}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "rat-tail",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
+                        "kind": "say",
+                        "text": "Done and done. Anything else, squire?"
                       },
                       {
-                        "label": "{item:bat-wing} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:bat-wing}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "bat-wing",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
+                        "kind": "goto",
+                        "name": "main"
+                      }
+                    ],
+                    "cancel": [
+                      {
+                        "kind": "say",
+                        "text": "Right you are. What else, squire?"
                       },
                       {
-                        "label": "{item:rabbit-foot} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:rabbit-foot}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "rabbit-foot",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:raccoon-tail} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:raccoon-tail}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "raccoon-tail",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:snake-fang} - 2 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "2 gold per {item:snake-fang}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "snake-fang",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 2,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:boar-tusk} - 2 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "2 gold per {item:boar-tusk}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "boar-tusk",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 2,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:nature-slime-jelly} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:nature-slime-jelly}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "nature-slime-jelly",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:water-slime-jelly} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:water-slime-jelly}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "water-slime-jelly",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:fire-slime-jelly} - 1 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "1 gold per {item:fire-slime-jelly}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "fire-slime-jelly",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 1,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:wisp-ash} - 3 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "3 gold per {item:wisp-ash}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wisp-ash",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 3,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:wisp-dew} - 3 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "3 gold per {item:wisp-dew}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wisp-dew",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 3,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "{item:wisp-spore} - 3 gold each",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "3 gold per {item:wisp-spore}. Robbery, I know, but it's the honest kind."
-                          },
-                          {
-                            "kind": "request_trade",
-                            "take": [
-                              {
-                                "tileId": "wisp-spore",
-                                "count": 1
-                              }
-                            ],
-                            "give": [],
-                            "giveCash": 3,
-                            "min": 1,
-                            "max": 99,
-                            "default": 1,
-                            "traded": [
-                              {
-                                "kind": "say",
-                                "text": "Done and done. Anything else, squire?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ],
-                            "cancel": [
-                              {
-                                "kind": "say",
-                                "text": "Fair enough. Can't blame a man for asking. Anything else?"
-                              },
-                              {
-                                "kind": "goto",
-                                "name": "spoils"
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "label": "Back",
-                        "then": [
-                          {
-                            "kind": "say",
-                            "text": "Right you are. What else, squire?"
-                          },
-                          {
-                            "kind": "goto",
-                            "name": "main"
-                          }
-                        ]
+                        "kind": "goto",
+                        "name": "main"
                       }
                     ]
                   }
@@ -15110,6 +14107,49 @@
       "respawn": {
         "fromMs": 1800000,
         "toMs": 3600000
+      },
+      "merchant": {
+        "buys": [
+          {
+            "tileId": "rat-tail"
+          },
+          {
+            "tileId": "bat-wing"
+          },
+          {
+            "tileId": "rabbit-foot"
+          },
+          {
+            "tileId": "raccoon-tail"
+          },
+          {
+            "tileId": "snake-fang"
+          },
+          {
+            "tileId": "boar-tusk"
+          },
+          {
+            "tileId": "nature-slime-jelly"
+          },
+          {
+            "tileId": "water-slime-jelly"
+          },
+          {
+            "tileId": "fire-slime-jelly"
+          },
+          {
+            "tileId": "wisp-ash"
+          },
+          {
+            "tileId": "wisp-dew"
+          },
+          {
+            "tileId": "wisp-spore"
+          }
+        ],
+        "buyRate": 0.5,
+        "cash": 200,
+        "stock": []
       }
     },
     "states": {
@@ -16822,7 +15862,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Welcome to the temple, {partner}. Mind the forges; they are older than the town, and they do not care who touches them. Now. What would you like to learn?"
+            "text": "Welcome to the temple, {partner}. Mind the forge; it is older than the town, and it does not care who touches it. Now. What would you like to learn?"
           },
           {
             "kind": "anchor",
@@ -16832,11 +15872,11 @@
             "kind": "choices",
             "options": [
               {
-                "label": "What are the forges for?",
+                "label": "What is the forge for?",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Three forges, three materials. The first forge takes bone. The second, crystal. The third, the deep ore. Shape your blank there, and bring it here to me."
+                    "text": "One forge, three materials: bone, crystal and the deep ore. Shape your blank there, and bring it here to me. And stand beside it when you change the runes on your belt. Nowhere else will let them go."
                   },
                   {
                     "kind": "say",
@@ -18160,11 +17200,11 @@
                 ]
               },
               {
-                "label": "Sell for the forges",
+                "label": "Sell for the forge",
                 "then": [
                   {
                     "kind": "say",
-                    "text": "The temple buys what the forges take, at the temple's prices. They are fixed, so please don't haggle."
+                    "text": "The temple buys what the forge takes, at the temple's prices. They are fixed, so please don't haggle."
                   },
                   {
                     "kind": "anchor",
@@ -28235,7 +27275,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Temple's open, {partner}. Forges are inside, the runemaster's at the back."
+            "text": "Temple's open, {partner}. The forge is inside, the runemaster's at the back."
           },
           {
             "kind": "anchor",
@@ -28293,7 +27333,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Dagny sells them at the desk inside, by the steps. Hesper carves them at the back, between the forges."
+                            "text": "Dagny sells them at the desk inside, by the steps. Hesper carves them at the back, by the forge."
                           },
                           {
                             "kind": "goto",
@@ -68756,7 +67796,8 @@
         "requirements": {
           "sharp": 5
         },
-        "humanPart": "sword"
+        "humanPart": "sword",
+        "price": 1
       }
     },
     "sprite": {
@@ -69523,7 +68564,8 @@
     "affectedByGravity": true,
     "interactions": {
       "item": {
-        "type": "artifact"
+        "type": "artifact",
+        "price": 3
       }
     },
     "sprite": {
@@ -77131,7 +76173,8 @@
           }
         ],
         "leaves": "empty-bottle",
-        "pile": 4
+        "pile": 4,
+        "price": 14
       }
     },
     "sprite": {
@@ -77170,7 +76213,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 12
+        "pile": 12,
+        "price": 4
       }
     },
     "sprite": {
@@ -83895,7 +82939,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 5
+        "pile": 5,
+        "price": 16
       }
     },
     "sprite": {
@@ -83935,7 +82980,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 10
+        "pile": 10,
+        "price": 2
       }
     },
     "sprite": {
@@ -86357,9 +85403,9 @@
     "kind": "battler",
     "attributes": {},
     "anchor": {
-      "tilesetId": "animals",
+      "tilesetId": "bog-imp",
       "x": 0,
-      "y": 20
+      "y": 0
     },
     "lightPassing": true,
     "affectedByGravity": true,
@@ -87726,7 +86772,7 @@
     "states": {
       "moving": {
         "sprites": {
-          "n": {
+          "s": {
             "frames": [
               {
                 "sprite": {
@@ -87741,41 +86787,7 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 0,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 300
-              }
-            ]
-          },
-          "e": {
-            "frames": [
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 6,
-                    "y": 0,
-                    "w": 2,
-                    "h": 2
-                  },
-                  "base": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "durationMs": 300
+                "durationMs": 105
               },
               {
                 "sprite": {
@@ -87790,16 +86802,12 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
-              }
-            ]
-          },
-          "s": {
-            "frames": [
+                "durationMs": 105
+              },
               {
                 "sprite": {
                   "rect": {
-                    "x": 10,
+                    "x": 6,
                     "y": 0,
                     "w": 2,
                     "h": 2
@@ -87809,7 +86817,7 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
               },
               {
                 "sprite": {
@@ -87824,7 +86832,135 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 2,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 2,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
               }
             ]
           },
@@ -87833,8 +86969,8 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 14,
-                    "y": 0,
+                    "x": 2,
+                    "y": 6,
                     "w": 2,
                     "h": 2
                   },
@@ -87843,13 +86979,13 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
               },
               {
                 "sprite": {
                   "rect": {
-                    "x": 12,
-                    "y": 0,
+                    "x": 4,
+                    "y": 6,
                     "w": 2,
                     "h": 2
                   },
@@ -87858,7 +86994,37 @@
                     "y": 1
                   }
                 },
-                "durationMs": 300
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 6,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 6,
+                    "w": 2,
+                    "h": 2
+                  },
+                  "base": {
+                    "x": 1,
+                    "y": 1
+                  }
+                },
+                "durationMs": 105
               }
             ]
           }
@@ -87866,12 +87032,12 @@
       }
     },
     "sprites": {
-      "n": {
+      "s": {
         "frames": [
           {
             "sprite": {
               "rect": {
-                "x": 2,
+                "x": 0,
                 "y": 0,
                 "w": 2,
                 "h": 2
@@ -87881,7 +87047,26 @@
                 "y": 1
               }
             },
-            "durationMs": 200
+            "durationMs": 210
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 2,
+                "w": 2,
+                "h": 2
+              },
+              "base": {
+                "x": 1,
+                "y": 1
+              }
+            },
+            "durationMs": 210
           }
         ]
       },
@@ -87890,8 +87075,8 @@
           {
             "sprite": {
               "rect": {
-                "x": 6,
-                "y": 0,
+                "x": 0,
+                "y": 4,
                 "w": 2,
                 "h": 2
               },
@@ -87900,26 +87085,7 @@
                 "y": 1
               }
             },
-            "durationMs": 200
-          }
-        ]
-      },
-      "s": {
-        "frames": [
-          {
-            "sprite": {
-              "rect": {
-                "x": 10,
-                "y": 0,
-                "w": 2,
-                "h": 2
-              },
-              "base": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "durationMs": 200
+            "durationMs": 210
           }
         ]
       },
@@ -87928,8 +87094,8 @@
           {
             "sprite": {
               "rect": {
-                "x": 14,
-                "y": 0,
+                "x": 0,
+                "y": 6,
                 "w": 2,
                 "h": 2
               },
@@ -87938,7 +87104,7 @@
                 "y": 1
               }
             },
-            "durationMs": 200
+            "durationMs": 210
           }
         ]
       }
@@ -98208,7 +97374,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
@@ -103298,7 +102465,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 8
       }
     },
     "sprite": {
@@ -190678,8 +189846,8 @@
     }
   },
   {
-    "id": "bone-forge",
-    "name": "Bone Forge",
+    "id": "rune-forge",
+    "name": "Rune Forge",
     "height": 3,
     "type": "simple",
     "kind": "prop",
@@ -190895,72 +190063,7 @@
                 }
               ]
             }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "crystal-forge",
-    "name": "Crystal Forge",
-    "height": 3,
-    "type": "simple",
-    "kind": "prop",
-    "attributes": {},
-    "anchor": {
-      "tilesetId": "rune-temple",
-      "x": 0,
-      "y": 0
-    },
-    "walkable": false,
-    "sprite": {
-      "frames": [
-        {
-          "sprite": {
-            "rect": {
-              "x": 0,
-              "y": 2,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
           },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#43d1f4"
-          }
-        },
-        {
-          "sprite": {
-            "rect": {
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
-          },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#43d1f4"
-          }
-        }
-      ]
-    },
-    "interactions": {
-      "craft": {
-        "actionName": "Shape",
-        "recipes": [
           {
             "name": "Crystal Blank",
             "inputs": [
@@ -190978,72 +190081,7 @@
                 }
               ]
             }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "obsidian-forge",
-    "name": "Obsidian Forge",
-    "height": 3,
-    "type": "simple",
-    "kind": "prop",
-    "attributes": {},
-    "anchor": {
-      "tilesetId": "rune-temple",
-      "x": 0,
-      "y": 0
-    },
-    "walkable": false,
-    "sprite": {
-      "frames": [
-        {
-          "sprite": {
-            "rect": {
-              "x": 0,
-              "y": 4,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
           },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#fb6b1d"
-          }
-        },
-        {
-          "sprite": {
-            "rect": {
-              "x": 2,
-              "y": 4,
-              "w": 2,
-              "h": 2
-            },
-            "base": {
-              "x": 1,
-              "y": 1
-            }
-          },
-          "durationMs": 200,
-          "light": {
-            "radius": 8,
-            "intensity": 1,
-            "color": "#fb6b1d"
-          }
-        }
-      ]
-    },
-    "interactions": {
-      "craft": {
-        "actionName": "Shape",
-        "recipes": [
           {
             "name": "Obsidian Blank",
             "inputs": [
@@ -191063,7 +190101,8 @@
             }
           }
         ]
-      }
+      },
+      "runeBelt": {}
     }
   },
   {
@@ -191110,7 +190149,7 @@
           "sprite": {
             "rect": {
               "x": 0,
-              "y": 6,
+              "y": 2,
               "w": 2,
               "h": 2
             },
@@ -191168,7 +190207,7 @@
           "sprite": {
             "rect": {
               "x": 2,
-              "y": 6,
+              "y": 2,
               "w": 2,
               "h": 2
             },
@@ -191198,7 +190237,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 99
+        "pile": 99,
+        "price": 8
       }
     },
     "sprite": {
@@ -191207,7 +190247,7 @@
           "sprite": {
             "rect": {
               "x": 4,
-              "y": 6,
+              "y": 2,
               "w": 1,
               "h": 1
             },
@@ -191699,7 +190739,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -191741,7 +190782,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -191783,7 +190825,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -191825,7 +190868,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
@@ -191867,7 +190911,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -191909,7 +190954,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 10
       }
     },
     "sprite": {
@@ -191951,7 +190997,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 12
       }
     },
     "sprite": {
@@ -191993,7 +191040,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 40
       }
     },
     "sprite": {
@@ -192035,7 +191083,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 50
       }
     },
     "sprite": {
@@ -192077,7 +191126,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -192119,7 +191169,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -192161,7 +191212,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -192203,7 +191255,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -192245,7 +191298,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -192287,7 +191341,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 6
       }
     },
     "sprite": {
@@ -210796,7 +209851,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
@@ -210838,7 +209894,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 2
       }
     },
     "sprite": {
@@ -219479,7 +218536,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 80
       }
     },
     "sprite": {
@@ -219520,7 +218578,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 120
       }
     },
     "sprite": {
@@ -219561,7 +218620,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 180
       }
     },
     "sprite": {
@@ -219602,7 +218662,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 100
       }
     },
     "sprite": {
@@ -219659,7 +218720,8 @@
     "lightPassing": true,
     "interactions": {
       "item": {
-        "type": "artifact"
+        "type": "artifact",
+        "price": 10
       },
       "switch": {
         "targetTileId": "armed-trap",
@@ -220212,7 +219274,8 @@
     "interactions": {
       "item": {
         "type": "artifact",
-        "pile": 25
+        "pile": 25,
+        "price": 4
       }
     },
     "sprite": {
@@ -222501,7 +221564,52 @@
                 "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
           }
         ]
       },
@@ -222520,7 +221628,52 @@
                 "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
           }
         ]
       },
@@ -222539,7 +221692,52 @@
                 "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
           }
         ]
       },
@@ -222558,7 +221756,52 @@
                 "y": 2
               }
             },
-            "durationMs": 220
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 60
           }
         ]
       }
@@ -222571,51 +221814,6 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 4,
-                    "y": 0,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 0,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 0,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
                     "x": 16,
                     "y": 0,
                     "w": 4,
@@ -222626,7 +221824,52 @@
                     "y": 2
                   }
                 },
-                "durationMs": 110
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 24,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 28,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
               }
             ]
           },
@@ -222635,51 +221878,6 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 4,
-                    "y": 4,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 4,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 4,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
                     "x": 16,
                     "y": 4,
                     "w": 4,
@@ -222690,7 +221888,52 @@
                     "y": 2
                   }
                 },
-                "durationMs": 110
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 24,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 28,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
               }
             ]
           },
@@ -222699,51 +221942,6 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 4,
-                    "y": 8,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 8,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 8,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
                     "x": 16,
                     "y": 8,
                     "w": 4,
@@ -222754,7 +221952,52 @@
                     "y": 2
                   }
                 },
-                "durationMs": 110
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 24,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 28,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
               }
             ]
           },
@@ -222763,51 +222006,6 @@
               {
                 "sprite": {
                   "rect": {
-                    "x": 4,
-                    "y": 12,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 8,
-                    "y": 12,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
-                    "x": 12,
-                    "y": 12,
-                    "w": 4,
-                    "h": 4
-                  },
-                  "base": {
-                    "x": 2,
-                    "y": 2
-                  }
-                },
-                "durationMs": 110
-              },
-              {
-                "sprite": {
-                  "rect": {
                     "x": 16,
                     "y": 12,
                     "w": 4,
@@ -222818,7 +222016,52 @@
                     "y": 2
                   }
                 },
-                "durationMs": 110
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 20,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 24,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 28,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 60
               }
             ]
           }
@@ -222831,15 +222074,21 @@
     "affectedByGravity": true,
     "height": 2,
     "walkable": false,
-    "walkDurationMs": 380,
+    "walkDurationMs": 170,
     "interactions": {
       "brain": {
-        "initial": "dormant",
+        "initial": "prowling",
         "states": {
-          "dormant": {
+          "prowling": {
+            "walkDurationMs": 260,
             "do": [
               {
-                "action": "hold"
+                "action": "wait",
+                "ms": 600
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 3
               }
             ]
           },
@@ -222879,11 +222128,15 @@
         "transitions": [],
         "traits": [
           {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
             "trait": "fights-back",
             "with": {
               "fight": "biting",
               "target": "prey",
-              "calm": 6
+              "calm": 14
             }
           },
           {
@@ -222892,17 +222145,23 @@
               "prey": [
                 "player"
               ],
-              "within": 1,
+              "within": 8,
               "fight": "biting",
               "target": "prey",
-              "calm": 6
+              "calm": 14
             }
           },
           {
             "trait": "returns-home",
             "with": {
-              "leash": 6,
-              "pace": 400
+              "leash": 16,
+              "pace": 260
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {
+              "pace": 260
             }
           }
         ]
@@ -226336,6 +225595,2825 @@
           "durationMs": 200
         }
       ]
+    }
+  },
+  {
+    "id": "reed-heron",
+    "name": "Reed Heron",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "wild-beasts",
+      "x": 0,
+      "y": 0
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 300
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 300
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 300
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 300
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 150
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 3,
+    "swims": true,
+    "movesOn": [
+      "water"
+    ],
+    "walkable": false,
+    "walkDurationMs": 300,
+    "interactions": {
+      "brain": {
+        "initial": "standing",
+        "states": {
+          "standing": {
+            "do": [
+              {
+                "action": "wait",
+                "ms": 4000
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 1
+              }
+            ]
+          },
+          "stabbing": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "KRANK"
+              }
+            ],
+            "do": [
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "fights-back",
+            "with": {
+              "fight": "stabbing",
+              "target": "prey",
+              "calm": 5
+            }
+          },
+          {
+            "trait": "hunts-on-sight",
+            "with": {
+              "prey": [
+                "player",
+                "rat",
+                "rabbit"
+              ],
+              "within": 2,
+              "fight": "stabbing",
+              "target": "prey",
+              "calm": 5
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 8,
+              "pace": 400
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 18,
+        "masteries": {
+          "sharp": 16,
+          "arcane": 8,
+          "toughness": 10,
+          "agility": 22
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Dagger beak",
+          "damage": 4,
+          "def": 0,
+          "accuracy": 84,
+          "variance": 45,
+          "spd": 46,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp"
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "elements": [
+          "water"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-water",
+                "chance": 2
+              },
+              {
+                "tileId": "raw-meat",
+                "chance": 50
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 90000,
+        "toMs": 200000
+      }
+    }
+  },
+  {
+    "id": "glass-scorpion",
+    "name": "Glass Scorpion",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "wild-beasts",
+      "x": 0,
+      "y": 16
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 160
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 80
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 1,
+    "walkDurationMs": 220,
+    "interactions": {
+      "brain": {
+        "initial": "basking",
+        "states": {
+          "basking": {
+            "do": [
+              {
+                "action": "wait",
+                "ms": 3000
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "stinging": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "tik tik"
+              }
+            ],
+            "do": [
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "fights-back",
+            "with": {
+              "fight": "stinging",
+              "target": "prey",
+              "calm": 8
+            }
+          },
+          {
+            "trait": "hunts-on-sight",
+            "with": {
+              "prey": [
+                "player"
+              ],
+              "within": 3,
+              "fight": "stinging",
+              "target": "prey",
+              "calm": 8
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 10,
+              "pace": 300
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 34,
+        "masteries": {
+          "sharp": 26,
+          "arcane": 12,
+          "toughness": 30,
+          "agility": 14
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Sting",
+          "damage": 5,
+          "def": 0,
+          "accuracy": 84,
+          "variance": 45,
+          "spd": 46,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp",
+          "statuses": [
+            {
+              "id": "poison",
+              "chance": 40,
+              "fromMs": 20000,
+              "toMs": 60000
+            },
+            {
+              "id": "paralysed",
+              "chance": 12,
+              "fromMs": 1500,
+              "toMs": 2500
+            }
+          ]
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "elements": [
+          "fire"
+        ],
+        "immuneTo": [
+          "poison",
+          "burned"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-fire",
+                "chance": 3
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 120000,
+        "toMs": 240000
+      }
+    }
+  },
+  {
+    "id": "frost-moth",
+    "name": "Frost Moth",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "wild-beasts",
+      "x": 0,
+      "y": 32
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 4,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 8,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          },
+          {
+            "sprite": {
+              "rect": {
+                "x": 12,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 70,
+            "light": {
+              "radius": 3,
+              "intensity": 0.8,
+              "color": "#affcdb"
+            }
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 70,
+                "light": {
+                  "radius": 3,
+                  "intensity": 0.8,
+                  "color": "#affcdb"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": false,
+    "height": 2,
+    "walkable": false,
+    "walkDurationMs": 120,
+    "interactions": {
+      "brain": {
+        "initial": "flitting",
+        "states": {
+          "flitting": {
+            "walkDurationMs": 160,
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 4
+              }
+            ]
+          },
+          "diving": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "fff"
+              }
+            ],
+            "do": [
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                },
+                "allowDrops": true
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {
+              "drops": true
+            }
+          },
+          {
+            "trait": "predator",
+            "with": {
+              "fight": "diving",
+              "prey": [
+                "player"
+              ],
+              "within": 7,
+              "calm": 12,
+              "leash": 14,
+              "drops": true,
+              "target": "prey",
+              "pace": 160
+            }
+          },
+          {
+            "trait": "unsticks",
+            "with": {
+              "pace": 160
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 12,
+        "masteries": {
+          "sharp": 10,
+          "arcane": 16,
+          "toughness": 8,
+          "agility": 30
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Frost dust",
+          "damage": 2,
+          "def": 0,
+          "accuracy": 84,
+          "variance": 45,
+          "spd": 46,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp",
+          "statuses": [
+            {
+              "id": "chilled",
+              "chance": 30
+            }
+          ]
+        },
+        "sight": {
+          "up": 1,
+          "down": 1
+        },
+        "elements": [
+          "water"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-water",
+                "chance": 3
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 120000,
+        "toMs": 240000
+      }
+    }
+  },
+  {
+    "id": "peat-man",
+    "name": "Peat Man",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "wild-beasts",
+      "x": 0,
+      "y": 48
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 340
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 340
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 340
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 340
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 170
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 3,
+    "swims": true,
+    "walkable": false,
+    "walkDurationMs": 550,
+    "interactions": {
+      "brain": {
+        "initial": "wading",
+        "states": {
+          "wading": {
+            "walkDurationMs": 800,
+            "do": [
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "gripping": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "hhhrrr"
+              }
+            ],
+            "do": [
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "evades-the-unreachable",
+            "with": {}
+          },
+          {
+            "trait": "predator",
+            "with": {
+              "fight": "gripping",
+              "prey": [
+                "player"
+              ],
+              "within": 6,
+              "calm": 12,
+              "leash": 12,
+              "target": "prey",
+              "pace": 800
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 40,
+        "masteries": {
+          "blunt": 24,
+          "arcane": 18,
+          "toughness": 32,
+          "agility": 10
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Peat grip",
+          "damage": 5,
+          "def": 0,
+          "accuracy": 84,
+          "variance": 45,
+          "spd": 46,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "blunt",
+          "statuses": [
+            {
+              "id": "dazed",
+              "chance": 10,
+              "fromMs": 1500,
+              "toMs": 2500
+            }
+          ]
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "elements": [
+          "nature"
+        ],
+        "immuneTo": [
+          "poison",
+          "food-poisoning"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-nature",
+                "chance": 3
+              },
+              {
+                "tileId": "bone",
+                "chance": 60
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 180000,
+        "toMs": 300000
+      }
+    }
+  },
+  {
+    "id": "cave-olm",
+    "name": "Cave Olm",
+    "type": "directional",
+    "anchor": {
+      "tilesetId": "wild-beasts",
+      "x": 0,
+      "y": 64
+    },
+    "sprites": {
+      "s": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "n": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 4,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "e": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 8,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      },
+      "w": {
+        "frames": [
+          {
+            "sprite": {
+              "rect": {
+                "x": 0,
+                "y": 12,
+                "w": 4,
+                "h": 4
+              },
+              "base": {
+                "x": 2,
+                "y": 2
+              }
+            },
+            "durationMs": 220
+          }
+        ]
+      }
+    },
+    "states": {
+      "moving": {
+        "sprites": {
+          "s": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "n": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 4,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "e": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 8,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          },
+          "w": {
+            "frames": [
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 4,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 8,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 12,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              },
+              {
+                "sprite": {
+                  "rect": {
+                    "x": 16,
+                    "y": 12,
+                    "w": 4,
+                    "h": 4
+                  },
+                  "base": {
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                "durationMs": 110
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kind": "battler",
+    "attributes": {},
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "height": 1,
+    "swims": true,
+    "walkDurationMs": 260,
+    "interactions": {
+      "brain": {
+        "initial": "drifting",
+        "states": {
+          "drifting": {
+            "walkDurationMs": 500,
+            "do": [
+              {
+                "action": "wait",
+                "ms": 2000
+              },
+              {
+                "action": "walk_n_steps",
+                "steps": 2
+              }
+            ]
+          },
+          "biting": {
+            "onEnter": [
+              {
+                "effect": "noise",
+                "text": "snap"
+              }
+            ],
+            "do": [
+              {
+                "action": "attack",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "prey"
+                  }
+                }
+              },
+              {
+                "action": "hold"
+              }
+            ]
+          }
+        },
+        "transitions": [],
+        "traits": [
+          {
+            "trait": "fights-back",
+            "with": {
+              "fight": "biting",
+              "target": "prey",
+              "calm": 6
+            }
+          },
+          {
+            "trait": "hunts-on-sight",
+            "with": {
+              "prey": [
+                "player"
+              ],
+              "within": 1,
+              "fight": "biting",
+              "target": "prey",
+              "calm": 6
+            }
+          },
+          {
+            "trait": "investigates-noises",
+            "with": {
+              "within": 10,
+              "lose": 14,
+              "patience": 12000,
+              "wander": 2,
+              "pace": 300
+            }
+          },
+          {
+            "trait": "returns-home",
+            "with": {
+              "leash": 12,
+              "pace": 500
+            }
+          }
+        ]
+      },
+      "battler": {
+        "baseHp": 24,
+        "masteries": {
+          "sharp": 18,
+          "arcane": 12,
+          "toughness": 16,
+          "agility": 14
+        },
+        "naturalWeapon": {
+          "type": "weapon",
+          "name": "Bite",
+          "damage": 4,
+          "def": 0,
+          "accuracy": 84,
+          "variance": 45,
+          "spd": 46,
+          "reach": {
+            "cells": 1.5,
+            "height": 2
+          },
+          "mastery": "sharp"
+        },
+        "sight": {
+          "up": 0,
+          "down": 0
+        },
+        "elements": [
+          "water"
+        ],
+        "kit": [
+          {
+            "slot": "bag",
+            "tileId": "basic-bag",
+            "chance": 100,
+            "contents": [
+              {
+                "tileId": "essence-water",
+                "chance": 3
+              },
+              {
+                "tileId": "raw-meat",
+                "chance": 40
+              }
+            ]
+          }
+        ]
+      },
+      "respawn": {
+        "fromMs": 120000,
+        "toMs": 240000
+      }
     }
   }
 ]

@@ -33,6 +33,7 @@ import { damageFraction } from "./combat";
 import {
   emptyEquipment,
   handAccepts,
+  runeAccepts,
   handToSwing,
   type Equipment,
   weaponSwungBy,
@@ -210,14 +211,14 @@ function context(equipment: Partial<Equipment>, extra: Partial<CastContext> = {}
 
 describe("why a stone cannot be cast", () => {
   it("refuses an empty square", () => {
-    expect(castability(context({}), squareSlot("weapon"))).toEqual({
+    expect(castability(context({}), squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "empty",
     });
   });
 
   it("refuses a square holding something that is not a stone", () => {
-    expect(castability(context({ weapon: instance("sword") }), squareSlot("weapon"))).toEqual({
+    expect(castability(context({ weapon: instance("sword") }), squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "empty",
     });
@@ -225,15 +226,15 @@ describe("why a stone cannot be cast", () => {
 
   it("refuses every square while a cast is running, naming the one it came from", () => {
     const casting = context(
-      { weapon: instance("mend-stone"), offhand: instance("ward-stone") },
-      { casting: { remainingMs: 1_500, durationMs: 3_000, slot: squareSlot("weapon") } },
+      { rune1: instance("mend-stone"), rune2: instance("ward-stone") },
+      { casting: { remainingMs: 1_500, durationMs: 3_000, slot: squareSlot("rune1") } },
     );
 
-    expect(castability(casting, squareSlot("weapon"))).toEqual({
+    expect(castability(casting, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "underway",
     });
-    expect(castability(casting, squareSlot("offhand"))).toEqual({
+    expect(castability(casting, squareSlot("rune2"))).toEqual({
       ok: false,
       reason: "casting",
     });
@@ -241,13 +242,13 @@ describe("why a stone cannot be cast", () => {
 
   it("refuses a stone that is still cooling", () => {
     expect(
-      castability(context({ weapon: instance("mend-stone", 4_000) }), squareSlot("weapon")),
+      castability(context({ rune1: instance("mend-stone", 4_000) }), squareSlot("rune1")),
     ).toEqual({ ok: false, reason: "cooling" });
   });
 
   it("says cooling over out of range when both are true", () => {
-    const state = context({ weapon: instance("curse-stone", 4_000) }, { target: point(6) });
-    expect(castability(state, squareSlot("weapon"))).toEqual({
+    const state = context({ rune1: instance("curse-stone", 4_000) }, { target: point(6) });
+    expect(castability(state, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "cooling",
     });
@@ -256,8 +257,8 @@ describe("why a stone cannot be cast", () => {
   it("casts a stone whose mastery has not been earned", () => {
     expect(
       castability(
-        context({ weapon: instance("adept-stone") }, { masteries: { arcane: 9 } }),
-        squareSlot("weapon"),
+        context({ rune1: instance("adept-stone") }, { masteries: { arcane: 9 } }),
+        squareSlot("rune1"),
       ),
     ).toEqual({ ok: true });
   });
@@ -278,24 +279,25 @@ describe("why a stone cannot be cast", () => {
   it("allows one whose mastery has been met exactly", () => {
     expect(
       castability(
-        context({ weapon: instance("adept-stone") }, { masteries: { arcane: 10 } }),
-        squareSlot("weapon"),
+        context({ rune1: instance("adept-stone") }, { masteries: { arcane: 10 } }),
+        squareSlot("rune1"),
       ),
     ).toEqual({ ok: true });
   });
 
   it("refuses a stone that acts on a target when nobody is targeted", () => {
-    expect(castability(context({ weapon: instance("curse-stone") }), squareSlot("weapon"))).toEqual(
-      { ok: false, reason: "noTarget" },
-    );
+    expect(castability(context({ rune1: instance("curse-stone") }), squareSlot("rune1"))).toEqual({
+      ok: false,
+      reason: "noTarget",
+    });
   });
 
   it("refuses a bolt that takes health at somebody it may not harm", () => {
     const state = context(
-      { weapon: instance("bolt-stone") },
+      { rune1: instance("bolt-stone") },
       { target: point(1), mayHarmTarget: false },
     );
-    expect(castability(state, squareSlot("weapon"))).toEqual({
+    expect(castability(state, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "peaceful",
     });
@@ -303,31 +305,31 @@ describe("why a stone cannot be cast", () => {
 
   it("refuses every stone to a caster who cannot act", () => {
     const state = context(
-      { weapon: instance("bolt-stone") },
+      { rune1: instance("bolt-stone") },
       { target: point(1), incapacitated: true },
     );
-    expect(castability(state, squareSlot("weapon"))).toEqual({
+    expect(castability(state, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "incapacitated",
     });
   });
 
   it("allows the same bolt at anybody else", () => {
-    const state = context({ weapon: instance("bolt-stone") }, { target: point(1) });
-    expect(castability(state, squareSlot("weapon"))).toEqual({ ok: true });
+    const state = context({ rune1: instance("bolt-stone") }, { target: point(1) });
+    expect(castability(state, squareSlot("rune1"))).toEqual({ ok: true });
   });
 
   it("allows a bolt that takes no health, curse or no curse", () => {
     const state = context(
-      { weapon: instance("curse-stone") },
+      { rune1: instance("curse-stone") },
       { target: point(1), mayHarmTarget: false },
     );
-    expect(castability(state, squareSlot("weapon"))).toEqual({ ok: true });
+    expect(castability(state, squareSlot("rune1"))).toEqual({ ok: true });
   });
 
   it("refuses a target out of the stone's reach", () => {
-    const state = context({ weapon: instance("curse-stone") }, { target: point(5) });
-    expect(castability(state, squareSlot("weapon"))).toEqual({
+    const state = context({ rune1: instance("curse-stone") }, { target: point(5) });
+    expect(castability(state, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "outOfRange",
     });
@@ -335,10 +337,10 @@ describe("why a stone cannot be cast", () => {
 
   it("refuses somebody it may not harm as peaceful from out of reach too, so nobody walks up to them", () => {
     const state = context(
-      { weapon: instance("bolt-stone") },
+      { rune1: instance("bolt-stone") },
       { target: point(5), mayHarmTarget: false },
     );
-    expect(castability(state, squareSlot("weapon"))).toEqual({
+    expect(castability(state, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "peaceful",
     });
@@ -347,30 +349,30 @@ describe("why a stone cannot be cast", () => {
   it("refuses a target in reach with a wall in the way", () => {
     let map = open(4);
     map = replaceStack(map, 1, 0, 0, [{ tileId: "grass" }, { tileId: "wall" }]);
-    const state = context({ weapon: instance("curse-stone") }, { map, target: point(2) });
-    expect(castability(state, squareSlot("weapon"))).toEqual({
+    const state = context({ rune1: instance("curse-stone") }, { map, target: point(2) });
+    expect(castability(state, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "outOfRange",
     });
   });
 
   it("allows a target inside the reach with a clear line", () => {
-    const state = context({ weapon: instance("curse-stone") }, { target: point(2) });
-    expect(castability(state, squareSlot("weapon"))).toEqual({ ok: true });
+    const state = context({ rune1: instance("curse-stone") }, { target: point(2) });
+    expect(castability(state, squareSlot("rune1"))).toEqual({ ok: true });
   });
 });
 
 describe("a stone that acts on its caster", () => {
   it("works with no target and ignores one entirely", () => {
-    const alone = context({ weapon: instance("mend-stone") });
-    expect(castability(alone, squareSlot("weapon"))).toEqual({ ok: true });
+    const alone = context({ rune1: instance("mend-stone") });
+    expect(castability(alone, squareSlot("rune1"))).toEqual({ ok: true });
 
-    const aiming = context({ weapon: instance("mend-stone") }, { target: point(6) });
-    expect(castability(aiming, squareSlot("weapon"))).toEqual({ ok: true });
+    const aiming = context({ rune1: instance("mend-stone") }, { target: point(6) });
+    expect(castability(aiming, squareSlot("rune1"))).toEqual({ ok: true });
   });
 
   it("does the same for a status the stone puts on its caster", () => {
-    expect(castability(context({ weapon: instance("ward-stone") }), squareSlot("weapon"))).toEqual({
+    expect(castability(context({ rune1: instance("ward-stone") }), squareSlot("rune1"))).toEqual({
       ok: true,
     });
   });
@@ -380,17 +382,17 @@ describe("a conjuring stone", () => {
   const FIRE: ConjureEffect = { kind: "conjure", tileId: "fire" };
 
   it("can be cast with nothing targeted", () => {
-    expect(castability(context({ weapon: instance("flame-stone") }), squareSlot("weapon"))).toEqual(
-      { ok: true },
-    );
+    expect(castability(context({ rune1: instance("flame-stone") }), squareSlot("rune1"))).toEqual({
+      ok: true,
+    });
   });
 
   it("is still held to its reach when something is targeted", () => {
-    const near = context({ weapon: instance("flame-stone") }, { target: point(2) });
-    expect(castability(near, squareSlot("weapon"))).toEqual({ ok: true });
+    const near = context({ rune1: instance("flame-stone") }, { target: point(2) });
+    expect(castability(near, squareSlot("rune1"))).toEqual({ ok: true });
 
-    const far = context({ weapon: instance("flame-stone") }, { target: point(5) });
-    expect(castability(far, squareSlot("weapon"))).toEqual({
+    const far = context({ rune1: instance("flame-stone") }, { target: point(5) });
+    expect(castability(far, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "outOfRange",
     });
@@ -423,10 +425,10 @@ describe("a conjuring stone", () => {
 
   it.each(["wall", "bush", "water"])("refuses to conjure where a %s is in front", (tileId) => {
     const state = context(
-      { weapon: instance("flame-stone") },
+      { rune1: instance("flame-stone") },
       { map: tileId === "water" ? waterInFront() : inFront(tileId) },
     );
-    expect(castability(state, squareSlot("weapon"))).toEqual({
+    expect(castability(state, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "blocked",
     });
@@ -527,45 +529,45 @@ function waterInFront(): MapFile {
   return replaceStack(open(6), 1, 0, 0, [{ tileId: "water" }]);
 }
 
-describe("the charm square", () => {
-  it("asks for a target exactly as a hand does", () => {
+describe("the belt squares", () => {
+  it("ask for a target alike", () => {
     const nobodyTargeted = context({
-      charm: instance("curse-stone"),
-      weapon: instance("curse-stone"),
+      rune3: instance("curse-stone"),
+      rune1: instance("curse-stone"),
     });
-    expect(castability(nobodyTargeted, squareSlot("charm"))).toEqual({
+    expect(castability(nobodyTargeted, squareSlot("rune3"))).toEqual({
       ok: false,
       reason: "noTarget",
     });
-    expect(castability(nobodyTargeted, squareSlot("weapon"))).toEqual({
+    expect(castability(nobodyTargeted, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "noTarget",
     });
   });
 
-  it("is held to the stone's reach exactly as a hand is", () => {
+  it("are held to the stone's reach alike", () => {
     const near = context(
-      { charm: instance("curse-stone"), weapon: instance("curse-stone") },
+      { rune3: instance("curse-stone"), rune1: instance("curse-stone") },
       { target: point(2) },
     );
-    expect(castability(near, squareSlot("charm"))).toEqual({ ok: true });
-    expect(castability(near, squareSlot("weapon"))).toEqual({ ok: true });
+    expect(castability(near, squareSlot("rune3"))).toEqual({ ok: true });
+    expect(castability(near, squareSlot("rune1"))).toEqual({ ok: true });
 
     const far = context(
-      { charm: instance("curse-stone"), weapon: instance("curse-stone") },
+      { rune3: instance("curse-stone"), rune1: instance("curse-stone") },
       { target: point(6) },
     );
-    expect(castability(far, squareSlot("charm"))).toEqual({
+    expect(castability(far, squareSlot("rune3"))).toEqual({
       ok: false,
       reason: "outOfRange",
     });
-    expect(castability(far, squareSlot("weapon"))).toEqual({
+    expect(castability(far, squareSlot("rune1"))).toEqual({
       ok: false,
       reason: "outOfRange",
     });
   });
 
-  it("is the only square that takes a charm", () => {
+  it("leave a charm to the accessory square", () => {
     expect(wornAccepts("charm", tilesById["life-charm"]!)).toBe(true);
     expect(handAccepts(tilesById["life-charm"]!)).toBe(false);
     for (const slot of ARMOR_SLOTS) {
@@ -574,16 +576,16 @@ describe("the charm square", () => {
     }
   });
 
-  it("takes a stone that either hand would also take", () => {
-    expect(wornAccepts("charm", tilesById["mend-stone"]!)).toBe(true);
-    expect(handAccepts(tilesById["mend-stone"]!)).toBe(true);
+  it("take a stone that no hand and no worn square will", () => {
+    expect(runeAccepts(tilesById["mend-stone"]!)).toBe(true);
+    expect(wornAccepts("charm", tilesById["mend-stone"]!)).toBe(false);
+    expect(handAccepts(tilesById["mend-stone"]!)).toBe(false);
   });
 });
 
 describe("what the squares will take", () => {
-  it("takes a stone on the charm and nowhere else that is worn", () => {
-    expect(wornAccepts("charm", tilesById["mend-stone"]!)).toBe(true);
-    for (const slot of ["head", "armor", "footwear"] as const) {
+  it("takes a stone in no worn square", () => {
+    for (const slot of ARMOR_SLOTS) {
       expect(wornAccepts(slot, tilesById["mend-stone"]!)).toBe(false);
     }
   });
@@ -594,30 +596,30 @@ describe("what the squares will take", () => {
   });
 });
 
-describe("the rotation, unchanged", () => {
-  it("takes no turn for a hand holding a stone", () => {
+describe("the rotation, beside the belt", () => {
+  it("swings bare hands beside a belted stone", () => {
     const kit = {
       ...emptyEquipment(),
-      weapon: instance("mend-stone"),
+      rune1: instance("mend-stone"),
     };
     expect(weaponSwungBy(kit, tilesById, "weapon", UNTRAINED)).toBeNull();
   });
 
-  it("swings the weapon every turn beside a stone", () => {
+  it("swings the weapon every turn beside a belted stone", () => {
     const kit = {
       ...emptyEquipment(),
       weapon: instance("sword"),
-      offhand: instance("mend-stone"),
+      rune2: instance("mend-stone"),
     };
     expect(handToSwing(kit, tilesById, "weapon", UNTRAINED)).toBe("weapon");
     expect(handToSwing(kit, tilesById, "offhand", UNTRAINED)).toBe("weapon");
   });
 
-  it("falls back to the natural weapon with two stones", () => {
+  it("falls back to the natural weapon with two belted stones", () => {
     const kit = {
       ...emptyEquipment(),
-      weapon: instance("mend-stone"),
-      offhand: instance("ward-stone"),
+      rune1: instance("mend-stone"),
+      rune2: instance("ward-stone"),
     };
     expect(handToSwing(kit, tilesById, "weapon", UNTRAINED)).toBeNull();
   });
@@ -631,26 +633,26 @@ describe("the row of buttons", () => {
   it("has one button per stone, in square order", () => {
     const buttons = castableSpells(
       context({
-        weapon: instance("mend-stone"),
+        rune1: instance("mend-stone"),
         offhand: instance("sword"),
-        charm: instance("ward-stone"),
+        rune3: instance("ward-stone"),
       }),
     );
     expect(buttons.map((button) => button.slot)).toEqual([
-      squareSlot("weapon"),
-      squareSlot("charm"),
+      squareSlot("rune1"),
+      squareSlot("rune3"),
     ]);
   });
 
   it("offers a stone the caster has not earned", () => {
     const buttons = castableSpells(
-      context({ weapon: instance("adept-stone") }, { masteries: { arcane: 9 } }),
+      context({ rune1: instance("adept-stone") }, { masteries: { arcane: 9 } }),
     );
     expect(buttons.map((button) => button.tileId)).toEqual(["adept-stone"]);
   });
 
   it("carries the stone's own sprite and its cooldown", () => {
-    const [button] = castableSpells(context({ weapon: instance("mend-stone", 4_000) }));
+    const [button] = castableSpells(context({ rune1: instance("mend-stone", 4_000) }));
     expect(button).toMatchObject({
       tileId: "mend-stone",
       cooldownMs: 4_000,
@@ -663,16 +665,16 @@ describe("the row of buttons", () => {
 describe("what a row of buttons says", () => {
   it("reads the same across one second of cooling", () => {
     const at = (cooldownMs: number) =>
-      spellReading(castableSpells(context({ weapon: instance("mend-stone", cooldownMs) })));
+      spellReading(castableSpells(context({ rune1: instance("mend-stone", cooldownMs) })));
     expect(at(4_400).replace(/itm_\d+/, "x")).toBe(at(4_001).replace(/itm_\d+/, "x"));
     expect(at(4_400).replace(/itm_\d+/, "x")).not.toBe(at(3_400).replace(/itm_\d+/, "x"));
   });
 
   it("changes when the same stone moves to another square", () => {
     const stone = instance("mend-stone");
-    const inHand = spellReading(castableSpells(context({ offhand: stone })));
-    const worn = spellReading(castableSpells(context({ charm: stone })));
-    expect(worn).not.toBe(inHand);
+    const second = spellReading(castableSpells(context({ rune2: stone })));
+    const third = spellReading(castableSpells(context({ rune3: stone })));
+    expect(third).not.toBe(second);
   });
 
   it("is empty for a body with nothing to press", () => {

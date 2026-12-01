@@ -7,6 +7,7 @@ import { WEATHER_KINDS, type WeatherKind } from "./weather";
 import { ELEMENTS } from "./element";
 import type { ItemDef } from "./item";
 import { kitForSave } from "./kit";
+import { merchantForSave, type MerchantDef } from "./merchant";
 import {
   itemForSave,
   stoneForSave,
@@ -294,9 +295,13 @@ export type ExtractInteraction = {
   pulled?: Transition;
 };
 
+/** Standing within reach of a tile with this lets a player change what is on their rune belt. */
+export type RuneBeltInteraction = Record<string, never>;
+
 export type TileInteractions = {
   brain?: AuthoredBrain;
   dialog?: DialogDef;
+  merchant?: MerchantDef;
   battler?: BattlerDef;
   item?: ItemDef;
   projectile?: ProjectileBlock;
@@ -305,6 +310,7 @@ export type TileInteractions = {
   reward?: RewardInteraction;
   depot?: DepotInteraction;
   craft?: CraftInteraction;
+  runeBelt?: RuneBeltInteraction;
   extract?: ExtractInteraction;
   teleport?: TeleportInteraction;
   addStatus?: AddStatusInteraction;
@@ -328,6 +334,8 @@ export const DEFAULT_SWITCH: SwitchInteraction = {
 export const DEFAULT_REWARD: RewardInteraction = {
   actionName: "",
 };
+
+export const DEFAULT_RUNE_BELT: RuneBeltInteraction = {};
 
 export const DEFAULT_DEPOT: DepotInteraction = {
   size: MAX_CONTAINER_SIZE,
@@ -655,6 +663,11 @@ const craftSchema = v.object({
 });
 
 const craftCache = new WeakMap<TileDef, CraftInteraction | null>();
+
+export function resolveRuneBelt(def: TileDef): RuneBeltInteraction | null {
+  const raw = def.interactions?.runeBelt;
+  return raw != null && typeof raw === "object" ? DEFAULT_RUNE_BELT : null;
+}
 
 export function resolveCraft(def: TileDef): CraftInteraction | null {
   const cached = craftCache.get(def);
@@ -1157,6 +1170,7 @@ export function hasAnyInteraction(interactions: TileInteractions | undefined): b
   return Boolean(
     interactions?.brain ||
     interactions?.dialog ||
+    interactions?.merchant ||
     interactions?.battler ||
     interactions?.item ||
     interactions?.projectile ||
@@ -1165,6 +1179,7 @@ export function hasAnyInteraction(interactions: TileInteractions | undefined): b
     interactions?.reward ||
     interactions?.depot ||
     interactions?.craft ||
+    interactions?.runeBelt ||
     interactions?.extract ||
     interactions?.teleport ||
     interactions?.addStatus ||
@@ -1216,6 +1231,7 @@ export function interactionsForSave(
     : undefined;
   const savedDepot = interactions?.depot ? { size: interactions.depot.size } : undefined;
   const savedCraft = interactions?.craft ? craftForSave(interactions.craft) : undefined;
+  const savedRuneBelt = interactions?.runeBelt ? {} : undefined;
   const extract = interactions?.extract;
   const savedSlots = (extract?.slots ?? []).flatMap((slot) => {
     const tileId = slot.tileId.trim();
@@ -1347,6 +1363,7 @@ export function interactionsForSave(
     : undefined;
   const savedBrain = interactions?.brain;
   const savedDialog = interactions?.dialog;
+  const savedMerchant = merchantForSave(interactions?.merchant);
   const battler = interactions?.battler;
   const savedKit = kitForSave(battler?.kit);
   const savedHide = WEAPON_MASTERIES.flatMap((mastery) => {
@@ -1411,6 +1428,7 @@ export function interactionsForSave(
   if (
     !savedBrain &&
     !savedDialog &&
+    !savedMerchant &&
     !savedBattler &&
     !savedItem &&
     !savedProjectile &&
@@ -1419,6 +1437,7 @@ export function interactionsForSave(
     !savedReward &&
     !savedDepot &&
     !savedCraft &&
+    !savedRuneBelt &&
     !savedExtract &&
     !savedTeleport &&
     !savedAddStatus &&
@@ -1438,6 +1457,7 @@ export function interactionsForSave(
   return {
     ...(savedBrain ? { brain: savedBrain } : {}),
     ...(savedDialog ? { dialog: savedDialog } : {}),
+    ...(savedMerchant ? { merchant: savedMerchant } : {}),
     ...(savedBattler ? { battler: savedBattler } : {}),
     ...(savedItem ? { item: savedItem } : {}),
     ...(savedProjectile ? { projectile: savedProjectile } : {}),
@@ -1446,6 +1466,7 @@ export function interactionsForSave(
     ...(savedReward ? { reward: savedReward } : {}),
     ...(savedDepot ? { depot: savedDepot } : {}),
     ...(savedCraft ? { craft: savedCraft } : {}),
+    ...(savedRuneBelt ? { runeBelt: savedRuneBelt } : {}),
     ...(savedExtract ? { extract: savedExtract } : {}),
     ...(savedTeleport ? { teleport: savedTeleport } : {}),
     ...(savedAddStatus ? { addStatus: savedAddStatus } : {}),

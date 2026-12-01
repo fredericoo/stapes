@@ -1,0 +1,27 @@
+{
+  "time": "12:00",
+  "zoom": 6,
+  "look": [7, 5],
+  "cells": [
+    { "from": [-4, -4], "to": [18, 14], "tiles": ["grass-2"] },
+    { "from": [1, 4], "to": [13, 6], "tiles": ["dirt", "water", "swamp"] },
+    { "from": [1, 7], "to": [13, 8], "tiles": ["dirt", "water"] },
+    { "at": [2, 2], "tiles": ["grass-2", { "tile": "bog-imp", "facing": "s" }] },
+    { "at": [4, 2], "tiles": ["grass-2", { "tile": "bog-imp", "facing": "e" }] },
+    { "at": [6, 2], "tiles": ["grass-2", { "tile": "bog-imp", "facing": "n" }] },
+    { "at": [8, 2], "tiles": ["grass-2", { "tile": "bog-imp", "facing": "w" }] },
+    { "at": [10, 2], "tiles": ["grass-2", { "tile": "player", "facing": "s" }] },
+    { "at": [12, 2], "tiles": ["grass-2", { "tile": "wolf", "facing": "w" }] },
+    { "at": [2, 5], "tiles": ["dirt", "water", "swamp", { "tile": "bog-imp", "facing": "s" }] },
+    { "at": [4, 5], "tiles": ["dirt", "water", "swamp", { "tile": "bog-imp", "facing": "e" }] },
+    { "at": [6, 5], "tiles": ["dirt", "water", "swamp", { "tile": "bog-imp", "facing": "n" }] },
+    { "at": [8, 5], "tiles": ["dirt", "water", "swamp", { "tile": "bog-imp", "facing": "w" }] },
+    { "at": [10, 5], "tiles": ["dirt", "water", "swamp", { "tile": "player", "facing": "s" }] },
+    { "at": [12, 5], "tiles": ["dirt", "water", "swamp", "reeds"] },
+    { "at": [2, 8], "tiles": ["dirt", "water", { "tile": "bog-imp", "facing": "s" }] },
+    { "at": [4, 8], "tiles": ["dirt", "water", { "tile": "bog-imp", "facing": "e" }] },
+    { "at": [6, 8], "tiles": ["dirt", "water", { "tile": "bog-imp", "facing": "n" }] },
+    { "at": [8, 8], "tiles": ["dirt", "water", { "tile": "bog-imp", "facing": "w" }] },
+    { "at": [10, 8], "tiles": ["dirt", "water", { "tile": "player", "facing": "s" }] }
+  ]
+}

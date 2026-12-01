@@ -1,3 +1,4 @@
+import { isRuneSlot } from "../lib/kit";
 import type { NoiseStyle } from "../lib/noiseStyle";
 import type { ShelterFrom, WeatherKind } from "../lib/weather";
 import {
@@ -149,6 +150,9 @@ import {
   canClaimRewardFrom,
   canSwitchFrom,
   canTeleportFrom,
+  atRuneForge,
+  BELT_CLOSED_NOTICE,
+  beltOpenFor,
   equipSlotFrom,
   equipSlotsFor,
   interactiveDefAt,
@@ -262,7 +266,6 @@ import {
 } from "./constants";
 import {
   type BattlerDef,
-  battlerRating,
   type NaturalSpell,
   DEFAULT_BATTLER,
   isImmune,
@@ -276,6 +279,7 @@ import { foeTileIds } from "../lib/foes";
 import {
   experienceMultiplier,
   masteryMultiplier,
+  rating,
   hasExperience,
   levelForXp,
   MASTERIES,
@@ -319,6 +323,7 @@ import {
   boostedMasteries,
   effectiveBattler,
   emptyEquipment,
+  EQUIPMENT_SLOTS,
   HANDS,
   fightsWithAHand,
   handToSwing,
@@ -423,6 +428,8 @@ import {
 } from "./mapMutations";
 import {
   canWalk,
+  type CanWalkOpts,
+  type WalkCheck,
   DIR_DELTA,
   flies,
   groundWalkSpeedPercent,
@@ -466,18 +473,18 @@ import {
 } from "./navigation";
 import { brainReach, resolveBrain } from "../lib/brain";
 import { resolveDialog, type SwitchTo } from "../lib/dialog";
+import { openingState, resolveMerchant, type Deal, type MerchantState } from "../lib/merchant";
 import { dialogPlainText, pixelFontText } from "../lib/dialogText";
 import {
-  acceptTrade,
-  cancelTrade,
-  chooseOption,
   openConversation,
+  respond,
+  waitingOn,
   type Conversation,
   type DialogEffectDef,
   type PartnerView,
   type TalkAction,
 } from "./dialogRuntime";
-import { planDeal } from "./trade";
+import { planDeal, settleDeal, type DealRefusal } from "./trade";
 import { bodyNameFor } from "./displayName";
 import {
   enterBrainState,
@@ -522,6 +529,8 @@ import {
   reachesInArea,
 } from "./area";
 import { Rng } from "./rng";
+import { rateBody } from "./creatureRating";
+import { swingsWith } from "./arena";
 import { chooseStep, type StepRequest } from "./stepping";
 import { evictionsFor } from "./doorway";
 import { cellKey, findPlateCells, plateIndex, settlePlates, stackHasPlate } from "./pressurePlates";
@@ -565,7 +574,7 @@ import {
 } from "./endure";
 import { COMBAT_STATUS, COMBAT_STATUS_ID, type StatusDef } from "../lib/status";
 import { settleAllSpans, settleSpans, spanAnchor, spanningTileIds } from "../lib/footprint";
-import { settleFlow } from "../lib/waterFlow";
+import { awaitsCurrent, settleFlow } from "../lib/waterFlow";
 import { withTraits, type TraitCatalogue } from "../lib/traits";
 import { projectileEffect, projectileTiles, resolveProjectile } from "../lib/projectile";
 import {
@@ -789,6 +798,8 @@ export interface PlaySession {
   setAttackMode(enabled: boolean): void;
   setPvp(enabled: boolean): boolean;
   spells(): SpellButton[];
+  /** Whether the player stands at a rune forge, where the belt can be changed. */
+  beltOpen(): boolean;
   cast(slot: CastSlot): boolean;
   cancelCast(): boolean;
   canInteract(ref: ObjectRef): boolean;
@@ -1093,6 +1104,14 @@ export type Death = {
   blame: Blame | null;
 };
 
+type StepChecks = {
+  map: MapFile;
+  loc: ActorLocation;
+  def: TileDef;
+  walks: Partial<Record<Direction, WalkCheck>>;
+  leaves: Partial<Record<Direction, boolean>>;
+};
+
 export class GameSession implements PlaySession {
   private board!: MapFile;
   private readonly tilesById: Record<string, TileDef>;
@@ -1117,6 +1136,8 @@ export class GameSession implements PlaySession {
    */
   private readonly draft = new MapDraft();
   private readonly actors = new Map<string, ActorRuntime>();
+  /** Kept until the body changes tile or what it holds and wears changes, which is when its star can. */
+  private readonly shownRatings = new Map<string, { def: TileDef; held: string; rating: number }>();
   /**
    * Plans still being searched, advanced by `advancePlanSearches` within
    * `BRAIN_PLAN_TICK_NODES` a tick. Its order is the queue the budget is
@@ -1157,6 +1178,12 @@ export class GameSession implements PlaySession {
   private readonly equipmentChanged = new Set<string>();
   readonly depots: DepotLedger;
   private readonly conversationChanged = new Set<string>();
+  /**
+   * Keyed by the NPC's actor id, which a resident keeps through death and
+   * respawn, so killing a merchant does not refill it. Never checkpointed:
+   * every start opens each merchant from its authored block.
+   */
+  private readonly merchants = new Map<string, MerchantState>();
   private readonly tagsChanged = new Set<string>();
   private readonly extractionChanged = new Set<string>();
   private readonly masteriesChanged = new Set<string>();
@@ -1376,6 +1403,11 @@ export class GameSession implements PlaySession {
    * A resumed board names its residents but not where they belong, so the
    * server hands over the cells its stored spawn points were authored at.
    */
+  /** Rates every body on the board now, so no tick pays for the first sight of one. */
+  rateCreatures() {
+    for (const actor of this.actors.values()) this.ratingOf(actor);
+  }
+
   setResidentHomes(points: readonly Pick<SpawnPoint, "ownerId" | "cell">[]) {
     for (const point of points) {
       if (!point.ownerId) continue;
@@ -2455,13 +2487,7 @@ export class GameSession implements PlaySession {
     const dialog = this.dialogOf(current.npcId);
     if (!dialog) return this.setConversation(actor, null);
 
-    const view = this.partnerViewFor(actor);
-    const next =
-      action.kind === "cancel"
-        ? cancelTrade(dialog, current, view)
-        : action.kind === "trade"
-          ? acceptTrade(dialog, current, action.amount, view)
-          : chooseOption(dialog, current, action.index, view);
+    const next = respond(dialog, current, action, this.partnerViewFor(actor));
     if (!next) return false;
     return this.settleConversation(actor, next);
   }
@@ -2506,9 +2532,54 @@ export class GameSession implements PlaySession {
 
   private setConversation(actor: ActorRuntime, next: Conversation | null): boolean {
     if (actor.conversation === next) return false;
-    actor.conversation = next;
+    actor.conversation = next && this.withMerchantView(next);
     this.conversationChanged.add(actor.id);
     return true;
+  }
+
+  private withMerchantView(conversation: Conversation): Conversation {
+    const { merchant: _shown, ...rest } = conversation;
+    const dialog = this.dialogOf(conversation.npcId);
+    if (!dialog || waitingOn(dialog, conversation)?.kind !== "open_trade") return rest;
+    const state = this.merchantStateOf(conversation.npcId);
+    return state ? { ...rest, merchant: state } : rest;
+  }
+
+  private merchantStateOf(npcId: string): MerchantState | null {
+    const known = this.merchants.get(npcId);
+    if (known) return known;
+    const npc = this.actors.get(npcId);
+    const merchant = npc && resolveMerchant(this.defFor(npc));
+    if (!merchant) return null;
+    const opened = openingState(merchant);
+    this.merchants.set(npcId, opened);
+    return opened;
+  }
+
+  private attemptDeal(partner: ActorRuntime, deal: Deal): DealRefusal | null {
+    const npcId = partner.conversation?.npcId;
+    const npc = npcId ? this.actors.get(npcId) : undefined;
+    const merchant = npc && resolveMerchant(this.defFor(npc));
+    const state = npcId && this.merchantStateOf(npcId);
+    if (!npcId || !merchant || !state) return "not-bought";
+    const outcome = settleDeal(
+      this.tilesById,
+      merchant,
+      state,
+      partner.equipment,
+      deal,
+      mintItemId,
+    );
+    if (!outcome.ok) return outcome.refusal;
+    this.setEquipment(partner, outcome.equipment);
+    this.merchants.set(npcId, outcome.state);
+    for (const actor of this.actors.values()) {
+      const shown = actor.conversation;
+      if (actor === partner || shown?.npcId !== npcId || !shown.merchant) continue;
+      actor.conversation = { ...shown, merchant: outcome.state };
+      this.conversationChanged.add(actor.id);
+    }
+    return null;
   }
 
   private tickConversations() {
@@ -2556,6 +2627,7 @@ export class GameSession implements PlaySession {
       rating: () => this.ratingOf(partner) ?? MIN_RATING,
       channelOn: (channel) => this.channelOn(channel),
       attempt: (effects) => this.attemptDialogEffects(partner.id, effects),
+      deal: (deal) => this.attemptDeal(partner, deal),
     };
   }
 
@@ -4341,6 +4413,12 @@ export class GameSession implements PlaySession {
     return context ? castableSpells(context) : [];
   }
 
+  beltOpen(id: string = LOCAL_ACTOR_ID): boolean {
+    const actor = this.actors.get(id);
+    const loc = actor ? this.tryLocate(actor) : null;
+    return loc != null && atRuneForge(this.map, this.tilesById, loc);
+  }
+
   cast(slot: CastSlot, id: string = LOCAL_ACTOR_ID): boolean {
     const actor = this.actors.get(id);
     if (!actor) return false;
@@ -5086,9 +5164,33 @@ export class GameSession implements PlaySession {
     return body;
   }
 
+  /**
+   * The star over a body, which experience and creature brains weigh too. A
+   * player's is what they have trained; every other body's is `rateBody` over
+   * what it holds and wears.
+   */
   private ratingOf(actor: ActorRuntime): number | null {
-    const body = this.bodyOf(actor);
-    return body ? battlerRating(body) : null;
+    if (!actor.resident) {
+      const body = this.bodyOf(actor);
+      return body ? rating(body.masteries) : null;
+    }
+    const loc = this.tryLocate(actor);
+    const def = loc ? this.tilesById[loc.placed.tileId] : undefined;
+    const body = def ? resolveBattler(def) : null;
+    if (!def || !body) return null;
+
+    const held = EQUIPMENT_SLOTS.map((slot) => actor.equipment[slot]?.tileId ?? "").join(",");
+    const known = this.shownRatings.get(actor.id);
+    if (known?.def === def && known.held === held) return known.rating;
+    const braced =
+      body.knockbackImmune || wornStopsKnockback(actor.equipment, this.tilesById, body.masteries);
+    const worn = { ...body, knockbackImmune: braced };
+    const reading = rateBody(def, worn, swingsWith(worn, actor.equipment, this.tilesById), {
+      tilesById: this.tilesById,
+      statusDefs: this.statusDefs,
+    });
+    this.shownRatings.set(actor.id, { def, held, rating: reading.rating });
+    return reading.rating;
   }
 
   /**
@@ -5196,7 +5298,52 @@ export class GameSession implements PlaySession {
     return emitters.map((e) => `${e.channel}=${e.value}`).join(",");
   }
 
+  /**
+   * A random step asks `canWalk` and `stepLeavesGround` of the same cell up to
+   * four times per direction before it takes it: the drop check, the hazard
+   * check, its landing and `chooseStep`. Both read only the board, so the
+   * answers are kept until the board, the body's cell or its tile changes.
+   */
+  private stepChecks: StepChecks | null = null;
+
+  private stepChecksAt(loc: ActorLocation, def: TileDef): StepChecks {
+    const known = this.stepChecks;
+    if (
+      known !== null &&
+      known.map === this.map &&
+      known.def === def &&
+      known.loc.x === loc.x &&
+      known.loc.y === loc.y &&
+      known.loc.z === loc.z &&
+      known.loc.stackIndex === loc.stackIndex
+    ) {
+      return known;
+    }
+    const fresh = { map: this.map, loc, def, walks: {}, leaves: {} };
+    this.stepChecks = fresh;
+    return fresh;
+  }
+
+  private walkCheck(
+    loc: ActorLocation,
+    direction: Direction,
+    def: TileDef,
+    opts?: CanWalkOpts,
+  ): WalkCheck {
+    const from = { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex };
+    if (opts?.preferDescend || opts?.flyToLevel !== undefined) {
+      return canWalk(this.map, from, direction, def, this.tilesById, opts);
+    }
+    const checks = this.stepChecksAt(loc, def);
+    return (checks.walks[direction] ??= canWalk(this.map, from, direction, def, this.tilesById));
+  }
+
   private stepLeavesGround(loc: ActorLocation, direction: Direction, def: TileDef): boolean {
+    const checks = this.stepChecksAt(loc, def);
+    return (checks.leaves[direction] ??= this.leavesGround(loc, direction, def));
+  }
+
+  private leavesGround(loc: ActorLocation, direction: Direction, def: TileDef): boolean {
     if (flies(def)) return false;
     const { dx, dy } = DIR_DELTA[direction];
     const fromAbs = standingAbs(this.map, loc.x, loc.y, loc.z, loc.stackIndex, this.tilesById);
@@ -5217,13 +5364,7 @@ export class GameSession implements PlaySession {
     direction: Direction,
   ): boolean {
     const def = this.defFor(actor);
-    const check = canWalk(
-      this.map,
-      { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex },
-      direction,
-      def,
-      this.tilesById,
-    );
+    const check = this.walkCheck(loc, direction, def);
     if (!check.ok) return false;
 
     const landing = this.stepLandingCell(loc, direction, def, check.to);
@@ -6320,6 +6461,7 @@ export class GameSession implements PlaySession {
 
     if (this.noteCoolingRefusal(actor, loc, from)) return false;
     if (isBodySlot(to) && this.noteCoolingRefusal(actor, loc, to)) return false;
+    if (this.noteBeltRefusal(actor, loc, from, to)) return false;
 
     return this.applyKitChange(id, (at, equipment, depots) =>
       applyDepotMove(this.map, this.tilesById, at, equipment, depots, from, to, count),
@@ -6372,6 +6514,16 @@ export class GameSession implements PlaySession {
     return this.dropCandidate(from, to, id, count) != null;
   }
 
+  private noteBeltRefusal(
+    actor: ActorRuntime,
+    loc: ActorLocation,
+    ...slots: readonly SlotRef[]
+  ): boolean {
+    if (slots.every((slot) => beltOpenFor(slot.kind, this.map, this.tilesById, loc))) return false;
+    this.say(actor.id, BELT_CLOSED_NOTICE);
+    return true;
+  }
+
   private noteCoolingRefusal(actor: ActorRuntime, loc: ActorLocation, from: SlotRef): boolean {
     const instance = itemInSlot(this.map, this.tilesById, loc, actor.equipment, from);
     if (!instance || !stoneLocked(instance, this.tilesById)) return false;
@@ -6402,6 +6554,7 @@ export class GameSession implements PlaySession {
     const def = this.tilesById[instance.tileId];
     if (!def) return null;
     if (stoneLocked(held, this.tilesById)) return null;
+    if (!beltOpenFor(from.kind, this.map, this.tilesById, loc)) return null;
     const destination = dropDestinationAt(this.map, this.tilesById, loc, to, def);
     if (!destination) return null;
     return { actor, instance, destination };
@@ -6411,6 +6564,7 @@ export class GameSession implements PlaySession {
     const thrower = this.actors.get(id);
     const at = thrower ? this.tryLocate(thrower) : null;
     if (thrower && at && this.noteCoolingRefusal(thrower, at, from)) return false;
+    if (thrower && at && this.noteBeltRefusal(thrower, at, from)) return false;
 
     const candidate = this.dropCandidate(from, to, id, count);
     if (!candidate) return false;
@@ -6996,9 +7150,9 @@ export class GameSession implements PlaySession {
     if (!def) return { ok: false, refusal: { kind: "unknownTile", typed: command.tileId } };
     if (!isItem(def)) return { ok: false, refusal: { kind: "notAnItem", typed: command.tileId } };
 
-    const slot = giveSlot(def, command.square);
-    const instance: ItemInstance = { id: mintItemId(), tileId: def.id };
     const { equipment } = actor;
+    const slot = giveSlot(def, command.square, equipment);
+    const instance: ItemInstance = { id: mintItemId(), tileId: def.id };
     const into: SlotRef = slot === "contents" ? { kind: "contents", index: 0 } : { kind: slot };
     const placed = placeInSlot(this.map, this.tilesById, loc, equipment, into, instance);
     if (!placed) return { ok: false, refusal: this.refusedGift(equipment, name, def, slot) };
@@ -7996,13 +8150,15 @@ export class GameSession implements PlaySession {
     if (request.directions.length === 0) return false;
     if (this.incapacitated(actor)) return false;
     const loc = this.locate(actor);
+    const def = this.defFor(actor);
     const choice = chooseStep(
       this.map,
       { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex },
       request,
-      this.defFor(actor),
+      def,
       this.tilesById,
       (to) => this.destinationTaken(to, actor),
+      (direction, opts) => this.walkCheck(loc, direction, def, opts),
     );
     if (!choice) return false;
 
@@ -8078,15 +8234,30 @@ export class GameSession implements PlaySession {
 
   /**
    * `settleSpans` reads what a cell held before the edit, which an edit in
-   * place overwrites. It only looks at chunks holding a multi-cell tile, so
-   * anywhere else the edit can skip it and be written through the draft.
+   * place overwrites. It only looks at chunks holding a multi-cell tile, and a
+   * body edit changes only the body's own placement, so the settling can change
+   * something only where one of the cells holds a footprint part or water with
+   * no current. Anywhere else the edit is written through the draft.
    */
   private writeBodyEdit(cells: readonly Coord[], edit: (draft?: MapDraft) => MapFile) {
-    if (cells.some((cell) => this.chunkHoldsSpanning(cell))) {
+    if (
+      cells.some((cell) => this.chunkHoldsSpanning(cell)) &&
+      cells.some((cell) => this.cellSettlesOnWrite(cell))
+    ) {
       this.map = edit();
       return;
     }
     this.board = edit(this.draft);
+  }
+
+  private cellSettlesOnWrite(cell: Coord): boolean {
+    const spanning = spanningTileIds(this.tilesById);
+    return getStack(this.map, cell.x, cell.y, cell.z).some(
+      (placed) =>
+        placed.span !== undefined ||
+        spanning.has(placed.tileId) ||
+        awaitsCurrent(placed, this.tilesById),
+    );
   }
 
   private chunkHoldsSpanning(cell: Coord): boolean {
@@ -8195,8 +8366,12 @@ export class GameSession implements PlaySession {
  * Named `bag`, a bag goes on the back and anything else goes into the bag.
  * Named nothing, an item goes where `equipSlotsFor` wears it first, or into the bag.
  */
-function giveSlot(def: TileDef, square: GiveCommand["square"]): GiveSlot {
-  if (square === null) return equipSlotsFor(def)[0] ?? "contents";
+function giveSlot(def: TileDef, square: GiveCommand["square"], equipment: Equipment): GiveSlot {
+  if (square === null) {
+    const homes = equipSlotsFor(def);
+    if (!homes.every(isRuneSlot)) return homes[0] ?? "contents";
+    return homes.find((home) => equipment[home] == null) ?? "contents";
+  }
   if (square === "bag" && !resolveContainer(def)) return "contents";
   return square;
 }

@@ -10,7 +10,7 @@ import type { MapFile, PlacedTile, TileDef } from "../lib/types";
 import { normalizeTiles } from "../lib/types";
 import type { ObjectRef } from "./affordances";
 import { BRAIN_TICK_MS, TICK_MS } from "./constants";
-import { TRADE_REFUSED } from "./dialogRuntime";
+import { REFUSAL_NOTES, TRADE_REFUSED } from "./dialogRuntime";
 import { GameSession, LOCAL_ACTOR_ID } from "./GameSession";
 import { FRAME, tile } from "../lib/testTile";
 
@@ -201,6 +201,33 @@ const tiles: TileDef[] = [
     interactions: { item: { type: "consumable", label: "Drink", hp: 0, pile: 4 } },
   }),
   tile({ id: "seller", height: 4, walkable: false, interactions: { dialog } }),
+  tile({
+    id: "pedlar",
+    height: 4,
+    walkable: false,
+    interactions: {
+      dialog: {
+        script: [
+          { kind: "anchor", name: "main" },
+          {
+            kind: "choices",
+            options: [
+              {
+                label: "Trade",
+                then: [{ kind: "open_trade", traded: [say("Pleasure."), back], cancel: [back] }],
+              },
+            ],
+          },
+        ],
+      },
+      merchant: {
+        buys: [{ category: "armour" }],
+        buyRate: 0.5,
+        cash: 12,
+        stock: [{ tileId: "iron-sword", count: 1 }],
+      },
+    },
+  }),
   tile({ id: "mute", height: 4, walkable: false, actor: true }),
   tile({
     id: "server",
@@ -574,26 +601,30 @@ describe("Brannoc Hale's smithy, as authored", () => {
 });
 
 describe("Idris Kaya's leather, as authored", () => {
-  it("sells a helm for skins and gold off the head rack and comes back to it", () => {
+  it("takes skins at their full price for a helm, keeps none of them, and takes gold for the rest", () => {
     let map = fieldWith("idris-kaya");
     map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "skin", count: 12 }]);
     map = replaceStack(map, 0, -1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 35 }]);
     const session = new GameSession(map, tiles, { statuses: catalogue });
     session.pickUp({ x: 0, y: 1, z: 0, stackIndex: 1 });
     session.pickUp({ x: 0, y: -1, z: 0, stackIndex: 1 });
+    const skins = session.getSnapshot().equipment.bag!.contents!.find((i) => i.tileId === "skin")!;
 
     talkTo(session, "idris-kaya");
-    expect(lastLine(session)).toContain("Leather for leather");
+    expect(press(session, 0)?.merchant?.cash).toBe(0);
+    session.talk({
+      kind: "deal",
+      deal: {
+        mine: { items: [{ itemId: skins.id, count: 5 }], cash: 14 },
+        theirs: { items: [{ tileId: "iron-helm", count: 1 }], cash: 0 },
+      },
+    });
+    expect(bagOf(session)).toEqual(["skinx7", "goldx21", "iron-helm"]);
 
     press(session, 0);
-    expect(lastLine(session)).toContain("Caps and helms.");
-    press(session, 1);
-    trade(session, 1);
-    expect(bagOf(session)).toEqual(["skinx7", "goldx5", "iron-helm"]);
-
-    press(session, 0);
-    trade(session, 1);
-    expect(bagOf(session)).toEqual(["skinx2", "goldx5", "iron-helm", "leather-cap"]);
+    const merchant = session.getSnapshot().conversation?.merchant;
+    expect(merchant?.cash).toBe(14);
+    expect(merchant?.stock.some((entry) => entry.tileId === "skin")).toBe(false);
   });
 });
 
@@ -737,5 +768,69 @@ describe("a porter who answers by a lever's channel", () => {
     const session = porterWorld("lever-off");
     talkTo(session, "porter");
     expect(lastLine(session)).toBe("The gate is shut.");
+  });
+});
+
+describe("trading with a merchant", () => {
+  function pedlarWithCapAtFeet(): GameSession {
+    let map = fieldWith("pedlar");
+    map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "leather-cap" }]);
+    const session = new GameSession(map, tiles, { statuses: catalogue });
+    session.pickUp({ x: 0, y: 1, z: 0, stackIndex: 1 });
+    return session;
+  }
+
+  const capId = (session: GameSession) =>
+    session.getSnapshot().equipment.bag!.contents!.find((i) => i.tileId === "leather-cap")!.id;
+
+  it("shows its cash and stock only while the trade window is open", () => {
+    const session = pedlarWithCapAtFeet();
+    talkTo(session, "pedlar");
+    expect(session.getSnapshot().conversation?.merchant).toBeUndefined();
+    expect(press(session, 0)?.merchant).toEqual({
+      cash: 12,
+      stock: [{ tileId: "iron-sword", count: 1 }],
+    });
+  });
+
+  it("buys a cap for half its price and keeps it in stock for the next visit", () => {
+    const session = pedlarWithCapAtFeet();
+    talkTo(session, "pedlar");
+    press(session, 0);
+    session.talk({
+      kind: "deal",
+      deal: {
+        mine: { items: [{ itemId: capId(session), count: 1 }], cash: 0 },
+        theirs: { items: [], cash: 5 },
+      },
+    });
+    expect(lastLine(session)).toBe("Pleasure.");
+    expect(bagOf(session)).toEqual(["goldx5"]);
+
+    session.talk({ kind: "close" });
+    talkTo(session, "pedlar");
+    expect(press(session, 0)?.merchant).toEqual({
+      cash: 7,
+      stock: [
+        { tileId: "iron-sword", count: 1 },
+        { tileId: "leather-cap", count: 1 },
+      ],
+    });
+  });
+
+  it("notes a deal it will not take and leaves the window open", () => {
+    const session = pedlarWithCapAtFeet();
+    talkTo(session, "pedlar");
+    press(session, 0);
+    session.talk({
+      kind: "deal",
+      deal: {
+        mine: { items: [{ itemId: capId(session), count: 1 }], cash: 0 },
+        theirs: { items: [], cash: 6 },
+      },
+    });
+    expect(lastLine(session)).toBe(REFUSAL_NOTES["not-worth-it"]);
+    expect(bagOf(session)).toEqual(["leather-cap"]);
+    expect(session.getSnapshot().conversation?.merchant?.cash).toBe(12);
   });
 });

@@ -2507,7 +2507,8 @@
                 },
                 "props": {
                   "tiles": [
-                    "moss-flagstone"
+                    "grass",
+                    "cobblestone"
                   ],
                   "edge": [],
                   "mode": "replace",
@@ -2530,7 +2531,8 @@
                     "x": 48,
                     "y": 12
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 2,
                   "wander": 0
                 }
@@ -2547,7 +2549,8 @@
                     "x": 48,
                     "y": 46
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 2,
                   "wander": 0
                 }
@@ -2564,7 +2567,8 @@
                     "x": 30,
                     "y": 36
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 2,
                   "wander": 0
                 }
@@ -2581,7 +2585,8 @@
                     "x": 58,
                     "y": 36
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 2,
                   "wander": 0
                 }
@@ -2598,7 +2603,8 @@
                     "x": 67,
                     "y": 17
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 1,
                   "wander": 0
                 }
@@ -2615,7 +2621,8 @@
                     "x": 67,
                     "y": 29
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 1,
                   "wander": 0
                 }
@@ -2632,7 +2639,8 @@
                     "x": 76,
                     "y": 60
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 1,
                   "wander": 0
                 }
@@ -2649,7 +2657,8 @@
                     "x": 81,
                     "y": 4
                   },
-                  "tile": "moss-flagstone",
+                  "tile": "cobblestone",
+                  "cuts": [],
                   "width": 1,
                   "wander": 0
                 }
@@ -2753,40 +2762,18 @@
                 },
                 "props": {
                   "height": 3,
-                  "gap": 1,
-                  "base": "podium",
+                  "gap": 2,
+                  "base": "step",
                   "roof": "gabled"
                 }
               },
               {
                 "type": "tile",
-                "key": "bone-forge",
+                "key": "rune-forge",
                 "props": {
-                  "tile": "bone-forge",
-                  "at": {
-                    "x": 44,
-                    "y": 19
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "crystal-forge",
-                "props": {
-                  "tile": "crystal-forge",
+                  "tile": "rune-forge",
                   "at": {
                     "x": 48,
-                    "y": 19
-                  }
-                }
-              },
-              {
-                "type": "tile",
-                "key": "obsidian-forge",
-                "props": {
-                  "tile": "obsidian-forge",
-                  "at": {
-                    "x": 52,
                     "y": 19
                   }
                 }
@@ -4881,7 +4868,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -4908,7 +4895,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -4935,7 +4922,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -4962,7 +4949,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -4989,7 +4976,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5016,7 +5003,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5043,7 +5030,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5070,7 +5057,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5097,7 +5084,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5124,7 +5111,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5151,7 +5138,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5178,7 +5165,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5205,7 +5192,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5232,7 +5219,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5259,7 +5246,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5286,7 +5273,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5313,7 +5300,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5340,7 +5327,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5367,7 +5354,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5394,7 +5381,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5421,7 +5408,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5448,7 +5435,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5475,7 +5462,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5502,7 +5489,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5529,7 +5516,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5556,7 +5543,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5583,7 +5570,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5610,7 +5597,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5637,7 +5624,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5664,7 +5651,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5691,7 +5678,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5718,7 +5705,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5745,7 +5732,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5772,7 +5759,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5799,7 +5786,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5826,7 +5813,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5853,7 +5840,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5880,7 +5867,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5907,7 +5894,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5934,7 +5921,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5961,7 +5948,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -5988,7 +5975,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6015,7 +6002,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6042,7 +6029,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6069,7 +6056,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6096,7 +6083,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6123,7 +6110,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6150,7 +6137,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6177,7 +6164,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -6204,7 +6191,7 @@
                     "grass",
                     "sand",
                     "grass-2",
-                    "moss-flagstone"
+                    "cobblestone"
                   ]
                 }
               },
@@ -16426,6 +16413,162 @@
                 }
               }
             ]
+          },
+          {
+            "type": "scatter",
+            "key": "lake-herons",
+            "frame": {
+              "x": 536,
+              "y": 376,
+              "w": 152,
+              "h": 104
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "reed-heron",
+                  "weight": 1
+                }
+              ],
+              "density": 0.8,
+              "clumping": 0,
+              "spacing": 6,
+              "onlyOn": [
+                "water"
+              ]
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "desert-scorpions",
+            "frame": {
+              "x": 880,
+              "y": 240,
+              "w": 240,
+              "h": 440
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "glass-scorpion",
+                  "weight": 1
+                }
+              ],
+              "density": 0.03,
+              "clumping": 0,
+              "spacing": 4,
+              "onlyOn": [
+                "sand"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "scorpions-off-warriors",
+                "frame": {
+                  "x": -120,
+                  "y": 232,
+                  "w": 58,
+                  "h": 44
+                },
+                "props": {
+                  "shape": "rect",
+                  "op": "subtract"
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "snow-moths",
+            "frame": {
+              "x": 496,
+              "y": 72,
+              "w": 200,
+              "h": 144
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "frost-moth",
+                  "weight": 1
+                }
+              ],
+              "density": 0.05,
+              "clumping": 60,
+              "spacing": 2,
+              "onlyOn": [
+                "snow"
+              ],
+              "clumpSize": 8
+            }
+          },
+          {
+            "type": "scatter",
+            "key": "bog-peat-men",
+            "frame": {
+              "x": 64,
+              "y": 552,
+              "w": 184,
+              "h": 144
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "peat-man",
+                  "weight": 1
+                }
+              ],
+              "density": 0.15,
+              "clumping": 0,
+              "spacing": 5,
+              "onlyOn": [
+                "mud",
+                "swamp"
+              ]
+            },
+            "children": [
+              {
+                "type": "mask",
+                "key": "peat-men-off-witch-path",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 1,
+                  "h": 1
+                },
+                "props": {
+                  "op": "subtract",
+                  "from": "witch-path",
+                  "grow": 24
+                }
+              }
+            ]
+          },
+          {
+            "type": "scatter",
+            "key": "crypt-olms",
+            "frame": {
+              "x": 792,
+              "y": 240,
+              "w": 160,
+              "h": 144,
+              "z": -3
+            },
+            "props": {
+              "tiles": [
+                {
+                  "tile": "cave-olm",
+                  "weight": 1
+                }
+              ],
+              "density": 0.08,
+              "clumping": 0,
+              "spacing": 6,
+              "onlyOn": [
+                "dirt"
+              ]
+            }
           },
           {
             "type": "tile",

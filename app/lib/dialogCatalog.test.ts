@@ -28,6 +28,7 @@ describe("the dialog catalog", () => {
       "exit",
       "goto",
       "if",
+      "open_trade",
       "remove_status",
       "request_trade",
       "say",

@@ -105,8 +105,9 @@ an agent drives", lists every call.
   the same `.dev/stapes.db` as yours, playing `data/world-staging.json`, so stop
   your `bun dev` in that worktree first: only one process can hold the
   database, and your next `bun dev` builds the whole island back. `CHROMIUM_PATH` overrides the
-  browser it launches, for a machine whose installed Chromium is not the build
-  this version of Playwright downloads
+  browser it launches; without it, a machine that lacks the build this version
+  of Playwright downloads falls back to `/opt/pw-browsers/chromium`
+  (`scripts/chromium-path.ts`)
 - `bun run typecheck` — route typegen, then all three tsconfigs
 - `bun run lint` — oxlint, run under Bun so it can load the TypeScript plugin
   in `lint/plugin.ts`, whose `stapes/no-comments` rule rejects every comment
@@ -410,20 +411,26 @@ an agent drives", lists every call.
   larger instead of touching `data/`. The brain and battler in the script are
   only what a new tile starts with; a re-run leaves the ones in `tiles.json`
   alone
+- `bun run generate:bog-imp` — draw `data/tilesets/bog-imp.png` and point the
+  `bog-imp` tile at it, cast through `scripts/quadruped-caster.ts` from
+  `scripts/bog-imp-model.ts`: a short lime goblin, mostly head, in a two-cell
+  frame, standing and in a four-frame stride. Only the drawing is generated,
+  and its brain, battler and spells stay as authored. `PREVIEW=<dir>` writes
+  the sheet enlarged instead
 - `bun run generate:cyclops` — draw `data/tilesets/cyclops.png` and point the
   `cyclops` tile at it, cast through `scripts/quadruped-caster.ts` from
   `scripts/cyclops-model.ts`: a hunched one-eyed cave giant whose arms and
   legs are jointed limbs, in a six-cell frame, standing and in a four-frame
   stride. Only the drawing is generated, and its brain, battler and spells
   stay as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full
-  cast takes about nine minutes
+  cast takes about a second
 - `bun run generate:deer` — draw `data/tilesets/deer.png` and point the `deer`
   tile at it, cast through `scripts/quadruped-caster.ts` from
   `scripts/deer-model.ts`: a stag with the wolf's kind of jointed legs and
   four-frame trot in a five-cell frame, and antlers drawn as outlined lines
   one pixel wide over the cast. Only the drawing is generated, and its brain and battler stay
   as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
-  takes about four minutes. `scripts/scenes/deer.json` shows every facing
+  takes under a second. `scripts/scenes/deer.json` shows every facing
   beside the wolf, the boar and the rabbit
 - `bun run generate:sheep` — draw `data/tilesets/sheep.png` and write the
   `sheep` tile's drawing, cast through `scripts/quadruped-caster.ts` from
@@ -441,7 +448,7 @@ an agent drives", lists every call.
   colourway's palette. Only the drawing is generated: each tile's brain,
   battler, spells and respawn are authored in `tiles.json` and survive a
   re-run. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
-  takes about twenty minutes. `scripts/scenes/wyvern.json` shows every
+  takes about ten seconds. `scripts/scenes/wyvern.json` shows every
   facing of all three beside the cyclops, the player and the wolf
 - `bun run generate:trolls` — draw `data/tilesets/trolls.png` and point the
   `cave-troll`, `troll`, `river-troll` and `moss-troll` tiles at it, cast
@@ -450,7 +457,7 @@ an agent drives", lists every call.
   plain troll, the river troll (water) and the moss troll (nature), each
   standing and in a four-frame stride. Only the drawing is generated, and
   each troll's brain, battler and spells stay as authored. `PREVIEW=<dir>`
-  writes the sheet enlarged instead; a full cast takes about twenty minutes
+  writes the sheet enlarged instead; a full cast takes about ten seconds
 - `bun run generate:forest-beasts` — draw `data/tilesets/forest-beasts.png`
   and write the `boar`, `raccoon` and `wolf` tiles, cast the way the bear is
   from one four-legged model in `scripts/quadruped-caster.ts` with a part list
@@ -461,7 +468,7 @@ an agent drives", lists every call.
   its height, and the yeti's kind of line wherever its tail or a leg is seen
   against another piece well behind it. `PREVIEW=<dir>` writes the sheet
   enlarged instead of touching `data/`, and `LARGE=1` with it also casts each
-  facing six times larger, which takes minutes. As with the bear, the brain
+  facing six times larger. As with the bear, the brain
   and battler in the script are only what a new tile starts with
 - `bun run generate:snake` — draw `data/tilesets/snake.png` and write the
   `snake`, `cobra` and `anaconda` tiles, cast through
@@ -480,7 +487,7 @@ an agent drives", lists every call.
   of four. The giant has a five-cell frame. The web and the web-shot are drawn by
   hand. As with the bear, the brains and battlers in the script are only what
   a new tile starts with. `PREVIEW=<dir>` writes the sheet enlarged instead; a
-  full cast takes about four minutes. `scripts/scenes/spiders.json` shows every
+  full cast takes about two seconds. `scripts/scenes/spiders.json` shows every
   facing beside a slime and a snake, with webs on grass and dirt
 - `bun run generate:shore-beasts` — draw `data/tilesets/shore-beasts.png` and
   write the `wreck-crab`, `surf-eel`, `crate-mimic` and `drowned-sailor`
@@ -488,13 +495,14 @@ an agent drives", lists every call.
   `scripts/shore-beasts-model.ts`. The eel's body runs under the ground plane,
   which the cast never draws, so only its reared neck and the crests of its
   coils show. The mimic's frames are put together by `scripts/mimic-art.ts`
-  from `wooden-box`'s own art: standing still it is the box, and walking its
-  lid is the box's top swung open on its hinge, over cast legs. The script
-  also writes `mimic-crate`, a copy of `wooden-box` whose Open turns it into
-  the mimic. The crab is modelled claws-forward and turned a quarter, because
-  it walks sideways. Frames of different sizes are stacked down the sheet by
-  `scripts/beast-sheet.ts`. The brains and battlers in the script
-  are only what a new tile starts with. `PREVIEW=<dir>` writes the sheet
+  from `wooden-box`'s own art: up on cast legs, gnawing standing and walking,
+  its lid the box's top swung open on its hinge and drawn by casting each
+  pixel back onto it. Shut, it is the box on legs. The script also writes
+  `mimic-crate`, a copy of `wooden-box` whose Open turns it into the mimic.
+  The crab is modelled claws-forward and turned a quarter, because it walks
+  sideways. Frames of different sizes are stacked down the sheet by
+  `scripts/beast-sheet.ts`. The brains and battlers in the script are only
+  what a new tile starts with. `PREVIEW=<dir>` writes the sheet
   enlarged instead
 - `bun run generate:fire-beasts` — draw `data/tilesets/fire-beasts.png` and
   write the `dune-vulture`, `cinder-toad`, `salamander-matriarch`,
@@ -509,6 +517,23 @@ an agent drives", lists every call.
   Valais blackneck. Its horns and beard are outlined one-pixel lines, as the
   deer's antlers are.
   `PREVIEW=<dir>` as above
+- `bun run generate:wild-beasts` — draw `data/tilesets/wild-beasts.png` and
+  write the `reed-heron`, `glass-scorpion`, `frost-moth`, `peat-man` and
+  `cave-olm` tiles from `scripts/wild-beasts-model.ts`, with the leg and pose
+  helpers `scripts/shore-beasts-model.ts` exports. The heron keeps to water
+  (`movesOn`); the olm swims but crawls cave floors, since in water the wade
+  cut hides a body that low; the moth hovers, beating its wings standing still as
+  well, and gives off a cold light on every frame. `PREVIEW=<dir>` as above
+- `bun run preview:beast <model.ts> <EXPORT> [--on <ground tile>] [--out <dir>] [--scale <n>]`
+  — cast one `Beast` a model module exports, every facing and pose, and
+  write `<dir>/<id>.png` enlarged on the commonest colour of the ground tile's
+  art (`grass-2` unless `--on` names another), with a line between frames.
+  For judging a creature on the ground it lives on; `data/` is not touched
+- `bun run guide:cast <guides.ts> [--out <file.png>] [--scale <n>]` — cast
+  the `Guide` a module exports by default, solids built from `box`, `rotate`
+  and `union` in `scripts/guide-cast.ts`, and write its frames as one sheet:
+  where a hinged lid's or a wing's edge falls at each angle, to hold hand-made
+  art against
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box
@@ -551,9 +576,8 @@ an agent drives", lists every call.
   palette index per letter, with a dark edge under every pixel that has
   nothing below it. Their drop chances and prices are authored, not generated
 - `bun run generate:rune-temple` — draw `data/tilesets/rune-temple.png` and
-  write the rune temple's props: `bone-forge`, `crystal-forge` and
-  `obsidian-forge`, which are `stone-forge` recoloured for each material (the
-  bone forge with its basin filled flat and a shimmer sweeping across it); two
+  write the rune temple's props: `rune-forge`, which is `stone-forge`
+  recoloured, with its basin filled flat and a shimmer sweeping across it; two
   mineable `obsidian-vein` faces; and the `obsidian-shard` item they drop. The veins
   and the item are cast by `scripts/model-caster.ts`; `PREVIEW=<dir>` also
   writes each cast four times larger
@@ -683,6 +707,10 @@ an agent drives", lists every call.
     creature's rating. It is the figure to compare a creature's rating
     against. The Arena casts no spells, so a caster is harder than its even
     level
+  - `prices` lists every item's price, whether it was computed from the
+    item's stats or authored, beside what the dialog shops charge for it
+    today, and names the items with no price, which no merchant trades.
+    `--category <name>` shows one category
 - `bun run scene <scene.json> --out <file.png>` — draw a few hand-written cells
   with the game's own renderer and no game behind it, and screenshot them. A
   scene lists tile stacks by cell, each tile with an optional facing, plus the

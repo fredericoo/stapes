@@ -1,19 +1,9 @@
 import { battlerTiles } from "../game/arena";
 import { PLAYER_TILE_ID } from "../game/constants";
+import { SWORD_RUNGS } from "../game/swordLadder";
 import { resolveBattler } from "../lib/battler";
 import { type BattleOptions, type Catalogue, type Rate, runBattle, type Spread } from "./battle";
 import { parseSide } from "./sides";
-
-/**
- * The player at each rung has Sharp, Toughness and Agility at the rung and holds
- * the sword that asks for it, because the sword is the weapon every other weapon
- * on a rung is priced against (`docs/notes.md`, "Every weapon sits on one ladder").
- */
-export const MATRIX_RUNGS: readonly { rung: number; sword: string }[] = [
-  { rung: 10, sword: "iron-sword" },
-  { rung: 15, sword: "knights-sword" },
-  { rung: 33, sword: "tempered-longsword" },
-];
 
 export function playerAtRung(rung: number, sword: string): string {
   return `${PLAYER_TILE_ID}:sharp=${rung},toughness=${rung},agility=${rung},weapon=${sword}`;
@@ -44,7 +34,7 @@ export type MatrixReport = {
 
 export function runMatrix(catalogue: Catalogue, options: BattleOptions): MatrixReport {
   const { tilesById } = catalogue;
-  const players = MATRIX_RUNGS.map(({ rung, sword }) => ({
+  const players = SWORD_RUNGS.map(({ rung, sword }) => ({
     rung,
     spec: playerAtRung(rung, sword),
   }));

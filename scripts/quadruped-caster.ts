@@ -2,6 +2,7 @@ import path from "node:path";
 import { PNG } from "pngjs";
 import { CELL_SIZE } from "../app/lib/types";
 import { normalise, type Vec3 } from "./limb-caster";
+import { boxAround, boxCorners, inBox, round } from "./model-box";
 import { castModel, writeCast } from "./model-caster";
 import { paint, paletteRgba } from "./tileset-output";
 
@@ -259,13 +260,34 @@ function jointOf<P extends string>(beast: Beast<P>, leg: number, pose: Pose): Jo
   return { hip, knee, foot };
 }
 
-/** How far `p` lies from the segment `a`-`b`, and where along it, from 0 at `a` to 1 at `b`. */
-function fromSegment(p: Vec3, a: Vec3, b: Vec3): { off: Vec3; t: number } {
-  const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const rel: Vec3 = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
-  const lengthSq = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
-  const t = Math.max(0, Math.min(1, (rel[0] * d[0] + rel[1] * d[1] + rel[2] * d[2]) / lengthSq));
-  return { off: [rel[0] - d[0] * t, rel[1] - d[1] * t, rel[2] - d[2] * t], t };
+/**
+ * Where `p` lies within the tapered tube from `a` to `b`, whose radius runs
+ * from `radiusA` to `radiusB`: the offset from the axis and how far along it,
+ * from 0 at `a` to 1 at `b`, or null outside. It allocates only on a hit,
+ * since nearly every call on a ray misses.
+ */
+function inSegment(
+  p: Vec3,
+  a: Vec3,
+  b: Vec3,
+  radiusA: number,
+  radiusB: number,
+): { off: Vec3; t: number } | null {
+  const d0 = b[0] - a[0];
+  const d1 = b[1] - a[1];
+  const d2 = b[2] - a[2];
+  const rel0 = p[0] - a[0];
+  const rel1 = p[1] - a[1];
+  const rel2 = p[2] - a[2];
+  const lengthSq = d0 ** 2 + d1 ** 2 + d2 ** 2;
+  const t = Math.max(0, Math.min(1, (rel0 * d0 + rel1 * d1 + rel2 * d2) / lengthSq));
+  const off0 = rel0 - d0 * t;
+  const off1 = rel1 - d1 * t;
+  const off2 = rel2 - d2 * t;
+  if (Math.sqrt(off0 * off0 + off1 * off1 + off2 * off2) > radiusA + (radiusB - radiusA) * t) {
+    return null;
+  }
+  return { off: [off0, off1, off2], t };
 }
 
 function legHit<P extends string>(
@@ -273,13 +295,11 @@ function legHit<P extends string>(
   p: Vec3,
   joint: Joint,
 ): Omit<Hit<P>, "group"> | null {
-  const upper = fromSegment(p, joint.hip, joint.knee);
-  if (Math.hypot(...upper.off) <= beast.thigh + (beast.knee - beast.thigh) * upper.t) {
-    return { part: beast.fur, normal: upper.off };
-  }
-  const lower = fromSegment(p, joint.knee, joint.foot);
-  const radius = beast.knee + (beast.foot - beast.knee) * lower.t;
-  if (Math.hypot(...lower.off) > radius || p[2] < 0) return null;
+  const upper = inSegment(p, joint.hip, joint.knee, beast.thigh, beast.knee);
+  if (upper) return { part: beast.fur, normal: upper.off };
+  if (p[2] < 0) return null;
+  const lower = inSegment(p, joint.knee, joint.foot, beast.knee, beast.foot);
+  if (!lower) return null;
   return { part: lower.t > 1 - beast.footShare ? beast.footPart : beast.fur, normal: lower.off };
 }
 
@@ -291,9 +311,9 @@ function chainHit<P extends string>(
   for (let i = chain.length - 2; i >= 0; i--) {
     const a = chain[i]!;
     const b = chain[i + 1]!;
-    const { off, t } = fromSegment(p, a.at, b.at);
-    if (Math.hypot(...off) > a.r + (b.r - a.r) * t) continue;
-    return { part: b.paw && t > 0.5 ? beast.footPart : beast.fur, normal: off };
+    const hit = inSegment(p, a.at, b.at, a.r, b.r);
+    if (!hit) continue;
+    return { part: b.paw && hit.t > 0.5 ? beast.footPart : beast.fur, normal: hit.off };
   }
   return null;
 }
@@ -303,9 +323,9 @@ function tubeHit<P extends string>(p: Vec3, tube: Tube<P>): Hit<P> | null {
   for (let i = points.length - 2; i >= 0; i--) {
     const a = points[i]!;
     const b = points[i + 1]!;
-    const { off, t } = fromSegment(p, a.at, b.at);
-    if (Math.hypot(...off) > a.r + (b.r - a.r) * t) continue;
-    return { part: tube.part(i), normal: off, group: tube.group(i) };
+    const hit = inSegment(p, a.at, b.at, a.r, b.r);
+    if (!hit) continue;
+    return { part: tube.part(i), normal: hit.off, group: tube.group(i) };
   }
   return null;
 }
@@ -346,6 +366,9 @@ function triangleHit(p: Vec3, { a, ab, ac, normal }: Triangle, r: number): Vec3 
   return off < 0 ? [-normal[0], -normal[1], -normal[2]] : normal;
 }
 
+/** A leg's points are in `legUp`, which sits `drop` below the body's `up`. */
+const raised = ([along, across, legUp]: Vec3, drop: number): Vec3 => [along, across, legUp + drop];
+
 export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose: Pose) {
   const [ax, ay] = AHEAD[facing];
   const centre = CELL_SIZE / 2;
@@ -358,58 +381,106 @@ export function sampler<P extends string>(beast: Beast<P>, facing: Facing, pose:
     ? Math.max(...chains.flat().map((point) => point.at[2] + point.r))
     : beast.hipUp;
   const trunk = trunkOf(beast, pose);
-  const tubes = beast.tubes?.(pose) ?? [];
+  const tubes = (beast.tubes?.(pose) ?? []).map((tube) => ({
+    tube,
+    box: boxAround(tube.points.map(({ at, r }) => ({ at, r: round(r) }))),
+  }));
   const sheets = (beast.sheets?.(pose) ?? []).map((sheet) => ({
     sheet,
     triangles: trianglesOf(sheet),
+    box: boxAround(sheet.points.map((at) => ({ at, r: round(sheet.r) }))),
   }));
-  return (p: Vec3, scale: number): Hit<P> | null => {
+  const drop = dropOf(beast, pose);
+  const legReach = Math.max(beast.thigh, beast.knee, beast.foot);
+  /**
+   * Every primitive below meets only points within its box: an ellipsoid its
+   * radii from its centre, a tube or sheet its `r` from its points, a leg its
+   * widest radius from its joints. Most samples on a ray miss all of them, so
+   * one test against the box they share answers those without testing each.
+   */
+  const trunkBox = boxAround(trunk.map(({ at, radii }) => ({ at, r: radii })));
+  const legBox = boxAround(
+    chains
+      ? chains.flat().map(({ at, r }) => ({ at: raised(at, drop), r: round(r) }))
+      : joints.flatMap(({ hip, knee, foot }) =>
+          [hip, knee, foot].map((at) => ({ at: raised(at, drop), r: round(legReach) })),
+        ),
+  );
+  const box = boxAround([
+    ...boxCorners(trunkBox),
+    ...tubes.flatMap(({ box }) => boxCorners(box)),
+    ...sheets.flatMap(({ box }) => boxCorners(box)),
+    ...boxCorners(legBox),
+  ]);
+  const toWorld = ([nAlong, nAcross, nUp]: Vec3): Vec3 => {
+    const n = nAlong / stretch;
+    return normalise([n * ax - nAcross * ay, n * ay + nAcross * ax, nUp]);
+  };
+  const toCast = ([along, across, up]: Vec3): Vec3 => [
+    (along * stretch * ax - across * ay) * beast.size + centre,
+    (along * stretch * ay + across * ax) * beast.size + centre,
+    (up - drop) * beast.size,
+  ];
+  const { min, max } = box;
+  /** Turning to face `facing` is linear, so the turned box's extremes are among these corners of the unturned one. */
+  const corners: Vec3[] = [
+    [min[0], min[1], min[2]],
+    [max[0], max[1], max[2]],
+    [min[0], max[1], min[2]],
+    [max[0], min[1], max[2]],
+  ];
+  const bounds = boxAround(corners.map((corner) => ({ at: toCast(corner), r: round(0) })));
+  const sample = (p: Vec3, scale: number): Hit<P> | null => {
     const x = (p[0] / scale - centre) / beast.size;
     const y = (p[1] / scale - centre) / beast.size;
     const along = (x * ax + y * ay) / stretch;
     const across = -x * ay + y * ax;
-    const drop = dropOf(beast, pose);
     const up = p[2] / scale / beast.size + drop;
-    const toWorld = ([nAlong, nAcross, nUp]: Vec3): Vec3 => {
-      const n = nAlong / stretch;
-      return normalise([n * ax - nAcross * ay, n * ay + nAcross * ax, nUp]);
-    };
+    if (!inBox(box, along, across, up)) return null;
 
-    for (let i = trunk.length - 1; i >= 0; i--) {
+    const inTrunk = inBox(trunkBox, along, across, up);
+    for (let i = inTrunk ? trunk.length - 1 : -1; i >= 0; i--) {
       const { part, at, radii, marking, group } = trunk[i]!;
-      const d: Vec3 = [along - at[0], across - at[1], up - at[2]];
-      if ((d[0] / radii[0]) ** 2 + (d[1] / radii[1]) ** 2 + (d[2] / radii[2]) ** 2 > 1) continue;
+      const d0 = along - at[0];
+      const d1 = across - at[1];
+      const d2 = up - at[2];
+      if ((d0 / radii[0]) ** 2 + (d1 / radii[1]) ** 2 + (d2 / radii[2]) ** 2 > 1) continue;
       return {
         part: marking?.(along, across, up) ?? part,
-        normal: toWorld([d[0] / radii[0] ** 2, d[1] / radii[1] ** 2, d[2] / radii[2] ** 2]),
+        normal: toWorld([d0 / radii[0] ** 2, d1 / radii[1] ** 2, d2 / radii[2] ** 2]),
         group: group ?? "body",
       };
     }
-    for (const tube of tubes) {
-      const hit = tubeHit([along, across, up], tube);
+    const q: Vec3 = [along, across, up];
+    for (const { tube, box } of tubes) {
+      if (!inBox(box, along, across, up)) continue;
+      const hit = tubeHit(q, tube);
       if (hit) return { ...hit, normal: toWorld(hit.normal) };
     }
-    for (const { sheet, triangles } of sheets) {
+    for (const { sheet, triangles, box } of sheets) {
+      if (!inBox(box, along, across, up)) continue;
       for (const triangle of triangles) {
-        const normal = triangleHit([along, across, up], triangle, sheet.r);
+        const normal = triangleHit(q, triangle, sheet.r);
         if (normal) return { part: sheet.part, normal: toWorld(normal), group: sheet.group };
       }
     }
     const legUp = up - drop;
-    if (legUp < 0 || legUp > legTop) return null;
+    if (legUp < 0 || legUp > legTop || !inBox(legBox, along, across, up)) return null;
+    const legQ: Vec3 = [along, across, legUp];
     if (chains) {
-      for (const [leg, chain] of chains.entries()) {
-        const hit = chainHit(beast, [along, across, legUp], chain);
+      for (let leg = 0; leg < chains.length; leg++) {
+        const hit = chainHit(beast, legQ, chains[leg]!);
         if (hit) return { part: hit.part, normal: toWorld(hit.normal), group: `leg ${leg}` };
       }
       return null;
     }
-    for (const [leg, joint] of joints.entries()) {
-      const hit = legHit(beast, [along, across, legUp], joint);
+    for (let leg = 0; leg < joints.length; leg++) {
+      const hit = legHit(beast, legQ, joints[leg]!);
       if (hit) return { part: hit.part, normal: toWorld(hit.normal), group: `leg ${leg}` };
     }
     return null;
   };
+  return { sample, bounds };
 }
 
 /** Lit from the south-west and above, as every block here: top bright, south side mid, east side dark. */
@@ -574,7 +645,7 @@ function projection<P extends string>(beast: Beast<P>) {
 }
 
 export function cast<P extends string>(beast: Beast<P>, facing: Facing, pose: Pose): Int16Array {
-  const model = { sample: sampler(beast, facing, pose), shade: shader(beast) };
+  const model = { ...sampler(beast, facing, pose), shade: shader(beast) };
   const pixels = castModel(model, projection(beast));
   if (beast.lines !== undefined) {
     for (const n of lineAt(model.sample, projection(beast), pixels, beast.lines)) {
@@ -644,8 +715,7 @@ export function paintBeast<P extends string>(sheet: PNG, beast: Beast<P>, firstR
 
 /**
  * Writes `sheet` eight times larger on `grass-2`'s colour as `<name>.png`, and
- * with `LARGE` set each beast's standing pose cast six times larger, which
- * takes minutes.
+ * with `LARGE` set each beast's standing pose cast six times larger.
  */
 export async function writePreview(dir: string, name: string, sheet: PNG, beasts: Beast<string>[]) {
   const scale = 8;
@@ -665,10 +735,7 @@ export async function writePreview(dir: string, name: string, sheet: PNG, beasts
   const large = 6;
   for (const beast of process.env.LARGE ? beasts : []) {
     for (const facing of FACINGS) {
-      const model = {
-        sample: sampler(beast, facing, posesOf(beast)[0]!),
-        shade: shader(beast),
-      };
+      const model = { ...sampler(beast, facing, posesOf(beast)[0]!), shade: shader(beast) };
       const pixels = castModel(model, projection(beast), large);
       const { px } = frameOf(beast);
       await writeCast(path.join(dir, `${beast.id}-${facing}.png`), pixels, px * large);

@@ -68,7 +68,7 @@ function body(id: string, extra: Record<string, unknown> = {}, kit: string[] = [
           mastery: "fist",
         },
         ...(kit.length
-          ? { kit: kit.map((tileId) => ({ slot: "weapon", tileId, chance: 100 })) }
+          ? { kit: kit.map((tileId) => ({ slot: "rune1", tileId, chance: 100 })) }
           : {}),
       },
     },
@@ -237,7 +237,7 @@ function hurt(play: GameSession, at: Coord): boolean {
 }
 
 function castNow(play: GameSession) {
-  expect(play.cast(squareSlot("weapon"))).toBe(true);
+  expect(play.cast(squareSlot("rune1"))).toBe(true);
 }
 
 const INSIDE: Coord = { x: CENTRE.x + 2, y: CENTRE.y + 1, z: 0 };

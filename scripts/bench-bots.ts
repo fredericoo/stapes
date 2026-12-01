@@ -15,7 +15,7 @@ import { RemoteSession } from "../app/net/RemoteSession";
 import { Harness, Pair } from "../server/testHarness";
 import { Bot } from "../bots/Bot";
 import { Economy } from "../bots/economy";
-import { GEAR_SLOTS, bodyOf, gearWorth, stoneHanded } from "../bots/gear";
+import { bodyOf, wornWorth } from "../bots/gear";
 import type { Goal } from "../bots/goals";
 import { Landmarks } from "../bots/memory";
 import { ProgressPlanner, type Decision, type Observation, type Planner } from "../bots/planner";
@@ -348,13 +348,7 @@ function gearOf(bot: BotRun, { tilesById, statuses }: Measure): number {
   const body = bodyOf(tilesById, bot.masteryXp);
   if (!body) return 0;
   const { taste } = new Economy(tilesById, statuses, bot.style);
-  const stoneHands = stoneHanded(bot.equipment, tilesById, taste, body.masteries);
-  let total = 0;
-  for (const slot of [...GEAR_SLOTS, "charm"] as const) {
-    const def = tilesById[bot.equipment[slot]?.tileId ?? ""];
-    if (def) total += gearWorth(def, slot, body, taste, stoneHands);
-  }
-  return total;
+  return wornWorth(bot.equipment, tilesById, body, taste);
 }
 
 function topMasteryOf(bot: BotRun): number {

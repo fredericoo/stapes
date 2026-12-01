@@ -7,19 +7,22 @@ import {
   type DialogCommand,
   type DialogDef,
   type DialogCondition,
+  type DialogOpenTrade,
   type DialogTrade,
   type SwitchTo,
   type TradeTerms,
 } from "../lib/dialog";
 import { evaluateCondition, type ConditionNode } from "../lib/conditions";
+import type { Deal, MerchantState } from "../lib/merchant";
 import type { Coord } from "../lib/types";
 import { NOBODY } from "./brainRuntime";
-import { scaleTerms } from "./trade";
+import { scaleTerms, type DealRefusal } from "./trade";
 
 export type TalkAction =
   | { kind: "open"; ref: { x: number; y: number; z: number; stackIndex: number } }
   | { kind: "choose"; index: number }
   | { kind: "trade"; amount: number }
+  | { kind: "deal"; deal: Deal }
   | { kind: "cancel" }
   | { kind: "close" };
 
@@ -36,6 +39,8 @@ export type Conversation = {
   pc: number[];
   transcript: TranscriptEntry[];
   exited?: true;
+  /** The NPC's cash and stock, set while the script waits on an `open_trade`. */
+  merchant?: MerchantState;
 };
 
 export type DialogEffectDef =
@@ -52,6 +57,8 @@ export type PartnerView = {
   channelOn(channel: string): boolean;
   rating(): number;
   attempt(effects: readonly DialogEffectDef[]): boolean;
+  /** Runs a deal with the NPC's merchant, or says why it did not go through. */
+  deal(deal: Deal): DealRefusal | null;
 };
 
 export const MAX_STEPS_PER_PRESS = 200;
@@ -61,6 +68,20 @@ export const TRADE_REFUSED = "That trade did not go through.";
 export function tradedNote(amount: number): string {
   return `Traded x${amount}.`;
 }
+
+export const DEALT = "Traded.";
+
+export const REFUSAL_NOTES: Record<DealRefusal, string> = {
+  empty: "Put something on either side first.",
+  "not-carried": "You no longer have that.",
+  "not-bought": "They don't buy that.",
+  "not-empty": "Empty it before you sell it.",
+  "out-of-stock": "They have no more of that.",
+  "merchant-cash": "They don't have that much cash.",
+  "your-cash": "You don't have that much cash.",
+  "not-worth-it": "They want more for that.",
+  "no-room": "You have no room for that.",
+};
 
 export function openConversation(
   dialog: DialogDef,
@@ -73,10 +94,18 @@ export function openConversation(
 export function waitingOn(
   dialog: DialogDef,
   conversation: Conversation,
-): Extract<DialogCommand, { kind: "choices" }> | DialogTrade | null {
+): Extract<DialogCommand, { kind: "choices" }> | DialogTrade | DialogOpenTrade | null {
   const command = commandAt(dialog, conversation.pc);
-  if (command?.kind === "choices" || command?.kind === "request_trade") return command;
+  if (command && isWait(command)) return command;
   return null;
+}
+
+function isWait(
+  command: DialogCommand,
+): command is Extract<DialogCommand, { kind: "choices" }> | DialogTrade | DialogOpenTrade {
+  return (
+    command.kind === "choices" || command.kind === "request_trade" || command.kind === "open_trade"
+  );
 }
 
 export function chooseOption(
@@ -111,6 +140,37 @@ export function acceptTrade(
   return run(dialog, { ...conversation, pc: [...conversation.pc, 0, 0], transcript: [note] }, view);
 }
 
+export function acceptDeal(
+  dialog: DialogDef,
+  conversation: Conversation,
+  deal: Deal,
+  view: PartnerView,
+): Conversation | null {
+  const waiting = waitingOn(dialog, conversation);
+  if (waiting?.kind !== "open_trade") return null;
+  const refusal = view.deal(deal);
+  if (refusal) {
+    const kept = conversation.transcript.filter((entry) => entry.who === "npc");
+    const note = { who: "note" as const, text: REFUSAL_NOTES[refusal] };
+    return { ...conversation, transcript: [...kept, note] };
+  }
+  const note = { who: "note" as const, text: DEALT };
+  return run(dialog, { ...conversation, pc: [...conversation.pc, 0, 0], transcript: [note] }, view);
+}
+
+/** Answers every press but open and close, which need the NPC rather than the script. */
+export function respond(
+  dialog: DialogDef,
+  conversation: Conversation,
+  action: Exclude<TalkAction, { kind: "open" | "close" }>,
+  view: PartnerView,
+): Conversation | null {
+  if (action.kind === "cancel") return cancelTrade(dialog, conversation, view);
+  if (action.kind === "trade") return acceptTrade(dialog, conversation, action.amount, view);
+  if (action.kind === "deal") return acceptDeal(dialog, conversation, action.deal, view);
+  return chooseOption(dialog, conversation, action.index, view);
+}
+
 export function scaledTrade(trade: DialogTrade, amount: number): DialogEffectDef {
   return { effect: "trade", ...scaleTerms(trade, amount) };
 }
@@ -121,7 +181,7 @@ export function cancelTrade(
   view: PartnerView,
 ): Conversation | null {
   const waiting = waitingOn(dialog, conversation);
-  if (waiting?.kind !== "request_trade") return null;
+  if (waiting?.kind !== "request_trade" && waiting?.kind !== "open_trade") return null;
   return run(dialog, { ...conversation, pc: [...conversation.pc, 1, 0], transcript: [] }, view);
 }
 
@@ -136,9 +196,7 @@ function run(dialog: DialogDef, at: Conversation, view: PartnerView): Conversati
       pc = parent;
       continue;
     }
-    if (command.kind === "choices" || command.kind === "request_trade") {
-      return { ...at, pc, transcript };
-    }
+    if (isWait(command)) return { ...at, pc, transcript };
     if (command.kind === "exit") {
       const parting = transcript.filter((entry) => entry.who === "npc");
       return { ...at, pc, transcript: parting, exited: true };

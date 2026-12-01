@@ -5,6 +5,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { ADMIN_PASSWORD, ADMIN_USERNAME } from "../e2e/accounts.ts";
+import { chromiumPath } from "./chromium-path";
 
 const USAGE = `bun run scene <scene.json> --out <file.png> [--url <client origin>] [--size 480x480] [--scale 2]
 
@@ -58,7 +59,7 @@ const origin = values.url ?? dev!.url;
 
 try {
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
+    executablePath: chromiumPath(),
     args: HEADLESS_GL_ARGS,
   });
   const page = await browser.newPage({

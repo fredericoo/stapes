@@ -1,0 +1,159 @@
+{
+  "time": "12:00",
+  "zoom": 5,
+  "look": [6, 4],
+  "cells": [
+    {
+      "from": [-6, -4],
+      "to": [18, 14],
+      "tiles": ["grass-2"]
+    },
+    {
+      "from": [-6, -4],
+      "to": [3, 3],
+      "tiles": ["beach-sand", "water"]
+    },
+    {
+      "from": [4, -4],
+      "to": [18, 3],
+      "tiles": ["sand"]
+    },
+    {
+      "from": [-6, 4],
+      "to": [6, 14],
+      "tiles": ["snow"]
+    },
+    {
+      "from": [7, 4],
+      "to": [18, 14],
+      "tiles": ["swamp"]
+    },
+    {
+      "from": [4, -4],
+      "to": [9, -1],
+      "tiles": ["dirt"]
+    },
+    {
+      "at": [5, -3],
+      "tiles": [
+        "dirt",
+        {
+          "tile": "cave-olm",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [7, -2],
+      "tiles": [
+        "dirt",
+        {
+          "tile": "cave-olm",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [-2, 1],
+      "tiles": [
+        "beach-sand",
+        "water",
+        {
+          "tile": "reed-heron",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [0, 1],
+      "tiles": [
+        "beach-sand",
+        "water",
+        {
+          "tile": "reed-heron",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [6, 1],
+      "tiles": [
+        "sand",
+        {
+          "tile": "glass-scorpion",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [9, 1],
+      "tiles": [
+        "sand",
+        {
+          "tile": "glass-scorpion",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [12, 1],
+      "tiles": [
+        "sand",
+        {
+          "tile": "player",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [0, 7],
+      "tiles": [
+        "snow",
+        {
+          "tile": "frost-moth",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [3, 7],
+      "tiles": [
+        "snow",
+        {
+          "tile": "frost-moth",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [9, 7],
+      "tiles": [
+        "swamp",
+        {
+          "tile": "peat-man",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [12, 7],
+      "tiles": [
+        "swamp",
+        {
+          "tile": "peat-man",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [14, 9],
+      "tiles": [
+        "swamp",
+        {
+          "tile": "peat-man",
+          "facing": "w"
+        }
+      ]
+    }
+  ]
+}

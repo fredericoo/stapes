@@ -80,7 +80,15 @@ export function swingsOf(
 ): FightingStats[] {
   const body = bodyOf(fighter, tilesById);
   if (!body) return [];
-  const equipment = equipmentOf(fighter, tilesById);
+  return swingsWith(body, equipmentOf(fighter, tilesById), tilesById);
+}
+
+/** One rotation: every hand that swings a weapon, or the natural weapon when none does. */
+export function swingsWith(
+  body: BattlerDef,
+  equipment: Equipment,
+  tilesById: Record<string, TileDef>,
+): FightingStats[] {
   return rotationOf(equipment, tilesById, body.masteries).map((hand) =>
     effectiveBattler(body, equipment, tilesById, hand),
   );

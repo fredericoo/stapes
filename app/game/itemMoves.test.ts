@@ -1020,35 +1020,25 @@ describe("equipping without naming a square", () => {
     });
   });
 
-  it("puts a stone in an empty square before it displaces anything", () => {
+  it("puts a stone on the first free belt square, whatever the hands hold", () => {
     const held = {
       ...emptyEquipment(),
       weapon: sword("itm_a"),
       offhand: shield,
+      rune1: { id: "itm_old_stone", tileId: "stone" },
     };
-    expect(equipDestination(held, tilesById, stone)).toEqual({ kind: "charm" });
+    expect(equipDestination(held, tilesById, stone)).toEqual({ kind: "rune2" });
   });
 
-  it("displaces a weapon before a shield when every square is taken", () => {
+  it("trades a stone for a stone on a full belt, and never for a weapon", () => {
     const held = {
       ...emptyEquipment(),
       weapon: sword("itm_a"),
-      offhand: shield,
-      charm: { id: "itm_amulet", tileId: "amulet" },
+      rune1: { id: "itm_s1", tileId: "stone" },
+      rune2: { id: "itm_s2", tileId: "stone" },
+      rune3: { id: "itm_s3", tileId: "stone" },
     };
-    expect(equipDestination(held, tilesById, stone)).toEqual({ kind: "weapon" });
-  });
-
-  it("trades a stone for a stone before it trades one for a weapon", () => {
-    const held = {
-      ...emptyEquipment(),
-      weapon: sword("itm_a"),
-      offhand: { id: "itm_old_stone", tileId: "stone" },
-      charm: { id: "itm_amulet", tileId: "amulet" },
-    };
-    expect(equipDestination(held, tilesById, stone)).toEqual({
-      kind: "offhand",
-    });
+    expect(equipDestination(held, tilesById, stone)?.kind).toMatch(/^rune[123]$/);
   });
 
   it("sends a dark artifact to the off hand, and to the other one when it is full", () => {

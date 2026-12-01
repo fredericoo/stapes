@@ -141,9 +141,9 @@ const VEINS: { id: string; height: number; base: Mound; shards: Shard[] }[] = [
 const PIECE: Sampler = outcrop(null, [{ foot: [2.8, 5.4, 1.2], tip: [6.2, 2.8, 1.8], r: 1.5 }]);
 
 /**
- * The forges are `stone-forge` recoloured, so they keep its shape and its two
+ * The rune forge is `stone-forge` recoloured, so it keeps its shape and its two
  * lit frames. Its sprite has three groups of colour: the stone of the rim and
- * stand, the dark basin, and the swirl in it. Each forge swaps all three.
+ * stand, the dark basin, and the swirl in it. The forge swaps all three.
  */
 const STONE_FORGE = {
   file: "tiny-ranch-tiles.png",
@@ -175,8 +175,8 @@ type Forge = {
 
 const FORGES: Forge[] = [
   {
-    id: "bone-forge",
-    name: "Bone Forge",
+    id: "rune-forge",
+    name: "Rune Forge",
     light: { radius: 5, intensity: 0.6, color: "#c7dcd0" },
     flat: true,
     swaps: {
@@ -187,35 +187,6 @@ const FORGES: Forge[] = [
       "#484a77": "#7f708a",
       "#323353": "#694f62",
       "#362281": "#3e3546",
-    },
-  },
-  {
-    id: "crystal-forge",
-    name: "Crystal Forge",
-    light: { radius: 8, intensity: 1, color: "#43d1f4" },
-    swaps: {
-      "#362281": "#225ac0",
-      "#323353": "#484a77",
-      "#affcdb": "#ffffff",
-      "#53d5cf": "#affcdb",
-      "#225ac0": "#53d5cf",
-    },
-  },
-  {
-    id: "obsidian-forge",
-    name: "Obsidian Forge",
-    light: { radius: 8, intensity: 1, color: "#fb6b1d" },
-    swaps: {
-      "#fcfcfc": "#c7dcd0",
-      "#c8c8c8": "#7f708a",
-      "#9babb2": "#3e3546",
-      "#646464": "#2e222f",
-      "#484a77": "#323353",
-      "#323353": "#2e222f",
-      "#362281": "#6e2727",
-      "#affcdb": "#fbb954",
-      "#53d5cf": "#fb6b1d",
-      "#225ac0": "#ae2334",
     },
   },
 ];

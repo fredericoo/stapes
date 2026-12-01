@@ -1050,10 +1050,12 @@ export function removeTileAt(
 }
 
 /**
- * The map with one tile gone from a stack, for reading only. The level is a
- * prototype view over the original, so a level of thousands of chunks is not
- * copied for one cell; anything that lists a level's own keys or stores the
- * result must use `removeTileAt` instead.
+ * The map with one tile gone from a stack, for reading only. The level and the
+ * chunk are prototype views over the originals, so neither a level of
+ * thousands of chunks nor a chunk of 256 cells is copied for one cell, and an
+ * emptied cell is shadowed with `undefined` rather than deleted. Anything that
+ * lists a level's or chunk's own keys or stores the result must use
+ * `removeTileAt` instead.
  */
 export function viewWithoutTileAt(
   map: MapFile,
@@ -1070,12 +1072,16 @@ export function viewWithoutTileAt(
   const ck = coordKey(x, y);
   const stack = source[ck];
   if (!stack || stackIndex < 0 || stackIndex >= stack.length) return map;
-  const chunk: ChunkCells = { ...source };
   const left = stack.filter((_, i) => i !== stackIndex);
-  if (left.length === 0) delete chunk[ck];
-  else chunk[ck] = left;
+  const cell = left.length === 0 ? undefined : left;
+  const chunk = Object.create(source) as Record<string, PlacedTile[] | undefined>;
+  chunk[ck] = cell;
+  const index = cellIndexOf(source).slice();
+  if (isWholeCell(x, y)) index[cellSlot(x, y)] = cell;
+  cellIndexByChunk.set(chunk as ChunkCells, index);
+  tileIdsByChunk.set(chunk as ChunkCells, tileIdsInChunk(source));
   const view = Object.create(level) as LevelChunks;
-  view[chk] = chunk;
+  view[chk] = chunk as ChunkCells;
   return { version: MAP_FILE_VERSION, levels: { ...map.levels, [zk]: view } };
 }
 

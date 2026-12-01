@@ -304,7 +304,7 @@
     "name": "Rune Temple",
     "file": "rune-temple.png",
     "width": 144,
-    "height": 64
+    "height": 32
   },
   {
     "id": "deep-woods",
@@ -458,7 +458,7 @@
     "id": "shore-beasts",
     "name": "Shore beasts",
     "file": "shore-beasts.png",
-    "width": 160,
+    "width": 256,
     "height": 480
   },
   {
@@ -474,5 +474,19 @@
     "file": "fire-beasts.png",
     "width": 200,
     "height": 560
+  },
+  {
+    "id": "bog-imp",
+    "name": "Bog imp",
+    "file": "bog-imp.png",
+    "width": 80,
+    "height": 64
+  },
+  {
+    "id": "wild-beasts",
+    "name": "Wild beasts",
+    "file": "wild-beasts.png",
+    "width": 160,
+    "height": 640
   }
 ]

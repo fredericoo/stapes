@@ -28,6 +28,7 @@ import {
   updatePlacedContents,
   updatePlacedDescription,
   updatePlacedInscription,
+  viewWithoutTileAt,
   setStacks,
   stackOnLevel,
   tileIdsInChunk,
@@ -114,6 +115,21 @@ describe("mapData copy-on-write", () => {
     const next = clearStack(fixtureMap, a.x, a.y, 0);
     expect(getStack(next, a.x, a.y, 0)).toEqual([]);
     expect(getStack(next, b.x, b.y, 0)).toBe(stackB);
+  });
+});
+
+describe("a view without one tile", () => {
+  it("reads the cell it changed, not the slot its source had filed", () => {
+    const pair = [{ tileId: "grass" }, { tileId: "dirt" }];
+    const alone = [{ tileId: "grass" }];
+    const map = replaceStack(replaceStack(emptyMap(), 1, 2, 0, pair), 3, 2, 0, alone);
+    expect(getStack(map, 1, 2, 0)).toBe(pair);
+
+    const view = viewWithoutTileAt(map, 1, 2, 0, 0);
+    expect(getStack(view, 1, 2, 0)).toEqual([{ tileId: "dirt" }]);
+    expect(getStack(view, 3, 2, 0)).toBe(alone);
+    expect(getStack(viewWithoutTileAt(map, 3, 2, 0, 0), 3, 2, 0)).toEqual([]);
+    expect(getStack(map, 1, 2, 0)).toBe(pair);
   });
 });
 

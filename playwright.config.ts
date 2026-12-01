@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { chromiumPath } from "./scripts/chromium-path";
 
 const PORT = process.env.PLAYWRIGHT_PORT ?? "5174";
 const SERVER_PORT = process.env.PLAYWRIGHT_SERVER_PORT ?? "5175";
@@ -22,7 +23,7 @@ export default defineConfig({
       name: "chromium",
       use: {
         ...devices["Desktop Chrome"],
-        launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+        launchOptions: { executablePath: chromiumPath() },
       },
     },
     /**

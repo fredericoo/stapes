@@ -9,7 +9,18 @@ export const EQUIP_SLOTS = [
   "charm",
   "footwear",
   "bag",
+  "rune1",
+  "rune2",
+  "rune3",
 ] as const;
+
+export const RUNE_SLOTS = ["rune1", "rune2", "rune3"] as const;
+
+export type RuneSlot = (typeof RUNE_SLOTS)[number];
+
+export function isRuneSlot(slot: string): slot is RuneSlot {
+  return (RUNE_SLOTS as readonly string[]).includes(slot);
+}
 
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
 
@@ -22,11 +33,14 @@ export const SLOT_LABELS: Record<EquipSlot, string> = {
   armor: "Body",
   /**
    * `charm` is the key on the wire and in saved kits, though the square also
-   * takes rings, stones and torches.
+   * takes rings and torches.
    */
   charm: "Accessory",
   footwear: "Feet",
   bag: "Back",
+  rune1: "Rune belt, first",
+  rune2: "Rune belt, second",
+  rune3: "Rune belt, third",
 };
 
 export const MIN_KIT_CHANCE = 0;

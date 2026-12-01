@@ -1,7 +1,8 @@
 import path from "node:path";
 import { PNG } from "pngjs";
 import { CELL_SIZE, type TileDef } from "../app/lib/types";
-import { normalise, type Vec3 } from "./limb-caster";
+import { length, normalise, type Vec3 } from "./limb-caster";
+import { boxAround, inBox, round } from "./model-box";
 import { castModel, writeCast } from "./model-caster";
 import { paint, paletteRgba, writeTileset } from "./tileset-output";
 
@@ -174,10 +175,10 @@ function fromSegment(p: Vec3, a: Vec3, b: Vec3): { off: Vec3; t: number } {
 function legHit(p: Vec3, joint: Joint): { part: Part; off: Vec3 } | null {
   const upper = fromSegment(p, joint.hip, joint.knee);
   const upperRadius = THIGH_RADIUS + (KNEE_RADIUS - THIGH_RADIUS) * upper.t;
-  if (Math.hypot(...upper.off) <= upperRadius) return { part: "fur", off: upper.off };
+  if (length(upper.off) <= upperRadius) return { part: "fur", off: upper.off };
   const lower = fromSegment(p, joint.knee, joint.paw);
   const lowerRadius = KNEE_RADIUS + (PAW_RADIUS - KNEE_RADIUS) * lower.t;
-  if (Math.hypot(...lower.off) > lowerRadius || p[2] < 0) return null;
+  if (length(lower.off) > lowerRadius || p[2] < 0) return null;
   return { part: lower.t > 1 - PAW_SHARE ? "paw" : "fur", off: lower.off };
 }
 
@@ -188,12 +189,21 @@ function sampler(facing: Facing, pose: Pose) {
   const centre = CELL_SIZE / 2;
   const joints = LEGS.map((_, i) => jointOf(i, pose));
   const trunk = TRUNK.map((part) => ({ ...part, z: part.at[2] - dropOf(pose) }));
+  const legReach = Math.max(THIGH_RADIUS, KNEE_RADIUS, PAW_RADIUS);
+  /** As in `quadruped-caster`'s sampler: one test against the box every part shares answers most samples on a ray. */
+  const box = boxAround([
+    ...trunk.map(({ at, radii, z }) => ({ at: [at[0], at[1], z] as Vec3, r: radii })),
+    ...joints.flatMap(({ hip, knee, paw }) =>
+      [hip, knee, paw].map((at) => ({ at, r: round(legReach) })),
+    ),
+  ]);
   return (p: Vec3, scale: number): Hit | null => {
     const x = (p[0] / scale - centre) / SIZE;
     const y = (p[1] / scale - centre) / SIZE;
     const along = x * ax + y * ay;
     const across = -x * ay + y * ax;
     const up = p[2] / scale / SIZE;
+    if (!inBox(box, along, across, up)) return null;
     const toWorld = (n: Vec3): Vec3 =>
       normalise([n[0] * ax - n[1] * ay, n[0] * ay + n[1] * ax, n[2]]);
 

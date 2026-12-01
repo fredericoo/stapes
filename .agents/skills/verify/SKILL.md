@@ -28,6 +28,7 @@ table. `bun run verify --help` lists the commands, and
 | `data/map.json`, or anything in how a body walks, climbs, drops or teleports | `bun run verify stranded` | Starting where a player starts, is there anywhere they can get to and not get back from? |
 | combat numbers, a weapon, a creature's stats | `bun run verify battle <a> <b> --against main`, for example `bun run verify battle wolf player:sharp=15,agility=15,toughness=15,weapon=knights-sword --against main` | Who wins, how often and how fast, sampled over seeds beside the closed-form figures, and how far each figure moved from `main`? |
 | a creature's masteries, hit points, weapon, spells or kit, or its `rating` | `bun run verify ratings` | At what level does a player fight each creature even, how does that compare with the rating it shows, and how much of such a player's hit points is its heaviest blow? |
+| an item's stats or its `price`, or the price formula in `app/lib/price.ts` | `bun run verify prices` | What does each item sell for, is that from its stats or authored, how far is it from what the shops charge today, and which items have no price? |
 
 `verify content` exits 1 on an error in tiles, statuses or tilesets and prints
 each finding with its file, the id and what is wrong. What it finds in
@@ -60,10 +61,13 @@ every creature against a player at rungs 10, 15 and 33, which is the table to
 show when a change could move more than one creature.
 
 `verify ratings` bisects each creature's even level through the same `Duel`,
-with the kit rolled, and prints it beside the rating the creature shows. A
+with the kit rolled, and prints it beside the rating the creature shows,
+which experience is weighed against too (`readCreatureRating`). A
 creature that carries a `rating` in `data/tiles.json` keeps that number
 whatever its stats become, so a change to one needs the rating written again.
-The `Duel` casts no spells, so a caster is harder than its even level.
+The `Duel` casts no spells, so a caster is harder than its even level. The
+star is a formula over the creature's stats that fights nothing, so the even
+level is a reference beside it, not its source.
 
 `--against <ref>` fights the same battles, on the same seeds, on another commit
 in a temporary git worktree, and adds the change in each figure. That
@@ -98,10 +102,10 @@ has to have `verify battle` itself; on an older one it says so and stops.
 - **A world lets in at most 250 players who are not administrators**
   (`MAX_ONLINE_PLAYERS`). A test with a larger crowd has to raise it the way
   `bench:crowd` does, with `GameServer`'s `maxOnlinePlayers` option.
-- **Playwright in the cloud container** needs the browser named, because the
-  one the repo's Playwright expects is not installed there:
-  `CHROMIUM_PATH=/opt/pw-browsers/chromium bun run test:perf`, and the same
-  for `bun run scene`.
+- **Playwright in the cloud container** runs the preinstalled
+  `/opt/pw-browsers/chromium`, because the build the repo's Playwright expects
+  is not installed there. `scripts/chromium-path.ts` falls back to it on its
+  own; `CHROMIUM_PATH` still overrides it.
 - **A CSS animation in a headless screenshot of `/admin/play` is at its first
   keyframe.** The page draws so few frames under SwiftShader that an animation
   started 700ms earlier still reports `currentTime` 0, so anything that fades

@@ -1,8 +1,9 @@
 import { battlerTiles } from "../game/arena";
 import { PLAYER_TILE_ID } from "../game/constants";
+import { readCreatureRating } from "../game/creatureRating";
+import { swordAtLevel } from "../game/swordLadder";
 import {
   type BattlerDef,
-  battlerRating,
   fightingStats,
   hurtsAnybody,
   maxHpFrom,
@@ -13,15 +14,11 @@ import { resolveItem } from "../lib/item";
 import { MAX_MASTERY } from "../lib/mastery";
 import type { TileDef } from "../lib/types";
 import { type BattleOptions, type Catalogue, runBattle } from "./battle";
-import { MATRIX_RUNGS, playerAtRung } from "./matrix";
+import { playerAtRung } from "./matrix";
 import { parseSide } from "./sides";
 
-/** Below the first rung the player keeps the sword its own kit rolls. */
 export function playerAtLevel(level: number): string {
-  let sword: string | null = null;
-  for (const rung of MATRIX_RUNGS) {
-    if (rung.rung <= level) sword = rung.sword;
-  }
+  const sword = swordAtLevel(level);
   if (sword) return playerAtRung(level, sword);
   return `${PLAYER_TILE_ID}:sharp=${level},toughness=${level},agility=${level}`;
 }
@@ -102,7 +99,7 @@ export function runRatings(catalogue: Catalogue, options: BattleOptions): Rating
   const rows = creatures.map((creature) => {
     const battler = resolveBattler(creature)!;
     const harmless = !hurtsAnybody(battler);
-    const rating = battlerRating(battler);
+    const rating = readCreatureRating(creature, catalogue).rating;
     const blow = heaviestBlow(battler, catalogue.tilesById);
     return {
       key: creature.id,

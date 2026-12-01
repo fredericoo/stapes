@@ -1,7 +1,7 @@
 import path from "node:path";
 import { PNG } from "pngjs";
 import { CELL_SIZE, type TileDef, type TileHeight, type TileSprite } from "../app/lib/types";
-import type { Projection, Vec3 } from "./limb-caster";
+import { length, type Projection, type Vec3 } from "./limb-caster";
 import { castModel, outlineBelow, writeCast } from "./model-caster";
 import { paint, writeTileset } from "./tileset-output";
 
@@ -59,14 +59,22 @@ type Segment = { from: Vec3; to: Vec3; radiusFrom: number; radiusTo: number };
 
 /** The distance-to-axis test of a tapered capsule, and the normal out of it at `p`. */
 function inCapsule(s: Segment, p: Vec3): Vec3 | null {
-  const d: Vec3 = [s.to[0] - s.from[0], s.to[1] - s.from[1], s.to[2] - s.from[2]];
-  const rel: Vec3 = [p[0] - s.from[0], p[1] - s.from[1], p[2] - s.from[2]];
-  const lengthSq = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
-  const t = Math.max(0, Math.min(1, (rel[0] * d[0] + rel[1] * d[1] + rel[2] * d[2]) / lengthSq));
-  const axis: Vec3 = [s.from[0] + d[0] * t, s.from[1] + d[1] * t, s.from[2] + d[2] * t];
-  const off: Vec3 = [p[0] - axis[0], p[1] - axis[1], p[2] - axis[2]];
+  const { from, to } = s;
+  const d0 = to[0] - from[0];
+  const d1 = to[1] - from[1];
+  const d2 = to[2] - from[2];
+  const rel0 = p[0] - from[0];
+  const rel1 = p[1] - from[1];
+  const rel2 = p[2] - from[2];
+  const lengthSq = d0 ** 2 + d1 ** 2 + d2 ** 2;
+  const t = Math.max(0, Math.min(1, (rel0 * d0 + rel1 * d1 + rel2 * d2) / lengthSq));
+  const off: Vec3 = [
+    p[0] - (from[0] + d0 * t),
+    p[1] - (from[1] + d1 * t),
+    p[2] - (from[2] + d2 * t),
+  ];
   const radius = s.radiusFrom + (s.radiusTo - s.radiusFrom) * t;
-  return Math.hypot(...off) <= radius ? normalise(off) : null;
+  return length(off) <= radius ? normalise(off) : null;
 }
 
 function scaled(s: Segment, k: number): Segment {

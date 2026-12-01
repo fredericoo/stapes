@@ -28,6 +28,13 @@ export type DialogTrade = {
   cancel: DialogCommand[];
 };
 
+/** Opens the trade window with the NPC's `merchant` block. */
+export type DialogOpenTrade = {
+  kind: "open_trade";
+  traded: DialogCommand[];
+  cancel: DialogCommand[];
+};
+
 export type DialogChoice = { label: string; then: DialogCommand[] };
 
 export type DialogCondition =
@@ -52,6 +59,7 @@ export type DialogCommand =
   | { kind: "goto"; name: string }
   | { kind: "choices"; options: DialogChoice[] }
   | DialogTrade
+  | DialogOpenTrade
   | DialogIf
   | { kind: "switch"; channel: string; to: SwitchTo }
   | { kind: "teleport"; to: Coord }
@@ -134,6 +142,11 @@ const commandSchema: v.GenericSchema<unknown, DialogCommand> = v.variant("kind",
     v.check((raw) => raw.max >= raw.min, "a quantity's ceiling is at least its floor"),
   ),
   v.object({
+    kind: v.literal("open_trade"),
+    traded: v.array(v.lazy(() => commandSchema)),
+    cancel: v.array(v.lazy(() => commandSchema)),
+  }),
+  v.object({
     kind: v.literal("if"),
     when: whenSchema,
     then: v.array(v.lazy(() => commandSchema)),
@@ -177,7 +190,9 @@ export type CommandPath = readonly number[];
 
 export function branchesOf(command: DialogCommand): readonly DialogCommand[][] {
   if (command.kind === "choices") return command.options.map((option) => option.then);
-  if (command.kind === "request_trade") return [command.traded, command.cancel];
+  if (command.kind === "request_trade" || command.kind === "open_trade") {
+    return [command.traded, command.cancel];
+  }
   if (command.kind === "if") return [command.then, command.else];
   return [];
 }
@@ -195,7 +210,7 @@ export function withBranch(
       ),
     };
   }
-  if (command.kind === "request_trade") {
+  if (command.kind === "request_trade" || command.kind === "open_trade") {
     return index === 0 ? { ...command, traded: list } : { ...command, cancel: list };
   }
   if (command.kind === "if") {

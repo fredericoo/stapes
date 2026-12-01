@@ -31,7 +31,7 @@ function holding(bag: string[]): Equipment {
 
 describe("bestBolt", () => {
   const caster = trained({ arcane: 10 }).masteries;
-  const hands = (stones: Partial<Record<CastSquare, string>>) =>
+  const belt = (stones: Partial<Record<CastSquare, string>>) =>
     Object.entries(stones).map(([square, tileId]) => ({
       slot: squareSlot(square as CastSquare),
       tileId,
@@ -39,10 +39,10 @@ describe("bestBolt", () => {
     }));
 
   it("throws water at a fire body, though fire hits harder on paper", () => {
-    const buttons = hands({ weapon: "rune-cinder", offhand: "rune-sleet" });
+    const buttons = belt({ rune1: "rune-cinder", rune2: "rune-sleet" });
 
-    expect(bestBolt(buttons, tilesById, caster, ["fire"])).toEqual(squareSlot("offhand"));
-    expect(bestBolt(buttons, tilesById, caster, [])).toEqual(squareSlot("weapon"));
+    expect(bestBolt(buttons, tilesById, caster, ["fire"])).toEqual(squareSlot("rune2"));
+    expect(bestBolt(buttons, tilesById, caster, [])).toEqual(squareSlot("rune1"));
   });
 
   it("throws magic at a body in plate and a blow at one with high Arcane", () => {
@@ -59,25 +59,25 @@ describe("bestBolt", () => {
       },
     };
     const withSling = { ...tilesById, [sling.id]: sling };
-    const buttons = hands({ weapon: "rune-spark", offhand: "sling-stone" });
+    const buttons = belt({ rune1: "rune-spark", rune2: "sling-stone" });
     const plated = { guard: { def: 20, resist: {} }, masteries: {} };
     const adept = { guard: { def: 0, resist: {} }, masteries: { arcane: 80 } };
 
-    expect(bestBolt(buttons, withSling, caster, [], plated)).toEqual(squareSlot("weapon"));
-    expect(bestBolt(buttons, withSling, caster, [], adept)).toEqual(squareSlot("offhand"));
+    expect(bestBolt(buttons, withSling, caster, [], plated)).toEqual(squareSlot("rune1"));
+    expect(bestBolt(buttons, withSling, caster, [], adept)).toEqual(squareSlot("rune2"));
   });
 
   it("passes over a stone that is still cooling", () => {
     const buttons = [
-      ...hands({ offhand: "rune-sleet" }),
+      ...belt({ rune2: "rune-sleet" }),
       {
-        slot: squareSlot("weapon"),
+        slot: squareSlot("rune1"),
         tileId: "rune-cinder",
         castability: { ok: false, reason: "cooling" } as const,
       },
     ];
 
-    expect(bestBolt(buttons, tilesById, caster, [])).toEqual(squareSlot("offhand"));
+    expect(bestBolt(buttons, tilesById, caster, [])).toEqual(squareSlot("rune2"));
   });
 });
 

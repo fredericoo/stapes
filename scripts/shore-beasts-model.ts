@@ -7,7 +7,7 @@ const WALK_FRAMES = 4;
 type Side = 1 | -1;
 const SIDES: Side[] = [1, -1];
 
-const NO_LEGS = {
+export const NO_LEGS = {
   legs: [] as [number, number][],
   hipUp: 0,
   thigh: 0,
@@ -18,7 +18,7 @@ const NO_LEGS = {
 };
 
 /** The standing frame, then four frames a quarter of a step apart. */
-function cyclePoses(dropEvery: number): Pose[] {
+export function cyclePoses(dropEvery: number): Pose[] {
   return [
     { swing: [0, 0, 0, 0], dropPx: 0, lifts: false },
     ...Array.from({ length: WALK_FRAMES }, (_, i): Pose => ({
@@ -30,7 +30,7 @@ function cyclePoses(dropEvery: number): Pose[] {
   ];
 }
 
-type LegSet = {
+export type LegSet = {
   anglesDeg: number[];
   rootOut: number;
   rootUp: number;
@@ -49,7 +49,7 @@ type LegSet = {
  * a pair's legs on the two sides are in opposite sets, and so are neighbouring
  * pairs on one side. `rootUp` rises with `raise`, for a body lifted off the ground.
  */
-function splayedLegs<P extends string>(
+export function splayedLegs<P extends string>(
   set: LegSet,
   pose: Pose,
   size: number,
@@ -339,8 +339,30 @@ type MimicPart = "leg";
 /** How far the box rises off the ground on its legs while it walks, in pixels; the walk's drop takes one off. */
 export const MIMIC_LIFT_PX = 2;
 
-/** How far the lid stands open in each frame, in degrees: shut standing still, then a bite as it walks. */
-export const MIMIC_LID_DEG = [0, 35, 65, 35, 10];
+/**
+ * How far the lid stands open in each frame, in degrees: a gnaw of open,
+ * half shut, shut and half open, the first four frames standing still and
+ * the last four as it walks. Shut, the mimic is the box's own art on legs.
+ * Wide open stays well past 45 degrees: near it the lid is edge-on to the
+ * view facing south or east, and only its thickness shows.
+ */
+export const MIMIC_LID_DEG = [62, 28, 0, 28, 58, 26, 0, 26];
+
+/** The frames it plays standing still: a gnaw on the spot. */
+export const MIMIC_GNAW = [0, 1, 2, 3];
+
+/**
+ * The box sinks a pixel on the half-shut frames and never on the shut one:
+ * sunk, the box covers its feet, and shut it has to read as the box on legs.
+ */
+const GNAW_POSES: Pose[] = [0, 1, 0, 1].map((dropPx) => ({
+  swing: [0, 0, 0, 0],
+  dropPx,
+  lifts: false,
+}));
+const WALK_POSES: Pose[] = cyclePoses(0)
+  .slice(1)
+  .map((pose, i) => ({ ...pose, dropPx: i % 2 }));
 
 const MIMIC_LEGS: LegSet = {
   anglesDeg: [50, 130],
@@ -355,9 +377,10 @@ const MIMIC_LEGS: LegSet = {
 };
 
 /**
- * Salvage that bites. Only its legs are cast here: the box is `wooden-box`'s
- * own art, put together over them by `scripts/mimic-art.ts`, so standing still
- * it is that box pixel for pixel and walking its sides stay the box's sides.
+ * Salvage that bites, once it has been found out. Only its legs are cast
+ * here: the box is `wooden-box`'s own art, put together over them by
+ * `scripts/mimic-art.ts`, so its sides stay the box's sides, up on its legs
+ * and gnawing in every frame.
  */
 export const CRATE_MIMIC: Beast<MimicPart> = {
   id: "crate-mimic",
@@ -365,16 +388,15 @@ export const CRATE_MIMIC: Beast<MimicPart> = {
   size: 1,
   topPx: 6,
   trunk: [],
-  tubes: (pose) =>
-    pose.lifts ? splayedLegs(MIMIC_LEGS, pose, 1, "leg" as MimicPart, MIMIC_LIFT_PX) : [],
+  tubes: (pose) => splayedLegs(MIMIC_LEGS, pose, 1, "leg" as MimicPart, MIMIC_LIFT_PX),
   ...NO_LEGS,
   fur: "leg",
   footPart: "leg",
   shade: (_part, band) => [22, 8, 4][band]!,
   marks: [],
-  stepMs: 110,
-  poses: cyclePoses(2),
-  walk: [1, 2, 3, 4],
+  stepMs: 60,
+  poses: [...GNAW_POSES, ...WALK_POSES],
+  walk: [4, 5, 6, 7],
   lines: 1.5,
 };
 
