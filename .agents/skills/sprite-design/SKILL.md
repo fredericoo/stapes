@@ -80,6 +80,16 @@ Whichever you use:
 
 ## Traps already found
 
+- **A `castModel` model's `bounds` must hold everything `sample` can hit.**
+  The cast tests only the steps of each ray inside that box, so a part
+  outside it is silently not drawn. `quadruped-caster`'s sampler builds its
+  box from every ellipsoid, tube, sheet and leg; a new kind of part there
+  needs adding to it.
+- **A ray cannot skip steps to go faster.** Testing every fourth step and
+  walking back on a hit changed up to 200 pixels of a sheet, and testing every
+  second step still changed wings, fins and the lighthouse's thin shells:
+  they are thinner along the ray than two 1/32 px steps. The casters are fast
+  because each ray starts and stops at the model's box instead.
 - **A `limb-caster` capsule of zero length draws nothing.** Its `from` and
   `to` being equal divides by zero, so a ball (a leaf bundle, a berry) needs a
   very short capsule instead; `ball` in `generate-deep-woods.ts` is one.
@@ -114,9 +124,6 @@ Whichever you use:
   eight spider legs into parallel streaks running south-east, and the body
   covers the legs on its north-west side. Keep such knees near the body's
   height and the feet far out; `scripts/spider-model.ts` does.
-- **A model-caster preview at 6× of a 48 px frame takes many minutes.** The
-  cost grows with the frame's area times its height. Cast the sheet alone and
-  scale it up to look at it.
 
 ## Creatures
 

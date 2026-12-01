@@ -417,14 +417,14 @@ an agent drives", lists every call.
   legs are jointed limbs, in a six-cell frame, standing and in a four-frame
   stride. Only the drawing is generated, and its brain, battler and spells
   stay as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full
-  cast takes about nine minutes
+  cast takes about a second
 - `bun run generate:deer` — draw `data/tilesets/deer.png` and point the `deer`
   tile at it, cast through `scripts/quadruped-caster.ts` from
   `scripts/deer-model.ts`: a stag with the wolf's kind of jointed legs and
   four-frame trot in a five-cell frame, and antlers drawn as outlined lines
   one pixel wide over the cast. Only the drawing is generated, and its brain and battler stay
   as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
-  takes about four minutes. `scripts/scenes/deer.json` shows every facing
+  takes under a second. `scripts/scenes/deer.json` shows every facing
   beside the wolf, the boar and the rabbit
 - `bun run generate:sheep` — draw `data/tilesets/sheep.png` and write the
   `sheep` tile's drawing, cast through `scripts/quadruped-caster.ts` from
@@ -442,7 +442,7 @@ an agent drives", lists every call.
   colourway's palette. Only the drawing is generated: each tile's brain,
   battler, spells and respawn are authored in `tiles.json` and survive a
   re-run. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
-  takes about twenty minutes. `scripts/scenes/wyvern.json` shows every
+  takes about ten seconds. `scripts/scenes/wyvern.json` shows every
   facing of all three beside the cyclops, the player and the wolf
 - `bun run generate:trolls` — draw `data/tilesets/trolls.png` and point the
   `cave-troll`, `troll`, `river-troll` and `moss-troll` tiles at it, cast
@@ -451,7 +451,7 @@ an agent drives", lists every call.
   plain troll, the river troll (water) and the moss troll (nature), each
   standing and in a four-frame stride. Only the drawing is generated, and
   each troll's brain, battler and spells stay as authored. `PREVIEW=<dir>`
-  writes the sheet enlarged instead; a full cast takes about twenty minutes
+  writes the sheet enlarged instead; a full cast takes about ten seconds
 - `bun run generate:forest-beasts` — draw `data/tilesets/forest-beasts.png`
   and write the `boar`, `raccoon` and `wolf` tiles, cast the way the bear is
   from one four-legged model in `scripts/quadruped-caster.ts` with a part list
@@ -462,7 +462,7 @@ an agent drives", lists every call.
   its height, and the yeti's kind of line wherever its tail or a leg is seen
   against another piece well behind it. `PREVIEW=<dir>` writes the sheet
   enlarged instead of touching `data/`, and `LARGE=1` with it also casts each
-  facing six times larger, which takes minutes. As with the bear, the brain
+  facing six times larger. As with the bear, the brain
   and battler in the script are only what a new tile starts with
 - `bun run generate:snake` — draw `data/tilesets/snake.png` and write the
   `snake`, `cobra` and `anaconda` tiles, cast through
@@ -481,7 +481,7 @@ an agent drives", lists every call.
   of four. The giant has a five-cell frame. The web and the web-shot are drawn by
   hand. As with the bear, the brains and battlers in the script are only what
   a new tile starts with. `PREVIEW=<dir>` writes the sheet enlarged instead; a
-  full cast takes about four minutes. `scripts/scenes/spiders.json` shows every
+  full cast takes about two seconds. `scripts/scenes/spiders.json` shows every
   facing beside a slime and a snake, with webs on grass and dirt
 - `bun run generate:shore-beasts` — draw `data/tilesets/shore-beasts.png` and
   write the `wreck-crab`, `surf-eel`, `crate-mimic` and `drowned-sailor`
