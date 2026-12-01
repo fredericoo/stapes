@@ -14060,11 +14060,10 @@ wins half the time, against level 5 for the parent).
   moment would become a permanent resident.
 - **It drops nothing.** The parent's kit spills when it dies splitting, as it
   would for any death.
-- **Their sprites are the parent's, shrunk.** `small-slimes.png` holds every
-  frame of `monsters.png`'s three slime blocks shrunk from about 11 pixels to
-  7, rounded to the ellipse that fills each frame's blob, outlined in one
-  closed ring with the eyes put back, and drawn where the parent's foot is,
-  so the small tiles keep the parent's rects and only their `anchor` differs.
+- **Their sprites are the parent's model, cast smaller.** `scripts/slime-model.ts`
+  builds all six slimes, cast by `bun run generate:slimes` into `slimes.png`;
+  a small slime is its parent at 0.6 of the size, without the ball floating in
+  the jelly, which at that size is one or two pixels of noise.
 
 **A slime notices a player from 8 cells, and gives up and walks home at 12.**
 Both used to be 5 and 8, so stepping three cells back ended the fight.

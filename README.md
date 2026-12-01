@@ -524,6 +524,20 @@ an agent drives", lists every call.
   (`movesOn`); the olm swims but crawls cave floors, since in water the wade
   cut hides a body that low; the moth hovers, beating its wings standing still as
   well, and gives off a cold light on every frame. `PREVIEW=<dir>` as above
+- `bun run generate:slimes` — draw `data/tilesets/slimes.png` and rewrite
+  the art of the six slimes, cast through `scripts/quadruped-caster.ts` from
+  `scripts/slime-model.ts`: a glossy dome of jelly that squashes, hops and
+  lands, with a ball floating in it that shows through the jelly (`core`),
+  and a crown for its element: a drop of water, flames, or a sprout. The
+  small slimes are the same model smaller, with no ball. Only the art is
+  written; brains and battlers stay as authored. `PREVIEW=<dir>` as above
+- `bun run generate:bat` — draw `data/tilesets/bat.png` and rewrite the
+  `bat`'s art from `scripts/bat-model.ts`: membrane wings scalloped between
+  three long fingers, beating in four frames standing or moving
+- `bun run generate:training-dummy` — draw `data/tilesets/training-dummy.png`
+  and rewrite the `training-dummy`'s art from `scripts/training-dummy-model.ts`,
+  cast side-on, facing east: a stuffed burlap man on a post with a target on its
+  chest and a plain sack for a head
 - `bun run preview:beast <model.ts> <EXPORT> [--on <ground tile>] [--out <dir>] [--scale <n>]`
   — cast one `Beast` a model module exports, every facing and pose, and
   write `<dir>/<id>.png` enlarged on the commonest colour of the ground tile's

@@ -141,13 +141,6 @@
     "height": 256
   },
   {
-    "id": "small-slimes",
-    "name": "Small slimes",
-    "file": "small-slimes.png",
-    "width": 128,
-    "height": 192
-  },
-  {
     "id": "ramps",
     "name": "Ramps",
     "file": "ramps.png",
@@ -488,5 +481,26 @@
     "file": "wild-beasts.png",
     "width": 160,
     "height": 640
+  },
+  {
+    "id": "training-dummy",
+    "name": "Training dummy",
+    "file": "training-dummy.png",
+    "width": 32,
+    "height": 32
+  },
+  {
+    "id": "slimes",
+    "name": "Slimes",
+    "file": "slimes.png",
+    "width": 160,
+    "height": 768
+  },
+  {
+    "id": "bat",
+    "name": "Bat",
+    "file": "bat.png",
+    "width": 128,
+    "height": 128
   }
 ]
