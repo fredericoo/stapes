@@ -105,8 +105,9 @@ an agent drives", lists every call.
   the same `.dev/stapes.db` as yours, playing `data/world-staging.json`, so stop
   your `bun dev` in that worktree first: only one process can hold the
   database, and your next `bun dev` builds the whole island back. `CHROMIUM_PATH` overrides the
-  browser it launches, for a machine whose installed Chromium is not the build
-  this version of Playwright downloads
+  browser it launches; without it, a machine that lacks the build this version
+  of Playwright downloads falls back to `/opt/pw-browsers/chromium`
+  (`scripts/chromium-path.ts`)
 - `bun run typecheck` — route typegen, then all three tsconfigs
 - `bun run lint` — oxlint, run under Bun so it can load the TypeScript plugin
   in `lint/plugin.ts`, whose `stapes/no-comments` rule rejects every comment
