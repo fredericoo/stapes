@@ -1,5 +1,5 @@
 ---
-"the-last-stones": patch
+"rune-isle": patch
 ---
 
 Bats, wisps and wyverns no longer press pressure plates when they fly over them.
