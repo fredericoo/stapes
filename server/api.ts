@@ -1,7 +1,7 @@
-import * as v from "valibot";
-import { weatherAreasSchema } from "../app/lib/weatherAreas";
 import { Elysia, t } from "elysia";
 import { serializeMap } from "../app/lib/mapData";
+import { BOARD_CHUNK_SEPARATOR } from "../app/lib/boardView";
+import { MAX_LEVEL, MIN_LEVEL } from "../app/lib/types";
 import { parseMapDoc } from "../app/editor/compose/doc";
 import { readPngSize } from "../app/lib/png";
 import { TILESET_VERSION_PARAM } from "../app/lib/dataStore";
@@ -37,6 +37,8 @@ function tilesetCacheControl(requested: string | undefined, current: string | nu
   if (requested !== current) return "no-store";
   return `public, max-age=${VERSIONED_TILESET_MAX_AGE_S}, immutable`;
 }
+
+const MAX_BOARD_CHUNKS_PER_READ = 128;
 
 const GUEST_SIGN_IN_PATH = "/api/auth/sign-in/anonymous";
 
@@ -156,6 +158,16 @@ export function createApi(world: World, bundle: ClientBundle, config: Config) {
       },
       { body: t.Object({ name: t.String(), appearance: t.Optional(t.Unknown()) }) },
     )
+    .delete("/characters/:characterId", async ({ params, request, status }) => {
+      const viewer = await signedIn(request);
+      if (!viewer) return status(401, "Sign in first");
+      if (viewer.guest) {
+        return status(403, "A guest plays one character. Save it to an account to delete it.");
+      }
+      const deleted = await world.deleteCharacter(params.characterId, viewer.id);
+      if ("error" in deleted) return status(409, deleted.error);
+      return deleted;
+    })
 
     .post(
       "/feedback",
@@ -230,6 +242,29 @@ export function createApi(world: World, bundle: ClientBundle, config: Config) {
       if (!(await admin(request))) return status(404, "Not found");
       return { map: serializeMap(await store.readMap()) };
     })
+    .get("/board", async ({ request, status }) => {
+      if (!(await admin(request))) return status(404, "Not found");
+      return await world.server.boardOutline();
+    })
+    .get(
+      "/board/chunks",
+      async ({ query, request, status }) => {
+        if (!(await admin(request))) return status(404, "Not found");
+        const keys = query.chunks.split(BOARD_CHUNK_SEPARATOR).filter(Boolean);
+        if (keys.length > MAX_BOARD_CHUNKS_PER_READ) {
+          return status(400, `Ask for at most ${MAX_BOARD_CHUNKS_PER_READ} chunks at a time`);
+        }
+        const levels = { from: query.from ?? MIN_LEVEL, to: query.to ?? MAX_LEVEL };
+        return { chunks: await world.server.readBoardChunks(keys, levels) };
+      },
+      {
+        query: t.Object({
+          chunks: t.String(),
+          from: t.Optional(t.Numeric()),
+          to: t.Optional(t.Numeric()),
+        }),
+      },
+    )
     .get("/bootstrap", async () => ({
       tiles: await store.readTiles(),
       tilesets: await store.readVersionedTilesets(),
@@ -294,18 +329,6 @@ export function createApi(world: World, bundle: ClientBundle, config: Config) {
         return { ok: true as const };
       },
       { body: t.Object({ traits: t.Array(t.Unknown()) }) },
-    )
-    .post(
-      "/weather-areas",
-      async ({ body, request, status }) => {
-        if (!(await admin(request))) return status(404, "Not found");
-        const parsed = v.safeParse(weatherAreasSchema, body.areas);
-        if (!parsed.success) return status(400, parsed.issues[0].message);
-        await store.writeWeatherAreas(parsed.output);
-        await world.server.reloadWeatherAreas();
-        return { ok: true as const };
-      },
-      { body: t.Object({ areas: t.Array(t.Unknown()) }) },
     )
     .post(
       "/tree",

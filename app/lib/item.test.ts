@@ -264,6 +264,14 @@ describe("itemForSave", () => {
     expect(itemForSave({ ...DEFAULT_WEAPON, worth: 5 })).toEqual({ ...DEFAULT_WEAPON, worth: 5 });
   });
 
+  it("keeps a price override on any type of item", () => {
+    expect(itemForSave({ type: "artifact", pile: 25, price: 4 })).toEqual({
+      type: "artifact",
+      pile: 25,
+      price: 4,
+    });
+  });
+
   it("drops fields belonging to the other arm of the union", () => {
     const draft = { ...DEFAULT_WEAPON, size: 4, equippable: true } as never;
     expect(itemForSave(draft)).toEqual(DEFAULT_WEAPON);
@@ -307,6 +315,19 @@ describe("itemForSave", () => {
     const draft = { type: "armor", def: 3, resist: { sharp: 0 } } as const;
     expect(itemForSave(draft)).toEqual({ type: "armor", def: 3 });
     expect(itemForSave(draft)).not.toHaveProperty("resist");
+  });
+
+  it("keeps only the masteries a bonus actually moves, and drops an empty one", () => {
+    expect(
+      itemForSave({ type: "armor", def: 1, masteryBonus: { nature: 2, fist: 0, agility: -4 } }),
+    ).toEqual({
+      type: "armor",
+      def: 1,
+      masteryBonus: { agility: -4, nature: 2 },
+    });
+    expect(
+      itemForSave({ type: "charm", everyMs: 1000, masteryBonus: { fist: 0 } }),
+    ).not.toHaveProperty("masteryBonus");
   });
 
   it("writes an armour's square only when it is not the body", () => {

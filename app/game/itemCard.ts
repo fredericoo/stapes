@@ -63,6 +63,14 @@ export type ItemCardStat = {
   base?: string;
   tone: ItemCardTone;
   against?: ItemCardResist[];
+  area?: ItemCardArea;
+};
+
+/** Drawn as a grid of cells; `value` beside it carries the same thing in words. */
+export type ItemCardArea = {
+  shape: AreaShape;
+  radius: number;
+  hitsCentre: boolean;
 };
 
 /** `have` is null on a card that is not read by anybody in particular. */
@@ -83,6 +91,11 @@ export type ItemCardEffect = {
   duration: string;
 };
 
+export type ItemCardBonus = {
+  mastery: Mastery;
+  extra: number;
+};
+
 export type ItemCardResist = {
   mastery: PhysicalBlow;
   extra: number;
@@ -97,10 +110,9 @@ export type ItemCard = {
   description: string | null;
   stats: ItemCardStat[];
   requirements: ItemCardRequirement[];
+  bonuses: ItemCardBonus[];
   dormant: string | null;
   effects: ItemCardEffect[];
-  effectsTitle: string;
-  requirementsTitle: string;
   speech: string;
 };
 
@@ -126,11 +138,13 @@ function durationOf(grant: StatusGrant, def: StatusDef): string {
     : `${formatDuration(fromMs)}–${formatDuration(toMs)}`;
 }
 
+const MELEE_LINE = "Melee";
+
 function reachLine(thing: { reach?: Reach; projectile?: string }): string {
   const reach = reachOf(thing);
   const far = reach.min ? `${reach.min}–${reach.cells}` : `${reach.cells}`;
   if (isRanged(thing)) return `${far} cells, fired`;
-  if (!reach.min && reach.cells <= MELEE_REACH.cells) return "Melee";
+  if (!reach.min && reach.cells <= MELEE_REACH.cells) return MELEE_LINE;
   return `${far} cells`;
 }
 
@@ -156,6 +170,26 @@ function effectsFrom(
   return effects;
 }
 
+function statusStats(
+  grants: readonly (StatusGrant & { chance?: number })[] | undefined,
+  statusDefs: Record<string, StatusDef>,
+): ItemCardStat[] {
+  return effectsFrom(grants, statusDefs).map((effect) => ({
+    term: "status",
+    value: statusLine(effect),
+    tone: effect.tone,
+  }));
+}
+
+const CERTAIN_PERCENT = 100;
+
+function statusLine(effect: ItemCardEffect): string {
+  const named = `${effect.name} (${effect.duration})`;
+  return effect.chance === null || effect.chance >= CERTAIN_PERCENT
+    ? named
+    : `${effect.chance}% ${named}`;
+}
+
 function requirementsFrom(
   requirements: Masteries | undefined,
   masteries: BattlerDef["masteries"],
@@ -171,7 +205,11 @@ function requirementsFrom(
   return rows.sort((a, b) => missing(b) - missing(a));
 }
 
-function weaponStats(weapon: WeaponItem, masteries: BattlerDef["masteries"]): ItemCardStat[] {
+function weaponStats(
+  weapon: WeaponItem,
+  masteries: BattlerDef["masteries"],
+  statusDefs: Record<string, StatusDef>,
+): ItemCardStat[] {
   const yours = fightingStats(bodyWith(masteries, weapon), weapon);
   const own = fightingStats(bodyWith(asEarned(weapon.requirements ?? {}), weapon), weapon);
 
@@ -191,6 +229,7 @@ function weaponStats(weapon: WeaponItem, masteries: BattlerDef["masteries"]): It
       ...(yourDamageLabel === ownDamageLabel ? {} : { base: ownDamageLabel }),
       tone: bandTone(yourDamage, ownDamage),
     },
+    ...statusStats(weapon.statuses, statusDefs),
     {
       term: "swing",
       value: formatDuration(yourIntervalMs),
@@ -212,6 +251,9 @@ function weaponStats(weapon: WeaponItem, masteries: BattlerDef["masteries"]): It
       value: `${weapon.def}`,
       tone: "good",
     });
+  }
+  if (weapon.knockback) {
+    stats.push({ term: "knockback", value: cellsLabel(weapon.knockback), tone: "plain" });
   }
 
   return stats;
@@ -243,6 +285,9 @@ function armorStats(
     },
     ...(resist > 0
       ? [{ term: "resist" as const, value: `+${resist}`, tone: "good" as const }]
+      : []),
+    ...(armor.knockbackImmune
+      ? [{ term: "knockback" as const, value: "Immune", tone: "good" as const }]
       : []),
     ...encumbranceStats(armor.requirements, masteries),
   ];
@@ -360,7 +405,7 @@ function kindOf(item: ItemDef): string {
   }
   if (item.type === "armor") return ARMOR_SLOT_LABELS[armorSlotOf(item)];
   if (item.type === "shield") return "Either hand";
-  if (item.type === "stone") return "Arcane stone";
+  if (item.type === "stone") return "Rune belt";
   if (item.type === "charm") return "Charm";
   if (item.type === "artifact") return "Object";
   if (item.type === "consumable") return consumeVerb(item);
@@ -374,14 +419,16 @@ const ARMOR_SLOT_LABELS: Record<ArmorSlot, string> = {
   charm: "Accessory",
 };
 
-function effectsTitleFor(item: ItemDef): string {
-  if (item.type === "weapon") return HEADINGS.onHit;
-  if (item.type === "stone") return HEADINGS.onCast;
-  return HEADINGS.grants;
-}
-
-function requirementsTitleFor(item: ItemDef): string {
-  return item.type === "stone" ? HEADINGS.requires : HEADINGS.toMaster;
+function bonusesOf(item: ItemDef): ItemCardBonus[] {
+  if (item.type === "consumable" || item.type === "container" || item.type === "artifact") {
+    return [];
+  }
+  const bonus = item.masteryBonus;
+  if (!bonus) return [];
+  return MASTERIES.filter((mastery) => (bonus[mastery] ?? 0) !== 0).map((mastery) => ({
+    mastery,
+    extra: bonus[mastery]!,
+  }));
 }
 
 function demandsOf(item: ItemDef): Masteries | undefined {
@@ -392,11 +439,7 @@ function demandsOf(item: ItemDef): Masteries | undefined {
 }
 
 function grantsOn(item: ItemDef): readonly (StatusGrant & { chance?: number })[] | undefined {
-  if (item.type === "weapon" || item.type === "consumable") return item.statuses;
-  if (item.type === "charm") return item.statuses;
-  if (item.type === "stone" && item.effect.kind === "bolt") {
-    return [...(item.effect.statuses ?? []), ...(item.effect.area?.statuses ?? [])];
-  }
+  if (item.type === "consumable" || item.type === "charm") return item.statuses;
   return undefined;
 }
 
@@ -418,7 +461,7 @@ function statsFor(
   masteries: BattlerDef["masteries"],
   statusDefs: Record<string, StatusDef>,
 ): ItemCardStat[] {
-  if (item.type === "weapon") return weaponStats(item, masteries);
+  if (item.type === "weapon") return weaponStats(item, masteries, statusDefs);
   if (item.type === "armor") return armorStats(item, masteries);
   if (item.type === "shield") return armorStats(item, masteries);
   if (item.type === "stone") return stoneStats(item, statusDefs);
@@ -429,63 +472,84 @@ function statsFor(
 }
 
 function stoneStats(stone: ArcaneStoneItem, statusDefs: Record<string, StatusDef>): ItemCardStat[] {
-  const stats: ItemCardStat[] = [];
-
-  if (stone.effect.kind === "bolt") {
-    const { damage = 0, on, variance = 0 } = stone.effect;
-    if (damage !== 0) {
-      const band = damageBandOf(Math.abs(damage), variance);
-      const mending = damage < 0;
-      stats.push({
-        term: mending ? "heal" : "damage",
-        value: bandLabel(band.min, band.max),
-        tone: mending ? "good" : "plain",
-      });
-    }
-    stats.push({
-      term: "subject",
-      value: on === "caster" ? "You" : "Your target",
-      tone: "plain",
-    });
-    const area = stone.effect.area;
-    if (damage > 0 || (area?.damage ?? 0) > 0) {
-      stats.push({
-        term: "blow",
-        value: stone.physical ? `Defence (${MASTERY_LABELS[stone.physical]})` : "Resist",
-        tone: "plain",
-      });
-    }
-    if (aimedBlow(stone)) {
-      stats.push({
-        term: "hit",
-        value: `${percent(stoneHitChance(stone, {}))}%`,
-        tone: "plain",
-      });
-    }
-    if (area) stats.push(...areaStats(area, on));
-    const cureIds = new Set([...(stone.effect.cures ?? []), ...(area?.cures ?? [])]);
-    const cures = [...cureIds].map((id) => statusDefs[id]?.name ?? id);
-    if (cures.length > 0) {
-      stats.push({ term: "cures", value: cures.join(", "), tone: "good" });
-    }
-  } else {
-    stats.push({ term: "conjure", value: conjuredLine(stone.effect), tone: "plain" });
-    if (stone.effect.consumesCaster) {
-      stats.push({ term: "costs", value: "Your life", tone: "bad" });
-    }
-  }
-
+  const effect = stone.effect;
+  const stats =
+    effect.kind === "bolt"
+      ? boltStats(stone, effect, statusDefs)
+      : [
+          { term: "conjure" as const, value: conjuredLine(effect), tone: "plain" as const },
+          rangeStat(stone),
+          ...(effect.consumesCaster
+            ? [{ term: "costs" as const, value: "Your life", tone: "bad" as const }]
+            : []),
+        ];
   stats.push({
     term: "cooldown",
     value: formatDuration(stone.cooldownMs),
     tone: "plain",
   });
-  stats.push({
-    term: "range",
-    value: reachLine(stone),
-    tone: "plain",
-  });
   return stats;
+}
+
+type BoltEffect = Extract<ArcaneStoneItem["effect"], { kind: "bolt" }>;
+
+function rangeStat(stone: ArcaneStoneItem): ItemCardStat {
+  return { term: "range", value: reachLine(stone), tone: "plain" };
+}
+
+/**
+ * A bolt at an opponent is the default and goes unsaid. One on yourself says
+ * so, and then a melee range would only repeat it.
+ */
+function aimStats(stone: ArcaneStoneItem, on: StoneSubject): ItemCardStat[] {
+  if (on !== "caster") return [rangeStat(stone)];
+  const self: ItemCardStat = { term: "target", value: "Self", tone: "plain" };
+  return reachLine(stone) === MELEE_LINE ? [self] : [self, rangeStat(stone)];
+}
+
+function boltStats(
+  stone: ArcaneStoneItem,
+  effect: BoltEffect,
+  statusDefs: Record<string, StatusDef>,
+): ItemCardStat[] {
+  const { damage = 0, on, variance = 0, area } = effect;
+  const stats = aimStats(stone, on);
+  if (damage !== 0) stats.push(bandStat(damage, variance, "damage", "heal"));
+  stats.push(...statusStats(effect.statuses, statusDefs));
+  if (aimedBlow(stone)) {
+    stats.push({
+      term: "hit",
+      value: `${percent(stoneHitChance(stone, {}))}%`,
+      tone: "plain",
+    });
+  }
+  if (effect.knockback && on === "target") {
+    stats.push({ term: "knockback", value: cellsLabel(effect.knockback), tone: "plain" });
+  }
+  if (area) stats.push(...areaStats(area, on, statusDefs));
+  if (damage > 0 || (area?.damage ?? 0) > 0) {
+    stats.push({
+      term: "blow",
+      value: stone.physical ? MASTERY_LABELS[stone.physical] : "Arcane",
+      tone: "plain",
+    });
+  }
+  const cureIds = new Set([...(effect.cures ?? []), ...(area?.cures ?? [])]);
+  const cures = [...cureIds].map((id) => statusDefs[id]?.name ?? id);
+  if (cures.length > 0) {
+    stats.push({ term: "cures", value: cures.join(", "), tone: "good" });
+  }
+  return stats;
+}
+
+function bandStat(damage: number, variance: number, harm: TermKey, mend: TermKey): ItemCardStat {
+  const band = damageBandOf(Math.abs(damage), variance);
+  const mending = damage < 0;
+  return {
+    term: mending ? mend : harm,
+    value: bandLabel(band.min, band.max),
+    tone: mending ? "good" : "plain",
+  };
 }
 
 function conjuredLine(effect: ConjureEffect): string {
@@ -510,25 +574,35 @@ const AREA_AFFECTS_LABELS: Record<AreaSubject, string> = {
   both: "everyone",
 };
 
-function areaStats(area: SpellArea, on: StoneSubject): ItemCardStat[] {
+function areaStats(
+  area: SpellArea,
+  on: StoneSubject,
+  statusDefs: Record<string, StatusDef>,
+): ItemCardStat[] {
   const around = on === "caster" ? "you" : "your target";
   const stats: ItemCardStat[] = [
     {
       term: "area",
       value: `${AREA_SHAPE_LABELS[area.shape]} of ${area.radius} around ${around}, on ${AREA_AFFECTS_LABELS[area.affects]}`,
       tone: "plain",
+      area: {
+        shape: area.shape,
+        radius: area.radius,
+        hitsCentre: on === "target" || area.affects !== "others",
+      },
     },
   ];
   const damage = area.damage ?? 0;
-  if (damage === 0) return stats;
-  const band = damageBandOf(Math.abs(damage), area.variance ?? 0);
-  const mending = damage < 0;
-  stats.push({
-    term: mending ? "areaHeal" : "areaDamage",
-    value: bandLabel(band.min, band.max),
-    tone: mending ? "good" : "plain",
-  });
+  if (damage !== 0) stats.push(bandStat(damage, area.variance ?? 0, "areaDamage", "areaHeal"));
+  stats.push(...statusStats(area.statuses, statusDefs));
+  if (area.knockback) {
+    stats.push({ term: "areaKnockback", value: cellsLabel(area.knockback), tone: "plain" });
+  }
   return stats;
+}
+
+function cellsLabel(cells: number): string {
+  return `${cells} cell${cells === 1 ? "" : "s"}`;
 }
 
 export function itemCard(
@@ -553,10 +627,9 @@ export function itemCard(
     description: instance?.description?.trim() || def.description?.trim() || null,
     stats: statsFor(item, instance, masteries, statusDefs),
     requirements: requirementsFrom(demandsOf(item), masteries),
+    bonuses: bonusesOf(item),
     dormant: dormancyOf(item, masteries),
     effects: effectsFrom(grantsOn(item), statusDefs),
-    effectsTitle: effectsTitleFor(item),
-    requirementsTitle: requirementsTitleFor(item),
 
     speech: "",
   };
@@ -612,18 +685,21 @@ function speak(card: ItemCard): string {
       lines.push(`${row.extra} more against ${MASTERY_LABELS[row.mastery].toLowerCase()} blows`);
     }
   }
+  for (const row of card.bonuses) {
+    lines.push(`${HEADINGS.bonuses}: ${MASTERY_LABELS[row.mastery]} +${row.extra}`);
+  }
   for (const row of card.requirements) {
     lines.push(
       row.have === null
-        ? `${card.requirementsTitle} ${MASTERY_LABELS[row.mastery]} ${row.required}`
-        : `${card.requirementsTitle} ${MASTERY_LABELS[row.mastery]} ${row.required}, you have ${row.have}`,
+        ? `${HEADINGS.toMaster} ${MASTERY_LABELS[row.mastery]} ${row.required}`
+        : `${HEADINGS.toMaster} ${MASTERY_LABELS[row.mastery]} ${row.required}, you have ${row.have}`,
     );
   }
   for (const effect of card.effects) {
     lines.push(
       effect.chance === null
-        ? `${card.effectsTitle}: ${effect.name} for ${effect.duration}. ${effect.description}`
-        : `${card.effectsTitle}: ${effect.name}, ${effect.chance}% of the time, for ${effect.duration}. ${effect.description}`,
+        ? `${HEADINGS.grants}: ${effect.name} for ${effect.duration}. ${effect.description}`
+        : `${HEADINGS.grants}: ${effect.name}, ${effect.chance}% of the time, for ${effect.duration}. ${effect.description}`,
     );
   }
   return lines.map(clause).join(". ");

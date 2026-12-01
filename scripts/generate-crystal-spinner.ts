@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { PNG } from "pngjs";
+import { chromiumPath } from "./chromium-path";
 import { nearestPaletteIndex, paletteOklab, srgbToOklab } from "../app/lib/palette";
 import { encodeGif } from "./crystal-spinner/gif";
 import type { SceneParams } from "./crystal-spinner/scene";
@@ -84,7 +85,7 @@ async function renderFrames(): Promise<number[][]> {
   const bundle = await build.outputs[0]!.text();
 
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
+    executablePath: chromiumPath(),
     args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
   try {

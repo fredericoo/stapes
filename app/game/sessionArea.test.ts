@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { maxHpFrom } from "../lib/battler";
-import { emptyMap, replaceStack } from "../lib/mapData";
+import { emptyMap, getStack, replaceStack } from "../lib/mapData";
 import { statusesById } from "../lib/status";
 import { FRAME, tile } from "../lib/testTile";
 import type { Coord, MapFile, PlacedTile, TileDef } from "../lib/types";
@@ -23,6 +23,8 @@ const BURST_RATE_PER_SECOND = 84;
 const CIRCLE_CELLS = 21;
 const LETHAL_DAMAGE = 999;
 const FLEE_WATCH_MS = 2_000;
+const MEADOW_DURABILITY = 2;
+const GROUND_MS = 3_000;
 
 /** Flees from whatever last hurt it, so a body that was told it was attacked walks off. */
 const SKITTISH_BRAIN = {
@@ -66,7 +68,7 @@ function body(id: string, extra: Record<string, unknown> = {}, kit: string[] = [
           mastery: "fist",
         },
         ...(kit.length
-          ? { kit: kit.map((tileId) => ({ slot: "weapon", tileId, chance: 100 })) }
+          ? { kit: kit.map((tileId) => ({ slot: "rune1", tileId, chance: 100 })) }
           : {}),
       },
     },
@@ -148,6 +150,23 @@ const STONES: TileDef[] = [
     },
     reach: { cells: 8, height: 2 },
   }),
+  stone("scorch-ring-stone", {
+    effect: {
+      kind: "bolt",
+      on: "caster",
+      area: { ...ring, damage: undefined, statuses: [{ id: "burned", chance: 100 }] },
+      groundMs: GROUND_MS,
+    },
+  }),
+  stone("scorch-bolt-stone", {
+    effect: {
+      kind: "bolt",
+      on: "target",
+      statuses: [{ id: "burned", chance: 0 }],
+      groundMs: GROUND_MS,
+    },
+    reach: { cells: 8, height: 2 },
+  }),
   stone("splash-stone", {
     effect: { kind: "bolt", on: "target", area: { ...ring, radius: 1, affects: "both" } },
     reach: { cells: 8, height: 2 },
@@ -191,6 +210,16 @@ function session(stoneId: string, map: MapFile): GameSession {
   const tiles = [
     tile({ id: "grass" }),
     tile({ id: "wall", height: 4, lightPassing: false }),
+    tile({ id: "dirt" }),
+    tile({
+      id: "meadow",
+      interactions: {
+        endure: {
+          durability: MEADOW_DURABILITY,
+          suffers: [{ statusId: "burned", tileId: "dirt" }],
+        },
+      },
+    }),
     body("rat", { actor: true }),
     skittishRat(),
     body("player", {}, [stoneId]),
@@ -208,7 +237,7 @@ function hurt(play: GameSession, at: Coord): boolean {
 }
 
 function castNow(play: GameSession) {
-  expect(play.cast(squareSlot("weapon"))).toBe(true);
+  expect(play.cast(squareSlot("rune1"))).toBe(true);
 }
 
 const INSIDE: Coord = { x: CENTRE.x + 2, y: CENTRE.y + 1, z: 0 };
@@ -334,6 +363,60 @@ describe("an area on a bolt that kills its target", () => {
 
     expect(hpOf(play, ratId(target))).toBeNull();
     expect(hurt(play, beside)).toBe(true);
+  });
+});
+
+describe("a bolt that takes the ground", () => {
+  const meadowAt = (map: MapFile, at: Coord) => put(map, at, [{ tileId: "meadow" }]);
+  const burnOut = (play: GameSession) => {
+    for (let ms = 0; ms <= GROUND_MS; ms += TICK_MS) play.tick(TICK_MS);
+  };
+  const groundAt = (play: GameSession, at: Coord) =>
+    getStack(play.getMap(), at.x, at.y, at.z).map((placed) => placed.tileId);
+
+  it("wears through what endures its area's status inside the shape and nowhere else", () => {
+    const play = session("scorch-ring-stone", meadowAt(meadowAt(field(), INSIDE), BEYOND));
+
+    castNow(play);
+    burnOut(play);
+
+    expect(groundAt(play, INSIDE)).toEqual(["grass", "dirt"]);
+    expect(groundAt(play, BEYOND)).toEqual(["grass", "meadow"]);
+  });
+
+  it("leaves the ground alone when the bolt names no time on it", () => {
+    const play = session("brand-ring-stone", meadowAt(field(), INSIDE));
+
+    castNow(play);
+    burnOut(play);
+
+    expect(groundAt(play, INSIDE)).toEqual(["grass", "meadow"]);
+  });
+
+  it("stops at a wall", () => {
+    const behind: Coord = { x: CENTRE.x + 2, y: CENTRE.y, z: 0 };
+    const wall: Coord = { x: CENTRE.x + 1, y: CENTRE.y, z: 0 };
+    const play = session(
+      "scorch-ring-stone",
+      put(meadowAt(field(), behind), wall, [{ tileId: "wall" }]),
+    );
+
+    castNow(play);
+    burnOut(play);
+
+    expect(groundAt(play, behind)).toEqual(["grass", "meadow"]);
+  });
+
+  it("takes the cell its target stands in, whatever the status's chance on a body", () => {
+    const target: Coord = { x: CENTRE.x + 4, y: CENTRE.y, z: 0 };
+    const play = session("scorch-bolt-stone", withRat(field(), target, [{ tileId: "meadow" }]));
+    play.setTarget(ratId(target));
+
+    castNow(play);
+    burnOut(play);
+
+    expect(play.statusesOf(ratId(target)) ?? []).toEqual([]);
+    expect(groundAt(play, target).slice(0, 2)).toEqual(["grass", "dirt"]);
   });
 });
 

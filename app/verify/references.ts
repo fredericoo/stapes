@@ -237,6 +237,9 @@ export function checkReferences(def: TileDef, catalogue: Catalogue, findings: Fi
   const addStatus = resolveAddStatus(def);
   if (addStatus) {
     refs.status("interactions.addStatus.statusId", "The addStatus block", addStatus.statusId);
+    if (addStatus.becomes) {
+      refs.tile("interactions.addStatus.becomes", "The addStatus block", addStatus.becomes);
+    }
   }
   const removeStatus = resolveRemoveStatus(def);
   if (removeStatus) {

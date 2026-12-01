@@ -24,6 +24,7 @@ import {
   resolveSwitch,
   resolveTeleport,
   resolveCraft,
+  resolveRuneBelt,
 } from "../lib/interactions";
 import {
   armorSlotOf,
@@ -33,7 +34,7 @@ import {
   resolveItem,
 } from "../lib/item";
 import type { ItemInstance } from "../lib/itemInstance";
-import type { EquipSlot } from "../lib/kit";
+import { isRuneSlot, RUNE_SLOTS, type EquipSlot } from "../lib/kit";
 import { stackWithLanding, stow, stowFits, withCount } from "../lib/piles";
 import type {
   Coord,
@@ -43,7 +44,7 @@ import type {
   RewardRequirements,
   TileDef,
 } from "../lib/types";
-import { footprintOf, HEIGHT_PER_LEVEL, MAX_LEVEL, physicalHeight } from "../lib/types";
+import { footprintOf, HEIGHT_PER_LEVEL, MAX_LEVEL, MIN_LEVEL, physicalHeight } from "../lib/types";
 import { canReplaceStack, fitsTile } from "../lib/validation";
 import { PLAYER_TILE_ID } from "./constants";
 import { evictionsFor } from "./doorway";
@@ -123,6 +124,12 @@ export function pushDirectionFrom(actor: Actor, ref: ObjectRef): Direction | nul
   return dy === 1 ? "s" : "n";
 }
 
+function besideOrCorner(actor: Actor, ref: ObjectRef): boolean {
+  const dx = Math.abs(ref.x - actor.x);
+  const dy = Math.abs(ref.y - actor.y);
+  return Math.max(dx, dy) === 1;
+}
+
 export function pushTargetFrom(
   map: MapFile,
   tilesById: Record<string, TileDef>,
@@ -194,7 +201,8 @@ export function canSwitchFrom(
 ): boolean {
   const def = interactiveDefAt(map, tilesById, actor, ref);
   const sw = def && resolveSwitch(def);
-  if (!def || !sw || !pushDirectionFrom(actor, ref)) return false;
+  if (!def || !sw) return false;
+  if (!besideOrCorner(actor, ref)) return false;
   return switchWouldFit(map, tilesById, ref, sw.targetTileId, actor);
 }
 
@@ -250,6 +258,48 @@ export const TALK_REACH_CELLS = 3.5;
 const TALK_REACH_CELLS_SQUARED = TALK_REACH_CELLS * TALK_REACH_CELLS;
 
 export const TALK_HEIGHT_SLACK = 3;
+
+/**
+ * Whether `actor` stands within reach of a tile that lets the rune belt be
+ * changed: `REACH_CELLS`, so the eight cells around it and nothing further,
+ * on the same floor and in sight.
+ */
+export function atRuneForge(
+  map: MapFile,
+  tilesById: Record<string, TileDef>,
+  actor: Actor,
+): boolean {
+  const zMin = Math.max(MIN_LEVEL, actor.z - INTERACT_LEVEL_SLACK);
+  const zMax = Math.min(MAX_LEVEL, actor.z + INTERACT_LEVEL_SLACK);
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      const x = actor.x + dx;
+      const y = actor.y + dy;
+      for (let z = zMin; z <= zMax; z++) {
+        const stack = getStack(map, x, y, z);
+        for (let stackIndex = 0; stackIndex < stack.length; stackIndex++) {
+          const def = tilesById[stack[stackIndex]!.tileId];
+          if (!def || !resolveRuneBelt(def)) continue;
+          if (coveredBySomething(stack, stackIndex, tilesById)) continue;
+          if (withinReach(map, tilesById, actor, { x, y, z, stackIndex })) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+export const BELT_CLOSED_NOTICE = "Runes go on and come off the belt only at a rune forge.";
+
+/** Whether a move into or out of the square `kind` may happen here: a belt square changes only at a forge. */
+export function beltOpenFor(
+  kind: string,
+  map: MapFile,
+  tilesById: Record<string, TileDef>,
+  actor: Actor,
+): boolean {
+  return !isRuneSlot(kind) || atRuneForge(map, tilesById, actor);
+}
 
 export function canTalkFrom(
   map: MapFile,
@@ -331,7 +381,7 @@ export function equipSlotsFor(def: TileDef): readonly EquipSlot[] {
     return wornAccepts("charm", def) ? ["charm", "offhand"] : ["offhand"];
   }
   if (item.type === "shield") return ["offhand"];
-  if (item.type === "stone") return ["offhand"];
+  if (item.type === "stone") return RUNE_SLOTS;
   if (item.type === "charm") return ["charm"];
   if (item.type === "weapon") return ["weapon"];
   return [];
@@ -346,8 +396,10 @@ export function equipSlotFrom(
 ): EquipSlot | null {
   const def = reachableItemDefAt(map, tilesById, actor, ref);
   if (!def) return null;
+  const belt = atRuneForge(map, tilesById, actor);
   for (const slot of equipSlotsFor(def)) {
     if (equipment[slot]) continue;
+    if (isRuneSlot(slot) && !belt) continue;
     if (slot === "weapon" || slot === "offhand") {
       if (!handHasRoomFor(equipment, tilesById, slot, def)) continue;
     }

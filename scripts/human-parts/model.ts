@@ -87,13 +87,21 @@ export function cylinder(c: Vec, r: number, from: number, to: number): Sdf {
   return (p) => Math.max(Math.hypot(p[0] - c[0], p[1] - c[1]) - r, from - p[2], p[2] - to);
 }
 
+/** Written out in scalars, since the casters call it at every step of every ray and arrays here cost more than the arithmetic. */
 export function capsule(from: Vec, to: Vec, r: number): Sdf {
-  const ab: Vec = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
-  const abab = dot(ab, ab);
+  const ab0 = to[0] - from[0];
+  const ab1 = to[1] - from[1];
+  const ab2 = to[2] - from[2];
+  const abab = ab0 * ab0 + ab1 * ab1 + ab2 * ab2;
   return (p) => {
-    const ap: Vec = [p[0] - from[0], p[1] - from[1], p[2] - from[2]];
-    const k = Math.min(1, Math.max(0, dot(ap, ab) / abab));
-    return len([ap[0] - ab[0] * k, ap[1] - ab[1] * k, ap[2] - ab[2] * k]) - r;
+    const ap0 = p[0] - from[0];
+    const ap1 = p[1] - from[1];
+    const ap2 = p[2] - from[2];
+    const k = Math.min(1, Math.max(0, (ap0 * ab0 + ap1 * ab1 + ap2 * ab2) / abab));
+    const off0 = ap0 - ab0 * k;
+    const off1 = ap1 - ab1 * k;
+    const off2 = ap2 - ab2 * k;
+    return Math.sqrt(off0 * off0 + off1 * off1 + off2 * off2) - r;
   };
 }
 

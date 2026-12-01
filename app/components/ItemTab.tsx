@@ -30,10 +30,12 @@ import {
   MAX_SOUND_LENGTH,
   MAX_CONTAINER_SIZE,
   MAX_PILE,
+  MAX_PRICE,
   MAX_WORTH,
   MIN_PILE,
   pileOf,
 } from "../lib/item";
+import { computedPrice } from "../lib/price";
 import { hasAnyInteraction, type TileInteractions } from "../lib/interactions";
 import { SLOT_LABELS } from "../lib/kit";
 import { ENCUMBRANCE_PER_POINT_SHORT, MAX_ENCUMBRANCE } from "../lib/battler";
@@ -126,6 +128,35 @@ function WornRequirements({
             min={MIN_MASTERY}
             max={MAX_MASTERY}
             onChange={(level) => onChange({ ...requirements, [mastery]: level })}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const MASTERY_BONUS_INFO =
+  "Added to the wearer's masteries while this is worn or held, once its requirements are met. It raises damage, accuracy, defence, hit points, speed, resist, cast time and gathering speed as those levels would. It does not count towards any requirement, and earns no experience. A negative number takes levels off instead, and does so whether the requirements are met or not.";
+
+function MasteryBonus({
+  bonus,
+  onChange,
+}: {
+  bonus: Masteries | undefined;
+  onChange: (bonus: Masteries) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2 border-t-2 border-border pt-3">
+      <FieldLabel info={MASTERY_BONUS_INFO}>Mastery bonus</FieldLabel>
+      <div className="flex flex-wrap gap-4">
+        {MASTERIES.map((mastery) => (
+          <StatField
+            key={mastery}
+            label={MASTERY_LABELS[mastery]}
+            value={bonus?.[mastery] ?? 0}
+            min={-MAX_MASTERY}
+            max={MAX_MASTERY}
+            onChange={(level) => onChange({ ...bonus, [mastery]: level })}
           />
         ))}
       </div>
@@ -300,6 +331,13 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
               readout={describeDefence(item.def)}
             />
 
+            <SwitchField
+              checked={item.knockbackImmune === true}
+              onCheckedChange={(on) => patchArmor({ knockbackImmune: on || undefined })}
+              label="Immune to knockback"
+              info="While this is worn, no weapon or spell moves its wearer. The blow still lands and does everything else it does."
+            />
+
             <div className="flex flex-col gap-2 border-t-2 border-border pt-3">
               <FieldLabel info="Extra defence against blows from weapons of that mastery, on top of Defence.">
                 Resists
@@ -467,6 +505,12 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
               onChange={(def) => patchShield({ def })}
               readout={describeDefence(item.def)}
             />
+            <SwitchField
+              checked={item.knockbackImmune === true}
+              onCheckedChange={(on) => patchShield({ knockbackImmune: on || undefined })}
+              label="Immune to knockback"
+              info="While this is held, no weapon or spell moves its bearer. The blow still lands and does everything else it does."
+            />
             <HeldPart item={item} onChange={(humanPart) => patchShield({ humanPart })} />
             <WornRequirements
               requirements={item.requirements}
@@ -503,6 +547,17 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
             onChange={(worth) => setItem({ ...item, worth: worth > 0 ? worth : undefined })}
             readout={item.worth ? `Worth ${item.worth} cash each.` : "Not money."}
           />
+          {item.worth ? null : (
+            <StatField
+              label="Price"
+              info="What a merchant sells one for. 0 uses the price computed from the item's stats; spoils have none, so a merchant trades one only once it is set."
+              value={item.price ?? 0}
+              min={0}
+              max={MAX_PRICE}
+              onChange={(price) => setItem({ ...item, price: price > 0 ? price : undefined })}
+              readout={priceReadout(item.price, computedPrice(item))}
+            />
+          )}
         </div>
 
         {wearable ? (
@@ -514,6 +569,13 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
               onChange={(elements) => setItem({ ...item, elements })}
             />
           </div>
+        ) : null}
+
+        {wearable ? (
+          <MasteryBonus
+            bonus={item.masteryBonus}
+            onChange={(masteryBonus) => setItem({ ...item, masteryBonus })}
+          />
         ) : null}
       </section>
     </div>
@@ -528,4 +590,10 @@ function describeDefence(def: number): string {
 function describeShift(value: number, up: string, down: string): string {
   if (value === 0) return "No effect.";
   return `${value > 0 ? up : down} by ${Math.abs(value)}.`;
+}
+
+function priceReadout(override: number | undefined, computed: number): string {
+  if (override) return `${override} cash each; its stats alone price it at ${computed}.`;
+  if (computed > 0) return `${computed} cash each, from its stats.`;
+  return "No price: no merchant trades it.";
 }

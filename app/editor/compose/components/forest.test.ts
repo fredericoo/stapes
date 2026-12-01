@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { getStack } from "../../../lib/mapData";
 import { MAP_DOC_VERSION, parseMapDoc } from "../doc";
-import { buildTree, cutFootprints, frame, land, node, reach, sketch, stands } from "../testTree";
-import { MIN_GLADE_CELLS } from "../woodland";
+import {
+  brokenTallTrees,
+  buildTree,
+  cutFootprints,
+  frame,
+  land,
+  node,
+  reach,
+  sketch,
+  stands,
+  tallTreeAt,
+} from "../testTree";
 
 const SIZE = { w: 30, h: 20 };
 
@@ -30,22 +40,29 @@ describe("forest", () => {
   );
 
   it.each([1, 2, 3])(
-    "grows old trees and fallen logs whole and keeps the path open through them, seed %i",
+    "grows old trees whole and apart, fallen logs whole, and keeps the path open through them, seed %i",
     (seed) => {
       const built = buildTree(
         land(SIZE, [
           node("forest", {
-            trees: [{ tile: "old-tree", weight: 1 }],
             density: 100,
+            decay: 30,
+            dead: [{ tile: "fallen-log", weight: 1 }],
             path: "dirt",
-            undergrowth: [{ tile: "fallen-log", weight: 1 }],
-            undergrowthDensity: 30,
           }),
         ]),
         { seed },
       );
       expect(stands(built, "old-tree").length, sketch(built)).toBeGreaterThan(0);
       expect(cutFootprints(built), sketch(built)).toEqual([]);
+      expect(brokenTallTrees(built), sketch(built)).toEqual([]);
+      const trunks = new Set(stands(built, "old-tree").map((b) => tallTreeAt(built, b)?.trunks));
+      expect(trunks.size, sketch(built)).toBeGreaterThan(1);
+      const bases = stands(built, "old-tree");
+      const close = bases.filter((a) =>
+        bases.some((b) => a !== b && Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= 2),
+      );
+      expect(close, sketch(built)).toEqual([]);
       const path = stands(built, "dirt");
       const walked = reach(built, path[0]!);
       expect(
@@ -56,6 +73,40 @@ describe("forest", () => {
   );
 });
 
+describe("a forest's density and decay", () => {
+  const grown = (props: Record<string, unknown>) => {
+    const built = buildTree(land(SIZE, [node("forest", { path: null, ...props })]), { seed: 4 });
+    const count = (...ids: string[]) => ids.reduce((n, id) => n + stands(built, id).length, 0);
+    return {
+      cover: count("tuft", "fern", "undergrowth", "red-flowers", "yellow-flowers"),
+      trees: count("tree", "apple-tree"),
+      tall: count("old-tree"),
+      dead: count("dead-tree", "tree-stump", "fallen-log"),
+    };
+  };
+
+  it("grows only ground cover and bushes below 10", () => {
+    const wood = grown({ density: 8 });
+    expect(wood.cover).toBeGreaterThan(0);
+    expect(wood.trees + wood.tall + wood.dead).toBe(0);
+  });
+
+  it("adds trees from 10 and tall trees only from 50", () => {
+    const middling = grown({ density: 45 });
+    expect(middling.trees).toBeGreaterThan(0);
+    expect(middling.tall).toBe(0);
+    expect(grown({ density: 90 }).tall).toBeGreaterThan(0);
+  });
+
+  it("grows a few dead trees in place of live ones as decay rises", () => {
+    const none = grown({ density: 90 });
+    const all = grown({ density: 90, decay: 100 });
+    expect(none.dead).toBe(0);
+    expect(all.dead).toBeGreaterThan(0);
+    expect(all.dead).toBeLessThan((all.trees + all.tall) / 4);
+  });
+});
+
 describe("a forest's shape", () => {
   const WOOD = { w: 60, h: 40 };
   const FRAME = { x: 4, y: 4, w: 52, h: 32 };
@@ -64,7 +115,7 @@ describe("a forest's shape", () => {
       land(WOOD, [
         node(
           "forest",
-          { path: null, undergrowthDensity: 0, outliers: 0, ...props },
+          { path: null, foliage: [], bushes: [], outliers: 0, ...props },
           { frame: frame(FRAME.x, FRAME.y, FRAME.w, FRAME.h) },
         ),
       ]),
@@ -98,38 +149,18 @@ describe("a forest's shape", () => {
     expect(rim, sketch(built)).toBeLessThan(deep / 4);
   });
 
-  it.each([1, 2, 3, 4])(
-    "leaves no glade worth reaching cut off from the field outside, seed %i",
-    (seed) => {
-      const built = wood({ density: 75 }, seed);
-      const walked = reach(built, { x: 0, y: 0 });
-      const lost = new Set<string>();
-      for (let y = FRAME.y; y < FRAME.y + FRAME.h; y++) {
-        for (let x = FRAME.x; x < FRAME.x + FRAME.w; x++) {
-          const top = getStack(built.map, x, y, 0).at(-1)?.tileId;
-          if (top === "grass" && !walked.has(`0:${x},${y}`)) lost.add(`${x},${y}`);
-        }
+  it.each([1, 2, 3, 4])("leaves no open ground cut off from the field outside, seed %i", (seed) => {
+    const built = wood({ density: 75 }, seed);
+    const walked = reach(built, { x: 0, y: 0 });
+    const lost: string[] = [];
+    for (let y = FRAME.y; y < FRAME.y + FRAME.h; y++) {
+      for (let x = FRAME.x; x < FRAME.x + FRAME.w; x++) {
+        const top = getStack(built.map, x, y, 0).at(-1)?.tileId;
+        if (top === "grass" && !walked.has(`0:${x},${y}`)) lost.push(`${x},${y}`);
       }
-      const pockets: number[] = [];
-      const seen = new Set<string>();
-      for (const start of lost) {
-        if (seen.has(start)) continue;
-        seen.add(start);
-        const queue = [start];
-        for (let head = 0; head < queue.length; head++) {
-          const [x, y] = queue[head]!.split(",").map(Number) as [number, number];
-          for (const next of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) {
-            if (lost.has(next) && !seen.has(next)) {
-              seen.add(next);
-              queue.push(next);
-            }
-          }
-        }
-        pockets.push(queue.length);
-      }
-      expect(Math.max(0, ...pockets), sketch(built)).toBeLessThan(MIN_GLADE_CELLS);
-    },
-  );
+    }
+    expect(lost, sketch(built)).toEqual([]);
+  });
 
   it("grows its mix of trees in stands of one kind rather than evenly salted", () => {
     const built = wood({
@@ -168,4 +199,83 @@ describe("a forest's shape", () => {
       density: 40,
     });
   });
+});
+
+describe("a forest that opens to a road", () => {
+  const SIZE = { w: 60, h: 40 };
+  const ROAD_X = 40;
+  const SAND_W = 4;
+  /** Open field left round the wood, so the frame's own edge is somewhere a player can walk. */
+  const FIELD = 4;
+  const wood = (seed: number, props: Record<string, unknown> = {}) =>
+    buildTree(
+      land(SIZE, [
+        node(
+          "fill",
+          { tiles: ["sand"], edge: [], mode: "whole stack" },
+          { frame: frame(0, 0, SAND_W, SIZE.h) },
+        ),
+        node(
+          "fill",
+          { tiles: ["dirt"], edge: [], mode: "whole stack" },
+          { frame: frame(ROAD_X, 0, 1, SIZE.h) },
+        ),
+        node(
+          "forest",
+          {
+            onlyOn: ["grass"],
+            density: 100,
+            path: null,
+            foliage: [],
+            bushes: [],
+            opensTo: ["dirt"],
+            ...props,
+          },
+          { frame: frame(0, FIELD, SIZE.w - FIELD, SIZE.h - 2 * FIELD) },
+        ),
+      ]),
+      { seed },
+    );
+  const share = (built: ReturnType<typeof wood>, xs: number[]) => {
+    const trees = new Set(stands(built, "tree").map((c) => `${c.x},${c.y}`));
+    let cells = 0;
+    let found = 0;
+    for (const x of xs) {
+      for (let y = FIELD + 4; y < SIZE.h - FIELD - 4; y++) {
+        cells++;
+        if (trees.has(`${x},${y}`)) found++;
+      }
+    }
+    return found / cells;
+  };
+
+  it.each([1, 2, 3])("is thick against other ground and thin beside the road, seed %i", (seed) => {
+    const built = wood(seed);
+    const besideRoad = share(built, [ROAD_X - 2, ROAD_X - 1, ROAD_X + 1, ROAD_X + 2]);
+    const besideSand = share(built, [SAND_W, SAND_W + 1, SAND_W + 2]);
+    expect(besideRoad, sketch(built)).toBeLessThan(besideSand / 3);
+  });
+
+  it("thins against other ground when it opens to nothing", () => {
+    const built = wood(1, { opensTo: [] });
+    const besideSand = share(built, [SAND_W, SAND_W + 1]);
+    const deep = share(built, [SAND_W + 14, SAND_W + 15]);
+    expect(besideSand, sketch(built)).toBeLessThan(deep / 3);
+  });
+
+  it.each([1, 2, 3, 4])(
+    "leaves no open ground that cannot be walked to from the road, seed %i",
+    (seed) => {
+      const built = wood(seed);
+      const walked = reach(built, { x: ROAD_X, y: SIZE.h / 2 });
+      const lost: string[] = [];
+      for (let y = 0; y < SIZE.h; y++) {
+        for (let x = SAND_W; x < SIZE.w; x++) {
+          const top = getStack(built.map, x, y, 0).at(-1)?.tileId;
+          if (top === "grass" && !walked.has(`0:${x},${y}`)) lost.push(`${x},${y}`);
+        }
+      }
+      expect(lost, sketch(built)).toEqual([]);
+    },
+  );
 });

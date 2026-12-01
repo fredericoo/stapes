@@ -6,6 +6,7 @@ import {
   ENCUMBRANCE_PER_POINT_SHORT,
   MAX_ENCUMBRANCE,
   bodyDefence,
+  defFrom,
   fightingStats,
   fleeFrom,
   maxHpFrom,
@@ -31,6 +32,7 @@ import {
   armorDefence,
   armorResistances,
   bodyElements,
+  boostedMasteries,
   fightsWithAHand,
   HANDS,
   handClaimedByTwoHander,
@@ -48,8 +50,10 @@ import {
   takesEffect,
   weaponInHand,
   weaponSwungBy,
+  runeAccepts,
   wornAccepts,
   wornDefence,
+  wornMasteryBonus,
 } from "./equipment";
 
 const MASTERED: Masteries = Object.fromEntries(MASTERIES.map((mastery) => [mastery, MAX_MASTERY]));
@@ -153,7 +157,7 @@ describe("effectiveBattler", () => {
     const out = effectiveBattler(base, null, lightTiles, firstHand(null, lightTiles));
     expect(out.damage).toBeGreaterThan(CLAWS.damage);
     expect(out.accuracy).toBeGreaterThan(CLAWS.accuracy);
-    expect(out.def).toBe(CLAWS.def + bodyDefence(base));
+    expect(out.def).toBe(CLAWS.def + bodyDefence(base.masteries));
     expect(out.variance).toBe(CLAWS.variance);
     expect(out.spd).toBe(CLAWS.spd);
   });
@@ -478,6 +482,33 @@ describe("restoredEquipment", () => {
     return { id: "itm_bag", tileId, contents };
   }
 
+  it("moves a stone saved in a hand or the accessory square onto the belt", () => {
+    const spark = {
+      type: "stone",
+      cooldownMs: 4_000,
+      effect: { kind: "bolt", on: "target", damage: 3 },
+    };
+    const withStone = tilesByIdFromList([...Object.values(tiles), itemTile("spark", spark)]);
+    const restored = restoredEquipment(
+      {
+        ...emptyEquipment(),
+        weapon: { id: "itm_w", tileId: "sword" },
+        offhand: { id: "itm_s1", tileId: "spark" },
+        charm: { id: "itm_s2", tileId: "spark" },
+        rune1: { id: "itm_s0", tileId: "spark" },
+      },
+      withStone,
+    );
+    expect(restored.weapon?.id).toBe("itm_w");
+    expect(restored.offhand).toBeNull();
+    expect(restored.charm).toBeNull();
+    expect([restored.rune1?.id, restored.rune2?.id, restored.rune3?.id]).toEqual([
+      "itm_s0",
+      "itm_s1",
+      "itm_s2",
+    ]);
+  });
+
   it("hands back a kit the world still agrees with", () => {
     const saved = {
       ...emptyEquipment(),
@@ -701,7 +732,7 @@ describe("the off hand", () => {
     expect(wornDefence(player, oneHanded, tiles)).toBe(3);
     expect(wornDefence(player, twoHanded, tiles)).toBe(6);
     expect(effectiveBattler(player, twoHanded, tiles, firstHand(twoHanded, tiles)).def).toBe(
-      6 + bodyDefence(player),
+      6 + bodyDefence(player.masteries),
     );
   });
 
@@ -1208,6 +1239,20 @@ describe("resisting a kind of blow", () => {
     expect(mailed.resist.blunt).toBeUndefined();
   });
 
+  it("adds a body's own hide to what it wears, weakness included", () => {
+    const scaled: BattlerDef = { ...player, resist: { sharp: 12, ranged: -6 } };
+    const bare = effectiveBattler(scaled, emptyEquipment(), shipped, null);
+    expect(bare.resist).toEqual({ sharp: 12, ranged: -6 });
+
+    const mailed = effectiveBattler(
+      scaled,
+      wearing("chain-mail"),
+      shipped,
+      firstHand(wearing("chain-mail"), shipped),
+    );
+    expect(mailed.resist).toEqual({ sharp: 12 + 4, ranged: -6 });
+  });
+
   it("says nothing for a bare chest or for armour with no opinion", () => {
     expect(armorResistances(null, shipped, MASTERED)).toEqual({});
     expect(armorResistances(emptyEquipment(), shipped, MASTERED)).toEqual({});
@@ -1491,9 +1536,10 @@ describe("wornAccepts", () => {
     }
   });
 
-  it("takes a stone, on a hand's terms and without the swing", () => {
-    expect(wornAccepts("charm", tiles.spark!)).toBe(true);
+  it("leaves a stone to the rune belt", () => {
+    expect(wornAccepts("charm", tiles.spark!)).toBe(false);
     expect(wornAccepts("armor", tiles.spark!)).toBe(false);
+    expect(runeAccepts(tiles.spark!)).toBe(true);
   });
 
   it("takes a light, and only in this square", () => {
@@ -1537,5 +1583,96 @@ describe("the shipped torch, worn as an accessory", () => {
   it("is drawn as a square that is doing something", () => {
     const kit = wearing("hand-lantern");
     expect(takesEffect("charm", kit.charm, shipped, {})).toBe(true);
+  });
+});
+
+describe("a mastery bonus on what is worn", () => {
+  const tiles = tilesByIdFromList([
+    itemTile("pelt", { type: "armor", def: 0, masteryBonus: { toughness: 10, nature: 2 } }),
+    itemTile("cowl", { type: "armor", slot: "head", def: 0, masteryBonus: { nature: 3 } }),
+    itemTile("crown", {
+      type: "armor",
+      slot: "head",
+      def: 0,
+      requirements: { agility: base.masteries.agility! + 1 },
+      masteryBonus: { toughness: 10 },
+    }),
+    itemTile("blade", {
+      ...DEFAULT_WEAPON,
+      mastery: "sharp",
+      requirements: { sharp: 10 },
+      masteryBonus: { sharp: 30 },
+    }),
+    itemTile("greatblade", { ...DEFAULT_WEAPON, mastery: "sharp", requirements: { sharp: 25 } }),
+    itemTile("greaves", { type: "armor", slot: "footwear", def: 0, masteryBonus: { agility: -3 } }),
+    itemTile("anvil-shoes", {
+      type: "armor",
+      slot: "footwear",
+      def: 0,
+      requirements: { toughness: base.masteries.toughness! + 1 },
+      masteryBonus: { agility: -3, toughness: 10 },
+    }),
+  ]);
+  const wearing = (slots: Partial<Equipment>): Equipment => ({ ...emptyEquipment(), ...slots });
+  const worn = (tileId: string) => ({ id: `itm_${tileId}`, tileId });
+
+  it("adds up across every worn square and leaves the bag out", () => {
+    const equipment = wearing({ armor: worn("pelt"), head: worn("cowl") });
+    expect(wornMasteryBonus(equipment, tiles, base.masteries)).toEqual({
+      toughness: 10,
+      nature: 5,
+    });
+    const packed = wearing({ bag: { ...worn("bag"), contents: [worn("pelt")] } });
+    expect(wornMasteryBonus(packed, tiles, base.masteries)).toEqual({});
+  });
+
+  it("gives nothing from a piece whose requirements training has not met", () => {
+    expect(wornMasteryBonus(wearing({ head: worn("crown") }), tiles, base.masteries)).toEqual({});
+  });
+
+  it("still takes off what such a piece takes off", () => {
+    const equipment = wearing({ footwear: worn("anvil-shoes") });
+    expect(wornMasteryBonus(equipment, tiles, base.masteries)).toEqual({ agility: -3 });
+  });
+
+  it("slows and exposes its wearer by the agility it takes off", () => {
+    const naked = effectiveBattler(base, null, tiles, null);
+    const out = effectiveBattler(base, wearing({ footwear: worn("greaves") }), tiles, null);
+    const slower = base.masteries.agility! - 3;
+    expect(out.flee).toBe(fleeFrom(slower));
+    expect(out.flee).toBeLessThan(naked.flee);
+  });
+
+  it("raises hit points and defence by the toughness it adds", () => {
+    const naked = effectiveBattler(base, null, tiles, null);
+    const out = effectiveBattler(base, wearing({ armor: worn("pelt") }), tiles, null);
+    const tougher = base.masteries.toughness! + 10;
+    expect(out.maxHp).toBe(maxHpFrom(base.baseHp, tougher));
+    expect(out.maxHp).toBeGreaterThan(naked.maxHp);
+    expect(out.def).toBe(naked.def - defFrom(base.masteries.toughness!) + defFrom(tougher));
+  });
+
+  it("adds damage without lifting the wielder past another weapon's requirements", () => {
+    const swordsman: BattlerDef = { ...base, masteries: { ...base.masteries, sharp: 10 } };
+    const equipment = wearing({ weapon: worn("blade"), offhand: worn("greatblade") });
+    const blade = resolveWeapon(tiles.blade!)!;
+    const greatblade = resolveWeapon(tiles.greatblade!)!;
+
+    const swinging = effectiveBattler(swordsman, equipment, tiles, "weapon");
+    expect(swinging.damage).toBeGreaterThan(fightingStats(swordsman, blade).damage);
+
+    const heavy = effectiveBattler(swordsman, equipment, tiles, "offhand");
+    const untrained = fightingStats(swordsman, greatblade);
+    expect(heavy.damage).toBeGreaterThan(untrained.damage);
+    expect(heavy.haste / untrained.haste).toBeCloseTo(1);
+  });
+
+  it("stops at the highest level a mastery has", () => {
+    const boosted = boostedMasteries(
+      { toughness: MAX_MASTERY - 1 },
+      wearing({ armor: worn("pelt") }),
+      tiles,
+    );
+    expect(boosted.toughness).toBe(MAX_MASTERY);
   });
 });

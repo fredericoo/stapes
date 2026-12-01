@@ -219,6 +219,39 @@ describe("cave", () => {
     });
   });
 
+  it("digs as many levels over its floor and its mouth as it has storeys, under a roof above them", () => {
+    const built = buildTree(hillWith({ mouths: [MOUTH], storeys: 2 }, { levels: 3, terrace: 0 }));
+    const floor = floorCells(built);
+    expect(floor.length).toBeGreaterThan(40);
+    for (const { x, y } of floor) {
+      expect(getStack(built.map, x, y, 1), `${x},${y}`).toEqual([]);
+      expect(getStack(built.map, x, y, 2).length, `${x},${y}`).toBeGreaterThan(0);
+    }
+    const mouth = floor
+      .map(({ x, y }) => ({ x, y: y + 1 }))
+      .find(({ x, y }) => getStack(built.map, x, y, 0).at(-1)?.tileId === "hill-cave-mouth")!;
+    expect(getStack(built.map, mouth.x, mouth.y, 1)).toEqual([]);
+  });
+
+  it("is refused with two storeys under a hill two levels high, whose top would be its roof", () => {
+    const built = buildTree(hillWith({ mouths: [MOUTH], storeys: 2 }, { levels: 2, terrace: 0 }), {
+      problems: "returned",
+    });
+    expect(built.problems.map((p) => p.key)).toEqual(["cave-1"]);
+  });
+
+  it("leaves a bare mouth as a hole with the cliff's ground in it and no mouth tile", () => {
+    const built = buildTree(hillWith({ mouths: [MOUTH], bareMouths: true }));
+    const tiles = new Set<string>();
+    for (let y = 0; y < SIZE.h; y++) {
+      for (let x = 0; x < SIZE.w; x++) {
+        for (const placed of getStack(built.map, x, y, 0)) tiles.add(placed.tileId);
+      }
+    }
+    expect(tiles.has("hill-cave-mouth")).toBe(false);
+    expect(walks(built, { ...floorCells(built)[0]!, z: 0 }, OUTSIDE), sketch(built)).toBe(true);
+  });
+
   it("is refused under a hill one level high, whose top would be its roof", () => {
     const built = buildTree(hillWith({ mouths: [MOUTH] }, { levels: 1 }), { problems: "returned" });
     expect(built.problems.map((p) => p.key)).toEqual(["cave-1"]);

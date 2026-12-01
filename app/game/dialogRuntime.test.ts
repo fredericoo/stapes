@@ -70,6 +70,7 @@ function partner(
     channelOn: (channel) => channels.includes(channel),
     rating: () => rating,
     attempt: (effects) => (attempts.push([...effects]), attempt(effects)),
+    deal: () => null,
     attempts,
   };
   return view;

@@ -116,6 +116,12 @@ export class Characters {
     return row ? rosterEntryOf(row) : null;
   }
 
+  async delete(characterId: string, userId: string): Promise<boolean> {
+    const statement = await this.db.prepare("DELETE FROM character WHERE id = ? AND user_id = ?");
+    const { changes } = await statement.run([characterId, userId]);
+    return changes > 0;
+  }
+
   async nameTaken(typed: string): Promise<boolean> {
     const statement = await this.db.prepare("SELECT 1 FROM character WHERE name = ?");
     return (await statement.get([normaliseCharacterName(typed)])) !== undefined;

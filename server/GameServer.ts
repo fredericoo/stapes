@@ -37,7 +37,7 @@ import { type Equipment, emptyEquipment, restoredEquipment } from "../app/game/e
 import { DepotLedger, restoredDepots, type Depots } from "../app/game/depot";
 import type { CastProgress, CastSlot } from "../app/game/casting";
 import type { Progress } from "../app/game/progress";
-import type { CommandReply } from "../app/game/commands";
+import { destinationOf, parseCommand, type CommandReply } from "../app/game/commands";
 import { resolveRespawn } from "../app/lib/interactions";
 import { battlerIssues } from "../app/lib/battler";
 import { minutesOfDayAt, wrapMinutes, type MinutesOfDay } from "../app/lib/clock";
@@ -90,6 +90,7 @@ import {
   type CellAffliction,
   type StatusIdsPatch,
   type PvpPatch,
+  type AimPatch,
   type CastingPatch,
   type ExtractionPatch,
   type CellPatch,
@@ -117,10 +118,19 @@ const [GROUND_ONLY_HEAD, GROUND_ONLY_TAIL] = (() => {
     pvp: [],
     extractions: [],
     castings: [],
+    aims: [],
   };
   const [head, tail] = JSON.stringify(empty).split('"cells":[]');
   return [`${head}"cells":[`, `]${tail}`];
 })();
+
+/** `GROUND_ONLY_TAIL` left open for a `handover` id and the closing brace. */
+const HANDOVER_TAIL_HEAD = `${GROUND_ONLY_TAIL.slice(0, -1)},"handover":`;
+
+const NO_CHUNKS_TO_TAKE: readonly string[] = [];
+
+/** Past this a handover with no answer is given up on, so a lost ack cannot stop a player's ground for good. */
+const HANDOVER_ACK_TIMEOUT_MS = 3000;
 
 function cellAfflictionKey(x: number, y: number, z: number): string {
   return `${x},${y},${z}`;
@@ -170,7 +180,8 @@ function isEmptyPatch(
     patch.statusIds.length === 0 &&
     patch.pvp.length === 0 &&
     patch.extractions.length === 0 &&
-    patch.castings.length === 0
+    patch.castings.length === 0 &&
+    patch.aims.length === 0
   );
 }
 
@@ -260,10 +271,10 @@ const UNLOAD_IDLE_MS = 120_000;
 const RESIDENCY_EVERY_MS = 10_000;
 
 /**
- * Putting chunks back costs about 2ms each on a board of two million cells,
- * most of it copying the level records, so a tick takes a few and a player
- * crossing into new chunks is not a stall. The reach's two spare chunks are
- * what this can lag by.
+ * A batch put back costs about 3ms on the showcase island and each chunk in it
+ * about 1ms more, so a tick takes a few and a player crossing into new chunks
+ * is not a stall. Fewer a tick would make a join far from the kept chunks wait
+ * longer for its 121. The reach's two spare chunks are what this can lag by.
  */
 const CHUNKS_LOADED_PER_TICK = 4;
 
@@ -361,6 +372,15 @@ function actorsInReach(
     (id, where) =>
       id === self || (withinBodyReach(at, where.x, where.y, where.z) && !session.hiddenOf(id)),
   );
+}
+
+function currentAims(actors: ActorSnapshot[]): AimPatch[] {
+  const out: AimPatch[] = [];
+  for (const actor of actors) {
+    if (!actor.aiming) continue;
+    out.push({ actorId: actor.id, targetId: actor.aiming });
+  }
+  return out;
 }
 
 function currentCastings(actors: ActorSnapshot[]): CastingPatch[] {
@@ -749,6 +769,7 @@ const ENTRY_LISTS = [
   "pvp",
   "extractions",
   "castings",
+  "aims",
 ] as const satisfies ReadonlyArray<keyof SharedPatch>;
 
 type EntryList = (typeof ENTRY_LISTS)[number];
@@ -800,7 +821,8 @@ function serializeCut(cut: Cut, frame: TickFrame): string {
     `,"statusIds":${listJson(cut.statusIds, json.statusIds)}` +
     `,"pvp":${listJson(cut.pvp, json.pvp)}` +
     `,"extractions":${listJson(cut.extractions, json.extractions)}` +
-    `,"castings":${listJson(cut.castings, json.castings)}}`
+    `,"castings":${listJson(cut.castings, json.castings)}` +
+    `,"aims":${listJson(cut.aims, json.aims)}}`
   );
 }
 
@@ -833,6 +855,7 @@ function emptyCut(): Cut {
     pvp: [],
     extractions: [],
     castings: [],
+    aims: [],
   };
 }
 
@@ -889,6 +912,8 @@ export class GameServer {
   private cutCount = 0;
   private readonly lastCut = new Map<string, CutMemo>();
   private readonly subscriptionsToCheck = new Set<string>();
+  private readonly handoversInFlight = new Map<string, { handover: number; sentAtMs: number }>();
+  private nextHandover = 0;
   private readonly socketsByActor = new Map<string, Set<GameSocket>>();
   private readonly adminSockets = new Set<GameSocket>();
   private seatedSockets: ReadonlyArray<readonly [GameSocket, string]> | null = null;
@@ -898,6 +923,7 @@ export class GameServer {
   private sentOutfits = new Map<string, string>();
   private sentStatusIds = new Map<string, { defIds: string[]; key: string }>();
   private sentPvp = new Map<string, boolean>();
+  private sentAims = new Map<string, string | null>();
   /**
    * These three are compared by identity: the runtime mutates one object in
    * place for a whole pull, wait or cast and replaces it only when one starts
@@ -1013,6 +1039,7 @@ export class GameServer {
       clock: () => this.minutesOfDay(),
       depots: this.depots,
     });
+    this.session.rateCreatures();
     this.dead = new Set(board ? (checkpoint!.dead ?? []) : []);
     this.broadcastMap = this.session.getMap();
     /**
@@ -1532,6 +1559,54 @@ export class GameServer {
     return out;
   }
 
+  /**
+   * Which chunks and levels the checkpointed board has rows for, read from the
+   * keys alone, and where new players start.
+   */
+  async boardOutline(): Promise<{ chunks: string[]; levels: number[]; spawn: Coord | null }> {
+    await this.ensureLoaded();
+    const chunks = new Set<string>();
+    const levels = new Set<number>();
+    for (const key of await this.ctx.storage.listKeys(CHUNK_KEY_PREFIX)) {
+      const parsed = parseBoardKey(key);
+      if (!parsed) continue;
+      chunks.add(parsed.chunkKey);
+      levels.add(Number(parsed.levelKey));
+    }
+    const spawn = this.session?.getSpawnPoint();
+    return {
+      chunks: [...chunks],
+      levels: [...levels].sort((a, b) => a - b),
+      spawn: spawn ? { x: spawn.x, y: spawn.y, z: spawn.z } : null,
+    };
+  }
+
+  /**
+   * The row of each chunk asked for on every level from `levels.from` to
+   * `levels.to`, as the last checkpoint wrote it. A viewer reads the board
+   * this way so that neither side ever holds the whole map for it.
+   */
+  async readBoardChunks(
+    chunkKeys: readonly string[],
+    levels: { from: number; to: number },
+  ): Promise<ChangedChunk[]> {
+    await this.ensureLoaded();
+    const wanted = new Set(chunkKeys);
+    const reads: Promise<ChangedChunk | null>[] = [];
+    for (const key of await this.ctx.storage.listKeys(CHUNK_KEY_PREFIX)) {
+      const parsed = parseBoardKey(key);
+      if (!parsed || !wanted.has(parsed.chunkKey)) continue;
+      const z = Number(parsed.levelKey);
+      if (z < levels.from || z > levels.to) continue;
+      reads.push(
+        this.ctx.storage
+          .get<ChunkCells>(key)
+          .then((cells) => (cells ? { ...parsed, cells } : null)),
+      );
+    }
+    return (await Promise.all(reads)).filter((chunk) => chunk !== null);
+  }
+
   async characterSheet(actorId: string): Promise<CharacterSheet> {
     const spawn = await this.ctx.storage.get<SavedSpawn>(this.spawnKey(actorId));
     const common = {
@@ -1586,6 +1661,27 @@ export class GameServer {
 
   onlineActorIds(): string[] {
     return [...this.socketsByActor.keys()];
+  }
+
+  /** A body stays in the world for a while after its last socket closes in combat. */
+  inWorld(actorId: string): boolean {
+    return this.socketsByActor.has(actorId) || this.lingering.has(actorId);
+  }
+
+  /** Every saved key that names one character. The depot is the account's, so it stays. */
+  async forgetActor(actorId: string): Promise<void> {
+    await this.ctx.storage.delete([
+      this.positionKey(actorId),
+      this.spawnKey(actorId),
+      this.equipmentKey(actorId),
+      this.tagsKey(actorId),
+      this.masteriesKey(actorId),
+      this.statusesKey(actorId),
+      this.hpKey(actorId),
+      this.pvpKey(actorId),
+      this.hiddenKey(actorId),
+      this.diedAwayKey(actorId),
+    ]);
   }
 
   private async lastStatusesOf(actorId: string): Promise<StatusInstance[] | undefined> {
@@ -1933,6 +2029,7 @@ export class GameServer {
     const session = this.session!;
     const attachment = ws.deserializeAttachment() as Attachment | null;
     const chunks = this.subscriptionFor(actorId);
+    this.handoversInFlight.delete(actorId);
     const actors = actorsInReach(session, session.actorPosition(actorId), actorId);
     const held = new Set(actors.map((actor) => actor.id));
     this.announcedActors.set(actorId, held);
@@ -1947,6 +2044,7 @@ export class GameServer {
       pvp: currentPvp(actors),
       extractions: currentExtractions(actors),
       castings: currentCastings(actors),
+      aims: currentAims(actors),
       afflicted: session.afflictedPlacements().filter((one) => covers(chunks, one.x, one.y)),
       equipment: session.equipmentOf(actorId) ?? emptyEquipment(),
       depots: this.depots.of(actorId),
@@ -1982,8 +2080,13 @@ export class GameServer {
     const message = parseClientMessage(raw);
     if (!message) return;
 
-    const session = this.session!;
     const { actorId, admin } = attachment;
+    if (message.type === "handoverAck") {
+      this.ackHandover(actorId, message.handover);
+      return;
+    }
+    if (message.type === "command" && admin) await this.loadDestinationOf(message.text);
+    const session = this.session!;
 
     if (message.type === "rebirth") {
       await this.rebirth(actorId);
@@ -2588,6 +2691,7 @@ export class GameServer {
     this.announcedActors.delete(actorId);
     this.lastCut.delete(actorId);
     this.subscriptionsToCheck.delete(actorId);
+    this.handoversInFlight.delete(actorId);
     this.queuedIntents.delete(actorId);
     this.stepChains.delete(actorId);
     this.lastSaidAt.delete(actorId);
@@ -2740,6 +2844,7 @@ export class GameServer {
         clock: () => this.minutesOfDay(),
         depots: this.depots,
       });
+      session.rateCreatures();
     } catch (error) {
       await this.reloadStoredWorld();
       throw error;
@@ -2846,6 +2951,7 @@ export class GameServer {
     this.sentOutfits.clear();
     this.sentStatusIds.clear();
     this.sentPvp.clear();
+    this.sentAims.clear();
     this.queuedIntents.clear();
     this.lastSaidAt.clear();
     this.lingering.clear();
@@ -3050,15 +3156,15 @@ export class GameServer {
     if (!session) return;
     const keys = [...chunkKeys];
     const reads: Promise<void>[] = [];
+    const unread: string[] = [];
     for (const chk of keys) {
       const reading = this.chunksLoading.get(chk);
-      if (reading) {
-        reads.push(reading);
-        continue;
-      }
-      if (!isUnloadedChunk(session.getMap(), chk)) continue;
-      const read = this.readChunk(session, chk);
-      this.chunksLoading.set(chk, read);
+      if (reading) reads.push(reading);
+      else if (isUnloadedChunk(session.getMap(), chk)) unread.push(chk);
+    }
+    if (unread.length > 0) {
+      const read = this.readChunks(session, unread);
+      for (const chk of unread) this.chunksLoading.set(chk, read);
       reads.push(read);
     }
     await Promise.all(reads);
@@ -3071,20 +3177,27 @@ export class GameServer {
     await new Promise<void>((done) => this.chunkWaiters.push({ keys, done }));
   }
 
-  private async readChunk(session: GameSession, chk: string): Promise<void> {
-    const records = new Map<string, ChunkCells>();
+  /** One statement for them all, which is most of what reading a chunk costs the tick that asks. */
+  private async readChunks(session: GameSession, chunkKeys: readonly string[]): Promise<void> {
+    const levelKeys = Object.keys(session.getMap().levels);
+    let rows: Map<string, ChunkCells>;
     try {
-      await Promise.all(
-        Object.keys(session.getMap().levels).map(async (zk) => {
-          const cells = await this.ctx.storage.get<ChunkCells>(boardKey(zk, chk));
-          if (cells) records.set(zk, shareCells(cells, this.reloadPool, true));
-        }),
+      rows = await this.ctx.storage.getMany<ChunkCells>(
+        chunkKeys.flatMap((chk) => levelKeys.map((zk) => boardKey(zk, chk))),
       );
     } catch (error) {
-      this.chunksLoading.delete(chk);
+      for (const chk of chunkKeys) this.chunksLoading.delete(chk);
       throw error;
     }
-    if (this.session === session) this.chunksRead.set(chk, records);
+    if (this.session !== session) return;
+    for (const chk of chunkKeys) {
+      const records = new Map<string, ChunkCells>();
+      for (const zk of levelKeys) {
+        const cells = rows.get(boardKey(zk, chk));
+        if (cells) records.set(zk, shareCells(cells, this.reloadPool, true));
+      }
+      this.chunksRead.set(chk, records);
+    }
   }
 
   private putBackChunks(session: GameSession, most: number) {
@@ -3135,11 +3248,16 @@ export class GameServer {
     this.followWakeful(session);
 
     const actors = session.actorSnapshots();
+    /**
+     * Before the motion events: a client clears a body's motion on
+     * `teleported`, and a fall or a knockback strike in this tick's snapshot
+     * began after the move that event reports.
+     */
+    this.collectTeleportEvents(session);
     this.collectMotionEvents(actors);
     this.collectDamageEvents(session);
     this.collectProjectileEvents(session);
     this.collectTransitionEvents(session);
-    this.collectTeleportEvents(session);
     this.collectSwingEvents(session);
     /**
      * In this order: `releaseLingerers` must not drop a lingering body before
@@ -3161,6 +3279,7 @@ export class GameServer {
     const pvp = this.diffPvp(actors);
     const extractions = this.diffExtractions(actors);
     const castings = this.diffCastings(actors);
+    const aims = this.diffAims(actors);
     const moved = this.broadcastPatch(actors, {
       cells,
       events: this.events,
@@ -3171,6 +3290,7 @@ export class GameServer {
       pvp,
       extractions,
       castings,
+      aims,
     });
     /**
      * The shared baseline advances whatever each client was sent. A cell left out
@@ -3213,6 +3333,7 @@ export class GameServer {
           from: actor.walk.from,
           to: actor.walk.to,
           direction: actor.walk.direction,
+          durationMs: actor.walk.durationMs,
         });
       }
       if (actor.fall && actor.fall !== sent?.fall) {
@@ -3337,6 +3458,16 @@ export class GameServer {
       ...(spawnAt ? { spawnAt } : {}),
     });
     this.collectTransitionEvents(this.session!);
+  }
+
+  /**
+   * A cell in a chunk nobody is near reads as a wall until it is loaded, so a
+   * `/goto` or `/spawn` there would be refused as having no room.
+   */
+  private async loadDestinationOf(text: string) {
+    const parsed = parseCommand(text);
+    const at = parsed.ok ? destinationOf(parsed.command) : null;
+    if (at) await this.loadViewAround({ x: at.x, y: at.y, z: 0 });
   }
 
   /** The rest of `loadedReach` follows on ticks, once `followWakeful` sees the body there. */
@@ -3518,6 +3649,16 @@ export class GameServer {
     );
   }
 
+  private diffAims(actors: ActorSnapshot[]): AimPatch[] {
+    return this.diffPerActor(
+      actors,
+      this.sentAims,
+      (actor) => actor.aiming,
+      (was, now) => (was ?? null) === now,
+      (actor, now) => ({ actorId: actor.id, targetId: now }),
+    );
+  }
+
   private diffCastings(actors: ActorSnapshot[]): CastingPatch[] {
     return this.diffPerActor(
       actors,
@@ -3620,8 +3761,9 @@ export class GameServer {
         continue;
       }
 
-      const entered = chunksEntered(before, now, at);
-      const take = entered.slice(0, CHUNKS_STREAMED_PER_TICK);
+      const take = this.awaitingHandoverAck(actorId)
+        ? NO_CHUNKS_TO_TAKE
+        : chunksEntered(before, now, at).slice(0, CHUNKS_STREAMED_PER_TICK);
       const reached = new Set<string>();
       for (const chunk of before ?? []) if (now.has(chunk)) reached.add(chunk);
       for (const chunk of take) reached.add(chunk);
@@ -3640,13 +3782,34 @@ export class GameServer {
         burningChunks,
       );
       if (cells === "") continue;
-      const payload = `${GROUND_ONLY_HEAD}${cells}${GROUND_ONLY_TAIL}`;
+      const handover = this.nextHandover++;
+      const payload = `${GROUND_ONLY_HEAD}${cells}${HANDOVER_TAIL_HEAD}${handover}}`;
       for (const ws of this.socketsOf(actorId)) {
         try {
           ws.send(payload);
         } catch {}
       }
+      this.handoversInFlight.set(actorId, { handover, sentAtMs: this.now() });
     }
+  }
+
+  /**
+   * One frame of new ground at a time, each sent only once the client has
+   * answered the last. Every tick's patch queues behind whatever ground is
+   * still on its way, and a step is confirmed in a tick's patch, so a player
+   * on a slow link whose ground ran ahead of it could not walk until it drained.
+   */
+  private awaitingHandoverAck(actorId: string): boolean {
+    const inFlight = this.handoversInFlight.get(actorId);
+    if (!inFlight) return false;
+    if (this.now() - inFlight.sentAtMs < HANDOVER_ACK_TIMEOUT_MS) return true;
+    this.handoversInFlight.delete(actorId);
+    return false;
+  }
+
+  private ackHandover(actorId: string, handover: number) {
+    if (this.handoversInFlight.get(actorId)?.handover !== handover) return;
+    this.handoversInFlight.delete(actorId);
   }
 
   private burningChunks(): Set<string> {
@@ -3907,6 +4070,7 @@ export class GameServer {
         pvp: actorOf(patch.pvp),
         extractions: actorOf(patch.extractions),
         castings: actorOf(patch.castings),
+        aims: actorOf(patch.aims),
       },
       near: {
         cells: nearCells.seal(),
@@ -3936,6 +4100,7 @@ export class GameServer {
         pvp: new Fragments(patch.pvp),
         extractions: new Fragments(patch.extractions),
         castings: new Fragments(patch.castings),
+        aims: new Fragments(patch.aims),
       },
       payloads: new TextByLists(),
     };
@@ -4086,6 +4251,7 @@ export class GameServer {
     cut.pvp = [...currentPvp(arrivals), ...cut.pvp];
     cut.extractions = [...currentExtractions(arrivals), ...cut.extractions];
     cut.castings = [...currentCastings(arrivals), ...cut.castings];
+    cut.aims = [...currentAims(arrivals), ...cut.aims];
     return cut;
   }
 

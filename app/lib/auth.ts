@@ -12,11 +12,19 @@ export type Me = {
 
 export type Attempt<T> = { ok: true; value: T } | { ok: false; error: string };
 
-async function post<T>(path: string, body: unknown): Promise<Attempt<T>> {
+function post<T>(path: string, body: unknown): Promise<Attempt<T>> {
+  return send<T>("POST", path, body);
+}
+
+async function send<T>(
+  method: "POST" | "DELETE",
+  path: string,
+  body: unknown,
+): Promise<Attempt<T>> {
   let response: Response;
   try {
     response = await fetch(path, {
-      method: "POST",
+      method,
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -73,6 +81,10 @@ export function claimAccount(
   password: string,
 ): Promise<Attempt<unknown>> {
   return post("/api/account/claim", { username, email, password });
+}
+
+export function deleteCharacter(characterId: string): Promise<Attempt<unknown>> {
+  return send("DELETE", `/api/characters/${encodeURIComponent(characterId)}`, {});
 }
 
 export function signIn(username: string, password: string): Promise<Attempt<unknown>> {

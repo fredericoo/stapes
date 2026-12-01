@@ -57,6 +57,7 @@ import {
   isFinished,
   liveShown,
   pixelSnappedQuad,
+  rebuildsWhenFormed,
   rejoinsBatch,
   resolveTransitionSlot,
   formerSlot,
@@ -91,7 +92,6 @@ import type {
 import { isSpanPart } from "../lib/footprint";
 import {
   CELL_SIZE,
-  CHUNK_SIZE,
   HEIGHT_PER_LEVEL,
   coordKey,
   cellPhaseMs,
@@ -123,26 +123,22 @@ import { wearsFlightTransition, type ProjectileView } from "./projectileMotion";
 import { GpuLighting } from "./gpuLighting";
 import { LevelLights } from "./levelLights";
 import { PalettePass } from "./palettePass";
+import { type Wading } from "./wadeDepth";
 import {
-  NEIGHBOURHOOD,
-  NO_REFLECTION_CUT,
-  REFLECTION_LEVELS_BELOW,
-  type ReflectionPivot,
-  ReflectiveCells,
-  createReflectionMaterial,
-  createReflectionUniforms,
-  mirrorUvShift,
-  reflectiveTileIndex,
-  waterlinePivot,
-  writePivotAttr,
-  writeMirrorUvAttr,
-  writeReflectionDefs,
-} from "./reflections";
+  type WadeRing,
+  createWadeRingUniforms,
+  feetPx,
+  wadeRingLiftPx,
+  wadeRingPhaseMs,
+  wadeRingRadiusPx,
+  wadeRingsTurned,
+  writeWadeRings,
+} from "./wadeRings";
+import { createFlightShadowUniforms, type FlightShadow, writeFlightShadows } from "./flightShadows";
 import {
   type LevelCutUniforms,
   type LevelLightUniforms,
   type Quad,
-  REFLECTING_WORLD_SHADER_CACHE_KEY,
   WORLD_SHADER_CACHE_KEY,
   buildMergedQuadGeometry,
   buildSingleQuadGeometry,
@@ -165,11 +161,21 @@ import {
 } from "./worldQuads";
 import { AnimationTable, tableCanHold } from "./animTable";
 import {
+  ColorCycleSheets,
+  type CycleCorners,
+  FULL_COVER,
+  coverCorners,
+  currentCorners,
+} from "./colorCycle";
+import { driftFlow, placedBank } from "../lib/waterFlow";
+import {
   disposeGroupChildren,
   makeFollowingSpriteOutline,
   makeFollowingPileOutlines,
+  followSource,
   makeRectOutline,
   makeCellFill,
+  makeCellFrame,
   makeSpriteGhost,
   makeSpriteOutline,
   OutlineMaterials,
@@ -219,14 +225,26 @@ const VERTS_PER_SPRITE = 4;
 
 const PROJECTILE_STACK_BIAS = 32;
 
-const WADING_RENDER_ORDER = 0.5;
+/**
+ * After the merged translucent batches, which is where water is drawn: a
+ * wading body's half-opacity waterline blends with whatever is already in the
+ * frame, and drawn before the water that is the ground under it.
+ */
+const WADING_RENDER_ORDER = 0.8;
 
 /**
  * A translucent sheet writes no depth, so whatever stands behind its art has to
- * be in the frame before it is blended over, which is after the level and
- * after a wading body.
+ * be in the frame before it is blended over, which is after the level.
  */
 const TRANSLUCENT_RENDER_ORDER = 0.75;
+
+/**
+ * Merged translucent batches in one cell are drawn bottom up, a step apart:
+ * ground such as grass, then water, whose bank is left out so the ground
+ * shows round it, then a liquid that fades out over water. Neither writes
+ * depth, so a batch drawn out of turn covers the one under it.
+ */
+const TRANSLUCENT_LAYER_STEP = 0.01;
 
 /**
  * A translucent mesh of its own, such as a wisp, is drawn after the merged
@@ -256,12 +274,9 @@ function cutOrBlend(mat: THREE.MeshBasicMaterial, texture: THREE.Texture) {
   mat.depthWrite = !translucent;
 }
 
-/** Reflection meshes sit on their own layer, so only the reflection pass draws them. */
-const REFLECTION_LAYER = 1;
-const REFLECTION_CLEAR = 0x000000;
-const WORLD_LAYER = 0;
-
 const AREA_CELL_OPACITY = 0.35;
+const CELL_FRAME_WIDTH_PX = 1;
+const CELL_FRAME_OPACITY = 0.6;
 
 type ProjectileMesh = {
   mesh: THREE.Mesh;
@@ -280,17 +295,13 @@ type ProjectileMesh = {
 
 type BuildItem = Quad & {
   texture: THREE.Texture;
-  footElev: number;
-  /** A body, whose reflection runs its full length rather than being cut off flat. */
-  standsOnFeet: boolean;
-  /** A body's uv offset to its opposite facing; see `mirrorUvShift`. */
-  mirrorUv?: [number, number];
   stackIndex: number;
   transitionId?: string;
   pivotX: number;
   pivotY: number;
   tileKey?: string;
   moves?: boolean;
+  heldAsOne?: boolean;
   anim?: Omit<AnimatedInstance, "mesh" | "key">;
   mergedAnim?: { frames: Frame[]; tileset: TilesetDef; phaseMs: number };
   emitter?: ParticleEmitterSpec;
@@ -322,41 +333,9 @@ type TransitionMesh = {
   box: DepthBox;
   stackBias: number;
   moves: boolean;
+  heldAsOne: boolean;
   tileKey?: string;
 };
-
-/**
- * Every reflection turns about the centre of the thing's base cell, lowered to
- * the waterline, so a storey above the water turns about the water's level.
- * Anything but a body is cut off flat partway down: walls are drawn as
- * diagonal bands, and their turned ends left a saw edge along the bottom.
- */
-function reflectionPivot(item: BuildItem, waterElev: number): ReflectionPivot {
-  const pivot = waterlinePivot({ x: item.pivotX, y: item.pivotY }, item.footElev, waterElev);
-  if (item.standsOnFeet) return { ...pivot, cutY: NO_REFLECTION_CUT, waterElev };
-  const southEdgeY = pivot.y + CELL_SIZE / 2;
-  const heightPx = (item.box.top - waterElev) * PX_PER_HEIGHT;
-  return { ...pivot, cutY: southEdgeY + heightPx * REFLECTION_LENGTH_FRACTION, waterElev };
-}
-
-/** How much of a wall's height its reflection shows before the flat cut. */
-const REFLECTION_LENGTH_FRACTION = 0.5;
-
-/** The chunks around `chunk` on its level and the storeys above, whose reflections can land in it. */
-function markChunksReflectingInto(
-  chunk: string,
-  z: number,
-  wanted: ReadonlySet<string>,
-  dirty: Set<string>,
-) {
-  const [cx, cy] = chunk.split(",").map(Number) as [number, number];
-  for (let above = z; above <= z + REFLECTION_LEVELS_BELOW; above++) {
-    for (const [dx, dy] of NEIGHBOURHOOD) {
-      const addr = chunkAddressKey(above, `${cx + dx},${cy + dy}`);
-      if (wanted.has(addr)) dirty.add(addr);
-    }
-  }
-}
 
 function leftInSlot(taken: PlacedTile | undefined, after: PlacedTile | undefined): number {
   if (!taken || !after || after.tileId !== taken.tileId) return 0;
@@ -473,7 +452,8 @@ export type WorldView = {
   roofCut?: RoofCut;
   viewerZ?: number;
   spriteTints?: ReadonlyMap<string, StatusTint>;
-  wading?: ReadonlyMap<string, number>;
+  wading?: ReadonlyMap<string, Wading>;
+  flightShadows?: readonly FlightShadow[];
   particleEmitters?: readonly ParticleEmitterSpec[];
   playSquare?: { x: number; y: number; sizePx: number };
 };
@@ -505,11 +485,27 @@ export type AreaCellsOverlay = {
   color: number;
 };
 
-export type OverlaySpec = ObjectOutlineOverlay | TileGhostOverlay | AreaCellsOverlay;
+/** A frame round one ground cell, such as the cell a click would walk to. */
+export type CellFrameOverlay = {
+  kind: "cellFrame";
+  x: number;
+  y: number;
+  elevAbs: number;
+  color: number;
+};
+
+export type OverlaySpec =
+  | ObjectOutlineOverlay
+  | TileGhostOverlay
+  | AreaCellsOverlay
+  | CellFrameOverlay;
 
 function overlaySpecKey(spec: OverlaySpec): string {
   if (spec.kind === "areaCells") {
     return `a:${spec.color}:${spec.cells.map((c) => `${c.x},${c.y},${c.elevAbs}`).join(";")}`;
+  }
+  if (spec.kind === "cellFrame") {
+    return `c:${spec.x},${spec.y},${spec.elevAbs}:${spec.color}`;
   }
   if (spec.kind === "ghost") {
     return `g:${spec.tileId}@${spec.x},${spec.y},${spec.z}:${spec.alpha}`;
@@ -582,8 +578,6 @@ function autotileInputOf(
 
 type ChunkGeometry = {
   group: THREE.Group;
-  /** Holds reflective quads, so the reflection target has to be drawn while it is meshed. */
-  reflects: boolean;
   z: number;
   chunk: string;
   animated: AnimatedInstance[];
@@ -596,6 +590,8 @@ export type DebugReading = {
   meshColumns: number;
   meshReachCells: number;
   lightChunks: number;
+  lightPhases: number;
+  lightBands: number;
   lightStale: number;
   lightReachCells: number;
   heldColumns: number;
@@ -725,7 +721,12 @@ export class WorldRenderer {
   private projectileMeshes = new Map<string, ProjectileMesh>();
   private projectileGroup: THREE.Group;
   private movableBasePos = new Map<string, { x: number; y: number }>();
-  private movableBaseBox = new Map<string, { box: DepthBox; stackBias: number }>();
+  private movableBaseBox = new Map<
+    string,
+    { box: DepthBox; stackBias: number; z: number; widthPx: number }
+  >();
+  private wadeRingUniforms = createWadeRingUniforms();
+  private flightShadowUniforms = createFlightShadowUniforms();
   private motionGhosts = new Map<string, THREE.Mesh>();
   private roofCut: RoofCut | undefined;
   private cutUniformsByZ = new Map<number, LevelCutUniforms>();
@@ -743,6 +744,9 @@ export class WorldRenderer {
   private readonly weatherUniforms = weatherUniforms();
   /** Shared by every world material, so setting a define and recompiling them switches the weather code on or off. */
   private readonly weatherDefines: WeatherDefines = {};
+  /** The weather defines plus `COLOR_CYCLE`, for the sheets of colour-cycled tiles; kept in step with `weatherDefines`. */
+  private readonly cycleDefines: WeatherDefines & { COLOR_CYCLE?: "" } = { COLOR_CYCLE: "" };
+  private readonly colorCycles = new ColorCycleSheets();
   /** False until the first view's weather has been shown, so a player who joins in the rain sees rain at once. */
   private weatherSnapped = false;
   private sheltered: ReadonlySet<string> = new Set();
@@ -772,15 +776,6 @@ export class WorldRenderer {
   private looping = false;
   private raf = 0;
   private palettePass = new PalettePass();
-  private reflectionUniforms = createReflectionUniforms();
-  private reflectionTarget: THREE.WebGLRenderTarget | null = null;
-  private readonly reflectionSize = new THREE.Vector2();
-  private reflectionMaterials = new Map<string, THREE.ShaderMaterial>();
-  private reflectiveState: {
-    for: Record<string, TileDef>;
-    index: Map<string, number>;
-    cells: ReflectiveCells;
-  } | null = null;
   private profiler: FrameProfiler | null = null;
   private particles: ParticleLayer;
   private tintedMeshes = new Map<
@@ -906,6 +901,7 @@ export class WorldRenderer {
     });
     this.time("motion", () => {
       this.applyTileMotions(view.tileMotions, view.wading);
+      this.applyFlightShadows(view.flightShadows);
       this.applyProjectiles(view.projectiles);
       this.particles.setEmitters(this.emittersFor(view));
     });
@@ -992,10 +988,7 @@ export class WorldRenderer {
   }
 
   private syncFollowingOutlines() {
-    for (const { outline, source } of this.followingOutlines) {
-      outline.matrix.copy(source.matrixWorld);
-      outline.matrixWorld.copy(source.matrixWorld);
-    }
+    for (const { outline, source } of this.followingOutlines) followSource(outline, source);
   }
 
   setDebugView(on: boolean) {
@@ -1105,6 +1098,8 @@ export class WorldRenderer {
       meshColumns: columns.length,
       meshReachCells: mesh ? reachInCells(mesh, square) : 0,
       lightChunks: this.lighting.cachedChunks,
+      lightPhases: this.lighting.cachedPhases,
+      lightBands: this.lighting.levelBandsSeen,
       lightStale: this.lighting.staleChunks,
       lightReachCells: reachInCells(light, square),
       heldColumns: this.debugHeldColumns.length,
@@ -1160,6 +1155,10 @@ export class WorldRenderer {
     }
     if (spec.kind === "areaCells") {
       this.addAreaCells(spec);
+      return;
+    }
+    if (spec.kind === "cellFrame") {
+      this.addCellFrame(spec);
       return;
     }
     for (const outline of this.outlinesFor(spec)) {
@@ -1221,6 +1220,16 @@ export class WorldRenderer {
     const fill = makeCellFill(origins, CELL_SIZE, spec.color, AREA_CELL_OPACITY);
     this.pulsingFills.push(fill.material as THREE.MeshBasicMaterial);
     this.overlays.add(fill);
+  }
+
+  private addCellFrame(spec: CellFrameOverlay) {
+    const origin = {
+      x: spec.x * CELL_SIZE - spec.elevAbs * PX_PER_HEIGHT,
+      y: spec.y * CELL_SIZE - spec.elevAbs * PX_PER_HEIGHT,
+    };
+    this.overlays.add(
+      makeCellFrame(origin, CELL_SIZE, CELL_FRAME_WIDTH_PX, spec.color, CELL_FRAME_OPACITY),
+    );
   }
 
   private addGhost(spec: TileGhostOverlay) {
@@ -1361,6 +1370,7 @@ export class WorldRenderer {
     u.uRain.value = rain;
     u.uFog.value = fog;
     if (setWeatherDefines(this.weatherDefines, rain > 0, fog > 0)) {
+      setWeatherDefines(this.cycleDefines, rain > 0, fog > 0);
       for (const mat of this.materials.values()) mat.needsUpdate = true;
       this.particles.recompile();
     }
@@ -1468,6 +1478,12 @@ export class WorldRenderer {
     this.onNextFrame = cb;
   }
 
+  /** Moves the animation clock of a renderer that is never started, as the scene page's is. */
+  setAnimClock(ms: number) {
+    this.animClock = ms;
+    this.updateAnimations();
+  }
+
   renderOnce() {
     if (this.disposed) return;
     if (!this.assetsReady) return;
@@ -1483,7 +1499,6 @@ export class WorldRenderer {
     const r = this.renderer;
     if (this.debugOn) r.info.reset();
 
-    this.renderReflections(r);
     const target = this.palettePass.sceneTarget(r);
     r.setRenderTarget(target);
     r.setClearColor(VOID_BACKGROUND, 1);
@@ -1527,9 +1542,6 @@ export class WorldRenderer {
     this.resizeObserver?.disconnect();
     this.palettePass.dispose();
     this.shelterTexture?.dispose();
-    this.reflectionTarget?.dispose();
-    for (const mat of this.reflectionMaterials.values()) mat.dispose();
-    this.reflectionMaterials.clear();
     this.particles.dispose();
     this.tintedMeshes.clear();
     disposeGroupChildren(this.overlays, this.outlineMaterials);
@@ -1565,13 +1577,14 @@ export class WorldRenderer {
 
   private applyTileMotions(
     motions: TileMotion[] | undefined,
-    wading: ReadonlyMap<string, number> | undefined,
+    wading: ReadonlyMap<string, Wading> | undefined,
   ) {
     const byKey = new Map<string, TileMotion>();
     for (const m of motions ?? []) byKey.set(this.tileKey(m), m);
     this.currentMotions = byKey;
 
     const activeGhosts = new Set<string>();
+    const rings: WadeRing[] = [];
 
     for (const [key, mesh] of this.movableMeshes) {
       const base = this.movableBasePos.get(key);
@@ -1579,20 +1592,34 @@ export class WorldRenderer {
       if (!base || !baseBox) continue;
 
       const motion = byKey.get(key);
-      const wade = wading?.get(key) ?? 0;
+      const waded = wading?.get(key);
+      const wade = waded?.depth ?? 0;
       const sinkPx = Math.round(wade * WADE_SINK_PX);
       const edgePx = Math.round(wade * WADE_EDGE_PX);
       mesh.position.x = base.x + (motion?.ox ?? 0) + sinkPx;
       mesh.position.y = base.y + (motion?.oy ?? 0) + sinkPx;
-      writeWadeAttr(mesh.geometry, sinkPx, edgePx);
+      const ringOffsetPx = edgePx > 0 ? edgePx + wadeRingLiftPx(baseBox.widthPx) : 0;
+      /**
+       * The shader centres the cut's rounded corner its own radius up-left of
+       * the feet, so a radius equal to the ring's offset puts it on the ring's centre.
+       */
+      writeWadeAttr(mesh.geometry, sinkPx, edgePx, ringOffsetPx);
       mesh.renderOrder = edgePx > 0 ? WADING_RENDER_ORDER : restingRenderOrder(mesh);
-      writeBoxAttr(
-        mesh.geometry,
-        motion
-          ? depthBox(motion.box.x, motion.box.y, motion.box.foot, motion.box.top)
-          : baseBox.box,
-        motion ? motion.box.stackBias : baseBox.stackBias,
-      );
+      const box = motion
+        ? depthBox(motion.box.x, motion.box.y, motion.box.foot, motion.box.top)
+        : baseBox.box;
+      const stackBias = motion ? motion.box.stackBias : baseBox.stackBias;
+      writeBoxAttr(mesh.geometry, box, stackBias);
+      if (waded && edgePx > 0) {
+        const feet = feetPx(baseBox.box);
+        rings.push({
+          x: feet.x + (mesh.position.x - base.x) - ringOffsetPx,
+          y: feet.y + (mesh.position.y - base.y) - ringOffsetPx,
+          radiusPx: wadeRingRadiusPx(baseBox.widthPx),
+          foot: box.foot,
+          phaseMs: wadeRingPhaseMs(waded.id),
+        });
+      }
       /**
        * The scene has matrixWorldAutoUpdate false, so world matrices are not
        * recomputed automatically: without this the mesh never moves on
@@ -1615,6 +1642,16 @@ export class WorldRenderer {
 
     for (const key of [...this.motionGhosts.keys()]) {
       if (!activeGhosts.has(key)) this.disposeMotionGhost(key);
+    }
+
+    const camera = this.view?.camera ?? { x: 0, y: 0 };
+    if (writeWadeRings(this.wadeRingUniforms, rings, camera.x, camera.y)) this.needsRender = true;
+  }
+
+  private applyFlightShadows(shadows: readonly FlightShadow[] | undefined) {
+    const camera = this.view?.camera ?? { x: 0, y: 0 };
+    if (writeFlightShadows(this.flightShadowUniforms, shadows ?? [], camera.x, camera.y)) {
+      this.needsRender = true;
     }
   }
 
@@ -1878,6 +1915,7 @@ export class WorldRenderer {
           tex.colorSpace = THREE.SRGBColorSpace;
           tex.flipY = true;
           tex.userData.translucent = ts.translucent === true;
+          tex.userData.tilesetId = ts.id;
           tex.needsUpdate = true;
           this.textures.set(ts.id, tex);
         } catch (err) {
@@ -1959,6 +1997,7 @@ export class WorldRenderer {
     const key = `${texture.uuid}:${z}:${tintCacheKey(tint)}`;
     let mat = this.materials.get(key);
     if (!mat) {
+      const cycle = this.colorCycleState().uniformsFor(texture.userData.tilesetId as string);
       const lightUniforms = this.ensureLightUniforms(z);
       const cutUniforms = this.ensureCutUniforms(z);
       const tintU = tint && tint.strength > 0 ? tintUniforms(tint) : noTintUniforms();
@@ -1975,12 +2014,13 @@ export class WorldRenderer {
           this.ensureAnimUniforms(z),
           this.depthUniforms,
           undefined,
-          this.reflectionUniforms,
           this.weatherUniforms,
+          cycle && { ...cycle, ...this.wadeRingUniforms },
+          this.flightShadowUniforms,
         );
       };
-      mat.customProgramCacheKey = () => REFLECTING_WORLD_SHADER_CACHE_KEY;
-      mat.defines = this.weatherDefines;
+      mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
+      mat.defines = cycle ? this.cycleDefines : this.weatherDefines;
       this.materials.set(key, mat);
     }
     mat.transparent = true;
@@ -2134,9 +2174,6 @@ export class WorldRenderer {
     const wanted = visibleChunkKeys(next, window);
     const needed = visibleChunkKeys(next, window, MESH_BUILD_NOW_MARGIN);
     const dirty = prev ? this.dirtyChunks(prev, next, wanted, window.levels) : wanted;
-    if (prev && prev !== next) {
-      this.markReflectionNeighbours(prev, next, wanted, dirty, window.levels);
-    }
 
     for (const key of [...this.chunkGeometry.keys()]) {
       if (!wanted.has(key)) this.dropChunk(key);
@@ -2186,22 +2223,6 @@ export class WorldRenderer {
     this.rebuildAnimatedIndex();
     this.world.updateMatrixWorld(true);
     this.needsRender = true;
-  }
-
-  private markReflectionNeighbours(
-    prev: MapFile,
-    next: MapFile,
-    wanted: ReadonlySet<string>,
-    dirty: Set<string>,
-    levels: LevelRange,
-  ) {
-    const { cells } = this.reflective();
-    for (let z = levels.z0; z <= levels.z1; z++) {
-      if (prev.levels[levelKey(z)] === next.levels[levelKey(z)]) continue;
-      for (const chunk of cells.changedChunks(prev, next, z)) {
-        markChunksReflectingInto(chunk, z, wanted, dirty);
-      }
-    }
   }
 
   private dirtyChunks(
@@ -2338,7 +2359,6 @@ export class WorldRenderer {
 
     const entry: ChunkGeometry = {
       group,
-      reflects: items.some((item) => (item.reflect ?? 0) > 0),
       z,
       chunk,
       animated: [],
@@ -2373,14 +2393,14 @@ export class WorldRenderer {
       const geo = buildMergedQuadGeometry(quads);
       geo.computeBoundingSphere();
       const mesh = new THREE.Mesh(geo, this.materialFor(tex, z));
-      mesh.renderOrder = restingRenderOrder(mesh, { merged: true });
+      mesh.renderOrder =
+        restingRenderOrder(mesh, { merged: true }) +
+        (isTranslucent(tex) ? this.translucentLayer(tex) * TRANSLUCENT_LAYER_STEP : 0);
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       group.add(mesh);
     }
-
-    this.addStaticReflections(map, z, group, staticByTex);
 
     if (entry.emitters.length > 0) this.tileEmittersStale = true;
   }
@@ -2391,7 +2411,7 @@ export class WorldRenderer {
       if (item.anim || item.tileKey) continue;
       const b = item.box;
       const a = item.mergedAnim;
-      sig += `${item.x},${item.y},${item.w},${item.h}|${item.u0},${item.v0},${item.u1},${item.v1}|${b.eastPx},${b.southPx},${b.foot},${b.top}|${item.stackBias}|${item.unlit ? 1 : 0}|${item.texture.uuid}|${a ? `${a.frames.length},${a.phaseMs}` : ""}~`;
+      sig += `${item.x},${item.y},${item.w},${item.h}|${item.u0},${item.v0},${item.u1},${item.v1}|${b.eastPx},${b.southPx},${b.foot},${b.top}|${item.stackBias}|${item.unlit ? 1 : 0}|${item.texture.uuid}|${a ? `${a.frames.length},${a.phaseMs}` : ""}|${item.cycle ? `${item.cycle.flow.join(",")};${item.cycle.waves.join(",")};${item.cycle.bank.join(",")};${item.cycle.cover.join(",")}` : ""}~`;
     }
     return sig;
   }
@@ -2403,7 +2423,7 @@ export class WorldRenderer {
       const mesh = this.movableMeshes.get(key);
       if (mesh) {
         mesh.parent?.remove(mesh);
-        mesh.geometry.dispose();
+        disposeObject3D(mesh);
       }
       this.movableMeshes.delete(key);
       this.movableBasePos.delete(key);
@@ -2547,7 +2567,6 @@ export class WorldRenderer {
             }))
           : undefined;
       const offsets = spread ? NO_PILE_OFFSET : heap;
-      const standsOnFeet = def.kind === "battler" || resolveActor(def);
       const stackBias = depthStackBias(z, stackIndex);
       const extent = extents[stackIndex] ?? { foot: elev, top: elev };
       const boxFoot = absoluteElevation(z, extent.foot);
@@ -2591,10 +2610,9 @@ export class WorldRenderer {
           box,
           stackBias: stackBias + pileDepthNudge(i, offsets.length),
           texture,
-          footElev: foot,
-          standsOnFeet,
-          mirrorUv: standsOnFeet ? mirrorUvShift(def, art, tileset) : undefined,
-          reflect: this.reflective().index.get(def.id),
+          cycle: def.colorCycle
+            ? this.cycleCornersAt(map, x, y, z, placed, def.colorCycle.fades === true)
+            : undefined,
           lightX0: x,
           lightY0: y,
           lightX1: x + 1,
@@ -2602,6 +2620,7 @@ export class WorldRenderer {
           unlit: tileCanEmitLight(def),
           tileKey: separate ? instanceKey : undefined,
           moves,
+          heldAsOne: forming !== undefined && countOf(placed) > 1,
           stackIndex,
           transitionId: forming,
           pivotX: baseOrigin.x + CELL_SIZE / 2 + offset.dx,
@@ -2757,6 +2776,7 @@ export class WorldRenderer {
       box: item.box,
       stackBias: item.stackBias,
       moves: !copy && item.moves === true,
+      heldAsOne: !copy && item.heldAsOne === true,
       tileKey: copy ? undefined : item.tileKey,
     };
     state.meshes.push(held);
@@ -2788,8 +2808,9 @@ export class WorldRenderer {
         this.ensureAnimUniforms(z),
         this.depthUniforms,
         uniforms,
-        undefined,
         this.weatherUniforms,
+        null,
+        this.flightShadowUniforms,
       );
     };
     mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
@@ -2836,8 +2857,8 @@ export class WorldRenderer {
     }
     for (const held of state.meshes) this.retireMesh(state, held);
     state.material?.dispose();
-    const merged = state.meshes.some(rejoinsBatch);
-    if (state.live.note.side === "appear" && merged) {
+    const rebuilds = state.meshes.some(rebuildsWhenFormed);
+    if (state.live.note.side === "appear" && rebuilds) {
       const { x, y, z } = state.live.note;
       this.queueChunkRebuild(x, y, z);
     }
@@ -2948,7 +2969,6 @@ export class WorldRenderer {
 
   private installSeparate(map: MapFile, entry: ChunkGeometry, item: BuildItem) {
     const mesh = this.addQuadMesh(entry.group, item, item.texture, entry.z);
-    this.addSeparateReflection(map, mesh, item, entry.z);
     if (item.tileKey) {
       entry.movableKeys.add(item.tileKey);
       this.movableMeshes.set(item.tileKey, mesh);
@@ -2959,6 +2979,8 @@ export class WorldRenderer {
       this.movableBaseBox.set(item.tileKey, {
         box: item.box,
         stackBias: item.stackBias,
+        z: entry.z,
+        widthPx: item.w,
       });
     }
     if (item.anim) {
@@ -2970,143 +2992,35 @@ export class WorldRenderer {
     }
   }
 
-  private reflective() {
-    if (this.reflectiveState?.for !== this.tilesById) {
-      const index = reflectiveTileIndex(this.tilesById);
-      writeReflectionDefs(this.reflectionUniforms, this.tilesById, index);
-      this.reflectiveState = {
-        for: this.tilesById,
-        index,
-        cells: new ReflectiveCells(this.tilesById, index),
-      };
-    }
-    return this.reflectiveState;
+  private colorCycleState(): ColorCycleSheets {
+    this.colorCycles.use(this.tilesById);
+    return this.colorCycles;
   }
 
-  /** The waterline a quad reflects onto, or null when it stands nowhere near one or is under it. */
-  private reflectionWaterline(
+  private translucentLayer(texture: THREE.Texture): number {
+    const cycle = this.colorCycleState().cycleFor(texture.userData.tilesetId as string);
+    if (!cycle) return 0;
+    return cycle.fades ? 2 : 1;
+  }
+
+  private cycleCornersAt(
     map: MapFile,
-    item: BuildItem,
+    x: number,
+    y: number,
     z: number,
-    waterlineAt?: (x: number, y: number) => number | null,
-  ): number | null {
-    if (item.reflect) return null;
-    const waterElev = waterlineAt
-      ? waterlineAt(item.lightX0, item.lightY0)
-      : this.reflective().cells.waterlineNear(map, item.lightX0, item.lightY0, z);
-    if (waterElev == null || item.box.top <= waterElev || item.footElev < waterElev) return null;
-    return waterElev;
+    placed: PlacedTile,
+    laidOver: boolean,
+  ): CycleCorners {
+    const { tileIds } = this.colorCycleState();
+    const own = placed.flow ?? driftFlow(y);
+    return {
+      ...currentCorners(map, x, y, z, own, placed.waves ?? 1, placedBank(placed), tileIds),
+      cover: laidOver ? coverCorners(map, x, y, z, placed.tileId) : FULL_COVER,
+    };
   }
 
-  private addStaticReflections(
-    map: MapFile,
-    z: number,
-    group: THREE.Group,
-    staticByTex: ReadonlyMap<THREE.Texture, BuildItem[]>,
-  ) {
-    const { cells } = this.reflective();
-    const first = staticByTex.values().next().value?.[0];
-    if (!cells.any || !first) return;
-    if (!cells.chunkNeighbourhoodReflects(map, z, first.lightX0, first.lightY0, CHUNK_SIZE)) return;
-
-    const x0 = Math.floor(first.lightX0 / CHUNK_SIZE) * CHUNK_SIZE;
-    const y0 = Math.floor(first.lightY0 / CHUNK_SIZE) * CHUNK_SIZE;
-    const waterlineAt = cells.waterlinesIn(map, x0, y0, z, CHUNK_SIZE);
-    for (const [tex, items] of staticByTex) {
-      const quads: BuildItem[] = [];
-      const pivots: ReflectionPivot[] = [];
-      for (const item of items) {
-        const waterElev = this.reflectionWaterline(map, item, z, waterlineAt);
-        if (waterElev == null) continue;
-        quads.push(item);
-        pivots.push(reflectionPivot(item, waterElev));
-      }
-      if (quads.length === 0) continue;
-      const geo = buildMergedQuadGeometry(quads);
-      writePivotAttr(geo, pivots);
-      const mesh = new THREE.Mesh(geo, this.reflectionMaterialFor(tex, z));
-      mesh.layers.set(REFLECTION_LAYER);
-      mesh.frustumCulled = false;
-      mesh.matrixAutoUpdate = false;
-      mesh.updateMatrix();
-      group.add(mesh);
-    }
-  }
-
-  /** A child of the separate mesh, so it follows every step and wade the mesh is moved by. */
-  private addSeparateReflection(map: MapFile, mesh: THREE.Mesh, item: BuildItem, z: number) {
-    if (!this.reflective().cells.any) return;
-    const waterElev = this.reflectionWaterline(map, item, z);
-    if (waterElev == null) return;
-    const pivot = reflectionPivot(item, waterElev);
-    writePivotAttr(mesh.geometry, [
-      {
-        x: pivot.x - mesh.position.x,
-        y: pivot.y - mesh.position.y,
-        cutY: pivot.cutY - mesh.position.y,
-        waterElev: pivot.waterElev,
-      },
-    ]);
-    if (item.mirrorUv) writeMirrorUvAttr(mesh.geometry, item.mirrorUv);
-    const twin = new THREE.Mesh(mesh.geometry, this.reflectionMaterialFor(item.texture, z));
-    twin.layers.set(REFLECTION_LAYER);
-    twin.frustumCulled = false;
-    mesh.add(twin);
-  }
-
-  private reflectionMaterialFor(texture: THREE.Texture, z: number): THREE.ShaderMaterial {
-    const key = `${texture.uuid}:${z}`;
-    let mat = this.reflectionMaterials.get(key);
-    if (!mat) {
-      mat = createReflectionMaterial(texture, this.ensureAnimUniforms(z));
-      this.reflectionMaterials.set(key, mat);
-    }
-    return mat;
-  }
-
-  /**
-   * Drawn before the world, because the water samples it: a reflective texel
-   * whose pixel here is covered blends in the reflected colour before it is lit.
-   */
-  private renderReflections(r: THREE.WebGLRenderer) {
-    let reflects = false;
-    for (const entry of this.chunkGeometry.values()) {
-      if (!entry.reflects) continue;
-      reflects = true;
-      break;
-    }
-    if (!reflects) return;
-
-    const size = r.getDrawingBufferSize(this.reflectionSize);
-    const target = this.ensureReflectionTarget(size.x, size.y);
-    const u = this.reflectionUniforms;
-    u.uReflectMap.value = target.texture;
-    u.uReflectSize.value.copy(size);
-    u.uReflectFragPerPx.value = size.x / (this.camera.right - this.camera.left);
-    u.uReflectClockMs.value = this.animClock;
-
-    r.setRenderTarget(target);
-    r.setClearColor(REFLECTION_CLEAR, 0);
-    this.camera.layers.set(REFLECTION_LAYER);
-    r.render(this.scene, this.camera);
-    this.camera.layers.set(WORLD_LAYER);
-  }
-
-  private ensureReflectionTarget(w: number, h: number): THREE.WebGLRenderTarget {
-    if (!this.reflectionTarget) {
-      this.reflectionTarget = new THREE.WebGLRenderTarget(w, h, {
-        depthBuffer: true,
-        stencilBuffer: false,
-        type: THREE.UnsignedByteType,
-        format: THREE.RGBAFormat,
-        magFilter: THREE.NearestFilter,
-        minFilter: THREE.NearestFilter,
-        generateMipmaps: false,
-      });
-    } else if (this.reflectionTarget.width !== w || this.reflectionTarget.height !== h) {
-      this.reflectionTarget.setSize(w, h);
-    }
-    return this.reflectionTarget;
+  private updateColorCycles(): boolean {
+    return this.colorCycleState().turnTo(this.animClock);
   }
 
   private addQuadMesh(
@@ -3128,7 +3042,7 @@ export class WorldRenderer {
   }
 
   private updateAnimations(): boolean {
-    let changed = false;
+    let changed = this.updateColorCycles();
     for (const [z, u] of this.animUniformsByZ) {
       if (u.uAnimEnabled.value === 0) continue;
       const table = this.animTablesByZ.get(z);
@@ -3137,6 +3051,9 @@ export class WorldRenderer {
       }
       u.uAnimClockMs.value = this.animClock;
     }
+    const wade = this.wadeRingUniforms;
+    if (wadeRingsTurned(wade, wade.uWadeClockMs.value, this.animClock)) changed = true;
+    wade.uWadeClockMs.value = this.animClock;
     if (this.animatedByKey.size === 0) return changed;
 
     for (const [key, instances] of this.animatedByKey) {
@@ -3244,7 +3161,4 @@ function writeFrameUvs(mesh: THREE.Mesh, def: TileDef, frame: Frame, tileset: Ti
   uvs.setXY(2, u0, v1);
   uvs.setXY(3, u1, v1);
   uvs.needsUpdate = true;
-  if (mesh.geometry.getAttribute("aMirrorUv")) {
-    writeMirrorUvAttr(mesh.geometry, mirrorUvShift(def, frame, tileset));
-  }
 }

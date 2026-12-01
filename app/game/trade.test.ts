@@ -10,7 +10,9 @@ import {
   largestTradeAmount,
   planDeal,
   planTrade,
+  settleDeal,
 } from "./trade";
+import { openingState, type Deal, type MerchantDef } from "../lib/merchant";
 import { tile as baseTile } from "../lib/testTile";
 
 function tile(partial: Record<string, unknown> & Pick<TileDef, "id">): TileDef {
@@ -277,5 +279,128 @@ describe("paying and being paid in cash", () => {
     const kit = wearing([pile("bar"), pile("coin", 20)]);
     const trade = { ...paying(30), min: 1, max: 10 };
     expect(largestTradeAmount(catalogue, kit, trade, mint)).toBe(4);
+  });
+});
+
+describe("settleDeal", () => {
+  const cap = tile({
+    id: "cap",
+    interactions: { item: { type: "armor", slot: "head", def: 1 } },
+  });
+  const gold = tile({
+    id: "gold",
+    interactions: { item: { type: "artifact", pile: 100, worth: 1 } },
+  });
+  const tail = tile({
+    id: "tail",
+    interactions: { item: { type: "artifact", pile: 25, price: 2 } },
+  });
+  const goods = { ...tilesById, cap, gold, tail };
+  const merchant: MerchantDef = {
+    buys: [{ category: "armour" }, { tileId: "tail" }],
+    buyRate: 0.5,
+    cash: 20,
+    stock: [{ tileId: "cap", count: 1 }],
+  };
+  const state = openingState(merchant);
+  const deal = (mine: Partial<Deal["mine"]>, theirs: Partial<Deal["theirs"]> = {}): Deal => ({
+    mine: { items: [], cash: 0, ...mine },
+    theirs: { items: [], cash: 0, ...theirs },
+  });
+
+  it("buys a cap at half its price, and puts it at the bottom of its stock", () => {
+    const sold = pile("cap");
+    const outcome = settleDeal(
+      goods,
+      merchant,
+      state,
+      wearing([sold]),
+      deal({ items: [{ itemId: sold.id, count: 1 }] }, { cash: 5 }),
+      mint,
+    );
+    expect(outcome).toMatchObject({ ok: true, appraisal: { mine: 5, theirs: 5 } });
+    if (!outcome.ok) return;
+    expect(tally(outcome.equipment).bag).toEqual(["goldx5"]);
+    expect(outcome.state).toEqual({ cash: 15, stock: [{ tileId: "cap", count: 2 }] });
+  });
+
+  it("keeps nothing it buys when it does not buy back", () => {
+    const sold = pile("cap");
+    const outcome = settleDeal(
+      goods,
+      { ...merchant, buyback: false },
+      state,
+      wearing([sold]),
+      deal({ items: [{ itemId: sold.id, count: 1 }] }, { cash: 5 }),
+      mint,
+    );
+    expect(outcome).toMatchObject({ ok: true, state: { stock: [{ tileId: "cap", count: 1 }] } });
+  });
+
+  it("refuses to pay more than the merchant takes in", () => {
+    const sold = pile("cap");
+    const outcome = settleDeal(
+      goods,
+      merchant,
+      state,
+      wearing([sold]),
+      deal({ items: [{ itemId: sold.id, count: 1 }] }, { cash: 6 }),
+      mint,
+    );
+    expect(outcome).toMatchObject({ ok: false, refusal: "not-worth-it" });
+  });
+
+  it("refuses an item the merchant does not buy", () => {
+    const sold = pile("shard", 3);
+    const outcome = settleDeal(
+      goods,
+      merchant,
+      state,
+      wearing([sold]),
+      deal({ items: [{ itemId: sold.id, count: 3 }] }),
+      mint,
+    );
+    expect(outcome).toMatchObject({ ok: false, refusal: "not-bought" });
+  });
+
+  it("refuses more cash than the merchant holds, and more stock than it has", () => {
+    const tails = pile("tail", 25);
+    const rich = deal({ items: [{ itemId: tails.id, count: 25 }] }, { cash: 21 });
+    expect(settleDeal(goods, merchant, state, wearing([tails]), rich, mint)).toMatchObject({
+      ok: false,
+      refusal: "merchant-cash",
+    });
+    const greedy = deal({ cash: 50 }, { items: [{ tileId: "cap", count: 2 }] });
+    const purse = wearing([pile("gold", 50)]);
+    expect(settleDeal(goods, merchant, state, purse, greedy, mint)).toMatchObject({
+      ok: false,
+      refusal: "out-of-stock",
+    });
+  });
+
+  it("frees a full bag's square by what is sold before fitting what is bought", () => {
+    const sold = pile("tail", 25);
+    const full = wearing([sold, pile("shard", 99)]);
+    const swap = deal(
+      { items: [{ itemId: sold.id, count: 25 }] },
+      { items: [{ tileId: "cap", count: 1 }] },
+    );
+    const outcome = settleDeal(goods, merchant, state, full, swap, mint);
+    expect(outcome).toMatchObject({ ok: true, appraisal: { mine: 25, theirs: 10 } });
+    if (!outcome.ok) return;
+    expect(tally(outcome.equipment).bag).toEqual(["shardx99", "cap"]);
+    expect(outcome.state.stock).toEqual([{ tileId: "tail", count: 25 }]);
+  });
+
+  it("refuses what will not fit once everything handed over has left", () => {
+    const full = wearing([pile("shard", 99), pile("gold", 50)], {
+      weapon: pile("sword"),
+      offhand: pile("bottle"),
+    });
+    const buy = deal({ cash: 10 }, { items: [{ tileId: "cap", count: 1 }] });
+    expect(settleDeal(goods, merchant, state, full, buy, mint)).toMatchObject({
+      ok: false,
+      refusal: "no-room",
+    });
   });
 });

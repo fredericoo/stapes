@@ -380,12 +380,22 @@ function canFly(
   tilesById: Record<string, TileDef>,
   toLevel: number | undefined,
 ): WalkCheck {
+  const fromAbs = standingAbs(map, from.x, from.y, from.z, from.stackIndex, tilesById);
+  return canFlyFrom(map, from, fromAbs, direction, tileDef, tilesById, toLevel);
+}
+
+/** `canWalk` for a flier whose standing elevation `fromAbs` is already known. */
+export function canFlyFrom(
+  map: MapFile,
+  from: Coord,
+  fromAbs: number,
+  direction: Direction,
+  tileDef: TileDef,
+  tilesById: Record<string, TileDef>,
+  toLevel: number | undefined,
+): WalkCheck {
   const { dx, dy } = DIR_DELTA[direction];
-  const origin = {
-    x: from.x,
-    y: from.y,
-    abs: standingAbs(map, from.x, from.y, from.z, from.stackIndex, tilesById),
-  };
+  const origin = { x: from.x, y: from.y, abs: fromAbs };
   const fit: FitOpts = { throughPlayers: tileDef.id === PLAYER_TILE_ID };
   const into = (z: number) =>
     flightInto(map, origin, { x: from.x + dx, y: from.y + dy, z }, tileDef, tilesById, fit);
@@ -432,18 +442,36 @@ export function canWalk(
   if (flies(tileDef)) return canFly(map, from, direction, tileDef, tilesById, opts?.flyToLevel);
 
   const { dx, dy } = DIR_DELTA[direction];
+  const fromAbs = standingAbs(map, from.x, from.y, from.z, from.stackIndex, tilesById);
+  const band = surfacesInClimbBand(
+    map,
+    { x: from.x, y: from.y, abs: fromAbs },
+    from.x + dx,
+    from.y + dy,
+    tilesById,
+  );
+  return canWalkOnto(map, from, fromAbs, band, direction, tileDef, tilesById, opts?.preferDescend);
+}
+
+/**
+ * `canWalk` for a walker whose standing elevation and the `surfacesInClimbBand`
+ * of the cell it steps into are already known. It sorts `band` in place.
+ */
+export function canWalkOnto(
+  map: MapFile,
+  from: Coord & { stackIndex: number },
+  fromAbs: number,
+  band: StandingSurface[],
+  direction: Direction,
+  tileDef: TileDef,
+  tilesById: Record<string, TileDef>,
+  preferDescend?: boolean,
+): WalkCheck {
+  const { dx, dy } = DIR_DELTA[direction];
   const destX = from.x + dx;
   const destY = from.y + dy;
 
-  const fromAbs = standingAbs(map, from.x, from.y, from.z, from.stackIndex, tilesById);
-
-  const candidates = surfacesInClimbBand(
-    map,
-    { x: from.x, y: from.y, abs: fromAbs },
-    destX,
-    destY,
-    tilesById,
-  ).sort((a, b) => (opts?.preferDescend ? a.abs - b.abs : b.abs - a.abs));
+  const candidates = band.sort((a, b) => (preferDescend ? a.abs - b.abs : b.abs - a.abs));
 
   const fit: FitOpts = { throughPlayers: tileDef.id === PLAYER_TILE_ID };
 

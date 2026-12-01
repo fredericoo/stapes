@@ -73,6 +73,7 @@ import {
 } from "./projectileMotion";
 import { strikeOffset } from "./strikeMotion";
 import { wadingFor } from "./wadeDepth";
+import { type FlightShadow, flightShadowFor } from "./flightShadows";
 import { isCellVisible } from "./cameraSight";
 import { labelHeadroomPx } from "./labelHeadroom";
 import { sceneryStack } from "../game/movement";
@@ -83,6 +84,7 @@ import {
   type HeldDirections,
 } from "../game/heldDirections";
 import { approachStand, WalkTo, type WalkView } from "../game/walkTo";
+import { WalkBadge } from "./walkBadge";
 import { listFarOptions } from "../game/farInteractions";
 import { resolveDialog } from "../lib/dialog";
 import type { EmitterOverride } from "../lib/lighting";
@@ -91,7 +93,7 @@ import { DEFAULT_PLAY_MINUTES, clockAfter, wrapMinutes, type MinutesOfDay } from
 import { emitterCenter } from "../lib/lighting";
 import { resolveSetSpawn } from "../lib/interactions";
 import { DWELL_MS } from "../lib/useDwell";
-import { elevationAt, getStack, removeTileAt, stackHeight } from "../lib/mapData";
+import { elevationAt, footingOfStack, getStack, removeTileAt, stackHeight } from "../lib/mapData";
 import { conjuredName } from "../game/conjured";
 import { engravedName } from "../lib/engraving";
 import { pileTally } from "../lib/piles";
@@ -125,6 +127,7 @@ import { type Reach, pickBodyAt, pickInteractiveAt, pickTileAt } from "./pick";
 import { areaFloorCells } from "../game/area";
 import { heldWeaponReaches, rangedWeaponReaches, reachPointAt } from "../game/combat";
 import { CastLineLayer, type CastLineView } from "./castLines";
+import { type ShotEnd, shotShadow } from "./shotShadow";
 import { DamageNumberLayer, type DamageNumberView } from "./damageNumbers";
 import { ScreenShake, SHAKE_DURATION_MS, shakeAmplitude } from "./screenShake";
 import { HitFlash, HIT_FLASH_TINT } from "./hitFlash";
@@ -135,6 +138,8 @@ import { clampZoomOut, debugSpanPx, DEBUG_ZOOM_OUT, playSquareOrigin } from "./d
 import { DebugPanel } from "./debugPanel";
 import { withClaimedRewards } from "./claimedRewards";
 import { WornLooks } from "./wornLooks";
+
+const NO_OFFSET = { ox: 0, oy: 0 };
 
 function sameRef(a: ObjectRef | null, b: ObjectRef | null): boolean {
   if (!a || !b) return false;
@@ -171,6 +176,8 @@ const ACTIVE_SPAWN_EXTRA_RADIUS = 2;
 const TARGET_COLOR = 0xffffff;
 
 const LOOK_COLOR = 0x3fa9ff;
+
+const WALK_HOVER_COLOR = 0xffffff;
 
 const AREA_WINDUP_COLOR = 0xe83b3b;
 
@@ -299,6 +306,8 @@ export class GameRenderer {
   private vitalsSent: Vitals | null = null;
   private onMasteries: ((masteryXp: MasteryXp) => void) | null = null;
   private onSpells: ((spells: SpellButton[]) => void) | null = null;
+  private onBeltOpen: ((open: boolean) => void) | null = null;
+  private beltOpenSent: boolean | null = null;
   private spellsSent: string | null = null;
   private masteriesSent: MasteryXp | null = null;
   private interactionsEquipment: Equipment | null = null;
@@ -357,6 +366,8 @@ export class GameRenderer {
   private lastTime = 0;
   private running = false;
   private pointerRef: ObjectRef | null = null;
+  private walkHover: (Coord & { elevAbs: number }) | null = null;
+  private walkBadge: WalkBadge | null = null;
   private pointerPickKey = "";
   private pointerPickMap: MapFile | null = null;
   private damageLayer: DamageNumberLayer | null = null;
@@ -574,6 +585,19 @@ export class GameRenderer {
   setOnSpells(cb: ((spells: SpellButton[]) => void) | null) {
     this.onSpells = cb;
     this.spellsSent = null;
+  }
+
+  setOnBeltOpen(cb: ((open: boolean) => void) | null) {
+    this.onBeltOpen = cb;
+    this.beltOpenSent = null;
+  }
+
+  private pushBeltOpen() {
+    if (!this.onBeltOpen) return;
+    const open = this.session.beltOpen();
+    if (open === this.beltOpenSent) return;
+    this.beltOpenSent = open;
+    this.onBeltOpen(open);
   }
 
   private pushSpells(snap: GameSnapshot, nowMs: number) {
@@ -915,6 +939,7 @@ export class GameRenderer {
     this.world.setProfiler(null);
     this.onEquipment = null;
     this.onSpells = null;
+    this.onBeltOpen = null;
     this.onOpenedContainer = null;
     this.onCrafting = null;
     this.onInteractions = null;
@@ -934,6 +959,8 @@ export class GameRenderer {
     this.notificationLayer = null;
     this.debugPanel?.dispose();
     this.debugPanel = null;
+    this.walkBadge?.dispose();
+    this.walkBadge = null;
     this.world.dispose();
   }
 
@@ -1013,10 +1040,35 @@ export class GameRenderer {
     const snap = this.session.getSnapshot();
     if (this.lookMode) {
       this.lookedAt = this.lookAt(this.lastPointer, snap);
-      return;
+    } else {
+      this.pointAt(this.lastPointer, snap);
     }
-    this.pointerRef = this.pickRefAt(this.lastPointer, snap);
+    this.applyCursor();
   };
+
+  private pointAt(point: { x: number; y: number }, snap: GameSnapshot) {
+    this.pointerRef = this.pickRefAt(point, snap);
+    this.walkHover = this.pointerOption() ? null : this.walkHoverAt(point, snap);
+  }
+
+  /**
+   * Only a mouse hovers, so a touch never asks. `WalkTo` keeps the search, and
+   * a click here before the map changes walks along it without searching again.
+   */
+  private walkHoverAt(
+    point: { x: number; y: number },
+    snap: GameSnapshot,
+  ): (Coord & { elevAbs: number }) | null {
+    if (!this.pointerIsMouse || !this.walkTo) return null;
+    const on = this.lookAt(point, snap);
+    if (!on) return null;
+    const view = this.walkView(snap, this.cameraFor(snap));
+    if (!view) return null;
+    const stand = this.walkTo.standFor(on, view);
+    if (!stand) return null;
+    const footing = footingOfStack(getStack(snap.map, stand.x, stand.y, stand.z), this.tilesById);
+    return { ...stand, elevAbs: stand.z * HEIGHT_PER_LEVEL + (footing?.elev ?? 0) };
+  }
 
   private actSecondAt(point: { x: number; y: number }, snap: GameSnapshot) {
     this.pointerRef = this.pickRefAt(point, snap);
@@ -1273,6 +1325,8 @@ export class GameRenderer {
     this.lastPointer = null;
     this.lookedAt = null;
     this.pointerRef = null;
+    this.walkHover = null;
+    this.applyCursor();
   };
 
   private bodyAt(
@@ -1320,6 +1374,7 @@ export class GameRenderer {
       return;
     }
     this.pointerRef = null;
+    this.walkHover = null;
     if (this.lastPointer) {
       this.lookedAt = this.lookAt(this.lastPointer, this.session.getSnapshot());
     }
@@ -1404,6 +1459,9 @@ export class GameRenderer {
     const pointed = this.pointerOption();
     if (pointed && !sameRef(pointed.ref, target)) {
       specs.push(outline(pointed.ref, interactionColor(pointed)));
+    }
+    if (!pointed && this.walkHover) {
+      specs.push({ kind: "cellFrame", ...this.walkHover, color: WALK_HOVER_COLOR });
     }
     if (listed && !sameRef(listed.ref, target)) {
       specs.push(outline(listed.ref, interactionColor(listed)));
@@ -1548,7 +1606,7 @@ export class GameRenderer {
     if (key === this.pointerPickKey && snap.map === this.pointerPickMap) return;
     this.pointerPickKey = key;
     this.pointerPickMap = snap.map;
-    this.pointerRef = this.pickRefAt(this.lastPointer, snap);
+    this.pointAt(this.lastPointer, snap);
   }
 
   private pickRefAt(point: { x: number; y: number }, snap: GameSnapshot): ObjectRef | null {
@@ -2042,9 +2100,18 @@ export class GameRenderer {
   private applyCursor() {
     if (this.lookMode) {
       this.setCursor(this.lookedAt ? "help" : "");
+      this.walkBadge?.place(null);
       return;
     }
-    this.setCursor(this.pointerOption() ? "pointer" : "");
+    const pointed = this.pointerOption() !== null;
+    this.setCursor(pointed ? "pointer" : "");
+    this.placeWalkBadge(pointed || !this.walkHover ? null : this.lastPointer);
+  }
+
+  /** Made on first use, so a touch screen, which never hovers, never gets one. */
+  private placeWalkBadge(point: { x: number; y: number } | null) {
+    if (point && !this.walkBadge) this.walkBadge = new WalkBadge(this.canvas);
+    this.walkBadge?.place(point);
   }
 
   private setCursor(cursor: string) {
@@ -2158,6 +2225,7 @@ export class GameRenderer {
       emitterOverrides: this.withFlightLights(snap, this.emitterOverridesFor(seen)),
       spriteTints: this.withHitFlash(snap, seen.actors, vfx.tints),
       wading: wadingFor(worn.map, seen.actors, worn.tilesById),
+      flightShadows: this.flightShadowsFor(worn.map, seen.actors, worn.tilesById),
       particleEmitters: this.withFlightEffects(snap, vfx.emitters),
       roofCut: cut,
       viewerZ: snap.self.z,
@@ -2172,6 +2240,7 @@ export class GameRenderer {
     this.pushTalkAnchor(snap, camera, drawn, cut, fit.cssScale);
     this.pushMasteries(snap);
     this.pushSpells(snap, nowMs);
+    this.pushBeltOpen();
     this.stepWalkTo(snap, camera);
     this.stepApproach(snap, nowMs);
     this.stepCastApproach(snap);
@@ -2390,24 +2459,49 @@ export class GameRenderer {
 
   private castLinesFor(snap: GameSnapshot, cut: RoofCut | undefined): CastLineView[] {
     const out: CastLineView[] = [];
-    for (const caster of snap.actors) {
-      const targetId = caster.casting?.targetId;
-      if (!targetId || targetId === caster.id) continue;
-      const target = snap.actors.find((a) => a.id === targetId);
-      if (!target) continue;
-      if (!this.showsLineEnd(snap, caster, cut) || !this.showsLineEnd(snap, target, cut)) {
+    for (const actor of snap.actors) {
+      const cast = this.lineFrom(snap, cut, actor, actor.casting?.targetId, `cast:${actor.id}`);
+      if (cast) {
+        out.push(cast);
         continue;
       }
-      out.push({
-        id: caster.id,
-        from: this.bodyMiddle(snap.map, caster),
-        to: this.bodyMiddle(snap.map, target),
-        atYou: target.id === snap.self.id,
-      });
+      if (actor.id === snap.self.id) continue;
+      const aim = this.lineFrom(snap, cut, actor, actor.aiming, `aim:${actor.id}`);
+      if (aim) out.push({ ...aim, attack: !aim.atYou });
     }
     const attack = this.attackLineFor(snap, cut);
     if (attack) out.push(attack);
     return out;
+  }
+
+  private lineFrom(
+    snap: GameSnapshot,
+    cut: RoofCut | undefined,
+    from: ActorSnapshot,
+    targetId: string | null | undefined,
+    id: string,
+  ): CastLineView | null {
+    if (!targetId || targetId === from.id) return null;
+    const target = snap.actors.find((a) => a.id === targetId);
+    if (!target) return null;
+    if (!this.showsLineEnd(snap, from, cut) || !this.showsLineEnd(snap, target, cut)) return null;
+    return this.lineBetween(snap.map, id, from, target, target.id === snap.self.id);
+  }
+
+  private lineBetween(
+    map: MapFile,
+    id: string,
+    from: ActorSnapshot,
+    to: ActorSnapshot,
+    atYou: boolean,
+  ): CastLineView {
+    return {
+      id,
+      from: this.bodyMiddle(map, from),
+      to: this.bodyMiddle(map, to),
+      shadowAt: shotShadow(map, this.tilesById, this.shotEnd(map, from), this.shotEnd(map, to)),
+      atYou,
+    };
   }
 
   private attackLineFor(snap: GameSnapshot, cut: RoofCut | undefined): CastLineView | null {
@@ -2426,11 +2520,45 @@ export class GameRenderer {
       return null;
     }
     return {
-      id: `attack:${self.id}`,
-      from: this.bodyMiddle(snap.map, self),
-      to: this.bodyMiddle(snap.map, target),
-      atYou: false,
+      ...this.lineBetween(snap.map, `attack:${self.id}`, self, target, false),
       attack: true,
+    };
+  }
+
+  private flightShadowsFor(
+    map: MapFile,
+    actors: readonly ActorSnapshot[],
+    tilesById: Record<string, TileDef>,
+  ): FlightShadow[] {
+    const shadows: FlightShadow[] = [];
+    for (const actor of actors) {
+      const placed = {
+        tileId: actor.tileId,
+        feet: this.actorVisualWorld(map, actor),
+        footAbs: this.visualFootAbs(map, actor),
+      };
+      const shadow = flightShadowFor(map, tilesById, placed);
+      if (shadow) shadows.push(shadow);
+    }
+    return shadows;
+  }
+
+  /** The height of the feet `actorVisualWorld` draws, mid-step included. */
+  private visualFootAbs(map: MapFile, actor: ActorSnapshot): number {
+    if (actor.fall) return fallFootAbs(actor);
+    if (!actor.walk) return this.standingFootAbs(map, actor, actor.stackIndex);
+    const { from, to } = actor.walk;
+    const a = this.standingFootAbs(map, from, actor.stackIndex);
+    const b = this.surfaceFootAbs(map, to.x, to.y, to.z);
+    return a + (b - a) * actor.walkProgress;
+  }
+
+  private shotEnd(map: MapFile, actor: ActorSnapshot): ShotEnd {
+    const footAbs = this.standingFootAbs(map, actor, actor.stackIndex);
+    return {
+      ground: this.actorVisualWorld(map, actor),
+      footAbs,
+      shotAbs: footAbs + this.bodyOwnHeight(map, actor, actor.stackIndex) / 2,
     };
   }
 
@@ -2784,6 +2912,7 @@ export class GameRenderer {
     const lean = actor.strike ? strikeOffset(actor.strike, actor.strikeProgress) : null;
 
     if (actor.walk) {
+      const onWalk = actor.strike?.kind === "knockback" ? null : lean;
       const { from, to } = actor.walk;
       const stackIndex = actor.stackIndex;
       const visual = this.actorVisualWorld(map, actor);
@@ -2801,8 +2930,8 @@ export class GameRenderer {
         y: from.y,
         z: from.z,
         stackIndex,
-        ox: visual.x - fromCenter.x + (lean?.ox ?? 0),
-        oy: visual.y - fromCenter.y + (lean?.oy ?? 0),
+        ox: visual.x - fromCenter.x + (onWalk?.ox ?? 0),
+        oy: visual.y - fromCenter.y + (onWalk?.oy ?? 0),
         alsoDrawAtZ: to.z < from.z ? to.z : undefined,
         box: {
           x: from.x + (to.x - from.x) * t,
@@ -2906,7 +3035,16 @@ export class GameRenderer {
     return z * HEIGHT_PER_LEVEL + stackHeight(getStack(map, x, y, z), this.tilesById);
   }
 
+  /**
+   * A knockback is part of where the body is, so the camera, its name and its
+   * bar travel with it. A swing or a dodge is a lean from a place the body has
+   * not left, and moves the sprite alone.
+   */
   private actorVisualWorld(map: MapFile, actor: ActorSnapshot): { x: number; y: number } {
+    const knock =
+      actor.strike?.kind === "knockback"
+        ? strikeOffset(actor.strike, actor.strikeProgress)
+        : NO_OFFSET;
     if (actor.walk) {
       const a = this.cellWorldCenter(
         actor.walk.from.x,
@@ -2918,17 +3056,17 @@ export class GameRenderer {
       const b = this.surfaceWorldCenter(actor.walk.to.x, actor.walk.to.y, actor.walk.to.z, map);
       const t = actor.walkProgress;
       return snapToWholePixels({
-        x: a.x + (b.x - a.x) * t,
-        y: a.y + (b.y - a.y) * t,
+        x: a.x + (b.x - a.x) * t + knock.ox,
+        y: a.y + (b.y - a.y) * t + knock.oy,
       });
     }
 
     const base = this.cellWorldCenter(actor.x, actor.y, actor.z, map, actor.stackIndex);
     if (actor.fall) {
       const drop = fallDropPx(map, this.tilesById, actor);
-      return snapToWholePixels({ x: base.x + drop, y: base.y + drop });
+      return snapToWholePixels({ x: base.x + drop + knock.ox, y: base.y + drop + knock.oy });
     }
-    return base;
+    return { x: base.x + knock.ox, y: base.y + knock.oy };
   }
 
   private surfaceWorldCenter(

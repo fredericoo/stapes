@@ -1,5 +1,11 @@
 import * as v from "valibot";
-import { constantFormula, type Formula, parseFormula } from "./formula";
+import {
+  type BodyFormula,
+  constantFormula,
+  type Formula,
+  parseBodyFormula,
+  parseFormula,
+} from "./formula";
 import { NO_VFX, resolveStatusVfx, type StatusVfx, statusVfxSchema } from "./statusVfx";
 import { type CellRect, defaultBase, type AnchoredSprite } from "./types";
 import { WEATHER_KINDS, type WeatherKind } from "./weather";
@@ -43,6 +49,15 @@ export type StatusDef = {
   modifiers: StatusModifiers;
   walkSpeedPercent: number;
   incapacitates: boolean;
+  /** Holds the bearer where it stands, while leaving it free to do anything else. */
+  roots?: boolean;
+  /**
+   * How long it lasts on the body it lands on, in place of `fromMs` and
+   * `toMs`, when the grant does not name its own range.
+   */
+  durationMs?: BodyFormula;
+  /** Paid once, on the first tick after it lands, rather than every `everyMs`. */
+  onset?: { hp?: Formula };
   endsOnDamage: boolean;
   /** The weathers that end it once they are on the bearer's cell: rain putting out a burn. */
   endsIn: readonly WeatherKind[];
@@ -71,6 +86,7 @@ export const DEFAULT_STATUS_SOURCE = {
   modifiers: {},
   walkSpeedPercent: 0,
   incapacitates: false,
+  roots: false,
   endsOnDamage: false,
   endsIn: [] as WeatherKind[],
   vfx: { tint: null, particles: null, light: null, taperMs: 0 },
@@ -140,6 +156,9 @@ const statusSourceSchema = v.pipe(
       0,
     ),
     incapacitates: v.optional(v.boolean(), false),
+    roots: v.optional(v.boolean(), false),
+    durationMs: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))),
+    onset: v.optional(v.object({ hp: v.optional(v.string()) })),
     endsOnDamage: v.optional(v.boolean(), false),
     endsIn: v.optional(v.array(v.picklist(WEATHER_KINDS)), () => []),
     vfx: v.optional(statusVfxSchema, () => ({
@@ -161,6 +180,12 @@ function compileStatus(raw: StatusSource): StatusDef | null {
     if (!hp) return null;
     effects.hp = hp;
   }
+
+  const bodyDuration = raw.durationMs === undefined ? undefined : parseBodyFormula(raw.durationMs);
+  if (bodyDuration === null) return null;
+
+  const onsetHp = raw.onset?.hp === undefined ? undefined : parseFormula(raw.onset.hp);
+  if (onsetHp === null) return null;
 
   const everyMs =
     typeof raw.everyMs === "number" ? constantFormula(raw.everyMs) : parseFormula(raw.everyMs);
@@ -191,6 +216,9 @@ function compileStatus(raw: StatusSource): StatusDef | null {
     modifiers,
     walkSpeedPercent: raw.walkSpeedPercent,
     incapacitates: raw.incapacitates,
+    ...(raw.roots ? { roots: true } : {}),
+    ...(bodyDuration ? { durationMs: bodyDuration } : {}),
+    ...(onsetHp ? { onset: { hp: onsetHp } } : {}),
     endsOnDamage: raw.endsOnDamage,
     endsIn: [...new Set(raw.endsIn)],
     vfx: resolveStatusVfx(raw.vfx),

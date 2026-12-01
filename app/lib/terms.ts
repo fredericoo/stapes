@@ -9,7 +9,7 @@ export const TERMS = {
   health: { label: "Health" },
   defence: { label: "Defence" },
   resist: { label: "Resist", spoken: "resist against magic" },
-  blow: { label: "Blocked by" },
+  blow: { label: "Damage type" },
   hit: { label: "Hit", spoken: "chance to land" },
   swing: { label: "Swing", spoken: "a blow every" },
   attackSpeed: { label: "Attack speed" },
@@ -20,13 +20,16 @@ export const TERMS = {
   worn: { label: "Worn" },
   cadence: { label: "Acts every" },
   cooldown: { label: "Cooldown" },
-  subject: { label: "Hits" },
+  target: { label: "Target" },
+  status: { label: "Status" },
   conjure: { label: "Puts" },
   costs: { label: "Costs" },
   cures: { label: "Cures" },
   area: { label: "Area" },
   areaDamage: { label: "Area damage" },
   areaHeal: { label: "Area heal" },
+  knockback: { label: "Knockback", spoken: "knocks back" },
+  areaKnockback: { label: "Area knockback" },
 } as const satisfies Record<string, Term>;
 
 export type TermKey = keyof typeof TERMS;
@@ -45,11 +48,9 @@ export const HEADINGS = {
   effects: "Effects",
   masteries: "Masteries",
   combat: "Combat",
-  requires: "Requires",
   toMaster: "To Master",
-  onHit: "On hit",
-  onCast: "On cast",
   grants: "Grants",
+  bonuses: "Bonuses",
 } as const;
 
 const EN_DASH = "–";

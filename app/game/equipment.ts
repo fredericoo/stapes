@@ -25,6 +25,7 @@ import {
   armorSlotOf,
   isTwoHanded,
   itemElements,
+  itemMasteryBonus,
   itemRequirements,
   NO_ELEMENTS,
   resolveArmor,
@@ -36,12 +37,16 @@ import {
   resolveWeapon,
 } from "../lib/item";
 import { type Element, ELEMENTS } from "../lib/element";
-import { EQUIP_SLOTS, type EquipSlot } from "../lib/kit";
+import { EQUIP_SLOTS, type EquipSlot, isRuneSlot, RUNE_SLOTS, type RuneSlot } from "../lib/kit";
 import {
   type Masteries,
+  MASTERIES,
   meetsMagicRequirements,
+  meetsRequirements,
+  NO_MASTERY_BONUS,
   physicalShortfall,
   WEAPON_MASTERIES,
+  withMasteryBonus,
 } from "../lib/mastery";
 import { resolveLight } from "../lib/tileResolve";
 import type { TileDef } from "../lib/types";
@@ -54,6 +59,9 @@ export type Equipment = {
   charm: ItemInstance | null;
   footwear: ItemInstance | null;
   bag: ItemInstance | null;
+  rune1: ItemInstance | null;
+  rune2: ItemInstance | null;
+  rune3: ItemInstance | null;
 };
 
 export const HANDS = ["weapon", "offhand"] as const;
@@ -72,7 +80,45 @@ export function emptyEquipment(): Equipment {
   return Object.fromEntries(EQUIPMENT_SLOTS.map((slot) => [slot, null])) as Equipment;
 }
 
-export function restoredEquipment(saved: Equipment, tilesById: Record<string, TileDef>): Equipment {
+/**
+ * Before the rune belt a stone was cast from a hand or the accessory square,
+ * and a saved kit can still hold one there; it moves onto the first free
+ * belt square rather than being lost. Three old squares and three belt
+ * squares means one always fits.
+ */
+function beltedStones(saved: Equipment, tilesById: Record<string, TileDef>): Equipment {
+  const belt = Object.fromEntries(
+    RUNE_SLOTS.map((slot) => {
+      const instance = saved[slot] ?? null;
+      const def = instance ? tilesById[instance.tileId] : undefined;
+      return [slot, instance && def && runeAccepts(def) ? instance : null];
+    }),
+  ) as Record<RuneSlot, ItemInstance | null>;
+  const next: Equipment = { ...saved, ...belt };
+  for (const square of ["weapon", "offhand", "charm"] as const) {
+    const instance = saved[square];
+    const def = instance ? tilesById[instance.tileId] : undefined;
+    if (!instance || !def || !resolveStone(def)) continue;
+    const free = RUNE_SLOTS.find((slot) => next[slot] == null);
+    if (!free) continue;
+    next[free] = instance;
+    next[square] = null;
+  }
+  return next;
+}
+
+export function restoredEquipment(
+  savedKit: Equipment,
+  tilesById: Record<string, TileDef>,
+): Equipment {
+  const saved = beltedStones(savedKit, tilesById);
+  const belt = Object.fromEntries(
+    RUNE_SLOTS.map((slot) => {
+      const instance = saved[slot];
+      const def = instance ? tilesById[instance.tileId] : undefined;
+      return [slot, instance && def ? restoredInstance(instance, def) : null];
+    }),
+  ) as Record<RuneSlot, ItemInstance | null>;
   const weaponDef = saved.weapon ? tilesById[saved.weapon.tileId] : undefined;
   const weapon =
     saved.weapon && weaponDef && handAccepts(weaponDef)
@@ -100,7 +146,7 @@ export function restoredEquipment(saved: Equipment, tilesById: Record<string, Ti
   const bagDef = saved.bag ? tilesById[saved.bag.tileId] : undefined;
   const container = bagDef ? resolveContainer(bagDef) : null;
   if (!saved.bag || !container?.equippable) {
-    return { ...worn, weapon: hands.weapon, offhand, bag: null };
+    return { ...worn, ...belt, weapon: hands.weapon, offhand, bag: null };
   }
 
   const contents = (saved.bag.contents ?? [])
@@ -113,6 +159,7 @@ export function restoredEquipment(saved: Equipment, tilesById: Record<string, Ti
 
   return {
     ...worn,
+    ...belt,
     weapon: hands.weapon,
     offhand,
     bag: { ...identified(saved.bag), contents },
@@ -296,14 +343,55 @@ export function effectiveBattler(
   tilesById: Record<string, TileDef>,
   hand: Hand | null,
 ): FightingStats {
+  const boosted = boostedMasteries(base.masteries, equipment, tilesById);
   const stats = encumbered(
-    fightingStats(base, weaponInHand(base, equipment, tilesById, hand)),
+    fightingStats(base, weaponInHand(base, equipment, tilesById, hand), boosted),
     encumbrance(armorShortfall(base.masteries, equipment, tilesById)),
   );
-  const guard = wornDefence(base, equipment, tilesById) + bodyDefence(base);
-  const resist = armorResistances(equipment, tilesById, base.masteries);
-  if (guard === stats.def && resist === NO_RESISTANCES) return stats;
+  const guard = wornDefence(base, equipment, tilesById) + bodyDefence(boosted);
+  const resist = withHide(base.resist, armorResistances(equipment, tilesById, base.masteries));
+  if (guard === stats.def && resist === stats.resist) return stats;
   return { ...stats, def: guard, resist };
+}
+
+/**
+ * What worn and held gear adds to a body's masteries. It counts only gear whose
+ * requirements are met by the trained masteries, so a bonus can never lift its
+ * wearer into wearing it or anything else. What a piece takes off is counted
+ * whether they are met or not, or falling short of a piece would be the way to
+ * wear it without its cost.
+ */
+export function wornMasteryBonus(
+  equipment: Equipment | null,
+  tilesById: Record<string, TileDef>,
+  masteries: Masteries,
+): Masteries {
+  if (!equipment) return NO_MASTERY_BONUS;
+  let summed: Masteries | null = null;
+  for (let i = 0; i < EQUIPMENT_SLOTS.length; i++) {
+    const instance = equipment[EQUIPMENT_SLOTS[i]!];
+    const def = instance ? tilesById[instance.tileId] : undefined;
+    const bonus = def ? itemMasteryBonus(def) : undefined;
+    if (!bonus) continue;
+    const met = meetsRequirements(masteries, itemRequirements(def!));
+    for (let j = 0; j < MASTERIES.length; j++) {
+      const mastery = MASTERIES[j]!;
+      const extra = bonus[mastery] ?? 0;
+      if (extra === 0 || (extra > 0 && !met)) continue;
+      summed ??= {};
+      summed[mastery] = (summed[mastery] ?? 0) + extra;
+    }
+  }
+  return summed ?? NO_MASTERY_BONUS;
+}
+
+/** The trained masteries plus `wornMasteryBonus`: what damage, defence and casting read, and nothing else. */
+export function boostedMasteries(
+  masteries: Masteries,
+  equipment: Equipment | null,
+  tilesById: Record<string, TileDef>,
+): Masteries {
+  return withMasteryBonus(masteries, wornMasteryBonus(equipment, tilesById, masteries));
 }
 
 export function armorShortfall(
@@ -329,6 +417,18 @@ function isProtective(item: ItemDef): item is ArmorItem | ShieldItem | CharmItem
 
 export function magicDormant(def: TileDef, masteries: Masteries): boolean {
   return !meetsMagicRequirements(masteries, itemRequirements(def));
+}
+
+/** What a body's own hide and what it wears turn aside together; either alone is handed back as it is. */
+function withHide(hide: WeaponResistances | undefined, worn: WeaponResistances): WeaponResistances {
+  if (!hide) return worn;
+  if (worn === NO_RESISTANCES) return hide;
+  const summed: WeaponResistances = { ...hide };
+  for (const mastery of WEAPON_MASTERIES) {
+    const against = worn[mastery];
+    if (against != null) summed[mastery] = (summed[mastery] ?? 0) + against;
+  }
+  return summed;
 }
 
 /**
@@ -420,6 +520,23 @@ function wornArmor(
   return out;
 }
 
+/** Armour in its slot or a shield in a hand, under the dormancy rule its defence follows. */
+export function wornStopsKnockback(
+  equipment: Equipment | null,
+  tilesById: Record<string, TileDef>,
+  masteries: Masteries,
+): boolean {
+  if (!equipment) return false;
+  if (wornArmor(equipment, tilesById, masteries).some((armor) => armor.knockbackImmune))
+    return true;
+  return HANDS.some((hand) => {
+    const held = equipment[hand];
+    const def = held ? tilesById[held.tileId] : undefined;
+    if (!def || magicDormant(def, masteries)) return false;
+    return resolveShield(def)?.knockbackImmune === true;
+  });
+}
+
 export function armorForSlot(slot: ArmorSlot, def: TileDef): ArmorItem | null {
   const armor = resolveArmor(def);
   return armor && armorSlotOf(armor) === slot ? armor : null;
@@ -456,15 +573,19 @@ export function handHasRoomFor(
 export function handAccepts(def: TileDef): boolean {
   const item = resolveItem(def);
   if (!item) return false;
-  if (resolveCharm(def)) return false;
+  if (resolveCharm(def) || resolveStone(def)) return false;
   return item.type !== "container" || item.equippable;
 }
 
 export function wornAccepts(slot: ArmorSlot, def: TileDef): boolean {
   if (armorForSlot(slot, def)) return true;
   if (slot !== "charm") return false;
-  if (resolveStone(def) != null || resolveCharm(def) != null) return true;
+  if (resolveCharm(def) != null) return true;
   return resolveLight(def) != null;
+}
+
+export function runeAccepts(def: TileDef): boolean {
+  return resolveStone(def) != null;
 }
 
 export function stoneIn(
@@ -509,6 +630,7 @@ export function takesEffect(
   }
 
   if (slot === "bag") return resolveContainer(def) != null;
+  if (isRuneSlot(slot)) return false;
 
   if (armorForSlot(slot, def)) return true;
   return slot === "charm" && resolveCharm(def) != null;

@@ -12,10 +12,12 @@ import {
   bandOffsets,
   isWet,
   lineCells,
+  pathTo,
   routeOf,
   type RouteCell,
 } from "./line";
 import { STEP, nearestRamp, rampCells, type RampGround, type RampSite } from "./ramp";
+import { withTunnels, type Tunnelled } from "./tunnel";
 
 const RoadSchema = v.object({
   ...ROUTE_PROPS,
@@ -31,12 +33,15 @@ const RoadSchema = v.object({
   ]),
   cuts: v.optional(field.tiles(TILES.ground), ["grass"]),
   verge: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(2)), 0),
+  /** Whether the road digs under a hill it cannot climb by ramps, rather than being laid on both levels unjoined. */
+  tunnels: v.optional(v.boolean(), true),
+  mouth: v.optional(field.tile(TILES.any), "hill-cave-mouth"),
 });
 
 export type RoadProps = v.InferOutput<typeof RoadSchema>;
 
 /** A route cell that is one of a ramp's two cells of slope, which take no road tile. */
-type Stepped = RouteCell & { slope?: true };
+type Stepped = Tunnelled & { slope?: true };
 
 /** `span` numbers the bridge a cell is part of, and `at` of `of` is how far along it the cell is. */
 type Laid = Stepped & { bridge: boolean; span?: number; at?: number; of?: number };
@@ -51,40 +56,6 @@ const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /**
- * The shortest way from `start` over cells that are `open`, stepping to four
- * neighbours, to the first cell `goal` gives an index for. It is how a road
- * finds its way round a hill to a ramp: a straight line to the ramp's foot
- * would as often cut the corner of the cliff it is trying to climb.
- */
-function pathTo(
-  start: { x: number; y: number },
-  open: (c: { x: number; y: number }) => boolean,
-  goal: (c: { x: number; y: number }) => number | undefined,
-): { cells: Array<{ x: number; y: number }>; index: number } | null {
-  const key = (c: { x: number; y: number }) => `${c.x},${c.y}`;
-  const from = new Map<string, { x: number; y: number } | null>([[key(start), null]]);
-  const queue = [start];
-  for (let head = 0; head < queue.length; head++) {
-    const c = queue[head]!;
-    const index = goal(c);
-    if (index !== undefined) {
-      const cells = [];
-      for (let k: { x: number; y: number } | null = c; k; k = from.get(key(k)) ?? null)
-        cells.push(k);
-      return { cells: cells.reverse(), index };
-    }
-    for (const d of DIRECTIONS) {
-      const next = { x: c.x + STEP[d].x, y: c.y + STEP[d].y };
-      if (from.has(key(next))) continue;
-      if (goal(next) === undefined && !open(next)) continue;
-      from.set(key(next), c);
-      queue.push(next);
-    }
-  }
-  return null;
-}
-
-/**
  * Takes the route up and down cliffs by ramps. Where two cells in a row are
  * a level apart the nearest place a ramp fits is found (`rampFits`), and the
  * route is relaid through it: from the ramp's lower end the shortest way back
@@ -94,7 +65,7 @@ function pathTo(
  * fits within `RAMP_REACH`, or the levels differ by more than one, the route
  * is left as it was and the road is laid on both levels unjoined.
  */
-function withRamps(cells: readonly RouteCell[], ground: RampGround) {
+function withRamps(cells: readonly Tunnelled[], ground: RampGround) {
   const out: Stepped[] = [];
   const sites: RampSite[] = [];
   const key = (c: { x: number; y: number }) => `${c.x},${c.y}`;
@@ -177,6 +148,24 @@ function withRamps(cells: readonly RouteCell[], ground: RampGround) {
   return { cells: out, sites };
 }
 
+/** Whether a route relaid by `withRamps` steps between levels only on its ramps. */
+function climbs(cells: readonly Stepped[], ground: RampGround): boolean {
+  return cells.every((c, n) => {
+    const next = cells[n + 1];
+    return (
+      !next || c.slope || next.slope || ground.level(c.x, c.y) === ground.level(next.x, next.y)
+    );
+  });
+}
+
+/**
+ * How far from the bank a route that clips the water looks for a way round
+ * it on dry ground. A road that runs beside a river at a slant dips into it
+ * and out again on the same bank, and a bridge there would lead to the far
+ * bank and back.
+ */
+const CLIP_REACH = 6;
+
 /** Longest bridge a road will build; past it the far bank is taken to be open sea, and the road stops. */
 const MAX_SPAN = 48;
 
@@ -197,6 +186,40 @@ function beside(cell: RouteCell, end: { x: number; y: number }, onward: { x: num
 }
 
 /**
+ * The way a bridge runs from `bank`: of the four, the one whose straight run
+ * over the water lands nearest `exit`, where the route leaves the water,
+ * trying `preferred` first on a tie. Taking the longer axis from bank to exit
+ * instead lays a route that crosses a river at a slant along the river.
+ */
+function bridgeStep(
+  bank: { x: number; y: number },
+  exit: { x: number; y: number },
+  preferred: readonly { x: number; y: number }[],
+  wet: (x: number, y: number) => boolean,
+): { x: number; y: number } {
+  const ways = [...preferred, ...DIRECTIONS.map((d) => STEP[d])].filter(
+    (d, i, all) =>
+      (d.x !== 0 || d.y !== 0) && all.findIndex((e) => e.x === d.x && e.y === d.y) === i,
+  );
+  let best: { step: { x: number; y: number }; far: number } | null = null;
+  for (const step of ways) {
+    let x = bank.x + step.x;
+    let y = bank.y + step.y;
+    if (!wet(x, y)) continue;
+    let n = 1;
+    while (wet(x, y) && n <= MAX_SPAN) {
+      x += step.x;
+      y += step.y;
+      n++;
+    }
+    if (n > MAX_SPAN) continue;
+    const far = apart({ x, y }, exit);
+    if (!best || far < best.far) best = { step, far };
+  }
+  return best?.step ?? preferred.find((d) => wet(bank.x + d.x, bank.y + d.y)) ?? preferred[1]!;
+}
+
+/**
  * Replaces every stretch of the route that runs over water with one straight
  * bridge. It runs along the crossing's longer axis, or along the step the
  * route entered the water by when the longer axis starts on land, from the
@@ -209,6 +232,8 @@ function beside(cell: RouteCell, end: { x: number; y: number }, onward: { x: num
 function withBridges(
   cells: readonly Stepped[],
   wet: (x: number, y: number) => boolean,
+  dry: (x: number, y: number) => boolean,
+  level: (x: number, y: number) => number,
   bridged: (water: readonly RouteCell[]) => boolean,
 ): Laid[] {
   const out: Laid[] = [];
@@ -231,12 +256,26 @@ function withBridges(
       continue;
     }
     const exit = cells[j]!;
+    const round = pathTo(
+      bank,
+      (k) =>
+        dry(k.x, k.y) && level(k.x, k.y) === level(bank.x, bank.y) && apart(k, bank) <= CLIP_REACH,
+      (k) => (k.x === exit.x && k.y === exit.y ? j : undefined),
+    );
+    if (round && round.cells.length - 1 <= 2 * (j - i + 1)) {
+      const path = round.cells;
+      path.slice(1).forEach((k, n) => {
+        out.push({ ...k, side: across(path[n]!, k), bridge: false });
+      });
+      i = j + 1;
+      continue;
+    }
     const entered = { x: c.x - bank.x, y: c.y - bank.y };
     const longer =
       Math.abs(exit.x - bank.x) >= Math.abs(exit.y - bank.y)
         ? { x: Math.sign(exit.x - bank.x), y: 0 }
         : { x: 0, y: Math.sign(exit.y - bank.y) };
-    const step = wet(bank.x + longer.x, bank.y + longer.y) ? longer : entered;
+    const step = bridgeStep(bank, exit, [longer, entered], wet);
     const side = step.x !== 0 ? { x: 0, y: 1 } : { x: 1, y: 0 };
     /**
      * The road comes onto the bridge from straight behind it. A route that
@@ -320,6 +359,10 @@ export const road: Component<RoadProps> = {
   label: "Road",
   starter: { props: { from: { x: 2, y: 2 }, to: { x: 14, y: 2 } } },
   schema: RoadSchema,
+  route(props, frame) {
+    const cells = routeOf(frame, props);
+    return "reason" in cells ? null : { cells, width: props.width };
+  },
   build(ctx, props) {
     for (const id of [props.tile, ...props.clears]) {
       if (id && !ctx.tilesById[id]) return { ok: false, reason: `There is no tile called ${id}` };
@@ -361,7 +404,36 @@ export const road: Component<RoadProps> = {
         );
       },
     };
-    const ramped = withRamps(route, ground);
+    const dug = props.tunnels
+      ? withTunnels(
+          route,
+          {
+            level: ctx.raisedAt,
+            stackOn: (x, y, level) => ctx.stackAt(x, y, ctx.z + level - ctx.raisedAt(x, y)),
+            clear: ground.clear,
+            rampGround: (x, y) => ctx.rampAt(x, y)?.ground,
+            tilesById: ctx.tilesById,
+          },
+          { floor: props.tile ?? "dirt", mouth: props.mouth, road: props.tile },
+          (stretch) => {
+            const dug = new Map(
+              stretch.flatMap((c) => (c.under === undefined ? [] : [[at(c.x, c.y), c.under]])),
+            );
+            const on: RampGround = {
+              level: (x, y) => dug.get(at(x, y)) ?? ctx.raisedAt(x, y),
+              clear: (x, y) => !dug.has(at(x, y)) && ground.clear(x, y),
+            };
+            return climbs(withRamps(stretch, on).cells, on);
+          },
+        )
+      : { cells: route as Tunnelled[], edits: [] };
+    const under = new Map(
+      dug.cells.flatMap((c) => (c.under === undefined ? [] : [[at(c.x, c.y), c.under] as const])),
+    );
+    const ramped = withRamps(dug.cells, {
+      level: (x, y) => under.get(at(x, y)) ?? ctx.raisedAt(x, y),
+      clear: (x, y) => !under.has(at(x, y)) && ground.clear(x, y),
+    });
     /** What a ramp leaves on its cells, which the road is then laid on: slope cells are finished, a head gets the road's tile like any other cell. */
     const reshaped = new Map<string, PlacedTile[]>();
     const slopes = new Set<string>();
@@ -398,7 +470,13 @@ export const road: Component<RoadProps> = {
     const styles = new Map<number, BridgeStyle>();
     const declared = (cells: readonly { x: number; y: number }[]) =>
       cells.map((c) => ctx.bridgeAt(c.x, c.y)).find((b) => b !== undefined);
-    const laid = withBridges(ramped.cells, wet, (water) => declared(water) !== null);
+    const laid = withBridges(
+      ramped.cells,
+      (x, y) => !under.has(at(x, y)) && wet(x, y),
+      (x, y) => !under.has(at(x, y)) && ctx.stackAt(x, y).length > 0 && !wet(x, y),
+      ctx.raisedAt,
+      (water) => declared(water) !== null,
+    );
     for (const c of laid) {
       if (c.span === undefined || styles.has(c.span)) continue;
       const style = declared(laid.filter((k) => k.span === c.span)) ?? DEFAULT_BRIDGE;
@@ -417,7 +495,7 @@ export const road: Component<RoadProps> = {
         .flatMap((c) => band.map((o) => at(c.x + c.side.x * o, c.y + c.side.y * o))),
     );
     for (const c of laid) {
-      if (c.slope) continue;
+      if (c.slope || c.under !== undefined) continue;
       for (const o of band) {
         const x = c.x + c.side.x * o;
         const y = c.y + c.side.y * o;
@@ -458,7 +536,7 @@ export const road: Component<RoadProps> = {
       }
     }
     for (const c of laid) {
-      if (c.bridge || c.slope) continue;
+      if (c.bridge || c.slope || c.under !== undefined) continue;
       for (let n = 1; n <= props.verge; n++) {
         for (const o of [band[0]! - n, band.at(-1)! + n]) {
           const x = c.x + c.side.x * o;
@@ -473,7 +551,10 @@ export const road: Component<RoadProps> = {
     }
     for (const [key, stack] of reshaped) if (!written.has(key)) written.set(key, stack);
 
-    const edits: StackEdit[] = [...below];
+    const edits: StackEdit[] = [
+      ...below,
+      ...dug.edits.map(({ level, ...e }) => ({ ...e, z: ctx.z + level - ctx.raisedAt(e.x, e.y) })),
+    ];
     for (const [key, stack] of written) {
       const [x, y] = key.split(",").map(Number) as [number, number];
       edits.push({ x, y, z: ctx.z, stack });

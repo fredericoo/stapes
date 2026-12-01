@@ -35,6 +35,7 @@ import { Switch } from "pixelarticons/react/Switch.js";
 import { Sword } from "pixelarticons/react/Sword.js";
 import { Target } from "pixelarticons/react/Target.js";
 import { Tools } from "pixelarticons/react/Tools.js";
+import { Trash } from "pixelarticons/react/Trash.js";
 
 export type PixelIconProps = {
   size?: number;
@@ -179,3 +180,4 @@ export const IconSword = pixelIcon(Sword);
 export const IconTalk = pixelIcon(Comment);
 export const IconTarget = pixelIcon(Target);
 export const IconTools = pixelIcon(Tools);
+export const IconTrash = pixelIcon(Trash);

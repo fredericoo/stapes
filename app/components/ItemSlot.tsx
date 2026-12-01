@@ -16,7 +16,7 @@ import { useCoarsePointer } from "../lib/useMediaQuery";
 import { Tooltip } from "../ui";
 import { ItemCard } from "./ItemCard";
 import type { PixelIcon } from "./pixelIcons";
-import type { ItemDrag } from "./useItemDrag";
+import type { DropTarget, ItemDrag } from "./useItemDrag";
 import { TilePreview } from "./TilePreview";
 
 const FRONT = "s" as const;
@@ -131,6 +131,7 @@ export function ItemSlot({
   statuses = NO_HELD_STATUSES,
   sizePx = ITEM_SLOT_SIZE_PX,
   spilledInto = null,
+  target,
 }: {
   slot: SlotRef;
   instance: ItemInstance | null;
@@ -147,6 +148,8 @@ export function ItemSlot({
   statusDefs?: Record<string, StatusDef>;
   statuses?: readonly HeldStatus[];
   sizePx?: number;
+  /** What a drop on this square resolves to; the square itself unless a panel narrows it. */
+  target?: DropTarget;
 }) {
   const tile = instance ? (tilesById[instance.tileId] ?? null) : null;
   const spilledTile = !instance && spilledInto ? (tilesById[spilledInto.tileId] ?? null) : null;
@@ -159,7 +162,10 @@ export function ItemSlot({
 
   const key = slotKey(slot);
   const { register, startDrag, tap } = drag;
-  const attach = useCallback((el: HTMLElement | null) => register(key, slot, el), [key, register]);
+  const attach = useCallback(
+    (el: HTMLElement | null) => register(key, target ?? slot, el),
+    [key, register, target],
+  );
 
   const coarse = useCoarsePointer();
   const [pointedAt, setPointedAt] = useState(false);

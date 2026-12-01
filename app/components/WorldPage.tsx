@@ -32,7 +32,7 @@ import { useCoarsePointer } from "../lib/useMediaQuery";
 import type { ObjectRef } from "../game/affordances";
 import type { OpenedContainer, SlotRef } from "../game/itemMoves";
 import type { CraftingWindow } from "../game/craft";
-import { type CastSlot, type SpellButton, spellPress } from "../game/casting";
+import { beltSpell, type CastSlot, type SpellButton, spellPress } from "../game/casting";
 import type { Direction, TileDef, TilesetDef } from "../lib/types";
 import {
   CLOSE_MAINTENANCE,
@@ -172,6 +172,7 @@ export function WorldPage({
   const [openedContainer, setOpenedContainer] = useState<OpenedContainer | null>(null);
   const [crafting, setCrafting] = useState<CraftingWindow | null>(null);
   const [spells, setSpells] = useState<SpellButton[]>([]);
+  const [beltOpen, setBeltOpen] = useState(false);
   const openContainer = useCallback(
     (ref: ObjectRef | null) => rendererRef.current?.setOpenedContainer(ref),
     [],
@@ -288,7 +289,7 @@ export function WorldPage({
     inputRef.current = input;
     const unbindKeyboard = bindKeyboard(input);
     const unbindCast = bindCastKeys((index) => {
-      const spell = spellsRef.current[index];
+      const spell = beltSpell(spellsRef.current, index);
       if (!spell) return;
       if (spellPress(spell) === "stop") sessionRef.current?.cancelCast();
       else rendererRef.current?.cast(spell.slot);
@@ -305,6 +306,7 @@ export function WorldPage({
       setEquipment(emptyEquipment());
       setConversation(null);
       setSpells([]);
+      setBeltOpen(false);
       setMasteryXp({});
       setVitals(NO_VITALS);
       setOpenedContainer(null);
@@ -321,6 +323,7 @@ export function WorldPage({
       socket = link.open();
 
       const remote = new RemoteSession(socket, tiles, statusDefsRef.current);
+      remote.setDropsGroundOutOfReach(true);
       restarting = false;
       refusedVersion = null;
       remote.setOnRestarting((inMs) => {
@@ -372,6 +375,7 @@ export function WorldPage({
         renderer.setOnConversation(setConversation);
         renderer.setOnTalkAnchor(talkAnchor.publish);
         renderer.setOnSpells(setSpells);
+        renderer.setOnBeltOpen(setBeltOpen);
         renderer.setOnMasteries(setMasteryXp);
         renderer.setOnVitals(setVitals);
         renderer.setOnOpenedContainer(setOpenedContainer);
@@ -586,6 +590,7 @@ export function WorldPage({
                 onDragOverWorld={dragOverWorld}
                 onDropOnWorld={dropOnWorld}
                 spells={spells}
+                beltOpen={beltOpen}
                 onCast={cast}
                 onStopCast={stopCast}
                 tiles={tiles}

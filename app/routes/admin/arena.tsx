@@ -228,6 +228,7 @@ export default function ArenaPage() {
             tilesById={tilesById}
             tilesets={tilesets}
             battlers={battlers}
+            statusDefs={statusDefs}
           />
           <ArenaFighterPanel
             title="Side B"
@@ -237,6 +238,7 @@ export default function ArenaPage() {
             tilesById={tilesById}
             tilesets={tilesets}
             battlers={battlers}
+            statusDefs={statusDefs}
           />
         </div>
       </div>

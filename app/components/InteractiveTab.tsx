@@ -18,6 +18,7 @@ import type {
   SignalMode,
   SignalValue,
   SwitchInteraction,
+  SwitchOwner,
   TeleportDestinationKind,
   TeleportInteraction,
   TileInteractions,
@@ -25,11 +26,13 @@ import type {
   WeatherReaction,
 } from "../lib/interactions";
 import {
+  MAX_BREAK_PERCENT,
   DEFAULT_ADD_STATUS,
   DEFAULT_DECAY,
   DEFAULT_SHED,
   MAX_SHED,
   DEFAULT_DEPOT,
+  DEFAULT_RUNE_BELT,
   DEFAULT_EMIT,
   DEFAULT_EXTRACT,
   DEFAULT_EXTRACT_VERB,
@@ -78,6 +81,14 @@ const COMPARISON_OPTIONS: Array<{ value: PlateComparison; label: string }> = [
   { value: "gte", label: "≥" },
   { value: "lt", label: "<" },
   { value: "lte", label: "≤" },
+];
+
+type SwitchOwnerChoice = "keep" | SwitchOwner;
+
+const SWITCH_OWNER_OPTIONS: Array<{ value: SwitchOwnerChoice; label: string }> = [
+  { value: "keep", label: "Keep" },
+  { value: "claim", label: "Claim" },
+  { value: "release", label: "Release" },
 ];
 
 const TRIGGER_OPTIONS: Array<{ value: ActivationTrigger; label: string }> = [
@@ -192,6 +203,7 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
   const sw = draft.interactions?.switch;
   const reward = draft.interactions?.reward;
   const depot = draft.interactions?.depot;
+  const runeBelt = draft.interactions?.runeBelt;
   const craft = draft.interactions?.craft;
   const extract = draft.interactions?.extract;
   const teleport = draft.interactions?.teleport;
@@ -265,6 +277,10 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
 
   const setDepot = (next: DepotInteraction | undefined) => {
     patchKind("depot", next ?? null);
+  };
+
+  const setRuneBelt = (on: boolean) => {
+    patchKind("runeBelt", on ? { ...DEFAULT_RUNE_BELT } : null);
   };
 
   const setCraft = (next: CraftInteraction | undefined) => {
@@ -520,6 +536,26 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
               fallback="Switch"
               onChange={(actionName) => patchSwitch({ actionName })}
             />
+            <div className="flex flex-col gap-1 text-xs">
+              <FieldLabel info="Who the tile belongs to once switched. Keep leaves it as it was. Claim makes whoever switched it the owner: what it does to a stander spares them, and anybody they may not harm. Release makes it nobody's — disarming a trap.">
+                Owner
+              </FieldLabel>
+              <Segmented<SwitchOwnerChoice>
+                value={sw.owner ?? "keep"}
+                onChange={(choice) =>
+                  patchSwitch({ owner: choice === "keep" ? undefined : choice })
+                }
+                options={SWITCH_OWNER_OPTIONS}
+                size="sm"
+                ariaLabel="Switch owner"
+              />
+            </div>
+            <SwitchField
+              checked={sw.onOpen === true}
+              onCheckedChange={(onOpen) => patchSwitch({ onOpen: onOpen || undefined })}
+              label="On open"
+              info="Opening it as a container throws the switch instead, and the switch is not offered on its own: it reads as Open, like any container. A mimic's crate. Needs a container on the tile."
+            />
           </div>
         ) : null}
       </section>
@@ -588,6 +624,15 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
             </label>
           </div>
         ) : null}
+      </section>
+
+      <section className="flex flex-col gap-3 border-2 border-border bg-panel p-3">
+        <SectionSwitch
+          on={Boolean(runeBelt)}
+          onToggle={setRuneBelt}
+          label="Rune belt"
+          info="A player standing next to this can put runes on their belt, take them off and swap them around. Anywhere else the belt is fixed."
+        />
       </section>
 
       <section className="flex flex-col gap-3 border-2 border-border bg-panel p-3">
@@ -890,6 +935,41 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
               label="Also the ground"
               info="Puts the same status on the tiles in this cell that suffer it — a flame burning the grass under it. Once on contact, then every second while this tile stays. Only tiles whose Endure lists this status take it. Works whatever the trigger is."
             />
+
+            {addStatus.trigger === "step" ? (
+              <>
+                <SwitchField
+                  checked={addStatus.hidden === true}
+                  onCheckedChange={(hidden) => patchAddStatus({ hidden: hidden || undefined })}
+                  label="Hidden"
+                  info="Creatures and route-finding walk onto it as if it were harmless, however bad the status is. A trap."
+                />
+                <TileIdMultiSelect
+                  tiles={tiles.filter((t) => t.id !== draft.id)}
+                  tilesets={tilesets}
+                  selectedIds={addStatus.becomes ? [addStatus.becomes] : []}
+                  onChange={(ids) => patchAddStatus({ becomes: ids[0] || undefined })}
+                  label="Becomes"
+                  emptyHint="Stays as it is."
+                  single
+                />
+                <label className="flex flex-col gap-1 text-xs">
+                  <FieldLabel info="Once it has put its status on somebody, the chance out of 100 that it is removed instead of becoming the tile above. With neither set it stays and gives the status again every second.">
+                    Break %
+                  </FieldLabel>
+                  <NumberInput
+                    min={0}
+                    max={MAX_BREAK_PERCENT}
+                    step={1}
+                    value={addStatus.breakPercent ?? 0}
+                    onChange={(breakPercent) =>
+                      patchAddStatus({ breakPercent: breakPercent || undefined })
+                    }
+                    className="w-20"
+                  />
+                </label>
+              </>
+            ) : null}
           </div>
         ) : null}
       </section>

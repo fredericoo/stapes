@@ -266,6 +266,21 @@ export const CONDITIONS: Record<BrainConditionDef["cond"], CatalogEntry<BrainCon
     params: [{ key: "of", kind: "selector", label: "of" }],
     make: () => ({ cond: "rated_below_self", of: DEFAULT_SELECTOR }),
   },
+  rated_at_most_self: {
+    label: "rated at most over me",
+    hint: "The body this names has a rating (its ⭐) no more than this much above this body's own, so 0 is anything up to its equal. Its not is a body too strong to take on. A body that is gone, or is a thing, is never rated at most anything.",
+    params: [
+      { key: "of", kind: "selector", label: "of" },
+      { key: "over", kind: "number", label: "over by at most", min: 0 },
+    ],
+    make: () => ({ cond: "rated_at_most_self", of: DEFAULT_SELECTOR, over: 0 }),
+  },
+  wanted_player: {
+    label: "wanted player",
+    hint: "The body this names is a player on the town's wanted list for a crime somebody reported. A creature on the list does not count, so a guard can stand its ground against a wanted player and still run from a wanted cyclops.",
+    params: [{ key: "of", kind: "selector", label: "of" }],
+    make: () => ({ cond: "wanted_player", of: DEFAULT_SELECTOR }),
+  },
   unreachable: {
     label: "unreachable",
     hint: `The body this names is somewhere this body has no way to walk to and stand beside: across water it will not wade, up a ledge it cannot climb, or further round than a chase goes. Asks the route a step toward them would take, so give it the same search as that step. A body that is gone is never unreachable. ${CHASE_SEARCH_HINT}`,
@@ -301,13 +316,13 @@ export const ACTIONS: Record<BrainActionDef["action"], CatalogEntry<BrainActionD
   },
   step_random: {
     label: "step random",
-    hint: "Step to a random walkable neighbour, never onto a flame it is not immune to or a portal, nor into water unless the body swims. Fails when hemmed in.",
+    hint: "Step to a random walkable neighbour, never onto a flame it is not immune to or a portal, nor into water unless the body swims, nor off the tiles it moves on. Fails when hemmed in.",
     params: [{ key: "allowDrops", kind: "boolean", label: "allow drops" }],
     make: () => ({ action: "step_random" }),
   },
   step_toward: {
     label: "step toward",
-    hint: `Walk a route to a target, round slow ground when that is quicker and round water unless the body swims. Fails once beside them, or with no way there. ${CHASE_SEARCH_HINT}`,
+    hint: `Walk a route to a target, round slow ground when that is quicker and round water unless the body swims, and only over the tiles it moves on. Fails once beside them, or with no way there. ${CHASE_SEARCH_HINT}`,
     params: [
       { key: "of", kind: "selector", label: "of" },
       { key: "allowDrops", kind: "boolean", label: "allow drops" },
@@ -317,7 +332,7 @@ export const ACTIONS: Record<BrainActionDef["action"], CatalogEntry<BrainActionD
   },
   step_away_from: {
     label: "step away from",
-    hint: `Open the distance to a target, keeping out of water unless the body swims. Fails when cornered. Search is how many cells it may look through for somewhere to run, ${REFUGE_MAX_NODES} when left empty.`,
+    hint: `Open the distance to a target, keeping out of water unless the body swims, and to the tiles it moves on. Fails when cornered. Search is how many cells it may look through for somewhere to run, ${REFUGE_MAX_NODES} when left empty.`,
     params: [
       { key: "of", kind: "selector", label: "of" },
       { key: "allowDrops", kind: "boolean", label: "allow drops" },
@@ -382,7 +397,7 @@ export const ACTIONS: Record<BrainActionDef["action"], CatalogEntry<BrainActionD
   },
   switch: {
     label: "switch",
-    hint: "Flip a thing beside it to the tile its switch names, as a player opening a door or lighting a lamp does. Fails on anything that is not a thing, has no switch, is not straight beside it, or would not fit once flipped.",
+    hint: "Flip a thing next to it to the tile its switch names, as a player opening a door or lighting a lamp does. Fails on anything that is not a thing, has no switch, is not in one of the eight cells around it, or would not fit once flipped.",
     params: [{ key: "of", kind: "selector", label: "of" }],
     make: () => ({ action: "switch", of: DEFAULT_THING }),
   },

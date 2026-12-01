@@ -89,14 +89,29 @@ compose tree (`app/editor/compose/`, edited at `/admin/compose`), and
 `World.buildAuthoredMap` builds the map from it when the server starts and when
 the editor saves on a dev server. The decisions:
 
+- **Every start plays the tree's map, never the board it saved.** The map is
+  changed only through version control, so the stored board holds nothing
+  worth keeping across a start: `World.open` replaces it with the map the tree
+  builds every time, and what players dropped, picked, opened or left lying
+  about (a death's bag too) goes back to the tree's. Players keep their kit,
+  tags, masteries, depots and saved cell. A saved cell that the new map no
+  longer has room or floor for is moved to the nearest one within
+  `ENTRY_SEARCH_RADIUS`, or to the spawn (`findEntryCell`). Inside one run the
+  board is still checkpointed, since that is where an unloaded chunk is read
+  back from.
 - **Two hashes, stored under `authoredMap` in `kv`.** The inputs hash covers the
   tree, `tiles.json` and every non-test file under `app/editor`, `app/game` and
   `app/lib`, and decides whether to build: a restart with none of them changed
-  builds nothing. The map hash covers what came out and decides whether to
-  replace the board: a code change that builds the same map leaves creatures,
-  dropped items and decay where they were. Hashing the source rather than a
-  version constant is what makes a fix to a component reach the world without
-  anybody remembering to bump anything.
+  builds nothing and streams the rows it prepared last time. The map hash
+  covers what came out and decides whether a save or a reseed while the world
+  runs replaces the board. Hashing the source rather than a version constant is
+  what makes a fix to a component reach the world without anybody remembering
+  to bump anything.
+- **A dev server prepares its start like an image does.** Its store is the
+  seed directory, so it runs the prebuild in a child into `DATA_DIR/built/`
+  when the inputs change, and every restart streams those rows rather than
+  parsing the whole map, which on the 4× island would cost a restart about
+  1.2 GB and 18 s.
 - **The build is deterministic.** The same tree, catalogue and code build the
   same bytes every time (checked on the 4× island, pooled and not), which is
   what lets the map hash stand for "nothing changed".
@@ -114,7 +129,8 @@ the editor saves on a dev server. The decisions:
   in the admin since, say). This keeps the 1.8 GB peak out of the container,
   whose limit is 1536 MB, and puts it on the machine building the image.
 - **A deployed world takes no tree saves.** `POST /api/tree` answers 403 when
-  `NODE_ENV=production` and `/admin/compose` opens view only. A tree saved into
+  `NODE_ENV=production` and `/admin/compose` opens a viewer of the board
+  (see "A deployed `/admin/compose` reads the board instead of building it"). A tree saved into
   a deployed store would exist nowhere in version control and be replaced by
   the image's on the next deploy that changes content, so the tree is edited in
   a checkout and reaches a world only by deploying it.
@@ -821,8 +837,9 @@ whole map's light to bake each cost more than the change being checked.
 - **The script starts its own `bun dev`** on free ports and stops it, unless
   `--url` is given, and launches Chromium with software GL
   (`--use-angle=swiftshader`), so the picture does not depend on a GPU.
-  `CHROMIUM_PATH` names the browser where the repo's Playwright build is not
-  installed, as in the cloud container.
+  `CHROMIUM_PATH` names the browser; unset, `scripts/chromium-path.ts` uses
+  the repo's Playwright build if it is installed and the cloud container's
+  `/opt/pw-browsers/chromium` if not.
 
 ## `window.__stapes` is the page an agent drives
 
@@ -1078,22 +1095,28 @@ frame. The scroller carries the padding inside itself instead.
 On a phone the same panels render as `HudWindow`s outside a stack, with no
 minimise button, because only one shows at a time.
 
-## The spells sit beside the board, not in the sidebar
+## The rune belt sits under the statuses, not beside the board
 
-On a desktop the spell bar is a column on the left of the board, at the bottom,
-in its own slot the width of `SPELL_RAIL_WIDTH_PX` in `GameViewport`. The
-board and the slot are centred together, so on a screen wider than it is tall
-the slot takes width the board was not using, and the board keeps its size.
-The slot is there with no spells in it, so equipping the first stone does not
-move the board sideways.
+On a desktop the rune belt is the first thing in the sidebar after the window
+that holds health and statuses (`RuneBelt` in `GameViewport`). It has no frame,
+no title and no close button, because it is not a window: it is the thing cast
+from, and a cast is pressed in the middle of a fight, so it must not be
+closable or move when a window above it opens. Nothing above it changes height
+in play except the status strip.
 
-The spells are drawn as bare circles with no window around them, which keeps
-the slot narrow.
+It used to be a column of bare circles on the left of the board, in a slot
+`SPELL_RAIL_WIDTH_PX` wide. That slot is gone, so the board is centred on its
+own again. On a touch screen the belt is where the spells were, above the pad.
 
-It was a window in the sidebar before, where it sat under equipment and bag
-and moved down whenever one of them grew. A cast is pressed in the middle of
-a fight, so it has a fixed place next to what it is aimed at, as the phone's
-spells have above the pad.
+The belt is drawn as a leather strip with three round iron sockets (`.rune-belt` and
+`.rune-socket` in `app.css`), always three, filled or not, so `Q`, `E` and `F`
+are always over the same sockets. A socket is at most `SOCKET_PX` across and
+shrinks with the others when the column is narrower, so all three fit beside a
+phone's pad; the strip is thinner than the sockets and fades out at both ends,
+so the sockets alone set the belt's height. A socket shows the rune's cooldown ring
+while it cools and flares once when the rune is ready again
+(`useReadyFlare`); a ready rune keeps a faint glow, so a glance across the belt
+tells which are ready without reading the rings.
 
 ## A touch screen held sideways puts the controls beside the board
 
@@ -1472,6 +1495,19 @@ The two halves of the metal door are both `any`. The wooden door's halves used
 to be `any` to open and `all` to close, which with two emitters on one channel and
 only one of them on opens the door on one settle and closes it on the next.
 
+### A switch can hide behind a container's Open
+
+A `switch` with `onOpen` is thrown by opening its tile as a container and is
+never offered as a verb of its own. `listInteractionOptions` puts it where
+Open would go, labelled Open and ranked as Open (`opens`), so a
+`mimic-crate`, a copy of `wooden-box` with this switch, lists exactly what a
+wooden box lists. `generate-shore-beasts` copies the box into it on every run,
+so the two only differ if somebody edits one and not the other.
+
+`wooden-box` became an item with a container for this. Items always let
+light and sight through (`lightPassingForced`), so a box no longer blocks a
+look, stacked or not.
+
 ## A dialog is a script, and the brain only asks whether anybody is talking
 
 `interactions.dialog` (`app/lib/dialog.ts`, run by `app/game/dialogRuntime.ts`)
@@ -1656,12 +1692,26 @@ is one tile, with the character's name in kebab case as its id.
   `cast 1` and `cast 2` still mean Second wind and the snack, and their
   `fighting` and `hunting` states try `cast 3` and `cast 4` before `attack`.
 
-Iolanthe and Rosalind go to bed through `keeps-hours`, as the rest of the cast
-does, with the same "Go to sleep" spell. Their brains were written for the old
+Iolanthe and Rosalind kept hours through `keeps-hours` until the cast stopped
+sleeping (see *Nobody in the cast goes to bed*). Their brains were written for the old
 alderman's hall, whose two-leg walk to bed by its stone stairs went with it,
 and both keep the `sight.up` 1 and leash of three that walk needed.
 
-### The cast keeps hours, potters about and calls out
+### Nobody in the cast goes to bed
+
+No character calls `keeps-hours`. A shopkeeper asleep from 22:00 to 06:00 was
+a shop a player had to wait for, and waiting is not play, so the whole cast is
+awake at every hour. The rest is kept on purpose: every body still carries its
+"Go to sleep" spell as its last spell, the placements keep their `bed` spots
+and the profiles in `docs/npcs.md` keep their hours, so one character can be
+put back to bed by adding the call with the hours from their profile.
+`app/game/townLife.test.ts` and `app/game/brainRoutes.test.ts` give the call
+to Brannoc Hale to test the trait.
+
+Of the `keeps-hours` notes below, the ones about bedtime describe the trait,
+not the shipped cast.
+
+### The cast potters about and calls out
 
 Three traits in `data/traits.json` make the townsfolk look like people rather
 than counters. Every character's hours, steps and line are in their tile; the
@@ -1689,6 +1739,12 @@ reasoning behind each value is in their profile in `docs/npcs.md`.
   the opposite of `potters`'s, so the two never compete for the same idle
   moment: a shopkeeper potters on an empty street and cries their wares to a
   passer-by.
+- **`greets-newcomers` is `calls-out` for players the body has not met**: its
+  `nearest` selector carries `untagged`, which skips a body that holds that
+  dialog tag, and the body's dialog sets the tag on first talk. Speech is a
+  bubble everyone nearby sees, so a player who has the tag still hears the
+  line while a newcomer stands beside them. A death clears tags, so a player is
+  greeted again after dying.
 - **`tends-lights` lights the lanterns and candles near a body for the hours it
   is given and puts them out outside them**, one at a time, nearest first,
   within 6 cells unless told otherwise. It is the lamplighter's routine as a
@@ -1741,9 +1797,56 @@ post by day, walk to a bed at night, and back to the post in the morning.
   Once they could reach a bed indoors, Jory Thistlewood, Taavi Kask and Edda
   Kell stayed in it all day, so each calls `returns-home` with a short leash.
 
-On the generated island every character with `keeps-hours` sleeps in their own
-bed and is back at their post by morning. Liv Sandvik and Hamid Sarraf have no
-bedtime.
+On the generated island, when it was built, every character with `keeps-hours`
+slept in their own bed and was back at their post by morning.
+
+### Placing a town's cast in the compose tree
+
+In `data/world.json` the cast is placed by hand, one `tile` node per body, and
+its `placement.spots.bed` is an absolute map cell read off the built map. A
+change to a house's frame, rooms or seed can move its beds out from under
+those spots, so build the map again and check them after one. The druids' town
+was placed this way, and these are what the first attempt got wrong.
+
+- **A `shop` floor's counter needs its row.** The counter runs across the room
+  two rows in from the north wall. When the stairs to the floor above land on
+  that row, no counter is built and nothing says so. A `seed` on the floor
+  nodes moves the stairs; the weaving house has seed 5 for this.
+- **A shop's door goes south of its counter**, in the south wall or a side
+  wall below the counter row. A door in the north wall lets a customer in on
+  the shopkeeper's side.
+- **A `house` floor with `rooms: n` has at most n - 1 beds**, one in each room
+  but the living room, so two sleepers upstairs need `rooms: 3`, and a small
+  floor may fit fewer than that.
+- **A post is never the only cell inside a door.** A body standing there shuts
+  the house to everyone, its own housemates included.
+- **The bed spot is within 48 steps of the post**, counting a level as a step
+  (`ownWithin`), or the body sleeps where it stands.
+- **A lamplighter's round has to fit between waking and bed.** Casimir Wren
+  walks at 750 ms a step, and seventeen posts across the druids' town took him
+  five game hours to light; in the two hours between dawn and his bedtime he put
+  out half of them, and the rest burned all day.
+- **A townsperson never wades.** A brain's plan is thrown away when any step
+  of it is in water and the body is not already in water (`keepsDry` in
+  `settlePlan`), so a street that stops at a river's bank strands the cast on
+  the far side even though a player can wade across. A road lays a bridge only
+  where its own route crosses the water, so the street has to run on over the
+  river; the druids' main street ended at the edge of the square, the brook ran
+  along that edge, and Casimir Wren stood beside it all night.
+- **Two bodies meeting head on in a passage two cells wide can mirror each
+  other.** Each sidesteps into the row the other is leaving, every step, until
+  one gives up. Orrin Fask met Casimir Wren that way between the main street
+  and the long house's north wall and slept on the street; the long house's
+  door now faces his yard, so his walk to bed is a few steps across it. The
+  run that showed it was a whole day on the real clock with the full map; the
+  same day on the town alone, without the lamplighter's evening route crossing
+  his, did not.
+- **A hill's foot is an ellipse inside its frame.** A raised block with
+  straight sides is a hill whose frame is large enough for the ellipse to cover
+  the block, with a `rect` mask that `intersect`s it down to the block, as
+  `druid-high-quarter` is. Laid before the houses and roads, it carries them
+  up, and a road that crosses its cliff gets the hill's `ramp`, here
+  `stone-stairs` on `brick-slab`.
 
 ### A cat is judged by who hits it
 
@@ -1777,7 +1880,7 @@ container is never *taken* — it would take its contents with it — and the
 schema and the runtime both refuse it. A container may be *given*, minted
 empty: nothing nests, so it goes on the back if the bag slot is free, else
 into an empty hand, else the trade is refused for want of room. That is what
-lets Idris Kaya sell the leather backpack.
+lets Amaru Quispe sell the leather backpack.
 
 ### Cash is a field on a trade, paid in any tile with a worth
 
@@ -1823,8 +1926,25 @@ rack regardless.
 
 That is worth writing down because the opposite is the obvious guess, and it is
 the guess an author would act on: authoring a shopkeeper carrying one of
-everything it sells would do nothing except roll a kit nothing reads. If stock
-is ever wanted, it is a feature to build and not a field to fill in.
+everything it sells would do nothing except roll a kit nothing reads. A
+`request_trade` still works this way. Stock and cash that can run out belong
+to a `merchant` block and the `open_trade` command; see `docs/trade.md`. The
+kit is not read there either.
+
+### The camp's shops are merchants
+
+Idris Kaya, Ifeoma Nwachukwu, Jory Thistlewood, Peregrine Voss and Wenna
+Pascoe trade through `open_trade` and a `merchant` block (`docs/trade.md`),
+and their racks of `request_trade` are gone. Runa Hask's bow stays a scripted
+trade, because it is her one spare and the tag that says so is the point.
+Idris takes only `skin`, at its full price, keeps none of it (`buyback:
+false`) and starts with no cash, so a cap or boots cost skins and gold makes
+up the rest; the gold he is paid is what he could later pay out. Jory buys
+exactly the spoils he bought before, at half their authored price, which is
+what he paid. `rusty-sword` is priced at 1 so that no merchant pays anything
+for the sword Fen hands out free.
+
+The shops below are still menus.
 
 ### A shop with a catalogue is a menu of menus, and two limits shape it
 
@@ -1833,8 +1953,8 @@ Most shops are authored this way. The largest are Brannoc Hale
 rack of shields; Selin Arslan (`selin-arslan`), who sells the bows; Halina
 Brzeska (`halina-brzeska`), who sells body armour and charms that hold off
 blows and magic; Amaru Quispe (`amaru-quispe`), who sells the caster's robes
-and charms; and Idris Kaya (`idris-kaya`), who sells head and foot pieces and
-the leather backpack. The shape they settled on is worth knowing before
+and charms, the druids' town's armour, the wolfskin set and the leather
+backpack; and Idris Kaya (`idris-kaya`), who sells the camp's caps and boots. The shape they settled on is worth knowing before
 authoring the next one, because two authored ceilings decide it.
 
 - **A side in one tile cannot exceed `MAX_DIALOG_AMOUNT`, which is
@@ -1868,23 +1988,27 @@ not being a ladder.** Defence is a flat subtraction and a resistance answers
 one mastery, so steel plate is not simply better than a warded robe — see
 *Armour is worn, and it may care what hit it* above. What a rack has to do is
 therefore put the pieces that compete for one square next to each other, so
-Halina's and Amaru's menus are Body and Charms and Idris's are Head and Feet,
+Halina's menus are Body and Charms and Idris's are Head and Feet,
 priced off what each piece actually does rather than off a rung.
 
-**Idris Kaya is paid in animal skins, not only gold.** Every head and foot
-piece costs five `skin`; the basic cap and boots cost nothing else, and the
+**Head and foot pieces are paid in animal skins, not only gold.** Every one
+costs five `skin`; the basic cap and boots cost nothing else, and the
 upper rungs add 20 to 50 cash, about ten short of what the piece's defence
 would cost in cash alone, so the hide stands in for part of the price. The
-backpack is fifteen skins alone. Skins come only from what deer and rabbits drop, so the price is
+backpack is fifteen skins alone. The camp's Idris Kaya sells only the first two
+rungs (cap and iron helm, worn and hobnailed boots); the knight's helm, the
+steel sabatons and the backpack are on Amaru Quispe's Armour rack in the
+druids' town, so the next step up is a reason to walk there. Skins come only from what deer and rabbits drop, so the price is
 a reason to hunt. `skin` piles to 25 so a hunting trip fits in one square.
 
-**The wolfskin set is Idris's one body piece, and it is paid in `wolf-skin`.**
+**The wolfskin set is Amaru's, and it is paid in `wolf-skin`.**
 Every wolf carries one in its bag, so the hood, coat and boots cost a fight
 rather than a deer hunt. They are the light answer to sharp blows: low defence,
 at least as much sharp resistance as anything else in its slot (3, 5, 3), and Agility rather than
 Toughness to wear, so a fast character has an option chain mail and the
-knight's helm do not give them. The coat sits on Idris's own Body rack
-rather than Halina's because Halina does not take hides.
+knight's helm do not give them. The set is on its own Wolfskin rack in
+the druids' town rather than at the camp, because wolves live in zone 2 and
+the set is a druid's look.
 All three are drawn when worn (`wolfskin-hood`, `wolfskin-coat`,
 `wolfskin-boots` in `HUMAN_PARTS`), in the wolf's own colours from
 `animals.png`. The hood is a wolf's head sitting on the wearer's: ears up,
@@ -1912,7 +2036,7 @@ coat's north frames are its west frames mirrored across the screen
 diagonal (`northFromWest`), moved by whatever lays the west body on the
 north one.
 
-### Every wild creature drops a spoil, and two shops buy them for cash
+### Every wild creature drops a spoil, the camp buys the local ones and the druids' town buys all of them
 
 Every creature with a `respawn` drops a part of itself on most kills: a
 `rat-tail`, `snake-fang`, `bear-claw`, a slime's jelly, a wisp's ash, dew or
@@ -1944,30 +2068,66 @@ sell.
 
 | creature | spoil | chance | buyer | gold each |
 | --- | --- | --- | --- | --- |
-| rat | `rat-tail` | 75% | Idris Kaya | 1 |
-| bat | `bat-wing` | 70% | Idris Kaya | 1 |
-| rabbit | `rabbit-foot` | 60% | Idris Kaya | 1 |
-| snake | `snake-fang` | 70% | Idris Kaya | 2 |
-| bog imp | `imp-horn` | 60% | Idris Kaya | 3 |
-| bear | `bear-claw` | 75% | Idris Kaya | 5 |
-| cave troll | `troll-tusk` | 60% | Idris Kaya | 6 |
-| yeti | `yeti-fur` | 80% | Idris Kaya | 20 |
-| cyclops | `cyclops-eye` | 80% | Idris Kaya | 25 |
-| the three slimes | `*-slime-jelly` | 75% | Noor Halabi | 1 |
-| the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Noor Halabi | 3 |
-| deer, rabbit, bear | `skin` | 80%, 25%, 80% | Idris Kaya | 2 |
-| wolf, snow wolf | `wolf-skin` | 100% | Idris Kaya | 3 |
-| skeleton | `bone` | 100% | Idris Kaya | 1 |
+| rat | `rat-tail` | 75% | Jory Thistlewood, Abel Strand | 1 |
+| bat | `bat-wing` | 70% | Jory Thistlewood, Abel Strand | 1 |
+| rabbit | `rabbit-foot` | 60% | Jory Thistlewood, Abel Strand | 1 |
+| raccoon | `raccoon-tail` | 70% | Jory Thistlewood, Abel Strand | 1 |
+| snake | `snake-fang` | 70% | Jory Thistlewood, Abel Strand | 2 |
+| cobra, anaconda | `snake-fang` ×2 | 90% each | Jory Thistlewood, Abel Strand | 2 |
+| boar | `boar-tusk` | 70% | Jory Thistlewood, Abel Strand | 2 |
+| bog imp | `imp-horn` | 60% | Abel Strand | 3 |
+| bear | `bear-claw` | 75% | Abel Strand | 5 |
+| cave troll, troll, river troll, moss troll | `troll-tusk` | 60% | Abel Strand | 6 |
+| yeti | `yeti-fur` | 80% | Abel Strand | 20 |
+| cyclops | `cyclops-eye` | 80% | Abel Strand | 25 |
+| the three wyverns | `wyvern-horn` | 60% | Abel Strand | 50 |
+| green, red, grey wyvern | `green-wyvern-scale`, `red-wyvern-scale`, `grey-wyvern-scale`, one always and a second half the time | 100%, 50% | Abel Strand | 40, 60, 90 |
+| the three wyverns | `bone`, one always and a second half the time | 100%, 50% | Abel Strand | 1 |
+| the three slimes | `*-slime-jelly` | 75% | Jory Thistlewood, Noor Halabi, Abel Strand | 1 |
+| the three wisps | `wisp-ash`, `wisp-dew`, `wisp-spore` | 70% | Jory Thistlewood, Noor Halabi, Abel Strand | 3 |
+| deer, rabbit, bear, boar, raccoon | `skin` | 80%, 25%, 80%, 50%, 20% | Idris Kaya, Abel Strand | 2 |
+| sheep | `wool`, one always and a second half the time | 100%, 50% | Amaru Quispe, Abel Strand | 2 |
+| wolf, snow wolf | `wolf-skin` | 100% | Abel Strand, Iolanthe Sarno | 3, 4 |
+| skeleton | `bone` | 100% | Abel Strand | 1 |
+
+**The camp buys only what lives round it.** Idris Kaya and Jory Thistlewood
+take the spoils of zones 0 and 1 (`docs/world-design.md`): skins, tails,
+wings, fangs, tusks, jelly and wisp dust. Everything from further out is sold
+to Abel Strand, the collector in the druids' depot, who also takes the
+camp's spoils at the same prices. A player who comes back from the wolves or
+the trolls with a full bag has to walk to the druids' town to be paid, and
+finds the next tier of gear for sale there (Amaru Quispe's Armour and Wolfskin
+racks, Fen Achterberg's Old weapons).
 
 Prices follow what the creature costs to kill and how often it comes back:
 an apple sells for one gold, so a rat's tail does too. The yeti (1400 hp)
 and the cyclops (1800 hp) have more hit points than any other monster and
-come back only every 30 to 45 minutes, so theirs are the only spoils worth a
-trip on their own. Each shop's Sell menu is one
+come back only every 30 to 45 minutes, so theirs were the only spoils worth a
+trip on their own until the wyverns, which have more hit points again (2000 to
+3000 before Toughness) and come back every 45 to 90 minutes. Each shop's Sell menu is one
 `request_trade` per spoil that takes one and pays its price as `giveCash`,
 1 to 99 at a time, like Pell Marrow's apples. Selling `skin` and `wolf-skin` for cash
-does not undercut Idris's leather prices: five skins sell for ten
+does not undercut the leather prices: five skins sell for ten
 gold, and a leather cap costs those five skins.
+
+**Used gear sells back at 40% of the cheapest shop price.** Mateo Ferran buys
+weapons, Halina Brzeska buys hats, boots, body armour, shields and charms,
+and Abel Strand buys all of it, so a cap a bog imp dropped is worth something.
+A piece bought with skins is priced with each skin at the most a shop pays
+for one (2 gold, 4 for a wolf skin): the leather cap costs 10 and sells for
+4. Heavy boots are sold nowhere and only skeletons drop them, so their 30
+gold was chosen by hand. The rusty sword is not bought, because Fen
+Achterberg gives it away as often as he is asked. The greatsword and the
+basic staff have no shop and no drop, so they are not bought either.
+
+**No run of trades between shops ends with more gold.**
+`app/lib/shopArbitrage.ts` gives every tile a worth: the cheapest a shop
+hands it over for, with what that shop takes priced the same way, or the
+most a shop pays for a tile no shop hands over. `shopArbitrage.test.ts` fails
+when any dialog trade gives a player more worth than it takes, which covers
+a shop that pays more for an item than another charges, a barter that turns
+cheap items into dear ones, and a loop of barters. It counts a trade behind a
+one-time tag as repeatable, and it does not read craft recipes.
 
 **Every creature with an element also drops that element's essence**, rarely,
 as the first thing in the same bag, so a crowded bag never crowds it out. A
@@ -1979,7 +2139,8 @@ what the creature costs to kill, the way the spoil prices do:
 | ----------------------------------------------- | ----------------------- | ------ |
 | snake, the three slimes, snow wolf (8 hp)       | its element's           | 1%     |
 | the three wisps (24 hp)                         | its element's           | 2%     |
-| cave troll (100 hp), bear (160 hp)              | fire, nature            | 5%     |
+| cave troll, river troll, moss troll (100 hp)    | its element's           | 5%     |
+| bear (160 hp)                                   | nature                  | 5%     |
 | yeti (1400 hp, back every 30 to 45 minutes)     | water                   | 10%    |
 
 At 1% an essence takes about a hundred kills of the weakest creatures, and
@@ -2519,6 +2680,11 @@ a threshold at the boundary between "nothing solid" and "something solid", so
 stopped a stool tripping a plate. `BattlerDef.sight.up`/`down` count **floors**,
 not units. Both were left alone on purpose.
 
+**A body that flies weighs nothing on a plate.** `loadAbove` skips any tile
+`flies` answers true for, so a bat or a wyvern hovering in a plate's cell does
+not press it. It asks `flies` rather than reading `affectedByGravity` itself:
+a wall or a crate usually leaves that field unset and must still press a plate.
+
 **A full-height stack tops out on the floor plane of the level above, and the
 level above owns that plane.** Two stacks can claim one elevation: a
 `height: 4` tile at level z tops out at exactly `(z + 1) * HEIGHT_PER_LEVEL`,
@@ -2969,15 +3135,57 @@ Three things here look wrong and are not:
   from the slot's corner. A line measured from the slot's bottom and right
   edges crosses no art at all: the first draft of this measured from there and
   changed no pixel on screen.
-- **A wading mesh is drawn after the level it is in** (`WADING_RENDER_ORDER`).
-  It is the one blended fragment the world draws, and a blend is with whatever
-  is already in the frame, so the water has to be there first. Every other mesh
-  is opaque past the alpha cutoff and sorts by the depth it writes, which is why
-  nothing else needs an order.
+- **A wading mesh is drawn after the water it stands in** (`WADING_RENDER_ORDER`).
+  Its half-opacity waterline blends with whatever is already in the frame, so
+  the water has to be there first. Water is a translucent sheet, drawn with
+  the merged translucent batches (`TRANSLUCENT_RENDER_ORDER` and its layer
+  steps), so the wading order sits above those and below the translucent
+  meshes of their own. Drawn before the water, the waterline blended with the
+  dirt or sand under it and wrote depth there, so the water then skipped those
+  pixels and a ring of ground showed round the body.
 
 The blend goes through the palette pass like everything else, so what shows
 is the nearest palette colour to half body, half water. That is coarse, and it
 reads as pixel art.
+
+**A wading body stands in a ring of dark water** (`app/render/wadeRings.ts`).
+The cut alone took nearly all of a rat, whose art sits low in its slot, and
+left a player looking cropped rather than in water. The ring is a filled
+ellipse in `deep-water`'s base colour, `WADE_RING_COLOR`, with a radius of a
+quarter of the sprite's width and at least 2px. It is centred on the sunk feet
+the cut measures from, lifted up-left by the cut's own `WADE_EDGE_PX` and
+then by `wadeRingLiftPx` more (a sixteenth of the sprite's width, 1px on a
+player, never less than 1px). The cut's corner is rounded to a quarter circle
+whose radius is that lift (the third component of `aWade`). A circle the
+shader rounds is centred its radius up-left of the feet, so this radius puts
+it on the ring's centre, and the waterline keeps the same distance inside the
+ring all the way round the corner. Rounding to the ring's radius instead put
+the two circles on different centres, so the waterline sat closer to the
+ring's edge on one side than the other.
+
+The water draws the ring, not a mesh of the body's. `applyTileMotions` writes
+each wading body's ring (centre, radius, foot and phase) into
+`wadeRingUniforms`, which every colour-cycled material carries, and the
+colour-cycle fragment code paints it over the key-coloured pixels it is
+already recolouring. So a ring stops at the bank, the rim and anything else
+that is not open water, and it is lit, fogged and palette-snapped like the
+water. A ring is drawn only on a surface whose top is within
+`SAME_SURFACE_ELEV` of the body's foot, so a pond on the level below does not
+show it. At most `MAX_WADE_RINGS` fit the uniforms; past that the bodies
+nearest the camera keep theirs. A wade tile that is not colour-cycled shows no
+ring.
+
+The ring moves through `WADE_RING_FRAMES` frames, `WADE_RING_FRAME_MS` apart:
+the circle squashes one way and then the other, and a one-pixel ripple in
+`water`'s crest shade, `WADE_RIPPLE_COLOR`, leaves its edge, travels out three
+quarters of its radius and breaks into every other pixel and then every third
+as it fades. The phase comes from the body's id, not its cell, because a body's
+render key is its cell and changes with every step: keyed by cell, the loop
+restarted each time the body crossed into a new one.
+
+`bun run scene` asks `wadingFor` about every battler and actor it places, as
+if each stood still, so a scene shows wading as the game does
+(`scripts/scenes/wading.json`).
 
 The shipped `water` tile is shallow: it is walkable, and it carries
 `wade: true`. `deep-water` is the liquid tile with `walkable: false`, and
@@ -2993,6 +3201,31 @@ step starts from, so the step into the water is taken at the ordinary pace and
 every step taken from the water is slow, including the one back onto the bank.
 A route prices those steps the same way — see `legCost` under "A chase is a
 route" — so it walks round water when going round is quicker.
+
+### A flier casts a shadow on the surface under its cell
+
+Every body `flies` answers true for gets a dark disc on the highest standing
+surface below its feet (`app/render/flightShadows.ts`), so a bat a level up
+over a field shows where it is. The world shader draws it, the way it draws
+wade rings, so walls in front cover it as they cover the floor.
+
+- **It shades top faces only.** A pixel on a top face at height h is drawn
+  h × `PX_PER_HEIGHT` up-left of its cell, so the shader adds that back and
+  compares the result with the shadow's centre on the same ground plane. A
+  wall's side or a body is never shaded.
+- **One surface per shadow.** The surface is found on the CPU under the
+  middle of the body's cell, and only top faces within `SAME_SURFACE_ELEV` of
+  it are shaded. A disc hanging over a ledge is clipped there rather than
+  spilling down, and it jumps whole onto the next surface when its centre
+  crosses the edge.
+- **Height shrinks it, and nothing fades it.** The radius is a twelfth of the
+  sprite's width, less a fifth per level up. A soft edge and a Bayer fade
+  were both tried: the palette pass snapped a soft edge back to the ground's
+  own colour, and a Bayer share drew a small disc as a `#`.
+- **It follows the body's cell, not its art.** Mid-step its centre and foot
+  height come from the same blend `actorMotion` draws the sprite with, so it
+  slides and shrinks with the climb. A wyvern's art sits up-left of its cell,
+  so the shadow is under its feet, not its middle.
 
 ### An autotile varies from cell to cell through frames that never advance
 
@@ -3018,13 +3251,59 @@ and likewise south with `phase.y`, which is what makes the field seamless.
 - **The light has to be the same on every frame.** A frame-varying light turns
   the phase off (`spritePhase`), and every cell would show layout 0.
 
+### A full-mask autotile rounds its corners: `water` and `grass`
+
+A blob autotile has 47 slices because it forgets a diagonal neighbour
+whenever either side next to it is open. Its edge therefore has to reach each
+cell side at the same depth whatever lies on the far corner, so an inner
+corner can be rounded no further than the edge's own inset, and a river one
+cell wide that runs diagonally is drawn as a staircase. `autotileMask: "full"`
+keys the slices by the raw eight-neighbour mask instead, 256 of them, and
+`resolveAutotileSlice` returns the mask itself.
+
+- **The outline is a distance field, `scripts/rounded-edge.ts`.** Each cell
+  the tile does not join is a square with corners rounded to `outerRound`;
+  their smooth union (`blend`) is measured from every pixel, and the tile
+  covers the pixels at least `inset` away. `generate-water-tileset.ts` and
+  `generate-grass.ts` both draw from it.
+- **A sheet row per mask is seamless only if no outline reads past the eight
+  neighbours.** `masksReadingTooFar` checks every mask against several
+  different rings of cells two away. `outerRound` 4 and `blend` 6 is the most
+  that passes with a 2px inset: a larger blend lets a cell two away pull the
+  fillet, and so the same mask would need two drawings.
+- **Water leaves its bank out.** Past the water's outline a cell's art is a
+  1px wet line of black at 30% and then nothing, so the ground under the
+  water is its bank: sand where a river crosses grass, snow on a peak, mud in
+  the bog. The palette pass snaps the wet line to that ground's own darker
+  shade, as it does `grass`'s shadow. The sheet used to draw a sand bank out
+  to the cell's sides, which read as a strip of dirt on snow and in the bog.
+  - **The water sheet is `translucent`**, for the wet line's blend, so it
+    writes no depth and is drawn after the level. Merged translucent batches
+    are drawn bottom up a step apart (`TRANSLUCENT_LAYER_STEP` in
+    `WorldRenderer`): other ground such as `grass`, then water, then a
+    liquid that `fades` over water. Without the steps, which of water and
+    deep water came first in a chunk depended on which the chunk met first.
+  - **A river lays no bed.** It keeps the bottom tile of each cell, so a
+    river through grass has the sand under the grass as its bank, on a hill's
+    top as on the ground (the hill's `cover`), and one on snow has snow. The
+    `dirt` bed every river used to lay showed through the bank as a
+    square-cornered strip: `dirt` is a blob autotile, which cannot round a
+    corner. `mud` is too, which is why the bog's edge is square.
+- **Grass lobes fade out towards grass.** Each of the six columns adds its own
+  waves to the inset, scaled to nothing within 3px of any neighbour that is
+  grass, so where the edge crosses into the next cell it is where the outline
+  alone puts it, whichever column that cell drew.
+- **It costs 256 rows of sheet and of `tiles.json`**, one still frame each:
+  the colour cycle moves the water, not the frames (*Water is colour-cycled
+  along a current worked out when the world is built*).
+
 ### Deep water and swamp are laid over shallow water
 
 `deep-water` and `swamp` are autotiles meant to sit on top of `water` in the
-same stack (`dirt, water, deep-water`). Each connects only to itself, and where
-it does not connect its art fades in opacity over the three pixels in from the
-edge (0, ½, 1), so the water underneath shows through and the two read as one
-body of water. The water underneath still draws the shoreline against the bank.
+same stack (`dirt, water, deep-water`). Each connects only to itself, and the
+shader thins it out over the two cells in from the edge of its pool (*A liquid
+laid over water fades by how much of the pool is round it*, below), so the
+water underneath shows through and the two read as one body of water. The water underneath still draws the shoreline against the bank.
 A swamp laid straight on grass, with no water under it, fades into the grass,
 which reads as a marshy edge. Both sheets are `translucent` (below).
 
@@ -3083,13 +3362,12 @@ picture:
 `bun run generate:swamp` draws all of them. Three things in it look arbitrary
 and are not:
 
-- **The liquids are the water's own frames, at the water's `phase` and frame
-  time.** The renderer offsets an animated tile's frame per cell by its
-  `phase`, which is what stops water repeating every 8px. A liquid without the
-  phase showed the same frame in every cell and read as a grid, and one at
-  another frame time ripples out of step with the water showing through its
-  edge.
-- **The fade has three steps, not a smooth ramp.** A blend goes through the
+- **The liquids are colour-cycled on the water's current, and deep water at
+  the water's cycle length and pace.** A wave then runs on from the shallows
+  through the fading edge into the deep without a seam. Deep water's ramp has
+  no trough: the palette pass snaps any shade darker than its body to near
+  black, which drew a black scratch across the sea.
+- **The fade drops whole pixels, not opacity.** A blend goes through the
   palette pass, and a faint one (a fifth of deep blue over the water's crest)
   lands on a grey, which drew a broken grey line round every pool.
 - **A plant's stalks are shaded by height, not by the light.** Lit from above, a
@@ -3125,94 +3403,6 @@ behind it.
   are flat ground (`grass`) and liquids that anything with a mesh of its own
   stands over.
 
-### A `reflective` tile shows what stands beside it, blended over the water
-
-A tile with `reflective` has three fields: `colors`, the pixels of its own art
-that act as a mirror (the shipped water lists its two body colours and leaves
-the crest out); `opacity`, how much of the reflected sprite's own colour is
-blended over the water; `fadePx`, how many art pixels above the waterline the
-reflection takes to fade to nothing; and `turbulence`, how many pixels a row
-of the reflection may sway sideways. A tile saved without `opacity` reads
-`DEFAULT_REFLECTION_OPACITY`.
-
-In the cabinet projection a box turned half a turn about the centre of its
-footprint is exactly its reflection, so that is the transform:
-`reflected = 2 * pivot - world`. Everything turns about the centre of its base
-cell, bodies and walls alike, with the pivot moved down-right to the water's
-height (`waterlinePivot`). A storey above the water therefore turns about the
-water's level, not its own floor.
-
-How it is drawn (`app/render/reflections.ts`, wired in `WorldRenderer`):
-
-- **A second pass into an RGBA target.** Every mesh that can reflect has a
-  twin on layer 1 (`REFLECTION_LAYER`) with the reflection material, which
-  writes the sprite's texel sRGB-encoded. Before the main pass the camera draws
-  layer 1 into a target the size of the drawing buffer. Nothing is drawn when
-  no loaded chunk reflects.
-- **A texel carries a waterline tag and a height.** The target is in screen
-  space, so water on one level shares pixels with reflections meant for water
-  on another: a pool on a cliff top sits on screen right where the cliff's own
-  reflection in the pond below lands. `REFLECTION_PACKING_GLSL` keeps six bits
-  of colour per channel, puts `waterlineTag` of the waterline in the two low
-  bits of r, g and b, and puts the art pixel's height above the waterline in
-  alpha. Water takes only a reflection whose tag matches its own foot elevation
-  (`vBox.z`), and fades it by that height over `fadePx`. Height is measured from
-  the waterline pivot, so an upper storey, pivoted at the water, fades from
-  where the ground floor left off.
-- **The pass has its own depth.** A thing nearer the viewer also stands in
-  front of a farther thing's reflection: a waterfall hides the cliff behind it,
-  and so must its reflection. Each twin's depth is `x + y` of its base cell,
-  relative to the camera, over `REFLECTION_DEPTH_SPAN_PX`.
-- **The water reads that target in the world shader.** A texel whose sRGB
-  colour is in the tile's mask samples the target at its own screen position,
-  shifted by the turbulence, and on a hit decodes the colour and mixes it over
-  the water's at `opacity`, in linear space. It is lit after that, so a
-  reflection darkens at night like the water around it.
-- **Only what stands near water gets a twin.** `ReflectiveCells` keeps each
-  chunk's reflective cells in a `WeakMap` keyed by the chunk object, so the
-  copy-on-write map makes a lookup free until the chunk is edited. A thing has
-  a twin only when water lies within `REFLECTION_REACH_CELLS` south-east of it,
-  or one cell north-west, on its own level or up to `REFLECTION_LEVELS_BELOW`
-  below. An edit to a reflective cell rebuilds the chunks around it and the
-  storeys above, because what reflects in it lives there
-  (`markReflectionNeighbours`).
-
-Three things look wrong and are not:
-
-- **A wall's reflection has a straight bottom edge.** Wall art is thin
-  diagonal bands, and turned half a turn their ends make spikes. The reflection
-  is cut at the footprint's south edge plus `REFLECTION_LENGTH_FRACTION` of the
-  thing's height above the water.
-- **A body's reflection draws its opposite facing's art.** The half turn is
-  exact for a box drawn in the projection, but a body is drawn upright, so
-  turning it also turns it round left to right. Its twin reads the art of the
-  opposite facing instead (east for west, north-east for north-west), through
-  the `aMirrorUv` offset `writeFrameUvs` keeps in step with the frame, so the
-  reflection faces the way the body does. North and south are their own
-  mirror. Walls and other boxes keep their own art.
-- **A wading body turns about its dry-ground pivot, not its sunk position.**
-  The mesh is moved by the wade sink and the pivot, a child of it, moves too,
-  so the shader takes the sink back off the pivot. What is turned is the body
-  as drawn, sunk and cropped, so the reflection shows the same cut.
-- **The target holds sRGB, not linear, colour.** In an 8-bit target linear
-  values crush the dark shades of the palette together, so the reflection
-  material encodes and the world shader decodes.
-- **The material compares the mask in sRGB.** The texture is decoded to linear
-  on sampling, and an author picks the mask from the sheet's sRGB hex, so the
-  shader re-encodes before comparing (`MASK_TOLERANCE_SQ`).
-
-Only `WorldRenderer`'s tile materials compile the lookup, under
-`REFLECTING_WORLD_SHADER_CACHE_KEY`. The editor's and a transition's
-materials leave it out: compiled in but never taken, the branch still cost the
-editor's frame budget about 0.3ms at p95. So a tile mid-transition shows no
-reflection.
-
-Not done: the map editor's `EditorRenderer` draws no reflections; turbulence
-only moves when the scene redraws, which water's own animation does every
-frame change; particles over water are not mirrored; and at most
-`MAX_REFLECTIVE_TILES` tiles and `MAX_REFLECTIVE_COLORS` mask colours each fit
-the uniforms.
-
 ### A creature that cannot swim does not walk into water
 
 A creature's brain keeps it out of `wade` cells unless its tile has
@@ -3232,6 +3422,26 @@ applies again from the first leg that lands on the bank.
 A non-swimmer with water between it and its target reads the river as a wall:
 it walks to a crossing inside `PATH_DETOUR_SLACK`, or the search fails and the
 brain's `stuck` fires.
+
+### `movesOn` keeps a body to the tiles it names
+
+`swims` lets a body into water; `movesOn` keeps it there. A tile's `movesOn`
+lists tile ids, and its brain never steps it into a cell whose stack holds
+none of them: `findPath` and `findRefuge` treat such a cell like a flame
+(`avoidRule`), a planned route with a leg onto one is not used
+(`settlePlan`), and `stepLandsInHazard` refuses it for `step_random` and
+`walk_n_steps`. The `surf-eel` moves on `water` and `deep-water` and swims, so
+it chases along the shore and never up the beach.
+
+**Only from a cell it is allowed in** (`keepsTo`), on the same terms as
+`keepsDry`: an eel shoved onto the sand searches as if it could go anywhere,
+so it can get back, and the rule applies again from the first step that lands
+it in water. `reachableCells`, which finds shelter, ignores it, as it ignores
+water.
+
+The eel's drawing relies on the cast as well: its body is modelled running
+under the ground plane, and `castModel` marches no lower than `z = 0`, so
+only the reared neck and the crests of its coils are drawn.
 
 ## The world is 129 levels deep, and drawing pays for the 17 near the viewer
 
@@ -4002,6 +4212,21 @@ version of a client making up where it is allowed to go.
     the walk stops where it stands — silently, because what stops a route halfway
     is ordinary traffic and a sentence for each is a line of text every time
     anybody walks anywhere.
+- **Hovering ground asks the same search a click would, and the click reuses
+  it.** With nothing under the pointer that offers an interaction, the renderer
+  asks `WalkTo.standFor`: `standingCellOn` and then a search with
+  `arrive: "on"`. A cell it answers gets a frame and footprints beside the
+  pointer (`WalkBadge`, an element over the canvas; the system cursor is left
+  alone); a wall, a
+  hole with no route and the walker's own cell get neither, so the frame never
+  promises a walk the click would refuse. The beside-walk to a tile with no top
+  is not offered on hover, because the pointer over a wall is not a place.
+  `WalkTo` keeps its last search keyed on the map object, the cell searched
+  from, the goal and the arrival, so a click before the board changes routes
+  without searching again. That does not break "never kept": the key includes
+  the map, so a kept answer is only ever the answer to the same question. The
+  hover search runs when the pointer moves and when the camera or the map
+  changes, which is the cost `repickPointer` already paid for picking.
 - **A key cancels it, and a click never clears a key**, and neither of them
   knows about the other: `HeldDirections` holds one direction a click is asking
   for beside the list of keys that are down, on the same "latest wins" rule the
@@ -4213,19 +4438,12 @@ the pack gets *worse*, because releasing earlier only means re-acquiring sooner
 that shuffles on the spot, halved instead. See `brain.test.ts`, "gathers without
 piling up".
 
-**It also broke how fast the browser drew the legs.** The server does not send
-a step's duration. The client computes it from the tile at the step's `from`
-cell (`RemoteSession.walkDurationAt`). A leg that starts on the same tick the
-previous one landed arrives in the same patch as the cells that put the body on
-`from`. The client applies events after cells but before `rebuildPredicted`,
-and `walkDurationAt` used to read `map`, which at that moment is still the
-previous frame's board, and to take the top tile of the stack as the body. On
-that board `from` held only grass, so every chase leg was timed at the default
-200ms: a troll, snake or cat crossed each cell in 200ms instead of 300–400ms and
-then stood at the far side until the server committed the step. A wander never
-showed it, because its next step waits for the next brain round and so arrives
-in a later patch. The fix reads `serverMap` and finds the body in the stack by
-its owner, which is the same question the server's `walkDurationOf` asks.
+**It also broke how fast the browser drew the legs,** back when the client
+worked out another body's step duration from the tile at `from`: a leg that
+started on the tick the previous one landed was timed against a board that did
+not hold the body yet. `walkStarted` now carries the server's `durationMs`, so
+there is nothing left to derive. See "A pace is a percentage, and the server
+sends every step's length".
 
 ## A blow used to wait for a decision as well
 
@@ -4945,9 +5163,16 @@ At a thousand walking players, three runs of each taken in turn against
 main: the search went from 6.8–7.9% of samples to 2.0–2.4%, `tickBrains`
 from 2.13–2.18ms a tick to 1.49–1.61ms, and the tick's p99 from 21.9–28.3ms
 to 22.5–26.2ms. The p99 follows how many players were reborn during the run
-more closely than it follows either build. What is left is the pass that
-compares each body's chunk with the board's. Grouping bodies by chunk would
-compare each chunk once rather than once per body.
+more closely than it follows either build.
+
+**Each chunk is compared once per board, whichever list asks.** The pass that
+compares a body's chunk with the board's used one `ChunkSeen` per chunk per
+refresh, so bodies relocated in different refreshes, or listed under
+different tiles, compared the same chunk again on every board. `sharedSeen`
+keeps one per chunk object and write count in a `WeakMap`, so the comparison
+is made once per board version. Its inputs are the same either way, so the
+answer is too; a body whose chunk is not known (`loc.chunk` undefined) still
+gets a per-refresh one.
 
 **A list rebuilt on every new board was tried first and was no cheaper.**
 The board is replaced between most questions, because a brain turning to
@@ -5042,6 +5267,36 @@ function of where the body is, so at ten times the map it is still about 37,000
 cells while the world is 440,000. If it ever needs to be *smaller* than this,
 the lever is the light cache — `LIGHT_CHUNK_SIZE` and `LIGHT_APRON` are 47 of
 the 71 — and not the subscription, which is only as wide as what it must cover.
+
+### New ground goes out one frame at a time, each answered
+
+Walking into new chunks hands over 300–500KB of raw JSON: about six frames of
+`CHUNKS_STREAMED_PER_TICK` chunks, all levels each. Every tick's patch goes
+out on the same socket behind them, and a step is confirmed only in a tick's
+patch. The client predicts at most `MAX_STEPS_AHEAD` steps unconfirmed, so on
+a link slower than the burst a player holding a walk key stopped while the
+ground drained: on staging, and in Chromium throttled to 2Mbps, steps stopped
+for 0.7–1.6s at a chunk crossing, and the confirmations arrived together the
+moment the last frame did.
+
+So each handover frame carries a `handover` id, the client answers it with
+`handoverAck` once it has applied the frame, and `streamEnteredChunks` sends a
+player no further ground while one is unanswered. At most one frame now
+stands between a tick's patch and the client. Ground arrives a round trip per
+frame slower, which is nothing beside the frame itself on a slow link.
+
+- **The server cannot see the queue itself.** `getBufferedAmount()` counts
+  only what Bun could not hand to the kernel. Behind Coolify's Traefik and a
+  send buffer that autotunes to 4MB, it reads nothing while half a megabyte is
+  still on its way, so only the client can say a frame has arrived.
+- **An answer that never comes is given up on after
+  `HANDOVER_ACK_TIMEOUT_MS`**, and a `hello` or a lost connection forgets the
+  frame, so a lost ack slows a player's ground and does not stop it.
+
+Measured on the dev server with Chromium emulating a Pixel 7 (CPU four times
+slower, 2Mbps down, 60ms latency), walking up from the wreck for 10s: before,
+33 and 39 steps with gaps up to 1,636ms and 721ms; after, 49, 46 and 47 steps
+with no gap over 411ms. Fifty is a step every 200ms.
 
 ## The tick stream is scoped, and terrain and bodies are scoped differently
 
@@ -5138,13 +5393,17 @@ client already has — so it is not sent. A creature's step is two such cells, a
 that is the traffic.
 
 **What a client holds is exact inside its subscription — bodies aside — and
-frozen outside it.**
-A chunk that falls out of reach keeps whatever cells it last had; it is dropped
-from the record of what that client holds on the way out, so coming back into
-reach hands it over whole rather than patching a board nobody kept current. So
-a stale cell is only ever one the client cannot see — the reach is 79 cells and
-the view is a fraction of that — and the thing that makes it current again is
-the same handover a chunk it has never held gets.
+gone outside it.**
+A chunk that falls out of reach is dropped from the server's record of what
+that client holds, so coming back into reach hands it over whole rather than
+patching a board nobody kept current. A tab drops it from its own board too
+(`RemoteSession.setDropsGroundOutOfReach`, `chunksOutOfReach`): before it did,
+a walk from the camp to the druids' town and back left the whole route on the
+board until a reload, frozen, with nothing drawing or baking it.
+It keeps `KEPT_PAST_REACH_CHUNKS` past the reach, because the server can be a
+step ahead of the position the client last heard, and a chunk the server still
+counts as sent is never sent again. Bots keep everything: they route to places
+they remember, and a dropped chunk reads as ground with no floor.
 
 **The shared serialization is kept where the patch survives the cut whole.**
 One `JSON.stringify` per tick regardless of player count was the standing
@@ -5949,60 +6208,176 @@ already do — and the nine creatures in `data/tiles.json` were migrated onto it
 8, which is what the constant used to be for all of them. `DEFAULT_BASE_HP` is
 now only the editor's starting value; nothing derives hit points from it.
 
-#### A rating reads the hit points a body was born with
-
-`rating` in `app/lib/mastery.ts` reads masteries alone, and for a player that
-is the whole of it: every player is born with the `player` tile's `baseHp`.
-A creature is not, and before this a skeleton born with 110 hit points was
-rated 13, on Sharp 15, Toughness 10 and Agility 10. In the Arena it beats a
-player rated 15 three times in four.
-
-**`battlerRating` (`app/lib/battler.ts`) rates the hit points a body was born
-with past `PLAYER_BASE_HP` as the Toughness that would have grown them.**
-`ratedToughness` inverts the curve `maxHpFrom` climbs, so a point of born hit
-points is rated at whatever a point of Toughness would have cost at that height
-on the curve, and no exchange rate is tuned. `computedRating` is that reading.
-
-- **Fewer than a player's is not marked down.** A body born with 8 is rated on
-  its masteries alone. Only a body born with more moves.
-- **A body that cannot hurt anybody is rated on its masteries alone**
-  (`hurtsAnybody`, which bots' `canHurt` also reads). The training dummy is
-  born with 10,000 hit points so it never dies; counted, they rate it 286, and
-  experience against it would pay double to every player in the game.
-- **Above a player's ceiling, it keeps climbing.** The cyclops's 2,000 hit
-  points rate it 165, past the 150 no player reaches, because the curve is not
-  clamped at `MAX_MASTERY`. Experience stops paying more at `MAX_XP_MULTIPLIER`
-  long before that, so the number only says how far out of reach it is.
-
 #### A creature's rating can be authored
 
-`battlerRating` returns the `rating` written on the battler block when there is
-one, and `computedRating` otherwise. It is the only rating
-`GameSession.ratingOf` reads, so it is the number a creature's star shows, the
-number experience is weighed against, and the one `rated_below` compares. The
-tile editor's Battle tab has the field.
+`rateBody` returns the `rating` written on the battler block when there is one.
+It is then the creature's star, the number experience is weighed against and
+the number its brain compares. The tile editor's Battle tab has the field, and
+shows beside it what the creature's stats would give.
 
 **No creature in `data/tiles.json` carries one.** The field is there for a
 creature whose computed rating is wrong in a way its stats cannot say.
 
 - **An authored rating does not follow the creature's stats.** After a change
-  to its masteries, hit points or spells, the number has to be written again.
+  to its masteries, hit points, kit or spells, the number has to be written
+  again.
 - **The player tile must not carry one.** A player's star is `rating` of what
   they have trained; an authored number on the tile would show on every
   player. `verify content` fails on it.
 
-**`bun run verify ratings` measures how far a rating is from how hard the
-creature is to fight.** For each creature it bisects the *even level*: the
-lowest level at which a player with Sharp, Toughness and Agility at that level,
-holding that level's sword and the kit a player is born with, wins at least as
-often as it loses in the Arena's `Duel`. The computed ratings run well above
-it: the wolf computes 31 and fights even at 15. The `Duel` casts no spells, so
-a caster's even level leaves its spells out.
+**The training dummy restuffs itself below half health.** Its brain casts
+`Restuff` (999 hit points on itself, once a second) until it is above half
+again, so an archer shooting it all day, as Runa Hask does at the first camp,
+never brings it down. It does no damage, so it is rated 1 and pays nothing.
+
+**`bun run verify ratings` prints each creature's rating beside its *even
+level***: the lowest level at which a player with Sharp, Toughness and Agility
+at that level, holding that level's sword and the kit a player is born with,
+wins at least as often as it loses in the Arena's `Duel`. Nothing in the rating
+reads it; it is there to compare against. The `Duel` casts no spells, so a
+caster's even level leaves its spells out.
 
 The report also prints each creature's heaviest blow: the most one swing of its
 natural weapon or any weapon its kit can roll is worth before armour, and that
 as a share of the hit points of a player whose Toughness is the creature's
 rating.
+
+#### A creature's star is the player whose stats match its own
+
+Players stayed away from creatures they could beat, because the star read
+masteries the way a player's does and ran 1.5 to 3 times the level a player
+beats them at: the wolf showed 31 and fights even at 15, the rat 9 against 1,
+the bat 13 against 1.
+
+**`rateBody` (`app/game/creatureRating.ts`) is a creature's star, the number
+experience is weighed against, and the number brains compare
+(`rated_below_self`, `rated_at_most_self`).** A player's star is `rating` of
+what they have trained, as before; `GameSession.ratingOf` reads one or the
+other. The rating a creature had before, its masteries read the way a player's
+are with its born hit points counted as Toughness (`battlerRating`), is gone.
+See *Experience pays the top rate for a fair fight* for what that did to
+experience.
+
+**It is a formula over the body's own stats. No fight is fought, simulated or
+solved,** because a standing exchange of blows is not how a player meets a
+creature: they choose when to engage, walk away, and cast. An earlier version
+bisected the even level with `rotationOdds` and was replaced for that reason.
+
+**Each body is rated on what it holds and wears.** `GameSession.shownRatingOf`
+builds its swings with `swingsWith` (`app/game/arena.ts`), which is
+`effectiveBattler` for every hand that swings, so a held weapon, the armour it
+wears and a worn item that stops knockback all count. The result is kept per
+actor until its tile or the tile ids in its equipment change; a rating costs
+well under a millisecond, so nothing is computed ahead. A skeleton holding an
+iron sword, axe or mace reads 26 to 27, one holding a simple bow 25, and one
+with only its claws 19.
+
+1. **Damage per second**: over one rotation of the hands that swing,
+   damage × hit chance ÷ `swingIntervalMs`. Every spell its brain casts at its
+   prey is added: a `cast` action with a target, in a state that fights
+   (`attack`, `attack_range` or such a `cast`), of a bolt on the target that
+   does damage or grants a status. A spell adds `spellPower` times its hit
+   chance once a cooldown, and its cast time is taken off the time the body
+   swings.
+2. **Statuses it leaves**, from its weapons' `statuses` and its spells'. Each
+   grant is run through `advanceStatuses` on a player at the body's level,
+   for its mean landing duration, and what it takes off is added as damage per
+   second. A status that does not stack lands at most once a duration. A status
+   that incapacitates, or one that slows or lowers a modifier, counts as time
+   the victim is not hitting back, which stretches the body's lasting hit points;
+   one that ends on damage counts for 0.3 of one that holds, and no more than
+   half of a fight can be spent controlled (`MAX_CONTROL_SHARE`).
+3. **Lasting hit points**: max hit points ÷ (1 − the chance to dodge an
+   untrained attacker, `dodgeChance(flee, FLEE_BASE)`) × (1 + `GUARD_WEIGHT` ×
+   defence ÷ `REFERENCE_BLOW`), then 3% more for each status in `immuneTo`, up
+   to 15%, and 5% more for knockback immunity. `REFERENCE_BLOW` is 10, a
+   mid-game blow, so a little armour does not double a body's life.
+4. **Power** is the square root of damage per second times lasting hit points.
+5. **The scale is a player.** The same power is read off a player at every
+   level from 0 to 100, with Sharp, Toughness and Agility at the level and the
+   sword from `swordAtLevel`. The body's level is where its power falls on
+   that curve, interpolated, and in proportion to power past 100. The star
+   starts from `rating` of a player at that level.
+6. **Then it is moved by how hard the fight is to leave**, by factors that
+   multiply:
+   - **Pace**: `(WALK_DURATION_MS / walk)^0.25`, held between 0.8 and 1.2, where
+     `walk` is the fastest `walkDurationMs` of a fighting state, or the tile's.
+   - **Flying** (`affectedByGravity: false`): 1.1. **Swims**: 1.05.
+   - **Reach**: 5% for each cell the longest held weapon or cast spell reaches
+     past arm's length, up to 1.3. A bow reaches 6 cells.
+   - **Kiting**: 1.15 when the brain backs off to keep its distance
+     (`attack_range`) and it has that reach. A simple bow hits 40% of the time,
+     so on a body that stands and trades it is worth about what claws are; the
+     reach and the kiting are what make an archer worse to meet.
+   - **Aggression**: 1.15 when a transition into a fighting state names the
+     player tile in a selector and does not ask `attacked`. A cat that hunts
+     rats and a townsperson who fights back are not aggressive.
+7. **A body that does no damage is 1** (deer, rabbit, sheep, the dummy), and
+   **one that does is at least 2** (`MIN_HARMFUL_RATING`), so a rat, which is
+   weaker than an untrained player, still reads above a deer. An authored
+   `rating` is shown as written.
+
+`readCreatureRating` averages the star over what a tile's kit can put in the
+hand, wearing nothing, for `verify ratings`, where there is no body yet.
+
+- **The player is assumed to cast nothing.** A player with Arcane is stronger
+  than the curve says, so the star errs high for them.
+- **Off-hand weapons count, worn armour counts, buffs a creature casts on
+  itself do not.** A spell on the caster is not read.
+- **Townsfolk run from more players.** `townsfolk-fight` and
+  `guards-the-town` flee an attacker rated more than `over` above themselves
+  (`rated_at_most_self`), and their own number dropped with everybody else's.
+  A townsperson now runs from the players they would lose to. Absolute
+  thresholds on a trait (the rat's `below: 9`) compare a player's rating and
+  did not move.
+- **The factors and shares are judgement, not measurement.** They are named
+  constants at the top of the file.
+
+#### Experience pays the top rate for a fair fight
+
+Experience is weighed against the same rating a creature shows
+(`experienceMultiplier` in `app/lib/mastery.ts`), and the curve was retuned when
+that rating stopped being inflated. With `r` the creature's rating over the
+mastery's own level (or the player's rating, for Toughness and Agility):
+
+- **`r` at or above 1 pays `MAX_XP_MULTIPLIER`, 2.** The rating is the level of
+  the player the creature matches, so a fair fight is already a fight worth
+  taking. The old curve paid 1 at `r` = 1 and rose as `r²` to 2, but against the
+  old ratings a fair fight sat at `r` near 2, so nearly every fight a player
+  could win paid the cap anyway.
+- **Below 1 it pays `2 × r⁴`** (`BENEATH_YOU_EXPONENT`), down from `r⁵`.
+- **Below a quarter it pays nothing** (`NOTHING_BELOW_RATIO`), down from a
+  third. A creature stops paying a mastery at four times its rating.
+
+The constants were chosen by comparing, for every creature and every level
+from 1 to 100, what a blow paid under the old ratings and old curve with what it
+pays under the new ones, and keeping the candidate that stayed closest while
+keeping a cliff. Leaving the old curve in place on the new ratings would have
+paid a fair fight 1 where it had paid about 1.9, and cut experience over a
+whole career to 68%. A curve with no cliff matched more closely but let a spider
+pay half rate at level 45 and a wolf at 90.
+
+| creature | rating, old → new | Sharp 5 | Sharp 10 | Sharp 20 | Sharp 40 | pays over 0.05× until |
+|---|---|---|---|---|---|---|
+| rat | 9 → 2 | 2.00 → 0.05 | 0.59 → 0 | 0.02 → 0 | 0 → 0 | 16 → 5 |
+| bat | 13 → 2 | 2.00 → 0.05 | 1.69 → 0 | 0.12 → 0 | 0 → 0 | 23 → 5 |
+| small fire slime | 17 → 3 | 2.00 → 0.26 | 2.00 → 0.02 | 0.44 → 0 | 0.01 → 0 | 30 → 7 |
+| snake | 20 → 11 | 2.00 → 2.00 | 2.00 → 2.00 | 1.00 → 0.18 | 0.03 → 0.01 | 36 → 27 |
+| wolf | 31 → 24 | 2.00 → 2.00 | 2.00 → 2.00 | 2.00 → 2.00 | 0.28 → 0.26 | 56 → 60 |
+| skeleton | 48 → 25 | 2.00 → 2.00 | 2.00 → 2.00 | 2.00 → 2.00 | 1.44 → 0.31 | 87 → 62 |
+| spider | 29 → 29 | 2.00 → 2.00 | 2.00 → 2.00 | 2.00 → 2.00 | 0.20 → 0.55 | 52 → 72 |
+
+Summed over every creature and level, experience is 83% of what it was.
+
+- **The creatures at the start stop paying early.** A rat or a bat pays its
+  last useful experience by Sharp 5, where it used to pay into the teens,
+  because the old rating made them four or five times what they are. Past that
+  a player moves to slimes, raccoons, crabs and snakes, which is what their
+  ratings say they should.
+- **A creature that leaves statuses pays for longer than it did.** The spider's
+  venom kept its rating where it was while everything else came down.
+- **`PREY_EXPERIENCE_RATIO` in `bots/combat.ts` is `NOTHING_BELOW_RATIO`**, so
+  bots hunt prey a quarter of their rating or above first.
 
 #### The skeleton and the bog imp hold lighter weapons than they drop
 
@@ -6096,6 +6471,15 @@ makes armour a choice rather than a ladder: with a flat number alone every piece
 is strictly better or worse than every other, and the only decision left is which
 one you have found.
 
+**A body can have a hide of its own** (`BattlerDef.resist`), on the same table
+and in the same units as armour. `effectiveBattler` adds it to whatever the body
+wears. Before it, a creature's only way to resist a kind of blow was to wear
+armour in its kit, and worn armour drops when it dies. A hide may be below
+zero, which armour may not: that is a kind of blow the body is weak to, taken
+off its flat defence. `defenceAgainst` never answers below zero, so a weakness
+larger than the whole defence leaves no guard and does not add damage. The
+wyverns are the bodies that use it.
+
 Resistance is **read, never rolled for**. A warded defender costs a swing exactly
 the same draws a bare one does — the same rule everything in a fight is under.
 The one draw defence *does* take is the guard below, and it is taken whether or
@@ -6183,6 +6567,58 @@ of a weapon's requirements is still `weaponHandling`, as before.
 It is applied in `effectiveBattler`, so the world, the Arena and the stats panel
 all read the same figure. `weaponHandling` is applied separately inside
 `fightingStats`; the two multiply.
+
+### Gear can add to a mastery, for what the mastery does and never for what it allows
+
+Any item that is worn or held (weapon, armour, shield, stone, charm) can carry
+`masteryBonus`, a `Masteries` block. The Wolfskin Hood, Coat and Boots give
+Nature 1, 2 and 1, so the whole set is Nature +4. There is no set concept: the
+bonuses add up piece by piece, the way `armorResistances` adds up resists, and a
+set bonus is just several pieces that raise the same mastery.
+
+**An entry can be negative.** Heavy Boots carry `agility: -6`, which is the
+only way gear lowers what its wearer can do: there is no separate penalty
+field. `masteryBonusSchema` allows −`MAX_MASTERY` to `MAX_MASTERY`, where a
+level or a requirement stops at zero, and the boosted level is clamped to
+`MIN_MASTERY`. `wornMasteryBonus` counts what a piece takes off whether its
+requirements are met or not, and what it adds only when they are; otherwise
+falling short of a piece would be the way to wear it without its cost. The
+stats panel and the item card show a negative entry with a minus sign.
+
+**Two sets of masteries, and every formula reads one of them.**
+`wornMasteryBonus` adds up what is in the worn squares (never the bag), and
+`boostedMasteries` adds it to the trained levels, capped at `MAX_MASTERY`. The
+boosted set drives what a level *does*:
+
+- weapon damage and accuracy, `maxHp` and body defence from Toughness, haste and
+  flee from Agility (`fightingStats`, `bodyDefence`, via `effectiveBattler`);
+- spell power and mend size (`castingSkill` inside `spellPower`), and a physical
+  stone's hit chance (`stoneHitChance`);
+- arcane resist (`arcaneResist`, through `spellGuard` and the stats panel);
+- the cast time saved past a stone's requirements (`castDurationMs`'s
+  `requirementCoverage`), and extraction speed (`extractDurationMs`).
+
+The trained set answers every question about what a body *may* do: weapon
+handling, encumbrance, magic going dormant, whether a natural spell may be cast,
+the shortfall share `spellPower` pays and the cast time a shortfall adds, which
+hand swings, rating, and all experience. So a +30 Sharp blade hits harder but
+does not stop a heavier sword held in the other hand from being held short of
+its requirements, and a bonus never makes up a shortfall on a stone.
+
+**A piece gives its bonus only when the trained masteries meet all of its
+requirements.** That is stricter than encumbrance, where physical gear still
+works short. Without the rule, a bonus could seem to lift its wearer into gear
+they have not earned, and an author would have to check two figures to know
+whether a bonus counts.
+
+**Toughness is deliberate.** A Toughness bonus raises `maxHp`, and taking the
+piece off lowers it again. `hpOf` already clamps on read rather than on write,
+so somebody who takes off a tough coat is not left overfull.
+
+Bots do not see bonuses yet: their odds and gear choices (`bots/odds.ts`,
+`bots/arcane.ts`, `bots/gear.ts`) read the trained masteries, so they slightly
+underrate a bot wearing a bonus and do not seek bonus gear out. The server
+resolves the blows with the boosted figures either way.
 
 ### Armour is a draw, and a blow is weighed against it
 
@@ -6522,7 +6958,9 @@ somebody nobody had looked at.
   without swinging, and every press after that is what space does. That first
   press is the keyboard's way to *choose* a body, and it is not a key choosing
   for you — the player read the number off the row naming the creature.
-- **`Q`, `E`, `F` cast the stones** in the order the spell bar draws them. They
+- **`Q`, `E`, `F` cast the rune on the first, second and third belt square**
+  (`beltSpell`), whatever is on the squares before it, so an empty first
+  square does not move the second rune onto `Q`. They
   were `1`, `2`, `3` until the digits went to the list, which is longer and
   changes as you walk, so it is the one that needs an index read off the screen.
 - **Space swings at whoever is picked, or stops** (`bindAttackKey`). It was `E`.
@@ -7643,21 +8081,55 @@ those shades to one in another set, on the body and head layers only. A new
 part drawn in other shades is left as drawn. Clothes, shoes and hats are never
 recoloured, and `#6e2727` and `#ae2334` appear in the clothes for that reason.
 
+## A rune is cast from the belt, and the belt changes only at a rune forge
+
+Every player has a rune belt of three squares, `rune1` to `rune3` in
+`Equipment` and `RUNE_SLOTS` in `app/lib/kit.ts`, and a stone is cast from
+there and from nowhere else: `CAST_SQUARES` is the belt. A hand and the
+accessory square no longer take a stone (`handAccepts`, `wornAccepts`), so a
+stone in the bag is only carried.
+
+**The belt is three equipment squares rather than a list of its own** so that
+everything an equipped item already had came with it: it is saved with the
+kit, sent on the wire, dropped on death, cooled by `cooledEquipment`, and moved
+by `applyItemMove` with every rule a move already has, including that a
+cooling stone cannot be moved (`stoneLocked`). The drag and drop in the belt is
+the same `useItemDrag` the equipment panel uses.
+
+**A rune goes on or comes off only beside a rune forge.** A tile with the
+`runeBelt` interaction opens the belt to anybody within `REACH_CELLS` of it
+(`atRuneForge`), which is the eight cells around it and no further.
+`beltOpenFor` refuses any move, drop or pick-up into a belt square anywhere
+else, so `applyItemMove`, `dropCandidate` and `equipSlotFrom` all ask it, and
+the client asks the same function to decide whether the belt sockets glow and
+take drags. Choosing three runes is then a decision made at the temple, not in
+the middle of a fight. A trade neither counts nor takes what is on the belt
+(`tradeable` in `trade.ts`), or selling to a shopkeeper would be a way to
+change it anywhere.
+
+**A saved kit with a stone in a hand or the accessory square puts it on the
+belt** when it is restored (`beltedStones` in `equipment.ts`), in the first
+free square. There are three old squares and three belt squares, so every
+stone fits and nobody loses one to the change.
+
+**Bots put runes on at the forge too.** `awaitsBelting` says when a rune in the
+bag would do better on the belt, which adds a `BeltOrder` to the forge goal;
+the bot walks to the rune forge and stands there while `dress` makes the move,
+which it only tries while `beltOpen` is true. An arcane bot no longer gives up
+its weapon for stones (`stoneHanded` is gone), since a stone no longer takes a
+hand.
+
 ## Magic is a stone you carry, and there is nothing else to it
 
 There is no mana, no spell book and no spell slots. What a caster can do is
 decided by which **arcane stones** they are carrying, how recently each was used
-and how far past or short of what one asks the caster has got. The whole of a loadout is two hands and a charm, which is why the desktop
-binding is `Q`, `E`, `F` and stops there.
+and how far past or short of what one asks the caster has got. The whole of a
+loadout is the three squares of the rune belt, which is why the desktop binding
+is `Q`, `E`, `F` and stops there.
 
 A stone is an arm of the item union beside weapon, armour, shield, consumable,
-container and artifact, and it is a kind of its own for the reason a shield is:
-both hands swing, so anything held that is not meant to be swung has to be
-refusable by the rotation. `weaponSwungBy` refuses everything that is not a
-`WeaponItem`, and that one existing line is the whole of "a stone in a hand
-never swings". One stone and a sword swings the sword every turn; two stones
-falls back to fists, because the rotation already skips a hand with nothing in
-it. Nothing was written for either.
+container and artifact, and it is a kind of its own because it is the one
+thing the rune belt takes and the one thing a hand refuses.
 
 ### The effect vocabulary is two things, and closed
 
@@ -7692,16 +8164,13 @@ something that happens without you. The Arcane Necklace of Life is one — a poi
 every ten seconds — and `automatic`, `automaticFires`, `StoneHolder` and the
 `automatic` cast refusal went with it.
 
-**Which is what finally makes a stone a stone.** A hand takes every stone now,
-the charm square takes stones on exactly a hand's terms, and it takes charms
-because nothing else will have them. The squares differ in what they *cost* and
-in nothing else.
+**The accessory square takes charms, lights and armour made for it**, and no
+stones: those go on the rune belt.
 
 **On screen the square is called Accessory, and in the code it is still
 `charm`.** The key was named when a charm was the only thing that went in it,
-and it now takes four kinds — armour authored for it, an arcane stone, a
-`CharmItem`, and a light. Naming the square after one of its four made the other
-three look misplaced. The key does not move for the reason `ARMOR_SLOTS` gives
+and it now takes three kinds — armour authored for it, a `CharmItem`, and a
+light. Naming the square after one of them made the others look misplaced. The key does not move for the reason `ARMOR_SLOTS` gives
 for keeping the chest square as `armor`: it is on the wire, in `data/tiles.json`
 on every ring and amulet, and in every saved kit, so renaming it would take the
 amulet off everybody wearing one. The word is `SLOT_LABELS` and
@@ -8119,7 +8588,7 @@ would re-render the page and put a whole inventory on the wire thirty times a
 second, for ever, for a number nothing can show that finely.
 
 **The ring is smooth anyway, and that is the browser's work, not React's.**
-Drawn straight from the figures, the arc in `app/components/SpellBar.tsx` jumped
+Drawn straight from the figures, the arc in `app/components/RuneBelt.tsx` jumped
 once a second. Each new figure now starts a Web Animations API animation on the
 arc's `stroke-dashoffset`, from wherever it currently is to one
 `COOLDOWN_STEP_MS` lower over one step. The page still renders once a second.
@@ -8265,8 +8734,19 @@ far" below
   stroked, dashed SVG line drew dashes turned to the line's angle and
   antialiased at screen resolution, which no other pixel in the world is. The
   march is `castLinePhase` on the frame clock, a pixel every 100ms, and holds
-  still under `prefers-reduced-motion`. It is the one place a
-  target leaves its owner, and only while a spell is being cast at it.
+  still under `prefers-reduced-motion`. Each dot's shadow is drawn on the
+  floor rather than a pixel under it. `shotShadow` takes the point a fraction
+  of the way along the shot in cells and height, finds the highest standing
+  surface in that column at or below it (`standingSurfacesBetween`) and
+  projects that; `castLineDots` with `onto` asks it once per dot. Between two
+  bodies of height 4 on flat ground the shadow is 4 pixels down and right of
+  the line; a shot off a cliff casts it on the cliff top up to the edge and
+  on the ground beneath after it. The line runs at mid-body height, so it
+  often passes just inside a half-height block, below its top; there the
+  shadow is put at the shot itself rather than on the block's top, which
+  would draw it above the line it belongs to. A line that runs down and to the right lies
+  along its own shadow, which is what the projection does to anything in that
+  direction.
   `advanceCasting` keeps it in step with the caster's target, because a bolt
   lands on whoever is targeted when the bar fills. It replaces the progress
   object when the target changes, since the broadcast is diffed on identity;
@@ -8279,13 +8759,21 @@ far" below
   `combat.rangedWeaponReaches`, which is `canReach` on the same `reachPointAt`
   points `tryAttack` measures with. So a bow's `Reach.min` keeps the line off a
   neighbour, and a wall between the two takes it away, exactly when the shot
-  stops going. It is the viewer's alone because a target is not broadcast;
-  showing somebody else's shots would mean putting their target on the wire the
-  way `CastProgress.targetId` is. Skipped while the viewer is casting at
-  somebody, so one target does not get two lines.
+  stops going. The viewer's own line is worked out in the tab, not read from
+  the broadcast below, so it appears the frame the target is chosen. Skipped
+  while the viewer is casting at somebody, so one target does not get two lines.
   It is drawn at half opacity (`.cast-line--attack`) where a cast line is at
   full strength: the attack line stays up for a whole fight, and at full
   strength it drew more attention than the fight did.
+- **Everybody else's bow draws it too, from `ActorSnapshot.aiming`.** The
+  session sets `windup.ranged` in `tryAttack` from the blow it is winding up,
+  and `aimingOf` reports the windup's target while that blow is ranged, in
+  reach and `nextBlow` is set: the same conditions under which the arrow
+  leaves. The server sends it as the `aims` list, diffed by value, so it costs
+  one entry when an archer draws on somebody and one when it stops. An archer
+  aiming at the viewer is drawn red at full strength, because it is the
+  warning that an arrow is coming; one aiming at somebody else is white at
+  half strength, like the viewer's own attack line.
 - **`advanceCastings` runs late in the tick**, directly after
   `advanceExtractions`, so a cast is resolved against the board the rest of the
   tick left behind: a crate dropped in front of the caster this tick is in the
@@ -8760,17 +9248,16 @@ holds it, with `rewardTag` `tutorial-spark-stone`; a death clears tags, so each
 life takes it once. Every life starts at the player tile's authored Arcane 1,
 two short of Spark, so the stone waits on the Light presses above. After that a
 damage spell pays a point per point of damage, doubled against anything rated
-well above the caster's Arcane (`experienceMultiplier`), so Arcane 3 to 10 is
-about fifty Spark hits on bats and seventy-five on rats.
+at or above the caster's Arcane (`experienceMultiplier`).
 
-**The slimes are rated 15 so Arcane 10 to 15 has something to practise on.**
-Casting is weighed against the target's rating, and the creatures near the
-start are rated 7 to 10, so past Arcane 10 they pay almost nothing
-(`BENEATH_YOU_EXPONENT`): Arcane 10 to 15 was about five hundred Spark hits on
-rats. A slime at 15 pays double until Arcane 10 and its plain rate at 15. It
-was rated 20, which paid double until Arcane 14 and made slimes, beaten by a
-player at level 8, the cheapest experience on the island. Lowering a slime's
-masteries moves that wall back.
+**Casting is weighed against the target's rating, so the ladder of practice
+targets is the ladder of ratings.** Rats and bats are rated 2 and pay Spark's
+practice into the low Arcane single figures: at Arcane 4 a hit pays an eighth
+of the top rate, and past 8 nothing. From there the small slimes and salamander
+hatchlings (3 to 5), the slimes, cats, crabs and raccoons (6 to 8), then snakes
+(11) and boars and ember wisps (15 to 16) take over. Lowering a creature's
+masteries, or taking a status off its bite, lowers its rating and moves where
+on that ladder it stops paying.
 
 **The two mends are the other direction of the same arm.** Verdance is the
 two-element example — a mend of twenty asking Water 8 and Nature 8, elemental in
@@ -8786,7 +9273,8 @@ charm that spent itself the moment you were scratched was a charm that was never
 ready when it mattered, and pressing it is a decision. Nothing shipped is
 automatic now, and `automaticFires` stays for authors who want one.
 
-**Bodies.** The snake is nature and the cave troll is fire. Everything else —
+**Bodies.** The snake is nature, the cave troll is fire, the river troll is
+water and the moss troll is nature. Everything else —
 rat, wolf, deer, cat, shopkeeper, and the player — is neutral, which is the
 honest default: a rat is not weak to anything, and nothing here makes it so.
 
@@ -9924,15 +10412,15 @@ sandbagging must never pay — and the argument was too broad. What it was reall
 protecting against is a maxed player farming rats for real progress, and that is
 not what this opens: **the farming only works at the bottom of the mastery being
 trained, and stops dead well before the mastery is worth anything.** A rat pays
-nothing once Sharp passes about three times the rat's own Rating, which is around
-24 on a scale of 100. Nobody sandbags their way to a good sword arm; they
+nothing once Sharp passes four times the rat's own Rating of 2, at 8 on a scale
+of 100. Nobody sandbags their way to a good sword arm; they
 sandbag their way to being allowed to start.
 
 Two things hold that ceiling down, and the second is the other half of this
 change:
 
 - `NOTHING_BELOW_RATIO` — a creature stops paying a mastery once that mastery is
-  three times its Rating, so each creature has a level it is useless past, and
+  four times its Rating, so each creature has a level it is useless past, and
   the world's easiest creature has the lowest one.
 - **`cappedToHealth` trims a blow to the health the body was standing up with**,
   so one rat is worth one rat however large the thing that killed it. Before it,
@@ -10329,7 +10817,7 @@ A line beginning with `/` is an instruction rather than something to say.
 `GameSession.runCommand` is the only place it changes anything, and
 `app/game/notices.ts` turns every refusal into the sentence the player reads.
 The verbs are `/mastery`, `/tile`, `/spawn`, `/despawn`, `/give`, `/status`,
-`/health`, `/brain`, `/face`, `/fire`, `/goto`, `/move`, `/time` and `/weather`; `COMMAND_USAGE` in
+`/health`, `/brain`, `/face`, `/fire`, `/goto`, `/move`, `/where`, `/time` and `/weather`; `COMMAND_USAGE` in
 `app/game/commands.ts` is the grammar of each, and is the line a player is shown
 when they get one wrong.
 
@@ -10481,6 +10969,19 @@ at, so a creature fetched out of a cave lands on the author's floor. The author
 is told where the body went, "Wolf is now at 5, 5, 0", because unlike their own
 arrival it may land where they cannot see it; sending themselves stays silent.
 `/move` still moves only the author.
+
+**The server reads the destination's chunks before a `/goto` or `/spawn`
+runs.** A chunk nobody is near is out of memory, and every cell of it reads as
+a wall (`UNLOADED_CHUNK`), so `canStandIn` refused every far destination with
+"Nothing will fit" — on the live server that was nearly every `/goto` worth
+typing, while the headless tests, whose boards are whole, passed. The session
+is synchronous and cannot wait for the store, so `GameServer.webSocketMessage`
+awaits `loadViewAround` on the cell `destinationOf` names before handing the
+line to `runCommand`. `/move` is not covered: its destination depends on where
+the body stands, and it is used for short steps that stay in loaded chunks.
+
+**`/where [body]` says the cell a body stands in**, "You are at 494, 864, 0",
+in the same `x, y, z` that `/goto` takes, so the answer can be typed back.
 
 **Both are reachable in `/admin/play`**, which they were not while that page ran
 a session of its own: commands are typed into the chat field, the field is
@@ -10667,7 +11168,7 @@ be in one particular state for the thing being checked to happen.
 ### `/face` turns a body to look one way
 
 `/face <body> <n|e|s|w>` sets the facing a body is drawn with, through the same
-`turnActor` a step uses, so a reflection, a lantern's beam or anything else
+`turnActor` a step uses, so a lantern's beam or anything else
 that depends on facing can be looked at from each side without walking the
 body there. Only the four cardinals are accepted, because `turnActor` stores a
 `Direction`. A brain that is on turns the body again on its next step, so put
@@ -10844,28 +11345,33 @@ one, in `hello` and in a `weather` message whenever it changes.
 
 ### Weather areas say where rain and fog stop
 
-`data/weather.json` is a list of rectangles (`app/lib/weatherAreas.ts`), each
+Weather areas are a list of rectangles (`app/lib/weatherAreas.ts`), each
 with `rain` and `fog`: whether that weather reaches the cells inside it, on
 every level. **Where rectangles overlap the later one decides, and a cell in
-none of them gets both.** So "rain stops at the desert, fog only by the swamp"
+none of them gets both.** So "rain stops at the desert, fog only on the peak"
 is one rectangle over the whole map with fog off, one over the desert with
-both off, and one over the swamp with both on, in that order.
+both off, and one over the peak with fog on, in that order.
 
-- **They are a document of their own, not part of the map.** `MapFile` is
-  levels of stacks and every reader of it would have had to learn a new field.
-  The areas are a blob beside it, seeded with the rest of `data/`, read by
+- **They are authored as `weather` nodes in the world's tree.** The node
+  (`app/editor/compose/components/weather.ts`) builds nothing; its frame, cut
+  to its parents' frames, is the rectangle, and `weatherAreasOf` lists them in
+  tree order. A hidden node lays none.
+- **They are stored beside the map, not in it.** `MapFile` is levels of
+  stacks and every reader of it would have had to learn a new field. At every
+  start, and on every tree save, `World.buildAuthoredMap` lays the tree out,
+  writes the areas to the store's `weather.json` when they changed and, when
+  the board was not replaced, calls `GameServer.reloadWeatherAreas`. They come
+  from the layout alone, so a restart that builds nothing still reads them
+  from the tree. In dev the store is `data/`, so `data/weather.json` is
+  written there and is ignored by git, like `data/map.json`. They are read by
   `DataStore.readWeatherAreas` and served at `/api/weather-areas`.
-- **`replaceWorld` reads them again, as it does the tiles.** A deploy boots
-  the server and then reseeds `data/` through `/api/seed`, which ends in
-  `replaceWorld`. Read only at boot, the areas were the previous deploy's until
-  the next restart, so a preview carried the new file and kept raining on the
-  desert.
-- **The server hands them to clients, and a save does not replace the world.**
-  They ride in `hello`, and `POST /api/weather-areas` ends in
-  `GameServer.reloadWeatherAreas`, which reads them again and broadcasts a
-  `weatherAreas` message. A tile or map save goes through `reloadContent` or
-  `replaceWorld`; nothing in the simulation reads an area, so neither is
-  needed.
+- **`replaceWorld` reads them again, as it does the tiles**, so the build
+  writes them before it replaces the board. Read only at boot, the areas were
+  the previous deploy's until the next restart.
+- **The server hands them to clients in `hello`**, and
+  `reloadWeatherAreas` broadcasts a `weatherAreas` message, so a tree save
+  that only moves an area does not replace the world. Nothing in the
+  simulation reads an area.
 - **The shader is handed the areas in view, at most
   `MAX_SHADER_WEATHER_AREAS`.** `syncWeatherAreas` keeps the ones that touch
   the camera's window, and the last ones when there are more, because a later
@@ -10889,11 +11395,6 @@ both off, and one over the swamp with both on, in that order.
   whether rain reaches `view.viewerCell`, and `illuminationUnder` takes it and
   `uFog`, so walking into the desert in a rainstorm brightens the day over a
   few seconds rather than at the line.
-- **The map editor draws them with the weather tool** (`A`). Dragging adds a
-  rectangle that reaches nothing; the panel over the canvas lists them in the
-  order they decide, with the two switches, and has its own Save. They are not
-  in the editor's undo history, and the map's Save does not save them.
-
 `bun run scene` takes `weatherAreas` in the same shape.
 
 ### The simulation is told the weather, and asks what is on a cell
@@ -10962,12 +11463,38 @@ cell the named weather is not on, and `shelter_near` holds when there is one.
   weather area counts as much as a roof. It expands at most
   `SHELTER_MAX_NODES` cells and the answer is kept for `SHELTER_MEMORY_MS`
   from the cell it was asked on, because a brain asks every round.
+- **The flood is skipped when no roof is within reach.** `ShelterIndex`
+  (`app/game/shelterIndex.ts`) keeps, per chunk, every standing surface with
+  something sealing the column above it, read the first time a body asks and
+  dropped when `reindexCells` writes a cell in the chunk. Before flooding,
+  `nearestShelter` asks it whether any such surface, or any weather area the
+  rain stops in, is within `cells` across and `cells * MAX_CLIMB_HEIGHT` up or
+  down. Every leg of the flood moves one cell across, climbs at most
+  `MAX_CLIMB_HEIGHT` and costs at least one, so a "no" from the index is a
+  "no" the flood would have given. Fog and flying bodies always flood. Without
+  it, every creature in open country flooded about 300 cells on every turn
+  and found nothing. With six players spread over the map and the chunks
+  outside their reach unloaded, `bench:server --scenario spread --weather
+  rain` took a tick p95 of 5.9ms against 0.6ms in clear weather; with the
+  index it is 1.6ms. Without residency the bench wakes all 1,476 creatures,
+  and rain cost 35ms against 4ms.
+  The floods left are creatures with a roof or a cave inside that box.
 - **`shelters-from-rain` in `data/traits.json` is the authored use**: a trigger
   into an `errand` state, so it interrupts only `idle` and `roam` states, and
   it leaves once the rain overhead ends. A state with no band is `idle`, which
   is why the deer's `flee` and `cornered` and the cat's `answering` and
   `following` carry one now; without it rain would pull a fleeing deer out of
   its flight.
+- **`shelters-at` sends a body to a `shelter` spot of its own instead.** The
+  camp's people all shelter in its pub, and `take_shelter` could not get them
+  there: the nearest dry cell for every one of them is the cell just inside a
+  door, so the first to arrive stands in the doorway and the rest cannot pass,
+  and the flood stops at `SHELTER_MAX_NODES`, short of the pub for the tents
+  furthest out. Each placement names its own cell in the pub, the trait walks
+  there while it rains overhead and goes back to `rest` when it stops, and
+  `returns-home` takes the body back to its post. A `shelter` spot on a stool
+  can be one the walk never arrives on, depending on which side of the table
+  it stands, so the camp's spots are on open floor, except Peregrine Voss's.
 - **`sky` is something to shelter from, beside the weathers.** It is on every
   cell `underOpenSky` holds for, whatever the weather, so `take_shelter` and
   `shelter_near` with `from: "sky"` walk to and ask about the nearest covered
@@ -11178,18 +11705,21 @@ player from a quest chest (`troll-stone`) where the troll's own forge used to
 stand. A first-timer who kills the troll with friends still gets a stone; more
 trolls still yield more, just rarely.
 
-### The rune forges shape blanks
+### The rune forge shapes blanks
 
-The rune temple has one forge per material (`bone-forge`, `crystal-forge`,
-`obsidian-forge`), each a `craft` with the verb Shape and one recipe that turns
-its material into its blank. A blank is not a rune: only the runemaster carves
-one (see *The runemaster carves a blank into a random rune*).
+The rune temple has one `rune-forge`, a `craft` with the verb Shape and one
+recipe per material that turns it into its blank. It was three forges, one per
+material, until the forge also became where the rune belt is changed (see *A
+rune is cast from the belt, and the belt changes only at a rune forge*): a
+player changing their belt should not have to know which of three identical
+basins does it. A blank is not a rune: only the runemaster carves one (see
+*The runemaster carves a blank into a random rune*).
 
-| forge            | spends              | gives                 |
-| ---------------- | ------------------- | --------------------- |
-| `bone-forge`     | 3 `bone`            | `rune-blank-bone`     |
-| `crystal-forge`  | 4 `arcane-shard`    | `rune-blank-crystal`  |
-| `obsidian-forge` | 5 `obsidian-shard`  | `rune-blank-obsidian` |
+| recipe | spends             | gives                 |
+| ------ | ------------------ | --------------------- |
+| 0      | 3 `bone`           | `rune-blank-bone`     |
+| 1      | 4 `arcane-shard`   | `rune-blank-crystal`  |
+| 2      | 5 `obsidian-shard` | `rune-blank-obsidian` |
 
 Each price is about one trip's worth of its material. A skeleton drops two
 bones on average and the temple buys bone at 1 gold, so a bone blank is a
@@ -11400,7 +11930,11 @@ is one mesh carrying every sprite (`buildSpreadQuadGeometry`), so a fall or a
 wade moves the whole heap. Its geometry keeps each sprite's depth nudge,
 because `writeBoxAttr` rewrites the depth of every quad on every motion frame,
 and its outline is one ring per quad (`makeFollowingPileOutlines`) in the order
-the geometry was built in. A pile that is *animated*, or forming under a
+the geometry was built in. Each ring's quad is moved back onto its own origin
+and its offset carried in the ring's matrix, because the outline shader reads a
+vertex's corner and the sprite's size off its position; left at its offset in
+the pile, a ring read the wrong rect of the atlas and filled the heap with
+white. A pile that is *animated*, or forming under a
 transition, still draws one sprite: `writeFrameUvs` writes four vertices, and a forming
 transition is drawn on one quad. Nothing that piles is animated today.
 
@@ -11901,8 +12435,8 @@ player already uses rather than a parallel set for animals.
   stepping and ending the pull it is under.
 - **`switch` is the player's door handle.** It calls `GameSession.activateSwitch`
   with the creature's own id, so a brain flips only what a player standing in
-  the same cell could: straight beside it (`pushDirectionFrom`, never a
-  diagonal), with the flipped tile still fitting. It answers `success` and
+  the same cell could: one of the eight cells around it, with the flipped tile
+  still fitting. It answers `success` and
   never `running`, because a flip is instant. The bound `thing` reads as gone
   the moment it flips, since the cell no longer holds that tile id, so
   `out_of_range $lamp` is how a brain notices it has finished. The lamplighter
@@ -11992,6 +12526,32 @@ it, so the answer to the breath is to leave its reach, and the long bar is what
 leaves time to. It is a fire spell because its *requirements* name Fire, which is the only place
 a spell's element is written down — and the troll was given the Arcane and Fire
 to meet them, since an unmet requirement refuses the cast outright.
+
+**The other trolls are the cave troll with one thing changed each.** The
+`river-troll` (water) and the `moss-troll` (nature) have the cave troll's hit
+points, masteries, fists and kit, with its Fire mastery, element and essence
+swapped for their own, and its breath for a bolt of the same damage, bar and
+cooldown: `River spit` chills and `Spore breath` poisons. `verify ratings`
+gives all three the same rating. The `troll` has no element and no bolt, 85 hit
+points and lower Blunt and Toughness, so it rates a little under them.
+
+What differs is the brain. The `troll` sleeps from 7 to 19 (`sleeps`), speaks
+when it hunts, and backs away at a quarter of its health (`flees-when-hurt`).
+The `river-troll` has `swims`, and at 40% of its health casts `Ice over`, twelve
+seconds of `crystallised`. The `moss-troll` holds still where it was placed,
+does not walk towards a noise, hunts only what comes within 2 cells, and at 35%
+casts `Take root`, eight seconds of `blossoming`. Both last resorts are a
+`danger` trigger that holds while the status is absent, so the troll casts once
+and goes back to the fight; the status's default thirty seconds would mend the
+moss troll almost fully, which is why both carry their own duration.
+
+The `troll` and the `river-troll` walk towards a noise from 12 cells and give
+up at 14, where the cave troll's figures are 28 and 30. They live above
+ground, and with an 8-cell leash that keeps them within 20 cells of where
+they were placed, inside the 24 cells the scatters' road masks leave. Eight
+trolls are scattered by `north-wilds-trolls` and `west-wilds-trolls`, five
+moss trolls by `deep-woods-moss-trolls`, and five river trolls stand on the
+banks of `westwater` as `tile` nodes, each more than 40 cells from a road.
 
 **The snake constricts.** `Constrict` is a hold at arm's length, and it moves no
 health at all: what it leaves is `paralysed`, which takes a body to a tenth of
@@ -12212,38 +12772,39 @@ A status override with only one of `fromMs`/`toMs` currently reports two
 lines, "give both ends" and "duration range is inverted", because both
 `v.check`s in `statusGrantSchema` run. The first is the real one.
 
-## A pace is a percentage, and it never travels
+## A pace is a percentage, and the server sends every step's length
 
 `walkDurationMs` on a tile is how fast a body walks when nothing is touching it.
 A status can now move that, as a **percentage of speed**: `-50` is half the pace
 and therefore twice the milliseconds, and sources sum before anything divides, so
 two chills at `-30` come to `-60` rather than to `-51`.
 
-**The constraint that shaped it is that a pace is derived on both sides of the
-wire and never sent.** `walkStarted` carries no duration — the browser knows
-which tile is walking and works it out for itself, which is cheaper than a field
-on every step and cannot disagree. Anything allowed to move a pace therefore has
-to be something the browser can read too, and that is the whole reason the
-percentage is a plain number rather than a formula like every other status
-modifier:
+**`walkStarted` carries the step's `durationMs`, and the browser draws another
+body's step for exactly that long.** It used to carry none: the browser worked
+the duration out from the walker's tile, its broadcast statuses and the ground.
+A brain state can now set its own `walkDurationMs` (see "A brain state sets its
+own pace" below), and the browser is never told which state a creature is in,
+so a derived duration would draw a hunting wolf at its prowling pace. One number
+per step is the price.
+
+**The viewer's own step is still derived, and that keeps the old constraint.**
+The browser predicts its own walk before the server has heard of it, so it has
+to compute the duration from what it holds: its tile, its own statuses and the
+ground. That is the reason the percentage is a plain number rather than a
+formula like every other status modifier:
 
 - A modifier is evaluated against a scope that includes how long the status has
-  left to run. The browser is broadcast other bodies' status **ids** and nothing
-  else — `applyStatusIds` builds every instance at `UNKNOWN_REMAINING_MS` — so a
-  pace that varied with the remainder would have the two sides drawing the same
-  step at two different speeds.
+  left to run. A pace that varied with the remainder would have the prediction
+  and the server timing the same step differently.
 - Modifiers are deltas to `FightingStats`, applied where those are read. The
-  browser cannot build `FightingStats` for **anybody else**: it does not know
-  what they are wearing or what they have practised. Walking pace it has to
-  know, for every body it draws taking a step. (It does build one block, for its
-  own body, because equipment and masteries arrive on the viewer's own channels
-  — see "The stats panel derives its own body's block" below. That is one body
-  and not the board.)
+  browser builds that block for its own body only (see "The stats panel derives
+  its own body's block" below); a pace has to be readable without it.
 
 So `walkSpeedPercent` sits beside `modifiers` rather than in it, and
 `walkSpeedPercentFrom` is reachable without going through `withStatusModifiers`.
 `RemoteSession` takes the status catalogue in its constructor for this one
-purpose, alongside the tiles — both are authored data a pace is derived from.
+purpose, alongside the tiles — both are authored data its own pace is derived
+from.
 `spd`, which is still a modifier, is how fast you **swing**.
 
 **The band is `-90` to `400`, and the floor is the load-bearing end.** The
@@ -12270,6 +12831,34 @@ reads `resolveWalkDurationMs` and not the moved figure: how long a swing costs i
 a fact about the swing, both ends already derive it from the tile alone, and
 tying it to whatever the swinger happened to be standing in would make the
 recovery depend on state the client may not hold at the moment of the blow.
+
+### A brain state sets its own pace
+
+A creature walks at its tile's `walkDurationMs` unless the brain state it holds
+names one: `walkDurationMs` on a `BrainStateDef` **replaces** the body's step
+while it is in that state, and statuses and the ground still scale the result.
+`GameSession.walkDurationOf` reads it when a step starts, so a state change
+mid-step takes effect on the next cell.
+
+**The tile's figure is the creature's top speed, and the states slow it down.**
+The shipped creatures keep their authored `walkDurationMs` as the chase pace and
+give their wandering, grazing, homing and feeding states a larger figure; a few
+bursts (a bear's or boar's charge, a cat's pounce) go below it. That direction
+is forced by three readers of the tile's figure that know nothing of brains:
+`strikeRecoveryMs` plants a swinger for `STRIKE_RECOVERY_STEPS` of it,
+`bots/homeRange.ts` decides a creature can be outrun by comparing it with the
+player's, and the `scripts/generate-*.ts` casters write it into `tiles.json`.
+Slowing the tile instead would change all three.
+
+**A trait's own states take a `pace` argument.** Traits that bring a state the
+body walks in (`returns-home`, `investigates-noises`, `eats-when-hungry`,
+`forages`, `scavenges`, `skittish`, `flees-the-stronger`, `flees-when-hurt`,
+`evades-the-unreachable`, `shelters-from-rain`, `follows-its-kind`, `unsticks`)
+write `walkDurationMs: {"arg": "pace"}` on it, and `predator` passes its own
+`pace` through to `returns-home`. Left out, the state walks at the body's pace.
+The flee traits are left unset on the shipped creatures on purpose: a rat that
+bolted faster than its chase pace outran Tove in `campDrill.test.ts`, and the
+base is already the creature's top speed.
 
 ### The stats panel derives its own body's block
 
@@ -12551,6 +13140,125 @@ bat in it and a bat hunts only players, so neither starts on the other.
   `scripts/generate-bear.ts` are inside the standing cell, so what the bear
   blocks is what its feet are drawn on.
 
+### A wyvern hunts far by day and sleeps on its hoard when fed
+
+`green-wyvern`, `red-wyvern` and `grey-wyvern` are one body at three strengths,
+rated 190, 222 and 246 against the cyclops's 165 (`verify ratings`). There is
+one of each in the world, each in its own den.
+
+- **It flies, and it is six units tall.** `affectedByGravity` is off, so
+  `flies` is true and it crosses its den's cliff on its own. A level is four
+  units, so it fits nowhere with a roof one level up: its den is a cave of
+  three `storeys`, and a test den for it needs its roof at least two levels
+  up.
+- **Its lair is its `home`, and the ledge outside is a spot called `perch`.**
+  The placement in `data/world.json` carries `spots.perch`, two cells out from
+  the cave mouth. Hungry by day and not `under_sky`, its `emerging` state
+  walks to the perch; a brain has no selector for "outside", and without the
+  spot it wandered inside the cave all day.
+- **Hungry by day, it goes after the nearest deer, rabbit or sheep within
+  120 cells** (`stalking`, an `errand` trigger that binds `quarry`). That is what
+  takes it far from the den: a random walk covers little ground. Within 10
+  cells and in sight `hunts-on-sight` takes over, for a player as well, and
+  only by day. Its leash (`returns-home`) is 160 cells.
+- **Nearly full or at night, it goes home and sleeps.** It eats `raw-meat`
+  and `cooked-meat` (`eats-when-hungry`, `full` 480000), and `fed` heals it.
+  `roosting` fires when it is more than 2 cells from home and it is night
+  (20:00 to 06:00), or it has 480 s of `fed` (80% of the status's 600 s
+  cap), or it has any `fed` and nothing to stalk within 120 cells. `sleeps`
+  casts Curl up within 2 cells for as long as it is night or it has any
+  `fed`, and `roosting` lets go only once `fed` is gone, so it sleeps off
+  the whole meal and does not turn back half way home. In a test with a
+  flock of six sheep a green wyvern ate five and then went home.
+- **Going home is not only "480 s of `fed`".** That condition holds for
+  only a few seconds after the last meal, and a fight (`hunting`, band
+  `fight`) outranks `roosting` (`errand`). A wyvern that filled up mid-fight
+  came out of it below 480 s and never went home. The "some `fed` and
+  nothing left to stalk" case catches it.
+- **The cap is why 480 s.** `hasRoomFor` refuses a meal that would land
+  more than `fromMs` (90 s for `raw-meat`) over `maxMs`, so a threshold over
+  510 s could never be reached by eating raw meat.
+- **`roosting` tries home, then the perch.** From far off the route into the
+  cave is not found within the search's budget, and with home alone the
+  wyvern stepped at random near its kill until `fed` ran out. The perch is
+  in the open, so it is reached, and home is found from there.
+- **Fire breath is spell 2 on all three**, a magic bolt carried by the cave
+  troll's `ember-breath`, tried before the swing on every round of a fight.
+  The red and the grey breath also splash the cells round the target.
+- **Firestorm is spell 3 on the red and the grey**, an area centred on the
+  caster with a windup a player can walk out of. It is entered by a `danger`
+  trigger and not by a row out of `hunting`, for the reason the bear's charge
+  is: `hunts-on-sight` retargets, so a row from the fight state never fires.
+  The spell grants its caster `winded`, and the trigger asks for no `winded`,
+  which is what stops it firing on every round of the cooldown.
+- **Scales turn a blade and stop no arrow.** The hide (`resist`) is sharp
+  +24, +36 and +50 and ranged −20, −20 and −26, on a flat defence of 20 (26
+  for the grey). Blunt meets the flat defence alone. Measured with `verify
+  battle` and no spells, a player at 100 in the weapon's mastery, Toughness
+  and Agility does 23.9, 31.8 and 22.2 damage a second to the green wyvern
+  with a battleaxe, a war maul and a war bow. The bow's figure is low because
+  it hits 59% of the time, not because the arrows are turned.
+- **Its fire burns the ground.** Fire breath and Firestorm carry
+  `groundMs: 3500`, so grass under the target, and under the splash and the
+  storm, burns to dirt. It is in "A bolt can put its statuses on the ground
+  where it lands".
+- **It is fire**, so water does half again to it, and it is immune to `burned`.
+
+### Sheep graze in flocks within reach of each wyvern den
+
+`sheep` is a harmless grazer, built from traits: `skittish` from players,
+wolves, bears and the wyverns, `follows-its-kind` towards the nearest sheep,
+`shelters-from-rain` and `unsticks`. It drops `raw-meat`, so a wyvern that
+catches one is `fed` and goes home to sleep. It also drops `wool`, which
+Amaru Quispe buys: wool is the one thing Amaru's Sell menu takes, as the
+weaver is the shop it belongs in rather than Idris's hides.
+
+- **There was no deer or rabbit within 120 cells of any den** on the built
+  map, so `stalking` never fired and a wyvern only ate what wandered within
+  10 cells of it. Each den now has a flock (`green-wyvern-flock`,
+  `grey-wyvern-flock`, `red-wyvern-flock` in `data/world.json`) on grass 60
+  to 90 cells away, and `farmsteads-flock` is north of the farm. The grey
+  and green flocks are both within reach of both those dens.
+- **Its `walkDurationMs` is 240, slower than a wyvern's 210.** `skittish`
+  sets no pace, so the sheep flees at that figure and the wyvern closes on
+  it. At 190 the sheep outran it and only the fire breath ever landed.
+- **`follows-its-kind` is what keeps a flock together.** It finds the nearest
+  sheep other than itself (`nearestOnTile` skips the asker), walks to within
+  3 cells and loiters there until the other strays past 6.
+
+### A wyvern's den is a cave on a ledge nobody can climb yet
+
+Each den is a `group` in `data/world.json` (`green-wyvern-den`,
+`red-wyvern-den`, `grey-wyvern-den`): a one-level `hill` with no ramps, a
+sheer four-level `hill` on it, and a `cave` three `storeys` high dug into the
+second at the ledge's level, with three bare mouths side by side facing south
+onto the ledge.
+
+- **A level is 4 units and a body climbs 2**, so the ledge cannot be walked
+  onto and there is nothing beside it to climb. That is deliberate: a player
+  meets the wyvern when it comes out to hunt, or finds a way up. Anything two
+  units tall at the foot of the cliff would be one, which is what a rune that
+  summons an object is expected to give. Getting down is a drop, which
+  `verify stranded` allows.
+- **The cave is three storeys high and its way in is a hole.** A wyvern is
+  six units, a level and a half, and its wings are drawn higher than that, so
+  two storeys held the body and clipped the wings on the roof. The mouths are
+  `bareMouths`: three cells wide and three levels tall, with no mouth tile.
+- **A `clear` runs first and takes the creatures as well as the plants.** A
+  hill does not raise a cell a creature stands on, which left three-cell
+  notches in the ledge and a pit in the rock where a slime or a wolf had been
+  scattered.
+- **What is in the cave is placed with `z: -4`.** A tile's `z` counts from the
+  top of its column, and the top of the rock is four levels over the cave
+  floor.
+- **The hoard is piles of `gold` and the bones are `bleached-bones`, `bone`
+  and `skull-troll`**, 120, 220 and 360 gold in all, and a `gold-bar` in the
+  grey den. They are map placements, so a hoard that has been taken comes
+  back when the world is next built, at a restart.
+- **A `scatter` of `bleached-bones` and `bone` lies round each den**, ten
+  cells out from the hill on every side. A `mask` takes the rock out of it,
+  so none lie on top of the cave.
+
 ### A brain `cast` can name no target
 
 `of` is optional on the `cast` action. Absent, the line casts at nobody, and
@@ -12706,8 +13414,49 @@ it is not a crime.
 - **A hunt reaches further than a guard can see.** The leash is 40 cells, so
   `brainReach` keeps a guard attentive with a player within 40 cells. That is
   four bodies.
+- **`guards-the-town`** replaced each guard's hand-written list of monsters.
+  A guard goes for the nearest `foe` it can see within its leash of home when
+  that foe is rated no more than `over` (20) above the guard
+  (`rated_at_most_self`), and runs from one rated higher, and from anybody
+  rated higher who hits it, players included. A `foe` is any battler that is
+  not a player and whose tile carries neither `villager` nor `harmless` in its
+  `tags` (`app/lib/foes.ts`). The townsfolk, the cats and the training dummy
+  are `villager`; the deer, rabbit, raccoon and icicle are `harmless`. A new
+  creature is a foe unless it is tagged, so a new townsperson needs
+  `villager` or the guards will cut them down.
+- **A wanted player is never run from.** The flee on being hit asks
+  `wanted_player` of the attacker first, so guards hunting a culprit keep
+  ganging up on them however strong they are. A wanted creature does not
+  count: a cyclops that hit one of the town still sends the guards running.
+- **The nearest foe decides.** Like `hunts-the-weaker`, it asks about the one
+  nearest body only: a cyclops standing nearer than a rat sends the guard
+  running, and a rat nearer than the cyclops is fought until the cyclops
+  comes closer than the rat or lands a blow. The flee rows hold at `danger`,
+  above `fight`, so either ends the fight.
+- **`townsfolk-fight` runs from the same ratings.** Its first rows send it
+  to `fleeing` when the one who hit it, or hit one of the town in its sight,
+  is rated more than `over` above it; only then do its fight rows get asked.
+  A trigger cannot leave one `danger` state for another, so `fighting`,
+  `recovering` and `healing` carry the same check as a transition, placed
+  ahead of the row that re-points the fight at the last attacker. A wanted
+  player is never run from, as with the guards, so the townsfolk join in
+  against one.
+- **Tove Arnesdatter is a guard too.** She called `hunts-on-sight` with the
+  old monster list, the cyclops on it, and now calls `guards-the-town` with
+  her own `guarding` state.
 - **Iolanthe Sarno and the cats call neither trait.** Iolanthe already turns
   on whoever hits Rosalind Peake. None is a witness the guards hear from.
+- **A townsperson's cat is protected as its owner is.** Biscuit, Soot, Ghee,
+  Captain and Nettle carry `pvp` on their battler, so only a player with PvP
+  on can hurt one. They are not on any `town` list, so hitting one is still not
+  a crime the guards hear about.
+- **`defends-its-own` is Ifeoma's answer to a blow on Biscuit.** On
+  `witnessed` of a body on `ward` it cries out and fights the culprit in its
+  own `defending`, until they are `calm` cells off or it is `leash` cells from
+  home. `defending` holds at `danger`, so the `attacked` trigger of
+  `townsfolk-flee`, also at `danger`, cannot take her out of it: a culprit who
+  hits back gets a fight, not a run for the guards. She calls it first, ahead
+  of `raises-the-alarm`.
 
 ## A respawn can keep to hours
 
@@ -12784,8 +13533,7 @@ up, or fails so the line below it — the `attack` — gets its turn.
 
 ## The bog imp and the cyclops
 
-Two creatures on the green goblin and the cyclops in `animals.png`, authored in
-`data/tiles.json`. Two brain changes came with them: `attack_range`, and a
+Two creatures authored in `data/tiles.json`, each drawn by its own generator. Two brain changes came with them: `attack_range`, and a
 `cast` with no target that lays a conjure in front of the caster.
 
 ### The bog imp
@@ -12871,6 +13619,23 @@ eats raw meat and berries off the ground, picks bushes into its bag and eats
 from there as the deer does, and is immune to food poisoning. The bag holds a
 torch and, half the time, a second one. Torches in a bag light nothing —
 `carriedLightTileIds` reads worn squares — so they are loot, not a lamp.
+
+**Its drawing is cast from `scripts/bog-imp-model.ts`** by
+`bun run generate:bog-imp`, into `data/tilesets/bog-imp.png`: a lime goblin
+with a head over half its height, pink ears out to the sides and two pale
+horns. It stands 8px tall with the horns, where the player's tile is 6px, and
+its frame is two cells square with the feet on the south-east one, the same as
+the player's. Two things in the model follow from the wade:
+
+- **The head starts 3px up.** The wade shader keeps only the pixels at least
+  1px above and left of the middle of the foot cell, on a sprite already sunk
+  2px. A point `a` pixels east or south of the middle of the body is drawn
+  only when it is more than `a + 1` pixels high, so the legs and the belly go
+  and the head, ears and horns stay in every facing.
+- **The frame is two cells, not the casters' four.** A wading body's ring is a
+  quarter of its sprite's width, so the same imp in a four-cell frame stood in
+  a ring 8px in radius, twice the player's. Two cells leave 3px south-east of
+  the middle of the foot cell, which is why the stride is short.
 
 ### The cyclops
 
@@ -13231,6 +13996,15 @@ apart from rows that could never be the first to hold.
   tick and returns to `mauling`. The charge cannot be a line in `mauling`'s
   list ahead of `step_toward`: `attack` fails between swings as well as out of
   reach, so the bear charged at somebody standing beside it.
+- **The cat pounces the same way, and only at what it hunts.** Its
+  `hunts-on-sight` fights in `hunting` over the slot `prey`, apart from
+  `fights-back`'s `fighting` over `foe`, so the `danger` trigger into
+  `pouncing` names `prey` and a cat turning on a player never pounces at them.
+  It fires with the prey more than 2 cells off and in sight within 6, unless
+  the cat is `winded`. Pounce grants `pouncing` (walk +200% for 2 s, 133 ms a
+  step against the rat's 150) and `winded`. The twelve cat variants carry
+  copies of this brain and spell; `generate:cats` does not rewrite a variant
+  that already exists, so a change to the cat's brain is copied to them by hand.
 - **The rat** calls `flees-the-stronger`, `fights-back`, `hunts-the-weaker`,
   `scavenges` and `returns-home`. Its pack-following and its sniffing when stuck are still its
   own rows. See *A creature can hunt only what is rated below a number, and scavenge*.
@@ -13286,11 +14060,10 @@ wins half the time, against level 5 for the parent).
   moment would become a permanent resident.
 - **It drops nothing.** The parent's kit spills when it dies splitting, as it
   would for any death.
-- **Their sprites are the parent's, shrunk.** `small-slimes.png` holds every
-  frame of `monsters.png`'s three slime blocks shrunk from about 11 pixels to
-  7, rounded to the ellipse that fills each frame's blob, outlined in one
-  closed ring with the eyes put back, and drawn where the parent's foot is,
-  so the small tiles keep the parent's rects and only their `anchor` differs.
+- **Their sprites are the parent's model, cast smaller.** `scripts/slime-model.ts`
+  builds all six slimes, cast by `bun run generate:slimes` into `slimes.png`;
+  a small slime is its parent at 0.6 of the size, without the ball floating in
+  the jelly, which at that size is one or two pixels of noise.
 
 **A slime notices a player from 8 cells, and gives up and walks home at 12.**
 Both used to be 5 and 8, so stepping three cells back ended the fight.
@@ -13554,6 +14327,44 @@ item, and picking it up makes an `ItemInstance`, which has no `castBy` — so a
 conjured sword in a bag is a sword. That is the same line `engraved` sits on the
 other side of, and it is fine: ownership here is a fact about a thing standing
 in the world, not about a thing in somebody's hand.
+
+## A trap is a step status that gives itself once
+
+The trap is two tiles in `data/tiles.json` with no trap code of its own: `trap`
+(the item) and `armed-trap`, a `switch` pair between them and an `addStatus`
+on the armed one. What it needed were four general fields.
+
+- **`switch.owner`.** `claim` writes the user's id into `castBy`; `release`
+  drops it. Arming is a claim, so a trap spares its owner and anybody they may
+  not harm through the same `sparesStander` a conjured flame uses — a player
+  with PvP off traps creatures and never another player. A switch with no
+  `owner` keeps whatever `castBy` was there, as it always has.
+- **`addStatus.hidden`.** `unsafeToStepOn` and the `in_harm` check skip the
+  tile. "Trapped" stays `bad`, because `bad` is what `sparesStander`,
+  `grantStatus`'s harm check and the death blame all read; marking it `good`
+  to stop creatures avoiding it would have made it catch its owner.
+- **`addStatus.becomes` and `breakPercent`.** A standing status is given again
+  every `STANDING_STATUS_EVERY_MS`, so a tile that roots whoever it catches
+  would hold them for ever. `GameSession.spring` turns it into `becomes` with
+  no owner, or removes it on the break roll, as soon as it has given its
+  status. A body it spares or that is immune does not spring it.
+- **On the status: `roots`, `durationMs` and `onset.hp`.** `roots` refuses the
+  step in `applyStepRequest` and in the client's prediction, after the turn,
+  so a held body still faces, swings, casts and uses things. `durationMs` is a
+  formula over the bearer's boosted `AGILITY` and `TOUGHNESS`, worked out once
+  in `landingRange`; a grant with its own range still wins. `onset.hp` is paid
+  on the first tick after the status lands, through the same damage path as a
+  poison tick, so it carries the trap's blame.
+- **A switch works from all eight cells, and ranks after `pickUp`.** Doors,
+  lamps and traps alike, as pickup does; shutting a door across a corner is
+  unrealistic but is what players expect. The primary verb is the first
+  `objectAction` finds, and `switch` comes before carrying, so `addCarryVerb`
+  offers Pick up (or Hold) next to it, and `ACTION_ORDER` puts `switch` after
+  `pickUp`: left picks a trap up, right arms it. Only the traps are both an
+  item and a switch, so no other tile's buttons moved.
+
+`/tile armed-trap` places one with no owner, which catches everybody — the
+quickest way to try it.
 
 ## A bolt can reach an area
 
@@ -14001,6 +14812,19 @@ with the tag `town` is a second door onto the same contents, and one tagged
 Time stops for what is in a depot: `DecayIndex` is armed only from the map and
 from kits, so nothing in a stash rots or burns out.
 
+The world's depot tile is the rune chest, still `silver-chest` by id because
+a rename would need an entry in `TILE_ID_RENAMES` and buy nothing. There are
+four, all tagged `druid-town`: three in the druids' depot and one in the
+camp's pub. In the lore (`docs/lore.md`, *Rune chests*) every rune chest opens
+on one room of its opener's own, which is why they share the tag; a chest with
+a tag of its own would contradict it. The tag keeps its name because the
+stash is stored under it, and renaming it would orphan every stash already
+kept. `scripts/generate-rune-chest.ts` draws it from the hand-drawn silver
+chest in `tiny-ranch-tiles.png`, so a change to that drawing reaches it on the
+next run. It cuts two cyan runes into the front and adds a glint that runs
+down the outline every few seconds, and a faint light that is the same on
+every frame, so the glint does not cost a light bake per frame.
+
 ## A sign is read to you; everything else waits to be asked
 
 A placement had one text on it, `description`, and two things read it: a look,
@@ -14305,6 +15129,26 @@ at once — which is the shape that survives a fight's worth of blood.
 it under a damage receiver has to place the tile *and* `reindexCells` its cell,
 or that tile never ages. That is the same index discipline plates and wires
 already require.
+
+### A body a switch or a decay makes is adopted where it stands
+
+A switch and a decay swap a placement's tile id and nothing else, so either
+can turn a thing into a body: the `mimic-crate` switches into the
+`crate-mimic`, and a `salamander-egg` decays into a `salamander-hatchling`.
+A body on the board always has an actor, so `reindexCells`, which every write
+that changes a stack ends in, adopts any body it finds with no `owner`
+(`adoptBodiesIn`): a new resident id, an actor, the cell as its home, and the
+item id, count and contents it had as a thing dropped. The player's tile is
+left out, since an authored player with no owner is the spawn mark. A fresh
+re-read of a chunk skips it; the constructor's `adoptResidents` covers the
+starting board.
+
+A thing never turns into a body while it is carried or in a container:
+`turnOf` asks `isItem` of what a slot would hold, and a body is not an item,
+so an egg in a bag waits and hatches once it is on the floor. A body made
+this way has no respawn point, so a hatchling that dies is gone, and the
+board is rebuilt from the tree at every start, which takes away every
+hatchling and every opened mimic.
 
 ### A thing is keyed by which thing it is, not by where it is
 
@@ -14749,6 +15593,28 @@ one is not a step, and a conjure used to be refused there. A conjured tile whose
 index of the topmost placement its status burns (`underWhatBurns` in
 `app/game/casting.ts`), so the flame sits under the tree and the tree catches.
 A wall, water or a bush that does not burn still refuses the cast.
+
+### A bolt can put its statuses on the ground where it lands
+
+A bolt effect with `groundMs` puts its `statuses` on the tiles of the cell its
+subject stands in, and its area's `statuses` on the tiles of every cell the area
+covers, each for `groundMs` (`GameSession.afflictGround`). The tiles are the
+ones `sufferersIn` finds, so only what endures that status takes it. Without
+`groundMs` a bolt changes no tile, which is every player stone as authored.
+
+- **The ground takes the status whatever its `chance`,** and whether the bolt
+  hit, missed or was dodged. The chance is a roll against a body.
+- **It does not spread.** The pool gets no `kindledBy`, since there is no flame
+  tile for `flameLives` to find, so only the cells the bolt covered burn.
+- **`groundMs` is the whole duration, not the status's own.** `burned` runs two
+  seconds on a body and takes four durability a second, so at its own length it
+  would take 8 of grass's 12 and leave it standing. The wyverns' 3,500 ms
+  wears through grass and tufts (12) and leaves a bush (16) at 2 and a tree
+  (28) at 14. A pool keeps its damage, so a second breath on the same cell
+  burns the bush away.
+- **An area's cells are reached by line of sight from the centre** unless the
+  area has `throughWalls`, the same rule a body in it is held to
+  (`areaGroundCells`, `reachesInArea`).
 
 ### The arcanist is paid for the whole forest
 
@@ -15866,7 +16732,7 @@ builds one, and `app/editor/compose/demo.json` is the example. Rune Isle is stil
 **A tile wider than a cell is placed whole or not at all.** `placer`
 (`app/editor/compose/placing.ts`) is what `tile`, `scatter`, `forest` and
 `shipwreck` stand tiles on the ground with. For a tile with a `footprint`
-(old trees, dunes, fallen logs, the wreck pieces) it writes the anchor in the
+(dunes, fallen logs, tents, the wreck pieces) it writes the anchor in the
 south-east cell and a part carrying `span` in each other one, and refuses the
 spot unless every cell has ground at one height and level and room under the
 next level. The span id is hashed from the anchor and the tile, not minted, so
@@ -16117,6 +16983,15 @@ tier below a ledge a cell wide all round. With `terrace` 0 it is raised to
 the lower tier's edge, and the two cliffs are one: where no neighbour is left
 on the lower tier's level, the upper wall replaces the lower tier's brink.
 
+**A green hill's top is sand under grass, as the land below it is.** Its
+`cover` is laid on its `ground`, under the walls of its upper tiers as on
+its top, and a cell beside a drop takes the cover's brink. With the full green `grass-2` as the top, a road with no tile had no
+grass to cut, so it was laid as nothing, a road with one showed it against
+green with no sand round it, and a river had no sand to keep as its bank.
+`cover` is unset by default, so a hill of snow, sand or basalt gets no grass;
+Rune Isle's green hills set `ground: sand, cover: grass`. The sandy patches on
+the wreck valley's hills are `clear`s of that grass.
+
 A ramp needs three clear cells on the lower level and two on the upper
 (`rampFits`), so a shelf narrower than three cells takes none, from the hill's
 own `ramps` or from a road. A road across such a cliff is laid on both levels
@@ -16136,27 +17011,93 @@ its own fix:
   in, measured in a straight line from whatever ends it (frame, mask, a road
   through it, a house) and pushed in and out by noise, more in than out. A
   wood then ends in bays and tongues, and `outliers` (3% by default) stands
-  lone trees in the open past it. Undergrowth grows up to five times as thick
-  where the canopy is half closed, which is the scrub at a wood's edge.
+  lone trees in the open past it. Ground cover grows up to half as thick
+  again where the canopy is half closed, which is the scrub at a wood's edge.
 - **`widenToTwo` made the holes square.** Run to a fixed point on a noisy
   field, it plants every open cell that is not in a clear 2×2 square, so all
-  that survives is unions of squares. The new pass plants only an open cell
-  with six or more trees around it, and only where the canopy is past half,
-  twice. That removes the one-cell slits the camera hides in the thick of the
-  wood and leaves the gaps between lone trees where the wood is thin, the way
-  a scatter leaves them.
-- **`joinRegions` cut L-shaped tunnels.** A glade of `MIN_GLADE_CELLS` or more
-  that cannot be walked into is now joined by the way that fells the fewest
-  trees (Dijkstra, each tree costing 4 to 8 so the track bends round the thick
-  of the wood), two cells wide, to open ground at the wood's edge or the path.
+  that survives is unions of squares.
+- **`joinRegions` cut L-shaped tunnels.** A pocket that cannot be walked into
+  is now joined by the way that fells the fewest trees (Dijkstra, each tree
+  costing 4 to 8 so the track bends round the thick of the wood), two cells
+  wide, to open ground at the wood's edge or the path.
 
 **`trees` is a weighted mix, and each kind comes in stands.** Each kind's
 weight is multiplied by `exp(7 × (noise − 0.5))` from its own noise field 13
-cells across, so one kind dominates a patch without the others vanishing. The
-default is `tree` 60 to `old-tree` 1: the old tree is much darker than the
-grass and, in stands, reads as a hole in the map. A tree wider than a cell
-that does not fit falls back to the commonest one-cell kind. A saved forest
-with the old single `tree` prop is read as a mix of one (`migrateDoc`).
+cells across, so one kind dominates a patch without the others vanishing. A
+tile wider than a cell that does not fit falls back to the commonest one-cell
+kind of its list. A saved forest with the old single `tree` prop is read as a
+mix of one (`migrateDoc`).
+
+### A forest's density picks what grows, and its decay what has died
+
+Every wood used to be walls. At the default density of 55, 41% of a 50×50
+wood blocked a walker and the largest solid clump was 468 cells, for three
+reasons: an open cell with six trees round it was planted over, twice; a
+pocket smaller than 14 cells that nobody could reach was planted over instead
+of opened; and undergrowth grew five times as thick at the wood's edge, so a
+setting of 6% grew 15%. All three are gone. Every pocket is joined to open
+ground now, and no tree is planted beside two trees already planted before it
+in the scan (`MAX_TREES_BESIDE`), which allows a line and never a clump.
+
+`density` (0 to 100) now picks what grows as well as how much (`forestMix`):
+
+- **0 to 10:** ground cover only (`foliage`: tufts, ferns, undergrowth,
+  flowers) and a rare bush.
+- **10 to 50:** `trees` as well, `tree` with a rare `apple-tree`.
+- **50 to 100:** a growing share of the trees are `tall` (`old-tree`) instead,
+  each two cells from the next.
+
+At 100 about 9% of a wood's cells are trees and 10% block a walker, about
+half what 30 grew before; the largest clump is about 5 cells. `decay` (0 to 100)
+grows up to a tenth of the trees as one of `dead` (dead trees, stumps and
+fallen logs) instead (`MOST_DEAD`). It once took every tree at 100, and a wood
+at even half that read as felled: a bare dead tree leans along the diagonal
+and looks like a trunk lying on the ground.
+
+**Only ground cover grows on the wood's open cells.** A bush, a fallen log
+or anything else that blocks the way grows on one of `growWoodland`'s tree
+cells, which are what the pocket joining counts, so nothing planted after it
+can shut a pocket again. A fallen log covers two tree cells or falls back to
+the commonest one-cell piece of `dead`.
+
+### An old tree is a stack of tiles over several levels
+
+`old-tree` used to be one 2×2 prop a level tall with a crown drawn three
+levels high, so it was drawn over anybody behind it and nothing could lift
+it: the roof-cut only takes cells on levels above the viewer. It is now
+three tiles (`app/editor/compose/tallTrees.ts`): `old-tree`, one cell and a
+whole level tall, then 0 to 3 `old-tree-trunk`s of half a level each, then an
+`old-tree-crown`, a scatter tile with four crowns. The trunks and crown start
+on the level above the base and go on to the next level whenever one fills,
+so the crown always has a level of its own. The crown is two units tall in
+the catalogue, so a crown on a trunk fills a level and never overflows into
+the next; its art rises well past that.
+
+- **The placer grows them.** `placer.put` of a base stacks the rest from a
+  hash of the cell, fewer trunks where a level above is not empty, and
+  refuses the tree where not even a crown fits or where the base would not
+  end at the top of its level. So `forest`, `scatter` and `tile` all plant
+  whole trees without knowing about them.
+- **`forest` keeps them two cells apart** and grows them only from density
+  50 (see the section above on density). One takes a cell and its crown
+  spreads over the cells round it, so a stand of them packed cell to cell
+  draws as one dark mass. An old tree within `TALL_SPACING` of another gives
+  way to one of `trees`, and the big trees stand out of a wood of small ones.
+- **Whatever takes the base away takes the rest.** `fellAbove` runs on every
+  node's edits in `buildMap`, against the map the node made, so a road, a
+  clearing or a hill raised over a tree leaves nothing in the air. A hill
+  does not count a tree's trunk on the level above as something built there.
+- **The trunks and crown are `cutAlone`.** The roof-cut seeds them from a
+  window round the viewer's south-east diagonal on each level (a crown spreads
+  past its own cell and rises above it, so the plain diagonal seed misses
+  most of the places it covers somebody), and the flood fill takes only the
+  column such a cell is in. Without that, a wood's crowns touch each other
+  and the hills round them, so walking behind one tree would lift the whole
+  wood, or every storey once the fill ran past `MAX_CUT_CELLS`.
+- **The trunks and crown pass light.** A crown that did not would shade the
+  ground under it as a roof does. The base blocks light, as the old tree did.
+- **What is not handled:** burning the base leaves the trunks and crown
+  standing until the base respawns, since only the map build fells them.
 
 ### A hill and a river declare; a road builds
 
@@ -16185,9 +17126,42 @@ shallows, a lake laid with a fill) gets `DEFAULT_BRIDGE`; a river with
 - **A road with no `tile` lays only ramps and bridges**, so it can serve as a
   way up a hill that shows no path. A hill's own `ramps` are points; each puts
   a ramp on the nearest stretch of cliff that fits.
-- **The head of a ramp is the one place a road writes below its own level**:
+- **The head of a ramp writes below the road's own level**:
   the wall under it becomes two `half-stone`. Its edit is at `ctx.z - 1`, which
   the build lifts with the cell like any other.
+- **A hill the road cannot climb is tunnelled** (`withTunnels` in
+  `components/tunnel.ts`). A stretch of route that leaves a level for higher
+  ground and comes back down to the same level is tunnelled when `withRamps`
+  would leave a jump in it: a cliff two or more levels high, or a shelf too
+  narrow for a ramp. A stretch that ends on the hill is left to the ramps, as
+  is one where `tunnels` is off.
+- **Each tier the route climbs onto is tried in turn.** Where no tunnel fits
+  from the level a stretch starts on, the route goes on into it a cell at a
+  time, so a road that ramps onto a low shelf digs into the cliff above the
+  shelf. `bat-crag` in `world.json` is that case: `camp-to-inn` ramps onto
+  `bat-hill` and runs through `bat-cave` on level 1.
+- **A tunnel that joins a cave or a dungeon is always taken; one through bare
+  rock gives way to a short way round** (`aroundTheFoot`: over clear ground
+  on the stretch's level, at most twice the stretch's length plus
+  `MOUTH_REACH`). A stretch no tunnel fits is taken round the same way where
+  it can be. Without this, `mountain-road`, which clips the corner of a hill,
+  dug in under the rim and came straight back out.
+- **The two mouths face different ways.** A tunnel in and out of the same
+  face is a detour under the rim, and is not dug.
+- **A tunnel is dug the way a cave is.** A mouth goes on a straight stretch of
+  cliff with a full block over it, nearest the route on each side, south and
+  east faces first. The two are joined on the road's level by the cheapest way
+  through: a step along a passage already there costs one and a step that
+  digs costs `DIG_COST`, so a dungeon dug in the hill earlier in the tree is
+  walked through and only the rock between it and each mouth is dug. A
+  passage counts doors a body opens with its hands (a `switch` to an
+  intangible tile), so a crypt's doors stay. A door opened by a channel does
+  not count, and the road digs round it. A dug cell keeps rock or passage on
+  all eight sides, so the tunnel breaks out of the hill only at its mouths,
+  and rock under nothing but a hilltop's floor is not dug.
+- **The tunnel's edits are on an absolute level.** The build lifts every edit
+  of a road by the cell's elevation, so a tunnel cell is written at
+  `ctx.z + level - raisedAt`, which the lift brings back to `level`.
 
 ### The build keeps how high the ground is, and hides it from most components
 
@@ -16218,6 +17192,19 @@ reads it to draw a frame's box on the level its ground is on, and to find
 which cell a click on raised ground lands on (`pressedCell`).
 
 A river across a cliff is laid on both levels with nothing joining them.
+
+### Thatch is cast, and the steep pitch takes its outline from `roof-1`
+
+`bun run generate:thatched-roofs` draws `thatch-roof`, `low-roof-thatch` and
+their ridges with the caster `generate:low-roofs` uses, moved to
+`scripts/roof-caster.ts` and textured with straw instead of shingles. The low
+pitch casts cleanly. A steep eave rises a level a cell, which is the slope of
+the view ray, so a slope facing north or west is seen exactly edge on and
+the cast draws only its gable. The hand-drawn `roof-1` draws those facings as
+a line of roof along the gable's edge, so the steep thatch uses `roof-1` and
+`roof-3` as its outline: their roof pixels take the cast's thatch, or the
+courses' shadow where the cast has none. A thatched steep roof therefore meets
+its neighbours exactly where a red one does.
 
 ### A house is built from its Floor, Cellar and Roof children
 
@@ -16296,6 +17283,13 @@ A hidden child is left out, so hiding the roof builds the house without one.
   `storage`, `smithy`, `barracks` or `empty`. The node's seed moves the stairs, the walls and the
   furniture together; re-rolling one floor leaves the others, except that the
   floor above has its hole where this one's stair now is.
+- **A shop is always lit.** Under its roof a storey gets no daylight, and a
+  shop's counter and shelves leave nothing else that glows, so a shop was
+  black inside at noon. Its shop room gets `lantern`s against the walls, each
+  further than a lantern's reach (`LANTERN_REACH`, its emitter's six cells)
+  from the last, laid after the counter and before the shelves so they find
+  wall to stand on. A storage storey or a cellar gets one lantern, and the
+  other uses light a table with a candle.
 - **A bed is two cells with one `span` id**, made from its cell and level so
   two beds never share one.
 - **Every part fills the house's frame.** A frame on a part is not read, and
@@ -16353,6 +17347,15 @@ refused, so a tree never holds a cave nobody can walk into.
   climb to flat floor on the level above: the surface, or the floor of a cave
   built earlier in the tree. So caves are stacked top down, each with a way
   up to the one before it, and the build order is what makes that work.
+- **`storeys` digs that many levels over the floor and over each mouth.** The
+  roof is then that many levels up, which is what a body taller than a level
+  needs to stand in the cave and pass its mouth. Above ground only, from 1 to
+  3. A cell is dug only with a further level of rock over it for the roof,
+  and in practice the hill is sheer: a cell under a lower terrace cannot be
+  dug this high, and the tunnel from the face has to cross the terraces.
+- **`bareMouths` leaves each mouth a hole in the cliff**, with the ground at
+  the cliff's foot in it and no mouth tile. Several mouths side by side then
+  read as one wide opening, where their tiles drew as a row of slits.
 - **The `crypt` shape is rooms and corridors** (`components/crypt.ts`):
   rectangles `spacing` cells apart joined along a tree of corridors
   `corridor` cells wide, where one room in four also gets a corridor to a
@@ -16558,6 +17561,43 @@ copies it out or pastes one in.
   dropped once that tree is no longer the world's.
 - **An inspector row is a `role="group"`, not a `<label>`.** A label names and
   clicks the first control inside it, and a row can hold several.
+
+### A deployed `/admin/compose` reads the board instead of building it
+
+Staging, previews and production take no tree saves, so `/admin/compose`
+there is `BoardViewer`: no layers and no form, only the map, read from the
+server a chunk at a time. Building the 4× island's tree in the tab took about
+25 s and 2 GB, on the main thread, and froze the page while it ran.
+
+- **It reads the board's chunk rows, not the tree and not the live session.**
+  `GET /api/board` lists the chunk keys and levels from the `chunk:` keys alone
+  (plus the spawn the view opens on), and `GET /api/board/chunks?chunks=a;b`
+  hands back the rows of the chunks named on the levels from `from` to `to`
+  (every level when left out), at most 128 chunks a read. The
+  rows are the last checkpoint, so the viewer shows the world as played,
+  creatures and dropped things included, and never makes the server load a
+  chunk it had unloaded. 64 chunks of the 4× island are about 1.4 MB and
+  45 ms to read on the server.
+- **`chunksInView` asks for what the renderer will draw.** `WorldRenderer`
+  draws `VIEW_LEVEL_REACH` levels either side of the viewer, and level `z` is
+  shifted `z` cells up and left, so the chunks asked for are the union of the
+  camera's rectangle on each level the board has in that range, nearest the
+  middle first, with a chunk of margin. The page keeps one read in flight and
+  always reads the missing chunks nearest the middle of the view as it is
+  then, so a pan that outruns the reads does not wait for what it left.
+- **`BoardChunks` holds only what is near the view.** It records each chunk
+  on the levels it was read for, so stepping a level reads only the level
+  that came into reach, asked for as the narrowest range that covers what
+  the batch lacks. After every read and every move it forgets the chunks more
+  than `UNLOAD_MARGIN_CHUNKS` outside what the view asks for, and the levels
+  outside `viewLevels`, so a long pan never piles up the island in the tab.
+- **Isolating a level leaves every level above it out of the map handed to
+  the renderer**, and out of what is read. Below ground, level 0 and up are
+  left out even without isolating (`topLevelShown`): the surface sits right
+  above a cave and would hide all of it. A link can open the viewer on a
+  place with `?x=…&y=…&level=…`.
+- A dev server, which takes saves, still gets the editor, which builds the
+  whole tree in the tab.
 
 ## A cave is rock you take away from
 
@@ -17005,6 +18045,18 @@ the heap churns without ever restarting all at once. The segments are phased
 three frames apart per cell along x, so a wide fall is not one column stamped
 side by side.
 
+**Water joins a fall across the cliff** (`fallsInto` on `water`,
+`joinsOverFall` in `app/lib/autotile.ts`). An autotile reads its neighbours on
+its own level, and a fall's top and its pool are a level apart: the water on
+the cliff found open air where the fall rises and the pool found the cliff
+behind it, so each drew its sandy bank at the drop and the river looked
+dammed by dirt on both sides of every fall. Water on a cliff now counts the
+open cell over a fall as joined when that fall's cliff top is a cell of the
+same water, and water at a fall's foot counts the cliff behind the fall as
+joined, and the corner along the cliff where the next cell falls too. A
+fall put down at runtime does not rebuild the water a level above it, since
+the incremental rebuild only restyles neighbours on one level.
+
 `waterfall-east-top`, `-middle` and `-base` are the same fall down a cliff's
 east face, for a river that flows east off a cliff: they go in the cell east
 of the cliff. The projection draws x and y alike, so they are the south-facing
@@ -17343,34 +18395,13 @@ by it. If it ever does matter, the lever is re-merging a level's chunk batches
 for the draw while keeping the build per chunk, which is real work and has not
 been needed.
 
-### Reflections are asked about what changed, and answered from a grid
-
-`ReflectiveCells` answers two questions for the renderer, and both used to
-read far more of the map than the question needed. Walking `/online` among
-20 bots in headless Chromium, they were half of the `map` phase.
-
-- **Which chunks' water changed** (`changedChunks`), so that whatever
-  reflects into them is rebuilt, listed every chunk of every changed level
-  and rescanned each changed chunk cell by cell. It now takes the chunks
-  written since the last frame and compares only the cells written, through
-  the same per-stack reading `cellsIn` uses. `cellsIn` itself reads a copied
-  chunk from its source's answer plus the cells the copy wrote.
-- **Where a quad's waterline is** probed the 5×5 cells around it on four
-  levels, building a chunk key and a cell key per probe, for every quad of a
-  chunk being built. `waterlinesIn` fills one dense grid per level for the
-  chunk and its reach and answers from it. `reflections.test.ts` checks it
-  against `waterlineNear` cell by cell, ties included.
-
-Building chunks took 448ms of a 40-second walk, 285ms of it reflections;
-after, reflections were 46ms of a 60-second walk.
-
 ### A chunk entering the margin is built a few a frame
 
 The mesh window reaches `MESH_WINDOW_MARGIN` cells past the view so that a
 chunk exists before it is seen. Every chunk entering it used to be built on
 the frame it entered, so walking into a fresh chunk column built several
 chunks on one frame. Now only a chunk within `MESH_BUILD_NOW_MARGIN` of the
-view is built at once: art stands up to `REFLECTION_REACH_CELLS` above its
+view is built at once: the tallest art stands that many cells above its
 cell, so anything nearer could already be drawn into the frame. The rest are
 queued and built nearest first by `buildQueuedChunks`, for
 `CHUNK_BUILD_BUDGET_MS` a frame and always at least one.
@@ -17420,10 +18451,16 @@ things keep that safe, and each is load-bearing:
 - **`tryLocate` compares `chunkWritesInPlace` as well as the chunk object.**
   It takes an unchanged chunk to mean an unmoved body, and a chunk written in
   place keeps its identity.
-- **An edit in a chunk holding a multi-cell tile still copies.** `settleSpans`
+- **A body edit next to a footprint part still copies.** `settleSpans`
   reads what a cell held before the edit, which an edit in place overwrites.
-  It only reads chunks holding such a tile, so the draft is safe everywhere
-  else.
+  It only reads chunks holding a multi-cell tile, and a step or a turn changes
+  only the body's own placement, so `writeBodyEdit` copies only when such a
+  chunk is involved *and* one of the edited cells holds a footprint part, a
+  multi-cell tile or water with no current (which `settleFlow` would give
+  one). Anywhere else neither pass can change anything, so the draft is safe.
+  Before, every turn in a chunk holding a multi-cell tile copied its level
+  (5,035 chunks on level 0) and left it unowned, so the next draft write
+  copied it again.
 
 The `MapFile` and its `levels` record are still new on every edit, so a
 changed map is still a new object.
@@ -17434,7 +18471,11 @@ on the chunk, and `setStacks` hands each copy its source's array with the edits
 applied, so a read builds no `"x,y"` string. That is only correct while a chunk
 is only written by `setStacks`, which also updates the array when a draft
 writes in place: a chunk edited any other way keeps answering with the stacks
-it held when it was first read. Fractional
+it held when it was first read. `viewWithoutTileAt` is the one other writer: every
+route search makes one, so its chunk is a prototype view over the source's
+with the one cell shadowed, and it gets the source's array with that slot
+changed. Spreading the chunk and rebuilding the array by parsing all 256 cell
+keys were a third of a search. Fractional
 coordinates are not slots and go through the cell key as before. On the fixture
 town it took a `getStack` call from about 155ns to 95ns.
 
@@ -17643,7 +18684,7 @@ here has one winding, so one of the two draws covered no pixel.
 
 `SINGLE_PASS_DOUBLE_SIDE` (`app/render/doubleSided.ts`) is the pair of
 settings to spread into a sprite material instead of `side: DoubleSide`. A
-material that is not transparent (the reflection pass, the VFX preview floor)
+material that is not transparent (the VFX preview floor)
 is drawn once either way and does not need it.
 
 Measured in headless Chromium by wrapping the WebGL context's `draw*` and
@@ -17700,10 +18741,10 @@ Measured on the shipped map: **131 world meshes and 205 draw calls became 23 and
 
 ### A phase is a vector on the sprite, and it is for art whose light does not vary
 
-`TileSprite.phase` — `{ x: 3, y: -1 }` on water — advances the cycle by that
+`TileSprite.phase` — `{ x: 5, y: 3 }` on `lava` — advances the cycle by that
 many frames per cell, so neighbouring placements are out of step. Without one a
-pond is one motif stamped in lockstep and reads as wallpaper; the vector is what
-makes the wave travel diagonally across it. It is deliberately a vector rather
+lava field is one motif stamped in lockstep and reads as wallpaper; the vector
+is what makes the waves travel diagonally across it. It is deliberately a vector rather
 than a hash of the cell: the direction is art direction, and a hash gives static.
 
 **A sprite whose light varies may not declare one**, and `spritePhase` returns
@@ -17739,75 +18780,148 @@ editor did exactly that — `setSprite({ frames: next })` — which made every f
 edit in the dialog, including changing a duration, silently unphase the tile.
 Spread the sprite.
 
-### The water autotile is generated from two masks, not drawn
+### Water is colour-cycled along a current worked out when the world is built
 
-`bun run generate:water` writes `data/tilesets/water.png` and the `water` tile's
-47 slices together, from:
+`water`, `deep-water` and `swamp` are drawn by colour cycling, as palette
+animation was on indexed hardware. Their art is one still frame per slice with
+the liquid painted in a single key colour (`colorCycle.key`). The world shader
+(`app/render/colorCycle.ts`) replaces every pixel of that colour with a colour
+from the tile's `ramp`, picked by how far the current has come to the pixel and
+by the clock. The ramp turns a step at a time, so its bands travel with the
+current, and the bank keeps the colours it was drawn in.
 
-- `scripts/wave-frames.png` — the fourteen recovered wave frames, white where
-  the wave catches the light. Not in `data/tilesets/` because it is not a
-  tileset: nothing draws it, it is only ever an input.
-- the green autotile block in `data/tilesets/floors.png` — its green pixels are
-  the shape of each of the 47 neighbourhoods.
+**The current is a field over the whole map, so the server works it out.**
+`withFlow` (`app/lib/waterFlow.ts`) runs after `buildMap` in `buildWorldMap`
+and writes each colour-cycled placement's `flow`: the time for the current to
+reach that cell. A client only holds the chunks round it, and which way the
+sea runs past a beach depends on where the open water is a long way off.
+`bun run build:map` and the scene page call it too. The compose editor's
+preview, which builds on every drag step, does not: it has no `flow` and draws
+every liquid drifting south, as water put down without a current does.
 
-The slice-to-source-cell map is read off `dirt`, the ground autotile already laid
-out on that sheet, rather than restated. A pond's rim has to tuck into its
-neighbours exactly the way the ground does, and two hand-maintained copies of
-the same 47-entry mapping would drift.
+- **The sea runs in towards the coast.** Sea is the water a disc of
+  `SEA_CLEARANCE` cells can reach from the map's edge without touching a bank,
+  plus any narrow water whose far end is within `INLET_REACH` of it. Its
+  current starts at every sea cell beside something that is not sea and is
+  measured outwards, then reversed, so waves arrive square on to every shore,
+  into bays and round islets, as real waves are turned by the shallows.
+- **A river runs to the sea by the shortest way through water.** It is
+  measured from its mouths, a mouth further north starting `SOUTHWARD_BIAS`
+  later per cell, so a river joined to the sea at both ends leaves by the
+  southern one unless the other is much nearer. A lake on a river carries the
+  river's current from its inlet to its outlet. A narrow river runs faster
+  than a wide one, and a drop of a level is a fall, crossed four times as fast.
+- **Water that reaches no sea drifts south**, as does every placement written
+  without a `flow`.
+- **The distance steps include knight's moves.** Eight steps alone make every
+  front an octagon, which shows as straight bands breaking at 45°.
 
-47 slices x 14 frames is 47 rows in the level's animation table and one texture
-either way, so it costs a few hundred texels and **no extra draw call**. Measured
-on the shipped map with the pond in view: 27 world meshes, 58 draw calls.
+Measured on the shipped world: 721,837 cells of water, 0.9 s to find them,
+2.0 s for the current and 3.6–3.9 s for the whole pass, added to a 30 s build.
 
-The tile is **opaque**, unlike the translucent slab water used to be. A wash over
-whatever was underneath made a pond over a dirt bed read as mud; the ground still
-shows at the rim, because that is where the autotile's own shape stops rather
-than where its alpha does. Three tones, not two: the third is a shadow one pixel
-down and right of every bright one, which is what stops a crest reading as a flat
-line, plus a two-pixel band inside each slice's top and left edges so the water
-reads as sunken into the bank rather than painted onto it.
+**`flow` is stored modulo `FLOW_PERIOD` (16 cells) in steps of an eighth of a
+cell**, so a placement holds one of 128 values and identical stacks of open
+water are still shared by the stack pool. With `bank` and `waves` beside it
+(below), the shipped world's distinct stacks went from 13,882 to 18,910 and its
+map text from 102 MB to 122 MB (6.0 MB to 8.6 MB gzipped). Every `cellsPerCycle` divides the period, so the wrap lands on
+a whole number of cycles and the shader's `fract` cannot see it.
 
-**A phased pattern does not wrap within its own frame.** The shadow on a tile's
-left column is cast by the pixel to its left, which is in the tile to the *west*
-— and that tile is `phase.x` frames further round the cycle, so its column 7 is
-not this frame's column 7. Wrapping within the frame is what a plain tiling
-pattern wants, and this one only tiles across space after the clock has been
-shifted per cell. The source frame therefore steps back by `-phase.x` across the
-left seam, `-phase.y` across the top one, and both at the corner.
+**The shader blends the current at the cell's four corners.** Each corner is
+the mean of the water cells that meet there (`cycleCorners`), each taken within
+half a period of the cell's own value so that a corner averaged across the wrap
+is not pulled half a period away. The blend is bilinear, at the art pixel's
+centre, in the fragment shader: leaving it to a varying would crease every band
+along the diagonal of the quad's two triangles. The corners ride on the quad as
+`aCycle`, beside `aCycleWaves` and `aCycleCover` (below), which only quads of a
+colour-cycled tile carry.
 
-The consequence is worth stating plainly: **the phase is baked into the art.**
-Change it on the tile — in the editor, say — and the sheet has to be regenerated
-with `bun run generate:water`, or every tile's leading edges stop lining up with
-its neighbours.
+**Two kinds of fixed noise keep the bands from reading as stripes.** `ripple`
+moves each pixel's place on the ramp by up to that many steps, which bends a
+band. `gaps` hides that share of each band behind the ramp's first colour,
+the water's own, which breaks it into dashes. Each band takes its gaps from a
+hash of its count along the current, so the dashes change shape as they
+travel rather than sliding under fixed holes. The count is taken modulo the
+cycles in a stored period, because two cells either side of a wrap count their
+bands from different starts.
 
-The bank band reads its edges off the slice's own shape, with off-tile counting
-as inside. That is what separates open water, whose shape fills the tile and
-which gets no band at all, from an edge slice whose outline the artwork already
-cuts in. The reach is a square rather than a row and a column of it: two
-separate reaches leave the corner where they meet unshaded, and a bank that turns
-a corner in two strips with a gap between them reads as two shadows rather than
-as one edge.
+**A river's waves are smaller than the sea's.** `withFlow` also writes
+`waves` on water that is not sea: 2 within `TWO_WAVES_WITHIN` cells of a bank
+and 3 within `THREE_WAVES_WITHIN`, absent (one) elsewhere. The shader
+multiplies both the current and the clock by it, so the bands are that many
+times closer and travel at the same speed. It has to be a whole number, or the
+bands would not meet where the stored flow wraps, so where the corners blend
+between two counts each pixel takes one or the other in noisy patches of
+`WAVES_PATCH_PX`. The noise that bends and breaks the bands shrinks half as
+fast as the waves: shrunk as fast, a river's dashes broke up into single
+pixels.
 
-**A shaded autotile needs its corner slices, and a flat one does not.** The
-ground autotiles map the whole 47-slice blob set onto the sixteen cells their
-artwork has, so a cell with material on two sides but ground on the diagonal
-between them draws the same square corner as one with material all round.
-Nobody minded, because a flat fill makes the two identical. Water shaded from the
-top and left is not flat: a corner with no nick taken out of it has no shade in
-it either, and the bank stops exactly where the eye is looking.
+**Open water calms with distance from the shore.** `withFlow` writes `bank`
+on every colour-cycled placement: whole cells to the nearest bank, capped at
+`BANK_CAP` (24) so the open sea is one value and its stacks stay shared. It is
+left off at the cap, so a placement with a `flow` and no `bank` is open water
+(`placedBank`); written on all of it, it made the map 12 MB larger. The
+shader blends it at the corners like the current. From `LONG_FROM` cells out
+it halves the wave count, a dithered patch at a time; a half still leaves a
+whole number of cycles in a stored period. From `CALM_FROM` to `CALM_TO` cells
+it raises `gaps` to all of every band, so the bands thin out and the middle of
+a lake or the open sea is its plain colour. Without it the sea was one
+pattern of rings drawn round every coast out to the edge of the map.
 
-So the generator cuts one pixel out of each corner the ground reaches into, on
-top of the shape it borrows — one pixel because that is the radius the artwork
-rounds its own corners by, and picking any other number would be picking a
-different sheet's answer. The 47 slices become 47 distinct shapes rather than
-sixteen repeated.
+**A liquid laid over water fades by how much of the pool is round it.** The
+3-pixel opacity fade the `deep-water` and `swamp` sheets used to carry followed
+the cell sides, so a pool's outline was its cells'. Their sheets are now one
+solid cell of the key colour. Each quad of a translucent colour-cycled tile
+carries `aCycleCover`: at each corner, the share of the cells within
+`LIQUID_FADE_CELLS` (2) that hold the same tile (`coverCorners`). The shader
+blends it like the current and drops a pixel where it falls under a threshold
+mixed from a Bayer matrix and noise, so the edge is dithered and ragged over
+two cells. Three things follow:
 
-**Only the northern nicks cast a bank.** A nick at a *southern* corner is the
-near shore: the light comes over the water's top-left shoulder, so that ground is
-lit rather than casting, and letting it cast drew a bar of shadow running off to
-the right along the bottom of the tile with nothing above it to explain itself.
-So the bank is measured from a shape carrying only the north-west and north-east
-nicks, while the tile is drawn from the shape carrying all four.
+- **Every cell within two of a pool's edge needs `water` under it**, or the
+  background shows through the gaps. `bun run verify content` warns about one
+  with nothing under it.
+- **A pool one cell wide all but vanishes**, and one two wide shows about a
+  quarter of its pixels: neither has a cell with enough of the pool round it.
+- **The cover reads two cells out, and an edit rebuilds the cells one out.**
+  Deep water put down or taken away at runtime leaves the cover of the cells
+  two away as it was until their chunk is next rebuilt.
+
+The rest of the design follows from where the shader sits:
+
+- **It runs straight after the texture is sampled.** Light, fog and the
+  palette pass all come after, as they do for any other pixel.
+- **A material for a colour-cycled sheet carries the `COLOR_CYCLE` define** and
+  its own copy of the weather defines (`cycleDefines`), kept in step with
+  `weatherDefines`. Every other world material compiles without the code.
+- **A sheet keeps one set of cycle uniforms for the renderer's life**
+  (`ColorCycleSheets`). A material takes its uniforms when it is built and is
+  cached by texture, and the play view hands the renderer a new catalogue
+  whenever a worn look changes (`WornLooks.apply`). Building new uniforms for
+  each catalogue left the water's materials holding ones the clock no longer
+  turned, so in the game the water stood still after the first change of
+  clothes; the map viewer, which has no worn looks, never showed it. A new
+  catalogue is written into the same objects.
+- **The clock's phase loops over a stored period, not over one cycle**
+  (`cyclePhaseAt`). Looping after one cycle snapped every band each time it
+  wrapped: water drawing half the waves jumped half a cycle, and every band's
+  count along the current, which picks its gaps, moved on, so all the dashes
+  changed at once. Four cycles is a whole number at every wave count and is
+  what that count is taken modulo.
+- **The picture changes only when a ramp steps.** `updateColorCycles` asks for
+  a frame only then, as `crossedFrame` does for the animation table, so a view
+  of open water renders once per step rather than on every tick of the clock.
+- **The key and the sheet are generated together.** `colorCycle` is one of the
+  fields `writeTileset` takes from a generator, beside `slices`, because a key
+  that no longer matches a pixel of the art draws the key colour itself.
+
+Water put down after the world was built (`GameSession`'s map setter calls
+`settleFlow`) takes the mean current of the water beside it, so a channel dug
+from a river carries the river on. Only changed chunks that hold a colour-cycled
+tile are read, and a step through water changes no placement's `flow`.
+
+The sheets went from 344 KB to 10 KB, and `tiles.json` from 6.1 MB to 4.5 MB
+(213 KB to 181 KB gzipped), the fourteen wave frames per slice it no longer
+lists.
 
 ### Mobility is a property of the tile, not of the frame
 
@@ -18700,7 +19814,7 @@ otherwise `hunt`. After
 hunting grows mastery and pays in skins but the shops want cash. On the
 shipped content, cash comes from selling berries and apples to Pell Marrow,
 bones to Brannoc Hale, and what creatures drop to Idris Kaya, Noor Halabi,
-Jory Thistlewood and Magda Fenwick (see *Every wild creature drops a spoil*).
+Jory Thistlewood, Abel Strand and Magda Fenwick (see *Every wild creature drops a spoil*).
 A spoil is worth 1 to 25 gold. A goal that failed is not chosen again for `FAILED_GOAL_MS`, so a bot
 does not spend its life looking for a seller nobody has found. It does not
 interrupt a `shop`, `sell` or `gather` on the timer.
@@ -18946,7 +20060,7 @@ each such rat in turn was a route search that failed every frame or so.
 `hunt` picks prey with `choosePrey`: a creature the bot expects to beat by
 its `courage` (about 1.6), judged together with every creature that can hurt
 within `GANG_CELLS` of it, and never one within `waryCells` of a threat. It
-takes a creature rated at least a third of the bot's own rating before one
+takes a creature rated at least a quarter of the bot's own rating before one
 rated lower, because below that a kill earns no experience. When it can see no
 prey, it explores the way `explore` does. An archer counts only `KITED_SHARE`
 of what a creature it outwalks would do, since it keeps that creature at a
@@ -20257,6 +21371,61 @@ so a chunk is back before anybody can see it.
   board's share because JSC keeps the structures and partly used blocks the
   chunk records left.
 
+### Putting a chunk back costs a millisecond, not a tick
+
+A player walking north from the spawn crosses a chunk boundary every 16 cells,
+about every 3.2s, and comes near a row of 15 chunks. On the showcase island
+that took one tick of 7–12ms to start the reads and then four ticks of
+10–35ms to put the chunks back, four a tick. With the rest of the tick on top,
+a few ticks a crossing ran past 33ms, which is the stutter players felt.
+`bun run bench:walk` reproduces it. What it cost, and why:
+
+- **`for...in` on a level walks the away record.** A level's prototype is the
+  frozen record of every unloaded chunk, about 4,700 keys on the island, and
+  `for...in` lists the whole prototype chain before it yields the first key.
+  `isEmptyRecord(level)` ran once per level in every `loadChunks` and in
+  `pruneEmpty`, and was the largest single cost. `isEmptyLevel` answers from
+  the prototype instead. Any new `for...in` over a level pays this too.
+- **The away record's keys are kept beside it** (`awayKeys`). Listing them
+  with `Object.keys` on every batch, and scanning every level's own keys for
+  an `UNLOADED_CHUNK` that is only ever in the prototype, took about 3ms a
+  batch. Building the next record is still about 1ms for 4,700 keys, and is
+  most of what a batch costs before its chunks: it grows with the island, not
+  with the players.
+- **A prepared statement costs more than the row it reads.**
+  `WorldStore.get` prepares its `SELECT` every call, and a crossing read 15
+  chunks on 21 levels that way, all before the tick's first `await`: 7.7ms.
+  `getMany` reads them in one statement, 0.5ms; a join far from the kept
+  chunks reads 2,541 rows in 2.7ms rather than 61ms. One statement cannot be
+  shared by overlapping reads, because the driver binds parameters before it
+  takes its exec lock.
+- **`reindexCells` read each cell's stack eight times**, once per index it
+  asks. It reads it once now, and keeps the eight answers as bits per pooled
+  stack, which is frozen and holds nothing nested; a chunk read from the store
+  shares its stacks through `reloadPool`, so most of its cells hit. A chunk
+  just put back is reindexed `fresh`: no index holds a cell of it, so nothing
+  is deleted. A chunk of woods went from about 7ms to 1.2ms.
+
+`bench:walk`, three runs each of 150 cells north from the spawn on a dev
+container:
+
+| | before | after |
+|---|---|---|
+| tick p99 | 23–45ms | 13–16ms |
+| tick max | 69–110ms | 29–36ms |
+| ticks over 33ms | 5–13 | 0–1 |
+| longest put-back in a tick | 33–41ms | 9–14ms |
+| put-back over the walk | 450–620ms | 190–240ms |
+
+**What is left on that walk is brains, not chunks.** The slowest ticks of
+both runs are `tickBrains`, 45–130ms on some runs and absent on others: one
+rat's `setWalkOrder` route search at about 20ms, and a wolf pack each running
+`nearestShelter` at 5–10ms a wolf in the same tick. A round with fewer than
+`BRAIN_TURNS_PER_TICK_MIN` turns takes them all on one tick, so a few
+expensive turns land together. They come once per crossing because a crossing
+brings creatures into attention range, but they are the same with every chunk
+in memory.
+
 ### A world starts with only the chunks it keeps
 
 A restart reads `residency`, the `ResidencyIndex` written with every board
@@ -20343,3 +21512,68 @@ string either.
   1.8 GB. On the 4 GB box that runs staging and every preview, with worlds on
   older code ticking every creature of the island, it ran out of RAM and
   stalled for over 40 minutes; with staging stopped it took 4 minutes.
+
+## A blow can knock its target back
+
+A weapon, a bolt and a bolt's area each take a `knockback`, a whole number of
+cells up to `MAX_KNOCKBACK_CELLS` (`app/lib/item.ts`). A creature's natural
+weapon is a weapon, so a creature can have one too. `GameSession.knockBack`
+applies it after the blow's damage and statuses, and only to a body still alive.
+
+**Which way.** Bodies move in four directions, so the direction is the axis on
+which the target is further from where the blow came from
+(`knockbackDirections` in `app/game/knockback.ts`). On an exact diagonal the
+two axes are equal: east or west is tried first, and north or south is tried
+only when that way is closed. An attacker at 0,0 sends a target at 1,1 to 2,1,
+or to 1,2 when 2,1 is a wall. A target that is not on an exact diagonal is
+never turned onto the other axis; it stops.
+
+**Where from.** A weapon knocks away from where the attacker stood when it
+swung, so an arrow in flight keeps the direction it was loosed in. A bolt
+knocks away from where the caster stood when it cast. An area knocks away from
+its own centre, not from the caster, and never moves the caster. A body
+standing in the centre cell is sent away from the caster instead.
+
+**How far.** Each cell is a step by the target's own walking rule (`canWalk`),
+so it stops at a wall, a body, a climb it could not make or a cell another
+body is walking into, and a flier is knocked as it flies. It stops early
+rather than going round. After each cell gravity is asked: a short drop is
+settled and the knockback carries on, and a real drop starts a fall and ends
+the knockback, so a body sent over a ledge lands at its foot. A body already
+falling is not moved, and neither is one with a multi-cell footprint, because
+nothing moves a footprint yet.
+
+**Who.** Knockback counts as harm. A bolt moves only a body its caster may
+harm, and an area with a knockback is a harmful area (`areaHarms`), so it
+skips bystanders the same way a damaging one does. An area whose only effect
+is knockback still tells the body it was attacked and flags both for combat.
+
+**What it interrupts.** The walk the body was on is dropped. A creature's walk
+order is kept and re-planned from the new cell. A player's client abandons its
+predicted steps on `teleported`, and a step it had already sent is refused
+unless the cell it names is still one step from where the body now stands. Arriving in the last cell runs
+what arriving on foot runs: a standing status, a spawn mark, a step teleport.
+
+**How it is drawn.** The move is instant on the server. The client draws it
+with a strike of kind `knockback`, which starts the sprite the knocked distance
+back and closes on its cell over `STRIKE_DURATION_MS`, fast at first. The
+camera, the name and the health bar follow that offset (`actorVisualWorld`),
+which they do not for a swing or a dodge. The body keeps the facing it had. A
+knockback is not replaced by the swing lean of a blow the body throws while it
+lasts (`outranksSwing`).
+
+**What it does not do.** There is no roll, so `rollAttack`'s draw order and
+the Arena's `Duel` are unchanged; the Arena has no positions and ignores
+knockback. Bots do not price it. Nothing shipped in `data/tiles.json` carries
+one yet.
+
+**Who cannot be moved.** A battler with `knockbackImmune` is never moved, and
+neither is a body wearing armour or holding a shield with `knockbackImmune`
+(`wornStopsKnockback` in `app/game/equipment.ts`). It is all or nothing, not a
+number of cells taken off. Gear counts under the rule its defence follows:
+armour in its own slot, a shield in a hand, and neither while its magical
+requirements are unmet. The blow is otherwise unchanged; only the move is
+refused. The cyclops is the one creature authored immune, and Heavy Boots
+(`heavy-boots`: Defence 4, Toughness 18 to wear, Agility −6) are the one piece
+of gear. One skeleton in a hundred wears them (a `footwear` kit entry at chance 1), and
+that is the only way to come by a pair.

@@ -54,6 +54,23 @@ export function masteryLevel(masteries: Masteries, mastery: Mastery): number {
   return masteries[mastery] ?? MIN_MASTERY;
 }
 
+export const NO_MASTERY_BONUS: Masteries = {};
+
+export function withMasteryBonus(masteries: Masteries, bonus: Masteries): Masteries {
+  if (bonus === NO_MASTERY_BONUS) return masteries;
+  let boosted: Masteries | null = null;
+  for (const mastery of MASTERIES) {
+    const extra = bonus[mastery] ?? 0;
+    if (extra === 0) continue;
+    boosted ??= { ...masteries };
+    boosted[mastery] = Math.min(
+      MAX_MASTERY,
+      Math.max(MIN_MASTERY, masteryLevel(masteries, mastery) + extra),
+    );
+  }
+  return boosted ?? masteries;
+}
+
 export function spellElements(requirements: Masteries | undefined): Element[] {
   if (!requirements) return [];
   return ELEMENTS.filter((element) => (requirements[element] ?? 0) > 0);
@@ -261,17 +278,22 @@ export function ratingWeight(masteries: Masteries, mastery: Mastery): number {
     : 0;
 }
 
-export const NOTHING_BELOW_RATIO = 1 / 3;
+export const NOTHING_BELOW_RATIO = 1 / 4;
 
-export const BENEATH_YOU_EXPONENT = 5;
+export const BENEATH_YOU_EXPONENT = 4;
 
 export const MAX_XP_MULTIPLIER = 2;
 
+/**
+ * A creature's star is the level of the player it matches, so a fair fight is
+ * already as hard as a fight worth taking and pays the top rate; anything
+ * harder pays the same, and anything easier falls off from there.
+ */
 export function experienceMultiplier(theirRating: number, yourRating: number): number {
   const r = theirRating / Math.max(MIN_RATING, yourRating);
   if (r < NOTHING_BELOW_RATIO) return 0;
-  if (r <= 1) return r ** BENEATH_YOU_EXPONENT;
-  return Math.min(MAX_XP_MULTIPLIER, r * r);
+  if (r >= 1) return MAX_XP_MULTIPLIER;
+  return MAX_XP_MULTIPLIER * r ** BENEATH_YOU_EXPONENT;
 }
 
 export function standingIn(masteries: Masteries, mastery: Mastery): number {
@@ -293,6 +315,20 @@ const masteryLevelSchema = v.pipe(
   v.integer(),
   v.minValue(MIN_MASTERY),
   v.maxValue(MAX_MASTERY),
+);
+
+const masteryShiftSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(-MAX_MASTERY),
+  v.maxValue(MAX_MASTERY),
+);
+
+/** A `masteryBonus`: unlike a level or a requirement, an entry may be negative. */
+export const masteryBonusSchema = v.object(
+  Object.fromEntries(
+    MASTERIES.map((mastery) => [mastery, v.optional(masteryShiftSchema)]),
+  ) as Record<Mastery, v.OptionalSchema<typeof masteryShiftSchema, undefined>>,
 );
 
 export const masteriesSchema = v.object(

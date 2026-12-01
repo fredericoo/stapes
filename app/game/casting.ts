@@ -22,13 +22,14 @@ import { canPlace } from "../lib/validation";
 import { canReach } from "./combat";
 import type { ReachPoint } from "./distance";
 import type { Equipment } from "./equipment";
+import { RUNE_SLOTS } from "../lib/kit";
 import { afflictionFor, resolveAddStatus, resolveEndure } from "../lib/interactions";
 import { MAX_CLIMB_HEIGHT } from "./constants";
 import { isSupported } from "./gravity";
 import { canWalk, DIR_DELTA } from "./movement";
 import type { Progress } from "./progress";
 
-export const CAST_SQUARES = ["weapon", "offhand", "charm"] as const;
+export const CAST_SQUARES = RUNE_SLOTS;
 
 export type CastSquare = (typeof CAST_SQUARES)[number];
 
@@ -111,6 +112,8 @@ export type CastContext = {
   tilesById: Record<string, TileDef>;
   equipment: Equipment;
   masteries: Masteries;
+  /** `masteries` with worn gear's bonus added; absent is none. */
+  boosted?: Masteries;
   caster: CasterPoint;
   casting: CastProgress | null;
   spells: readonly NaturalSpell[];
@@ -347,11 +350,20 @@ export function needsTarget(stone: Pick<ArcaneStoneItem, "effect">): boolean {
 /** The share of its authored time a cast keeps however far past the requirements its caster is. */
 export const MIN_CAST_SHARE = 0.2;
 
-export function castDurationMs(stone: ArcaneStoneItem, masteries: Masteries): number {
+/**
+ * A shortfall is read from the trained `masteries` and the surplus from `boosted`,
+ * so worn gear speeds up a stone its wearer can already cast and does nothing
+ * for one they cannot.
+ */
+export function castDurationMs(
+  stone: ArcaneStoneItem,
+  masteries: Masteries,
+  boosted: Masteries = masteries,
+): number {
   const authored = stone.castTimeMs ?? 0;
   if (authored <= 0) return 0;
   const met = requirementShare(masteries, stone.requirements);
-  const coverage = requirementCoverage(masteries, stone.requirements);
+  const coverage = requirementCoverage(boosted, stone.requirements);
   /**
    * Short of what the stone asks, every share missing adds the same share of the
    * authored time; past it, every share over takes one off, down to `MIN_CAST_SHARE`.
@@ -404,7 +416,7 @@ export function castableSpells(context: CastContext): SpellButton[] {
       name: instance.inscription?.trim() || def?.name || instance.tileId,
       cooldownMs: instance.cooldownMs ?? 0,
       cooldownTotalMs: stone.cooldownMs,
-      castTimeMs: castDurationMs(stone, context.masteries),
+      castTimeMs: castDurationMs(stone, context.masteries, context.boosted),
       castability: castability(context, slot),
       reach: needsTarget(stone) ? reachOf(stone) : null,
       approach: false,
@@ -422,7 +434,7 @@ export function castableSpells(context: CastContext): SpellButton[] {
       name: spell.name,
       cooldownMs: context.spellCooldownsMs[spell.name] ?? 0,
       cooldownTotalMs: spell.cooldownMs,
-      castTimeMs: castDurationMs(spell, context.masteries),
+      castTimeMs: castDurationMs(spell, context.masteries, context.boosted),
       castability: castability(context, slot),
       reach: needsTarget(spell) ? reachOf(spell) : null,
       approach: false,
@@ -477,6 +489,15 @@ export function spellPress({
   if (castability.reason === "noTarget") return "cast";
   if (castability.reason === "underway") return "stop";
   return null;
+}
+
+/** The button on the belt square that the cast key at `index` presses, whatever sits on the squares before it. */
+export function beltSpell(buttons: readonly SpellButton[], index: number): SpellButton | null {
+  const square = CAST_SQUARES[index];
+  if (!square) return null;
+  return (
+    buttons.find((button) => button.slot.from === "square" && button.slot.square === square) ?? null
+  );
 }
 
 export function coolingNotice(name: string): string {

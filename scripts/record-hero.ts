@@ -10,6 +10,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ADMIN_PASSWORD, ADMIN_USERNAME } from "../e2e/accounts.ts";
+import { chromiumPath } from "./chromium-path";
 
 /** Hour of day. Daylight is flat from 09:00 to 16:00 (`app/lib/clock.ts`). */
 const TIME = "13:00";
@@ -94,7 +95,7 @@ const pagePatch = `${timePatch}
 const real = (ms: number) => ms / SLOW;
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH,
+  executablePath: chromiumPath(),
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 await mkdir(OUT_DIR, { recursive: true });

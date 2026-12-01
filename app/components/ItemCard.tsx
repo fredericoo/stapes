@@ -1,19 +1,26 @@
 import type { ReactNode } from "react";
 import type {
   ItemCard as ItemCardData,
+  ItemCardArea,
+  ItemCardBonus,
   ItemCardEffect,
   ItemCardRequirement,
   ItemCardResist,
   ItemCardStat,
 } from "../game/itemCard";
+import { inAreaShape } from "../lib/area";
 import { MASTERY_LABELS } from "../lib/mastery";
-import { termLabel } from "../lib/terms";
+import { HEADINGS, termLabel } from "../lib/terms";
 import type { TileDef, TilesetDef } from "../lib/types";
 import { SpritePreview, TilePreview } from "./TilePreview";
 
 const CARD_SPRITE_SIZE_PX = 32;
 
 const EFFECT_ICON_SIZE_PX = 14;
+
+const AREA_CELL_SIZE_PX = 4;
+
+const AREA_CELL_GAP_PX = 1;
 
 export function ItemCard({
   card,
@@ -86,14 +93,24 @@ export function ItemCard({
 
       {card.stats.length > 0 ? (
         <dl className="flex flex-col gap-0.5">
-          {card.stats.map((stat) => (
-            <StatRow key={stat.term} stat={stat} />
+          {card.stats.map((stat, index) => (
+            <StatRow key={`${stat.term}:${index}`} stat={stat} />
           ))}
         </dl>
       ) : null}
 
+      {card.bonuses.length > 0 ? (
+        <Section title={HEADINGS.bonuses}>
+          <ul className="flex flex-col gap-0.5">
+            {card.bonuses.map((row) => (
+              <BonusRow key={row.mastery} row={row} />
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
       {card.requirements.length > 0 ? (
-        <Section title={card.requirementsTitle}>
+        <Section title={HEADINGS.toMaster}>
           <ul className="flex flex-col gap-0.5">
             {card.requirements.map((row) => (
               <RequirementRow key={row.mastery} row={row} />
@@ -103,7 +120,7 @@ export function ItemCard({
       ) : null}
 
       {card.effects.length > 0 ? (
-        <Section title={card.effectsTitle}>
+        <Section title={HEADINGS.grants}>
           <ul className="flex flex-col gap-1">
             {card.effects.map((effect, index) => (
               <EffectRow key={`${effect.id}:${index}`} effect={effect} tilesets={tilesets} />
@@ -131,7 +148,11 @@ function StatRow({ stat }: { stat: ItemCardStat }) {
       <dd className="flex min-w-0 flex-1 items-baseline gap-1 tabular-nums">
         <span className="min-w-0 flex-1 self-center border-b border-dotted border-ink/20" />
         {stat.base ? <span className="shrink-0 text-ink/50 line-through">{stat.base}</span> : null}
-        <span className={`shrink-0 font-bold ${TONE_TEXT[stat.tone]}`}>{stat.value}</span>
+        {stat.area ? (
+          <AreaGrid area={stat.area} />
+        ) : (
+          <span className={`shrink-0 font-bold ${TONE_TEXT[stat.tone]}`}>{stat.value}</span>
+        )}
       </dd>
     </div>
   );
@@ -144,6 +165,41 @@ function StatRow({ stat }: { stat: ItemCardStat }) {
       ))}
     </>
   );
+}
+
+function AreaGrid({ area }: { area: ItemCardArea }) {
+  const span = area.radius * 2 + 1;
+  const cells: ReactNode[] = [];
+  for (let dy = -area.radius; dy <= area.radius; dy++) {
+    for (let dx = -area.radius; dx <= area.radius; dx++) {
+      cells.push(<span key={`${dx},${dy}`} className={areaCellClass(area, dx, dy)} />);
+    }
+  }
+  return (
+    <span
+      className="grid shrink-0 self-center"
+      style={{
+        gridTemplateColumns: `repeat(${span}, ${AREA_CELL_SIZE_PX}px)`,
+        gridAutoRows: `${AREA_CELL_SIZE_PX}px`,
+        gap: AREA_CELL_GAP_PX,
+      }}
+    >
+      {cells}
+    </span>
+  );
+}
+
+/**
+ * The centre is where the spell is cast, so it keeps an outline even when the
+ * area leaves it out, and is filled only when the area reaches it too.
+ */
+function areaCellClass(area: ItemCardArea, dx: number, dy: number): string {
+  if (dx === 0 && dy === 0) {
+    return area.hitsCentre
+      ? "bg-ink outline outline-1 outline-ink"
+      : "outline outline-1 outline-ink";
+  }
+  return inAreaShape(area.shape, area.radius, dx, dy) ? "bg-ink/70" : "bg-ink/10";
 }
 
 const TONE_TEXT = {
@@ -173,6 +229,24 @@ function RequirementRow({ row }: { row: ItemCardRequirement }) {
         <span className={`font-bold ${row.met ? "text-accent" : "text-danger"}`}>{row.have}</span>
         {" / "}
         {row.required}
+      </span>
+    </li>
+  );
+}
+
+function signed(amount: number): string {
+  return amount < 0 ? `−${-amount}` : `+${amount}`;
+}
+
+function BonusRow({ row }: { row: ItemCardBonus }) {
+  return (
+    <li className="flex items-baseline gap-2 text-detail leading-tight">
+      <span className="shrink-0 text-ink/80">{MASTERY_LABELS[row.mastery]}</span>
+      <span className="min-w-0 flex-1 self-center border-b border-dotted border-ink/20" />
+      <span
+        className={`shrink-0 font-bold tabular-nums ${row.extra < 0 ? "text-danger" : "text-accent"}`}
+      >
+        {signed(row.extra)}
       </span>
     </li>
   );

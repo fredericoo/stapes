@@ -650,33 +650,69 @@ describe("making a character", () => {
   });
 });
 
-describe("weather areas", () => {
-  const area = { x0: 4, y0: 9, x1: 1, y1: 2, rain: false, fog: true };
-
-  function saveAreas(areas: unknown[], as: string | null = cookie): Promise<Response> {
+describe("deleting a character", () => {
+  function remove(characterId: string, from: string): Promise<Response> {
     return api.handle(
-      new Request("http://localhost/api/weather-areas", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...(as ? { cookie: as } : {}) },
-        body: JSON.stringify({ areas }),
+      new Request(`http://localhost/api/characters/${characterId}`, {
+        method: "DELETE",
+        headers: { cookie: from },
       }),
     );
   }
 
-  async function servedAreas(): Promise<unknown> {
-    const response = await api.handle(new Request("http://localhost/api/weather-areas"));
-    return ((await response.json()) as { areas: unknown }).areas;
+  async function make(name: string): Promise<string> {
+    const response = await call("/characters", { name }, cookie);
+    expect(response.status).toBe(200);
+    return ((await response.json()) as { character: { id: string } }).character.id;
   }
 
-  it("stores what an administrator saves, with each rectangle's corners in order", async () => {
-    expect((await saveAreas([area])).status).toBe(200);
-    expect(await servedAreas()).toEqual([{ x0: 1, y0: 2, x1: 4, y1: 9, rain: false, fog: true }]);
+  async function playOnce(characterId: string): Promise<void> {
+    const socket = openSocket();
+    await world.join(socket, characterId, { admin: false });
+    await world.leave(socket);
+    await world.store.flush();
+  }
+
+  it("takes it off the account with what it saved, and frees its name", async () => {
+    const characterId = await make("Ada Lark");
+    await playOnce(characterId);
+    expect(await world.store.get(`pos:${characterId}`)).toBeDefined();
+
+    expect((await remove(characterId, cookie)).status).toBe(200);
+
+    expect((await me(cookie)).characters.map((one) => one.id)).not.toContain(characterId);
+    await world.store.flush();
+    expect(await world.store.get(`pos:${characterId}`)).toBeUndefined();
+    expect((await call("/characters", { name: "Ada Lark" }, cookie)).status).toBe(200);
   });
 
-  it("turns away a save from anybody else, and one that is not a list of areas", async () => {
-    expect((await saveAreas([area], null)).status).toBe(404);
-    expect((await saveAreas([{ x0: 1 }])).status).toBe(400);
-    expect(await servedAreas()).toEqual([]);
+  it("refuses a character that is in the world", async () => {
+    const characterId = await make("Ada Lark");
+    const socket = openSocket();
+    await world.join(socket, characterId, { admin: false });
+
+    expect((await remove(characterId, cookie)).status).toBe(409);
+
+    await world.leave(socket);
+    expect((await me(cookie)).characters.map((one) => one.id)).toContain(characterId);
+  });
+
+  it("refuses a character on another account", async () => {
+    const guest = await startGuest("Maren Ormstead");
+    const [character] = (await me(guest)).characters;
+
+    expect((await remove(character!.id, cookie)).status).toBe(409);
+
+    expect((await me(guest)).characters).toEqual([character]);
+  });
+
+  it("refuses a guest, whose one character is all it has", async () => {
+    const guest = await startGuest("Maren Ormstead");
+    const [character] = (await me(guest)).characters;
+
+    expect((await remove(character!.id, guest)).status).toBe(403);
+
+    expect((await me(guest)).characters).toEqual([character]);
   });
 });
 
@@ -745,5 +781,44 @@ describe("health", () => {
 
     expect(asAdmin.memory).toMatchObject({ rssMb: expect.any(Number) });
     expect(asAnybody.memory).toBeUndefined();
+  });
+});
+
+describe("the board, read a chunk at a time", () => {
+  async function read(path: string, headers: Record<string, string>): Promise<Response> {
+    return api.handle(new Request(`http://localhost/api${path}`, { headers }));
+  }
+
+  it("lists the chunks and levels the world holds, and where players start", async () => {
+    const response = await read("/board", { cookie });
+
+    expect(await response.json()).toEqual({
+      chunks: ["0,0"],
+      levels: [0],
+      spawn: { x: 0, y: 0, z: 0 },
+    });
+  });
+
+  it("hands back every level of the chunks asked for, and nothing of the others", async () => {
+    const response = await read(`/board/chunks?chunks=${encodeURIComponent("0,0;9,9")}`, {
+      cookie,
+    });
+    const { chunks } = (await response.json()) as {
+      chunks: { levelKey: string; chunkKey: string; cells: Record<string, unknown[]> }[];
+    };
+
+    expect(chunks.map((c) => [c.levelKey, c.chunkKey])).toEqual([["0", "0,0"]]);
+    expect(chunks[0]!.cells["1,0"]).toEqual([{ tileId: "grass" }]);
+  });
+
+  it("leaves out the levels outside the range asked for", async () => {
+    const response = await read("/board/chunks?chunks=0,0&from=1&to=8", { cookie });
+
+    expect(await response.json()).toEqual({ chunks: [] });
+  });
+
+  it("is read by administrators only", async () => {
+    expect((await read("/board", {})).status).toBe(404);
+    expect((await read("/board/chunks?chunks=0,0", {})).status).toBe(404);
   });
 });

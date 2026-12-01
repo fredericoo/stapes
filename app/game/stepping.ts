@@ -1,5 +1,5 @@
 import type { Coord, Direction, MapFile, TileDef } from "../lib/types";
-import { canWalk } from "./movement";
+import { canWalk, type CanWalkOpts, type WalkCheck } from "./movement";
 
 export type StepChoice = {
   facing: Direction;
@@ -20,6 +20,8 @@ export function chooseStep(
   tileDef: TileDef,
   tilesById: Record<string, TileDef>,
   isReserved?: (to: Coord) => boolean,
+  check: (direction: Direction, opts: CanWalkOpts) => WalkCheck = (direction, opts) =>
+    canWalk(map, from, direction, tileDef, tilesById, opts),
 ): StepChoice | null {
   const dirs = request.directions;
   if (dirs.length === 0) return null;
@@ -32,14 +34,14 @@ export function chooseStep(
 
     if (request.faceOnly) return { facing, step: null };
 
-    const check = canWalk(map, from, direction, tileDef, tilesById, {
+    const walk = check(direction, {
       preferDescend: request.preferDescend,
       flyToLevel: request.flyToLevel,
     });
-    if (!check.ok) continue;
-    if (isReserved?.(check.to)) continue;
+    if (!walk.ok) continue;
+    if (isReserved?.(walk.to)) continue;
 
-    return { facing, step: { direction, to: check.to } };
+    return { facing, step: { direction, to: walk.to } };
   }
 
   return { facing, step: null };

@@ -1019,6 +1019,20 @@ describe("going somewhere", () => {
     expect(session.drainNotices("me")).toEqual(["Nothing will fit at 40, 40, 0"]);
   });
 
+  it("says where you are with /where", () => {
+    const session = world();
+    session.runCommand("/goto 2 2", "me");
+    session.runCommand("/where", "me");
+    expect(session.drainNotices("me")).toEqual(["You are at 2, 2, 0"]);
+  });
+
+  it("says where a named body is", () => {
+    const session = upstairs();
+    const deer = residentAt(session, 0, 2, 0);
+    session.runCommand(`/where ${deer}`, "me");
+    expect(session.drainNotices("me")).toEqual([expect.stringMatching(/ is at 0, 2, 0$/)]);
+  });
+
   it("says nothing when you are already there", () => {
     const session = world();
     session.runCommand("/move 0 0", "me");

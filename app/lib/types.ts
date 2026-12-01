@@ -136,6 +136,9 @@ export type AutotileSlice = number;
 
 export const AUTOTILE_SLICE_COUNT = 47;
 
+/** One slice per neighbour mask, for a tile with `autotileMask: "full"`. */
+export const FULL_AUTOTILE_SLICE_COUNT = 256;
+
 export type SpriteState = "idle" | "moving";
 
 export type OverrideSpriteState = Exclude<SpriteState, "idle">;
@@ -149,21 +152,33 @@ export type StateSprites = {
 };
 
 /**
- * Pixels of the tile's art in one of `colors` show a reflection of whatever
- * stands on the bank behind it, in its own colours blended over the water at
- * `opacity`, fading to nothing `fadePx` art pixels above the waterline, and
- * wobbled sideways by up to `turbulence` pixels a row.
+ * Water drawn by colour cycling (`app/render/colorCycle.ts`): every pixel of
+ * the tile's art in `key` takes a colour from `ramp` instead, picked by how
+ * far the current has come to it (the placement's `flow`) and the clock, so
+ * the ramp's bands travel with the current. One cycle of the ramp spans
+ * `cellsPerCycle` cells of the current's travel and passes a pixel in
+ * `msPerCycle`. `ripple` is how many ramp steps a pixel's colour may be moved
+ * by fixed noise, which bends the bands, and `gaps` is the share of each band
+ * (0 to 1) shown as the ramp's first colour, which breaks it into dashes.
+ * A liquid laid over water `fades` out towards the edge of its pool, so the
+ * water under it shows through (`coverCorners`).
  */
-export const MAX_REFLECTIVE_COLORS = 4;
-export const DEFAULT_REFLECTION_OPACITY = 0.4;
-export const DEFAULT_REFLECTION_FADE_PX = 24;
-
-export type TileReflective = {
-  colors: string[];
-  opacity: number;
-  fadePx: number;
-  turbulence: number;
+export type TileColorCycle = {
+  key: string;
+  ramp: string[];
+  cellsPerCycle: number;
+  msPerCycle: number;
+  ripple: number;
+  gaps: number;
+  fades?: boolean;
 };
+
+/**
+ * Waterfall tiles an autotile liquid carries on into over a cliff, by the
+ * face of the cliff they come down: a `south` fall stands in the cell south
+ * of the cliff, an `east` one in the cell east of it.
+ */
+export type TileFalls = { south: string[]; east: string[] };
 
 export type TileDef = StateSprites & {
   id: string;
@@ -184,6 +199,8 @@ export type TileDef = StateSprites & {
    */
   description?: string;
   attributes: Record<string, never>;
+  /** Words other bodies' brains read this tile by, such as `villager`; see `./foes`. */
+  tags?: string[];
   connectsTo?: string[];
   /**
    * An autotile drawn from this many copies of its slices side by side on the
@@ -192,18 +209,44 @@ export type TileDef = StateSprites & {
    * same few pixels. One copy when unset.
    */
   sliceColumns?: number;
+  /**
+   * `"full"` keys an autotile's slices by the raw eight-neighbour mask, 256 of
+   * them, instead of the 47 blob slices. A blob slice cannot tell whether a
+   * diagonal neighbour is joined when a side next to it is not, so its edge
+   * has to stop straight at every cell side; a full slice knows, and its edge
+   * can curve through the corner of the cell.
+   */
+  autotileMask?: "full";
+  /**
+   * Falls this autotile joins across the cliff they come down, so neither the
+   * water above a fall nor the pool under it draws a bank at the drop; see
+   * `joinsOverFall`.
+   */
+  fallsInto?: TileFalls;
   scatterSeed?: number;
   lightPassing?: boolean;
   blocksLight?: boolean;
+  /**
+   * The roof-cut lifts a cell of this tile when it is drawn over the viewer or
+   * beside them, and takes only the column it stands in with it, never what
+   * touches it; see `levelVisibility`. A tree standing over several levels is
+   * made of these, so walking behind one lifts that tree and not the wood.
+   */
+  cutAlone?: boolean;
   intangible?: boolean;
   affectedByGravity?: boolean;
   walkable?: boolean;
   actor?: boolean;
   walkDurationMs?: number;
   swims?: boolean;
+  /**
+   * The tiles a body may stand among: its brain never steps it onto a cell
+   * whose stack holds none of them. Empty or absent means anywhere.
+   */
+  movesOn?: string[];
   walkSpeedPercent?: number;
   wade?: boolean;
-  reflective?: TileReflective;
+  colorCycle?: TileColorCycle;
   climbFrom?: Partial<Record<FacingKey, Partial<Record<Direction, boolean>>>>;
   interactions?: TileInteractions;
   particles?: ParticleEmitterDef;
@@ -359,6 +402,15 @@ export type PlacedTile = {
   extractsReserved?: number;
   contents?: ItemInstance[];
   count?: number;
+  /**
+   * On a colour-cycled tile, the current's travel time to this cell modulo
+   * `FLOW_PERIOD` (`app/lib/waterFlow.ts`), written when the world is built.
+   */
+  flow?: number;
+  /** How many of its waves a colour-cycled tile draws here where open water draws one; one when absent. */
+  waves?: number;
+  /** On a colour-cycled tile, whole cells to the nearest bank, below `BANK_CAP`; see `placedBank`. */
+  bank?: number;
 };
 
 export const MAX_INSCRIPTION_LENGTH = 240;

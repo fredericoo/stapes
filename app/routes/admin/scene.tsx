@@ -7,6 +7,9 @@ import { baseCellWorldOrigin } from "../../lib/geometry";
 import { buildScene } from "../../lib/scene";
 import { CELL_SIZE } from "../../lib/types";
 import { tilesByIdFromList } from "../../lib/validation";
+import { standingFootAbs } from "../../render/fallAnchor";
+import { flightShadowFor } from "../../render/flightShadows";
+import { wadingFor } from "../../render/wadeDepth";
 import { WorldRenderer } from "../../render/WorldRenderer";
 
 export async function clientLoader() {
@@ -21,7 +24,8 @@ const POLL_MS = 50;
  * The real `WorldRenderer` with no game behind it: nothing moves, nothing
  * thinks, and the map is whatever `window.__scene.render` is handed. It is the
  * page `bun run scene` screenshots. The renderer is never started, so its
- * animation clock stays at zero and every render of a scene is the same picture.
+ * animation clock is the scene's `clockMs` and every render of a scene is the
+ * same picture.
  */
 export default function ScenePage() {
   const { tiles, tilesets } = useLoaderData<typeof clientLoader>();
@@ -54,6 +58,28 @@ export default function ScenePage() {
           weather: built.weather,
           weatherAreas: built.weatherAreas,
           viewerCell: built.look,
+          wading: wadingFor(
+            built.map,
+            built.bodies.map((body) => ({
+              ...body,
+              id: `${body.x},${body.y},${body.z}:${body.stackIndex}`,
+              walk: null,
+              fall: null,
+              walkProgress: 0,
+            })),
+            tilesById,
+          ),
+          flightShadows: built.bodies.flatMap((body) => {
+            const footAbs = standingFootAbs(built.map, tilesById, body, body.stackIndex);
+            const origin = baseCellWorldOrigin(body.x, body.y, 0, footAbs);
+            const feet = { x: origin.x + CELL_SIZE / 2, y: origin.y + CELL_SIZE / 2 };
+            const shadow = flightShadowFor(built.map, tilesById, {
+              tileId: body.tileId,
+              feet,
+              footAbs,
+            });
+            return shadow ? [shadow] : [];
+          }),
         };
         world.setView(view);
         world.snapWeather();
@@ -71,6 +97,7 @@ export default function ScenePage() {
            */
           world.setView(view);
         }
+        world.setAnimClock(built.clockMs);
         world.renderOnce();
       },
     };

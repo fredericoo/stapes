@@ -7,6 +7,7 @@ import { WEATHER_KINDS, type WeatherKind } from "./weather";
 import { ELEMENTS } from "./element";
 import type { ItemDef } from "./item";
 import { kitForSave } from "./kit";
+import { merchantForSave, type MerchantDef } from "./merchant";
 import {
   itemForSave,
   stoneForSave,
@@ -15,7 +16,7 @@ import {
   resolveItem,
   weaponForSave,
 } from "./item";
-import { MASTERIES, MIN_RATING, type Mastery } from "./mastery";
+import { MASTERIES, MIN_RATING, type Mastery, WEAPON_MASTERIES } from "./mastery";
 import { MAX_PROJECTILE_SPEED, MIN_PROJECTILE_SPEED, type ProjectileBlock } from "./projectile";
 import { type CraftOutcome, resolveTransition, type Transition } from "./tileTransition";
 import type { Coord, PlacedTile, RewardRequirements, SpriteState, TileDef } from "./types";
@@ -36,9 +37,21 @@ export type PushInteraction = {
   moveOnTileIds: string[];
 };
 
+export const SWITCH_OWNERS = ["claim", "release"] as const;
+
+export type SwitchOwner = (typeof SWITCH_OWNERS)[number];
+
 export type SwitchInteraction = {
   targetTileId: string;
   actionName?: string;
+  /** `claim` makes whoever uses it the owner of what it turns into; `release` leaves it nobody's. */
+  owner?: SwitchOwner;
+  /**
+   * Thrown by opening the tile as a container, in place of the container
+   * opening, and never offered as a verb of its own: a mimic's crate reads
+   * exactly as a crate does until somebody opens it.
+   */
+  onOpen?: boolean;
 };
 
 export type DecayInteraction = {
@@ -152,11 +165,19 @@ export type PlacedTeleport = {
   to: Coord;
 };
 
+export const MAX_BREAK_PERCENT = 100;
+
 export type AddStatusInteraction = {
   actionName?: string;
   trigger: ActivationTrigger;
   statusId: string;
   ground?: boolean;
+  /** Creatures and route-finding step onto it as if it were harmless: a trap. */
+  hidden?: boolean;
+  /** Once it has given its status on a step, it turns into this tile. */
+  becomes?: string;
+  /** The chance, out of 100, that it is removed rather than turning into `becomes`. */
+  breakPercent?: number;
 };
 
 export type RemoveStatusInteraction = {
@@ -274,9 +295,13 @@ export type ExtractInteraction = {
   pulled?: Transition;
 };
 
+/** Standing within reach of a tile with this lets a player change what is on their rune belt. */
+export type RuneBeltInteraction = Record<string, never>;
+
 export type TileInteractions = {
   brain?: AuthoredBrain;
   dialog?: DialogDef;
+  merchant?: MerchantDef;
   battler?: BattlerDef;
   item?: ItemDef;
   projectile?: ProjectileBlock;
@@ -285,6 +310,7 @@ export type TileInteractions = {
   reward?: RewardInteraction;
   depot?: DepotInteraction;
   craft?: CraftInteraction;
+  runeBelt?: RuneBeltInteraction;
   extract?: ExtractInteraction;
   teleport?: TeleportInteraction;
   addStatus?: AddStatusInteraction;
@@ -308,6 +334,8 @@ export const DEFAULT_SWITCH: SwitchInteraction = {
 export const DEFAULT_REWARD: RewardInteraction = {
   actionName: "",
 };
+
+export const DEFAULT_RUNE_BELT: RuneBeltInteraction = {};
 
 export const DEFAULT_DEPOT: DepotInteraction = {
   size: MAX_CONTAINER_SIZE,
@@ -450,6 +478,8 @@ export function resolvePush(def: TileDef): PushInteraction | null {
 const switchSchema = v.object({
   targetTileId: v.pipe(v.string(), v.minLength(1)),
   actionName: v.optional(v.string()),
+  owner: v.optional(v.picklist(SWITCH_OWNERS)),
+  onOpen: v.optional(v.boolean()),
 });
 
 const switchCache = new WeakMap<TileDef, SwitchInteraction | null>();
@@ -633,6 +663,11 @@ const craftSchema = v.object({
 });
 
 const craftCache = new WeakMap<TileDef, CraftInteraction | null>();
+
+export function resolveRuneBelt(def: TileDef): RuneBeltInteraction | null {
+  const raw = def.interactions?.runeBelt;
+  return raw != null && typeof raw === "object" ? DEFAULT_RUNE_BELT : null;
+}
 
 export function resolveCraft(def: TileDef): CraftInteraction | null {
   const cached = craftCache.get(def);
@@ -826,6 +861,11 @@ const addStatusSchema = v.object({
   trigger: v.picklist(ACTIVATION_TRIGGERS),
   statusId: v.pipe(v.string(), v.trim(), v.minLength(1)),
   ground: v.optional(v.boolean()),
+  hidden: v.optional(v.boolean()),
+  becomes: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))),
+  breakPercent: v.optional(
+    v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_BREAK_PERCENT)),
+  ),
 });
 
 const addStatusCache = new WeakMap<TileDef, AddStatusInteraction | null>();
@@ -1130,6 +1170,7 @@ export function hasAnyInteraction(interactions: TileInteractions | undefined): b
   return Boolean(
     interactions?.brain ||
     interactions?.dialog ||
+    interactions?.merchant ||
     interactions?.battler ||
     interactions?.item ||
     interactions?.projectile ||
@@ -1138,6 +1179,7 @@ export function hasAnyInteraction(interactions: TileInteractions | undefined): b
     interactions?.reward ||
     interactions?.depot ||
     interactions?.craft ||
+    interactions?.runeBelt ||
     interactions?.extract ||
     interactions?.teleport ||
     interactions?.addStatus ||
@@ -1171,6 +1213,8 @@ export function interactionsForSave(
     ? {
         targetTileId: sw.targetTileId.trim(),
         ...(switchActionName ? { actionName: switchActionName } : {}),
+        ...(sw.owner ? { owner: sw.owner } : {}),
+        ...(sw.onOpen ? { onOpen: true } : {}),
       }
     : undefined;
   const savedPlate = plate?.tileId.trim()
@@ -1187,6 +1231,7 @@ export function interactionsForSave(
     : undefined;
   const savedDepot = interactions?.depot ? { size: interactions.depot.size } : undefined;
   const savedCraft = interactions?.craft ? craftForSave(interactions.craft) : undefined;
+  const savedRuneBelt = interactions?.runeBelt ? {} : undefined;
   const extract = interactions?.extract;
   const savedSlots = (extract?.slots ?? []).flatMap((slot) => {
     const tileId = slot.tileId.trim();
@@ -1234,6 +1279,9 @@ export function interactionsForSave(
         trigger: addStatus.trigger,
         statusId: addStatus.statusId.trim(),
         ...(addStatus.ground ? { ground: true } : {}),
+        ...(addStatus.hidden ? { hidden: true } : {}),
+        ...(addStatus.becomes?.trim() ? { becomes: addStatus.becomes.trim() } : {}),
+        ...(addStatus.breakPercent ? { breakPercent: addStatus.breakPercent } : {}),
       }
     : undefined;
   const removeStatus = interactions?.removeStatus;
@@ -1315,8 +1363,13 @@ export function interactionsForSave(
     : undefined;
   const savedBrain = interactions?.brain;
   const savedDialog = interactions?.dialog;
+  const savedMerchant = merchantForSave(interactions?.merchant);
   const battler = interactions?.battler;
   const savedKit = kitForSave(battler?.kit);
+  const savedHide = WEAPON_MASTERIES.flatMap((mastery) => {
+    const against = battler?.resist?.[mastery] ?? 0;
+    return against === 0 ? [] : [[mastery, against] as const];
+  });
   const savedImmunities = (battler?.immuneTo ?? []).map((id) => id.trim()).filter(Boolean);
   const savedSpells = (battler?.spells ?? []).flatMap((spell) => {
     const name = spell.name?.trim();
@@ -1353,7 +1406,9 @@ export function interactionsForSave(
               elements: ELEMENTS.filter((element) => battler.elements?.includes(element)),
             }
           : {}),
+        ...(savedHide.length ? { resist: Object.fromEntries(savedHide) } : {}),
         ...(savedImmunities.length ? { immuneTo: savedImmunities } : {}),
+        ...(battler.knockbackImmune ? { knockbackImmune: true } : {}),
         ...(battler.remains?.trim() ? { remains: battler.remains.trim() } : {}),
         ...(battler.pvp ? { pvp: true } : {}),
         ...(savedSpells.length ? { spells: savedSpells } : {}),
@@ -1373,6 +1428,7 @@ export function interactionsForSave(
   if (
     !savedBrain &&
     !savedDialog &&
+    !savedMerchant &&
     !savedBattler &&
     !savedItem &&
     !savedProjectile &&
@@ -1381,6 +1437,7 @@ export function interactionsForSave(
     !savedReward &&
     !savedDepot &&
     !savedCraft &&
+    !savedRuneBelt &&
     !savedExtract &&
     !savedTeleport &&
     !savedAddStatus &&
@@ -1400,6 +1457,7 @@ export function interactionsForSave(
   return {
     ...(savedBrain ? { brain: savedBrain } : {}),
     ...(savedDialog ? { dialog: savedDialog } : {}),
+    ...(savedMerchant ? { merchant: savedMerchant } : {}),
     ...(savedBattler ? { battler: savedBattler } : {}),
     ...(savedItem ? { item: savedItem } : {}),
     ...(savedProjectile ? { projectile: savedProjectile } : {}),
@@ -1408,6 +1466,7 @@ export function interactionsForSave(
     ...(savedReward ? { reward: savedReward } : {}),
     ...(savedDepot ? { depot: savedDepot } : {}),
     ...(savedCraft ? { craft: savedCraft } : {}),
+    ...(savedRuneBelt ? { runeBelt: savedRuneBelt } : {}),
     ...(savedExtract ? { extract: savedExtract } : {}),
     ...(savedTeleport ? { teleport: savedTeleport } : {}),
     ...(savedAddStatus ? { addStatus: savedAddStatus } : {}),

@@ -10,6 +10,7 @@ import {
 import type { FlatMapFile, PlacedTile, TileDef } from "../lib/types";
 import { emptyEquipment } from "../game/equipment";
 import { xpForLevel } from "../lib/mastery";
+import { getStack } from "../lib/mapData";
 import { STRIKE_RECOVERY_STEPS } from "../game/combat";
 import { CHAT_ARRIVAL_JITTER_MS, CHAT_LIFETIME_MS, CHAT_MIN_INTERVAL_MS } from "./chat";
 import { RemoteSession, STEP_CONFIRM_GRACE_MS } from "./RemoteSession";
@@ -158,6 +159,7 @@ const walkStarted: MotionEvent = {
   from: { x: 0, y: 0, z: 0 },
   to: { x: 1, y: 0, z: 0 },
   direction: "e",
+  durationMs: WALK_DURATION_MS,
 };
 
 const stepCommitted: CellPatch[] = [
@@ -267,6 +269,7 @@ describe("RemoteSession walk interpolation", () => {
           from: { x: 1, y: 0, z: 0 },
           to: { x: 2, y: 0, z: 0 },
           direction: "e",
+          durationMs: WALK_DURATION_MS,
         },
       ]),
     );
@@ -505,6 +508,22 @@ describe("RemoteSession chat", () => {
       type: "say",
       text: "hey there!",
     });
+  });
+
+  it("answers a frame of new ground once it holds it", () => {
+    const { socket, session } = connected();
+    const ground = { x: 3, y: 0, z: 0, stack: [grass] };
+    socket.deliver({ ...patch([ground]), handover: 7 });
+
+    expect(getStack(session.getMap(), 3, 0, 0)).toEqual([grass]);
+    expect(JSON.parse(socket.sent.at(-1)!)).toEqual({ type: "handoverAck", handover: 7 });
+  });
+
+  it("does not answer an ordinary patch", () => {
+    const { socket } = connected();
+    const before = socket.sent.length;
+    socket.deliver(patch(stepCommitted));
+    expect(socket.sent).toHaveLength(before);
   });
 
   it("does not send an empty message", () => {
@@ -766,6 +785,25 @@ describe("RemoteSession strikes", () => {
     expect(self.walk).toBe(predicted);
     expect(self.strike).not.toBeNull();
   });
+
+  it("draws a knockback as travel into the cell the body was moved to", () => {
+    const { socket, session } = connected();
+    session.setInput({ directions: ["e"] });
+    const from = session.getSnapshot().self.x;
+
+    socket.deliver(
+      patch(committedTo(from), [
+        { kind: "teleported", actorId: SELF },
+        { ...strikeStarted, strike: "knockback" },
+      ]),
+    );
+
+    const self = session.getSnapshot().self;
+    expect(self.x).toBe(from + 1);
+    expect(self.walk).toBeNull();
+    expect(self.strike).toMatchObject({ kind: "knockback", dx: 1, dy: 0 });
+    expect(self.strikeProgress).toBe(0);
+  });
 });
 
 describe("RemoteSession the wait before a blow", () => {
@@ -891,7 +929,7 @@ describe("RemoteSession casting", () => {
     castings: [
       {
         actorId: SELF,
-        progress: progress ? { ...progress, slot: { from: "square", square: "charm" } } : null,
+        progress: progress ? { ...progress, slot: { from: "square", square: "rune3" } } : null,
       },
     ],
   });
@@ -1836,6 +1874,7 @@ describe("RemoteSession bodies taken off the board", () => {
             from: { x: 2, y: 0, z: 0 },
             to: { x: 1, y: 0, z: 0 },
             direction: "w",
+            durationMs: WALK_DURATION_MS,
           },
         ],
       ),
@@ -1862,6 +1901,7 @@ describe("RemoteSession bodies taken off the board", () => {
             from: { x: 2, y: 0, z: 0 },
             to: { x: 1, y: 0, z: 0 },
             direction: "w",
+            durationMs: WALK_DURATION_MS,
           },
         ],
       ),
@@ -1886,6 +1926,7 @@ describe("RemoteSession bodies taken off the board", () => {
             from: { x: 2, y: 0, z: 0 },
             to: { x: 1, y: 0, z: 0 },
             direction: "w",
+            durationMs: WALK_DURATION_MS,
           },
         ],
       ),
@@ -1913,6 +1954,7 @@ describe("RemoteSession bodies taken off the board", () => {
             from: { x: 1, y: 0, z: 0 },
             to: { x: 0, y: 0, z: 0 },
             direction: "w",
+            durationMs: WALK_DURATION_MS,
           },
         ],
       ),
@@ -1937,6 +1979,8 @@ describe("RemoteSession bodies taken off the board", () => {
 
 describe("RemoteSession another body's pace", () => {
   const TORTOISE = "tortoise";
+  /** Twice the tortoise's own pace, so a client that derived the leg itself would land halfway. */
+  const SERVER_LEG_MS = WALK_DURATION_MS * 4;
   const tortoiseBody: PlacedTile = {
     tileId: "tortoise",
     direction: "w",
@@ -1965,7 +2009,7 @@ describe("RemoteSession another body's pace", () => {
     return { socket, session };
   }
 
-  it("walks a leg that starts in the patch landing the last one at the body's own pace", () => {
+  it("walks another body's leg for as long as the server says it takes", () => {
     const { socket, session } = connectedWithTortoise();
 
     socket.deliver(
@@ -1981,6 +2025,7 @@ describe("RemoteSession another body's pace", () => {
             from: { x: 2, y: 0, z: 0 },
             to: { x: 1, y: 0, z: 0 },
             direction: "w",
+            durationMs: SERVER_LEG_MS,
           },
         ],
       ),
@@ -1988,7 +2033,7 @@ describe("RemoteSession another body's pace", () => {
     session.update(WALK_DURATION_MS);
 
     const tortoise = session.getSnapshot().actors.find((a) => a.id === TORTOISE);
-    expect(tortoise?.walkProgress).toBe(0.5);
+    expect(tortoise?.walkProgress).toBe(0.25);
   });
 });
 
@@ -2089,5 +2134,32 @@ describe("RemoteSession talk", () => {
     expect(framesOfType(socket, "talk")).toEqual([
       { type: "talk", action: { kind: "open", ref: KEEPER } },
     ]);
+  });
+});
+
+describe("RemoteSession joins and leaves in one patch", () => {
+  const joined: MotionEvent = { kind: "joined", actorId: SELF };
+  const left: MotionEvent = { kind: "left", actorId: SELF };
+  const here: CellPatch[] = [{ x: 0, y: 0, z: 0, stack: [grass, player] }];
+
+  it("keeps walking a body that left and joined again within one tick", () => {
+    const { socket, session } = connected();
+    socket.deliver(
+      patch(here, [joined, left, joined], [{ actorId: SELF, hp: 9, maxHp: 13, rating: 2 }]),
+    );
+
+    session.setInput({ directions: ["e"] });
+
+    expect(stepsSent(socket)).toHaveLength(1);
+    expect(session.getSnapshot().self.hp).toBe(9);
+  });
+
+  it("still forgets a body whose last word in the patch is that it left", () => {
+    const { socket, session } = connected();
+    socket.deliver(patch([{ x: 0, y: 0, z: 0, stack: [grass] }], [joined, left]));
+
+    session.setInput({ directions: ["e"] });
+
+    expect(stepsSent(socket)).toEqual([]);
   });
 });

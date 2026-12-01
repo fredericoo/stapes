@@ -5,6 +5,7 @@ import traitsJson from "../data/traits.json";
 import { PLAYER_TILE_ID, TICK_MS } from "../app/game/constants";
 import { carriedInstances, emptyEquipment } from "../app/game/equipment";
 import { MS_PER_CLOCK_MINUTE } from "../app/lib/clock";
+import { RUNE_SLOTS } from "../app/lib/kit";
 import { fixtureTutorial } from "../app/lib/fixtureTutorial";
 import { statusesById } from "../app/lib/status";
 import { traitsById, withTraits } from "../app/lib/traits";
@@ -74,6 +75,11 @@ function marketWorld(): FlatMapFile {
 }
 
 /** A wide field with the bot, a bow on the grass beside it, and a cat a little way off. */
+function onBelt(remote: RemoteSession, tileId: string): boolean {
+  const { equipment } = remote.getSnapshot();
+  return RUNE_SLOTS.some((slot) => equipment[slot]?.tileId === tileId);
+}
+
 function huntingWorld(): FlatMapFile {
   const cells: Record<string, PlacedTile[]> = {};
   for (let x = 0; x < 30; x++) {
@@ -121,6 +127,7 @@ function forgeWorld(rewards: string[]): FlatMapFile {
   }
   cells["1,3"]!.push({ tileId: PLAYER_TILE_ID, direction: "e" });
   cells["1,4"]!.push({ tileId: "quest-chest", rewardTag: "stones", rewardTileIds: rewards });
+  cells["2,4"]!.push({ tileId: "rune-forge" });
   cells["9,3"]!.push({ tileId: "stone-forge" });
   return { version: MAP_FILE_VERSION, levels: { "0": cells } };
 }
@@ -624,21 +631,20 @@ it("forges the blank stone from the chest at the stone forge", async () => {
   expect(forged()).toBe(true);
 });
 
-it("holds a spark stone and casts it at a creature, training Arcane", async () => {
+it("belts a spark rune at a rune forge and casts it at a creature, training Arcane", async () => {
   const world = huntingWorld();
   world.levels["0"]!["11,15"] = [{ tileId: "grass-2" }, { tileId: "rune-spark", itemId: "spark" }];
+  world.levels["0"]!["10,14"] = [{ tileId: "grass-2" }, { tileId: "rune-forge" }];
   await harness.blobs.put("map.json", JSON.stringify(world), JSON_TYPE);
   const { remote, clock } = await joinBot(true, { emptyHanded: true });
   remote.say("/mastery arcane 3");
   const bot = new Bot(remote, new ProgressPlanner([]), tilesById, statuses, {
     random: () => 0.5,
     temperament: { ...DEFAULT_TEMPERAMENT, style: "arcane", wanderChance: 0 },
+    log: (line) => process.env.BOTLOG && console.log(line),
   });
   const arcaneXp = () => remote.getSnapshot().masteryXp.arcane ?? 0;
-  const held = () => {
-    const { weapon, offhand } = remote.getSnapshot().equipment;
-    return [weapon, offhand].some((hand) => hand?.tileId === "rune-spark");
-  };
+  const held = () => onBelt(remote, "rune-spark");
 
   await play(bot, remote, held, clock);
   const before = arcaneXp();
@@ -685,7 +691,7 @@ it("backs away from a threat and conjures a flame on it", async () => {
       temperament: { ...DEFAULT_TEMPERAMENT, wanderChance: 0, dread: 1_000, courage: 1_000 },
     },
   );
-  const worn = () => remote.getSnapshot().equipment.charm?.tileId === "rune-flame";
+  const worn = () => onBelt(remote, "rune-flame");
   const flames = () => JSON.stringify(remote.getSnapshot().map).includes('"arcane-flame"');
 
   await play(bot, remote, worn, clock);
@@ -725,16 +731,14 @@ it.each([
       temperament: { ...DEFAULT_TEMPERAMENT, wanderChance: 0 },
     },
   );
-  const worn = () => remote.getSnapshot().equipment.charm?.tileId === stone;
+  const worn = () => onBelt(remote, stone);
 
   await play(bot, remote, worn, clock);
   remote.say(hurt);
   await play(
     bot,
     remote,
-    () =>
-      remote.getSnapshot().equipment.charm?.cooldownMs !== undefined &&
-      (remote.getSnapshot().equipment.charm?.cooldownMs ?? 0) > 0,
+    () => RUNE_SLOTS.some((slot) => (remote.getSnapshot().equipment[slot]?.cooldownMs ?? 0) > 0),
     clock,
   );
 

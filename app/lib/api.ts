@@ -1,4 +1,3 @@
-import type { WeatherArea } from "./weatherAreas";
 import { treaty } from "@elysiajs/eden";
 import type { Api } from "../../server/api";
 import type { DeathRecord } from "../../server/deaths";
@@ -9,6 +8,9 @@ import type { RealmState } from "../../server/realm";
 import type { CharacterSheet } from "../../server/GameServer";
 import type { TileDef, TilesetDef } from "./types";
 import { TILESET_VERSION_PARAM } from "./dataStore";
+import { BOARD_CHUNK_SEPARATOR, type BoardOutline } from "./boardView";
+import type { LevelRange } from "./view";
+import type { ChangedChunk } from "./mapData";
 
 /**
  * Uses `window.location.origin`, not the bare host: Eden prefixes a bare
@@ -51,14 +53,6 @@ export async function fetchTraits(): Promise<unknown[]> {
   return unwrap(await client.api.traits.get()).traits;
 }
 
-export async function fetchWeatherAreas(): Promise<WeatherArea[]> {
-  return unwrap(await client.api["weather-areas"].get()).areas;
-}
-
-export async function saveWeatherAreas(areas: WeatherArea[]): Promise<void> {
-  unwrap(await client.api["weather-areas"].post({ areas }));
-}
-
 export async function fetchTilesets(): Promise<TilesetDef[]> {
   return unwrap(await client.api.tilesets.get()).tilesets as TilesetDef[];
 }
@@ -80,6 +74,18 @@ export async function saveTraits(traits: unknown[]): Promise<void> {
 }
 
 /** `editable` is false on a deployed world, whose tree comes only from its image. */
+export async function fetchBoardOutline(): Promise<BoardOutline> {
+  return unwrap(await client.api.board.get());
+}
+
+export async function fetchBoardChunks(
+  chunkKeys: readonly string[],
+  levels: LevelRange,
+): Promise<ChangedChunk[]> {
+  const query = { chunks: chunkKeys.join(BOARD_CHUNK_SEPARATOR), from: levels.z0, to: levels.z1 };
+  return unwrap(await client.api.board.chunks.get({ query })).chunks;
+}
+
 export async function fetchTree(): Promise<{ tree: string | null; editable: boolean }> {
   return unwrap(await client.api.tree.get());
 }

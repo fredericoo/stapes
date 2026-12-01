@@ -1,5 +1,6 @@
 import {
-  canWalk,
+  canFlyFrom,
+  canWalkOnto,
   DIR_DELTA,
   findLandingAbs,
   flies,
@@ -74,6 +75,7 @@ export type PathOptions = {
   detourSlack?: number;
   arrive?: "beside" | "on" | Reaching;
   avoidWade?: boolean;
+  movesOn?: readonly string[];
 };
 
 type Drops = NonNullable<PathOptions["drops"]>;
@@ -159,7 +161,7 @@ function firesOnStepAt(
     if (!def) continue;
     if (!found) {
       const addStatus = resolveAddStatus(def);
-      if (addStatus?.trigger === "step") {
+      if (addStatus?.trigger === "step" && !addStatus.hidden) {
         if (!sparesStander(placed, statusDefs[addStatus.statusId], who)) {
           statusId = addStatus.statusId;
           found = true;
@@ -202,6 +204,28 @@ function keepsDry(
   return avoidWade === true && !wadesIn(map, from, tilesById);
 }
 
+/** Whether a body that keeps to `movesOn` may stand in `cell`: its stack holds one of those tiles. */
+export function movesOnto(
+  map: MapFile,
+  cell: Coord,
+  movesOn: readonly string[] | undefined,
+): boolean {
+  if (!movesOn?.length) return true;
+  return getStack(map, cell.x, cell.y, cell.z).some((placed) => movesOn.includes(placed.tileId));
+}
+
+/**
+ * The tiles to keep to, or none: like `keepsDry`, a body already off them
+ * searches as if it could go anywhere, so one shoved ashore can get back.
+ */
+export function keepsTo(
+  map: MapFile,
+  from: Coord,
+  movesOn: readonly string[] | undefined,
+): readonly string[] | undefined {
+  return movesOn?.length && movesOnto(map, from, movesOn) ? movesOn : undefined;
+}
+
 function avoidRule(
   map: MapFile,
   tilesById: Record<string, TileDef>,
@@ -209,12 +233,14 @@ function avoidRule(
   traveller: TileDef,
   who: string | undefined,
   avoidWade: boolean,
+  movesOn: readonly string[] | undefined,
   asked: (cell: Coord) => boolean,
 ): (cell: Coord) => boolean {
   return (cell) =>
     !asked(cell) &&
     (unsafeToStepOn(map, cell, tilesById, statusDefs, traveller, who) ||
-      (avoidWade && wadesIn(map, cell, tilesById)));
+      (avoidWade && wadesIn(map, cell, tilesById)) ||
+      !movesOnto(map, cell, movesOn));
 }
 
 export function legCost(map: MapFile, from: Coord, tilesById: Record<string, TileDef>): number {
@@ -244,14 +270,16 @@ function neighbours(
     const x = at.x + dx;
     const y = at.y + dy;
 
-    const grounded =
-      surfacesInClimbBand(map, { x: at.x, y: at.y, abs: fromAbs }, x, y, tilesById).length > 0;
+    const band = surfacesInClimbBand(map, { x: at.x, y: at.y, abs: fromAbs }, x, y, tilesById);
+    const grounded = band.length > 0;
     const mayFallTo = grounded ? null : mayDropTo;
     if (!grounded && !mayFallTo) continue;
 
-    const check = canWalk(
+    const check = canWalkOnto(
       map,
       { ...at, stackIndex: NOBODY_IN_THIS_STACK },
+      fromAbs,
+      band,
       direction,
       tileDef,
       tilesById,
@@ -283,16 +311,10 @@ function flights(
   avoid: (cell: Coord) => boolean,
 ): PathStep[] {
   const out: PathStep[] = [];
+  const fromAbs = standingAbs(map, at.x, at.y, at.z, NOBODY_IN_THIS_STACK, tilesById);
   for (const direction of DIRECTIONS) {
     for (const rise of FLIGHT_LEVELS) {
-      const check = canWalk(
-        map,
-        { ...at, stackIndex: NOBODY_IN_THIS_STACK },
-        direction,
-        tileDef,
-        tilesById,
-        { flyToLevel: at.z + rise },
-      );
+      const check = canFlyFrom(map, at, fromAbs, direction, tileDef, tilesById, at.z + rise);
       if (check.ok && !avoid(check.to)) out.push({ direction, to: check.to });
     }
   }
@@ -370,6 +392,7 @@ export type RefugeOptions = {
   maxNodes?: number;
   seenFrom?: (cell: Coord) => boolean;
   avoidWade?: boolean;
+  movesOn?: readonly string[];
 };
 
 type Refuge = {
@@ -403,6 +426,7 @@ export function findRefuge(
     tileDef,
     start.who,
     keepsDry(board, from, opts.avoidWade, tilesById),
+    keepsTo(board, from, opts.movesOn),
     NOTHING_ASKED_FOR,
   );
 
@@ -477,6 +501,7 @@ export function reachableCells(
     tileDef,
     start.who,
     false,
+    undefined,
     NOTHING_ASKED_FOR,
   );
 
@@ -532,6 +557,7 @@ export function findPath(
     tileDef,
     start.who,
     keepsDry(board, from, opts.avoidWade, tilesById),
+    keepsTo(board, from, opts.movesOn),
     (cell) => arrive === "on" && sameCell(cell, goal),
   );
 

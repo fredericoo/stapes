@@ -4,6 +4,7 @@ import {
   type ArcaneStoneItem,
   DEFAULT_STONE_ACCURACY,
   DEFAULT_WEAPON,
+  MAX_ARMOR_DEF,
   MAX_PERCENT_STAT,
   MELEE_REACH,
   type PhysicalBlow,
@@ -21,10 +22,10 @@ import {
   masteryLevel,
   MAX_MASTERY,
   MIN_RATING,
-  rating,
   requirementShare,
   requirementShortfall,
   spellElements,
+  WEAPON_MASTERIES,
   type WeaponMastery,
 } from "./mastery";
 import { type AnchoredSprite, defaultBase, type TileDef } from "./types";
@@ -37,7 +38,14 @@ export type BattlerDef = {
   sight: { up: number; down: number };
   kit?: Kit;
   elements?: Element[];
+  /**
+   * The body's own hide, added to whatever it wears: a kind of blow it turns
+   * aside, or below zero one that finds a way through its guard.
+   */
+  resist?: WeaponResistances;
   immuneTo?: string[];
+  /** No blow moves this body. */
+  knockbackImmune?: boolean;
   remains?: string;
   spells?: NaturalSpell[];
   pvp?: boolean;
@@ -65,6 +73,7 @@ export type FightingStats = {
   projectile: string | null;
   sight: { up: number; down: number };
   statuses: readonly WeaponStatus[];
+  knockback: number;
 };
 
 export const DEFAULT_BASE_HP = 8;
@@ -105,13 +114,6 @@ function acceleratingTotal(level: number, atMax: number, acceleration: number): 
   return c * reach + d * reach * reach;
 }
 
-/** The level at which `acceleratingTotal` reaches `total`: the positive root of its quadratic. */
-function levelForTotal(total: number, atMax: number, acceleration: number): number {
-  const { c, d } = acceleratingCurve(atMax, acceleration);
-  if (d === 0) return total / c;
-  return (Math.sqrt(c * c + 4 * d * total) - c) / (2 * d);
-}
-
 export const HP_AT_MAX_TOUGHNESS =
   (HP_PER_TOUGHNESS * MAX_MASTERY * (MASTERY_ACCELERATION + 1)) / 2;
 
@@ -123,44 +125,14 @@ export function maxHpFrom(baseHp: number, toughness: number): number {
 
 export const PLAYER_BASE_HP = 12;
 
-/**
- * The Toughness a body with `PLAYER_BASE_HP` would need to have this body's
- * hit points. Read off the unrounded curve, so a body born with the player's
- * hit points or fewer is rated on its own Toughness to the last decimal.
- */
-export function ratedToughness(baseHp: number, toughness: number): number {
-  const extra = baseHp - PLAYER_BASE_HP;
-  if (extra <= 0) return toughness;
-  const grown = acceleratingTotal(toughness, HP_AT_MAX_TOUGHNESS, MASTERY_ACCELERATION);
-  return levelForTotal(grown + extra, HP_AT_MAX_TOUGHNESS, MASTERY_ACCELERATION);
-}
-
 export function hurtsAnybody(battler: Pick<BattlerDef, "naturalWeapon" | "spells">): boolean {
-  return battler.naturalWeapon.damage > 0 || (battler.spells?.length ?? 0) > 0;
+  if (battler.naturalWeapon.damage > 0) return true;
+  return (battler.spells ?? []).some(
+    (spell) => spell.effect.kind !== "bolt" || spell.effect.on !== "caster",
+  );
 }
 
 export const MAX_AUTHORED_RATING = 999;
-
-/**
- * Hit points a body cannot hurt anybody with are left out, so a training dummy
- * kept alive by ten thousand of them is not rated far above every player and
- * paid for at the top rate.
- */
-export function computedRating(
-  battler: Pick<BattlerDef, "baseHp" | "masteries" | "naturalWeapon" | "spells">,
-): number {
-  if (!hurtsAnybody(battler)) return rating(battler.masteries);
-  const toughness = masteryLevel(battler.masteries, "toughness");
-  const rated = ratedToughness(battler.baseHp, toughness);
-  if (rated === toughness) return rating(battler.masteries);
-  return rating({ ...battler.masteries, toughness: rated });
-}
-
-export function battlerRating(
-  battler: Pick<BattlerDef, "baseHp" | "masteries" | "naturalWeapon" | "spells" | "rating">,
-): number {
-  return battler.rating ?? computedRating(battler);
-}
 
 export function defFrom(toughness: number): number {
   return Math.round(acceleratingTotal(toughness, DEF_AT_MAX_TOUGHNESS, MASTERY_ACCELERATION));
@@ -221,37 +193,47 @@ export const DEFAULT_BATTLER: BattlerDef = {
   kit: [],
 };
 
-export function bodyDefence(battler: BattlerDef): number {
-  return defFrom(masteryLevel(battler.masteries, "toughness"));
+export function bodyDefence(masteries: Masteries): number {
+  return defFrom(masteryLevel(masteries, "toughness"));
 }
 
-export function fightingStats(battler: BattlerDef, weapon: WeaponItem): FightingStats {
+/**
+ * `boosted` is the trained masteries with what is worn added (`boostedMasteries`):
+ * it drives every figure here except handling, which asks whether the weapon's
+ * requirements were met by training alone.
+ */
+export function fightingStats(
+  battler: BattlerDef,
+  weapon: WeaponItem,
+  boosted: Masteries = battler.masteries,
+): FightingStats {
   const handling = weaponHandling(requirementShortfall(battler.masteries, weapon.requirements));
 
-  const skill = masteryLevel(battler.masteries, weapon.mastery) / MAX_MASTERY;
+  const skill = masteryLevel(boosted, weapon.mastery) / MAX_MASTERY;
 
-  const damage = damageAtMastery(weapon, masteryLevel(battler.masteries, weapon.mastery));
+  const damage = damageAtMastery(weapon, masteryLevel(boosted, weapon.mastery));
   const accuracy =
     handling *
     (weapon.accuracy * (1 + skill * MASTERY_ACCURACY_BONUS) + skill * ACCURACY_AT_MAX_MASTERY);
 
   return {
-    maxHp: maxHpFrom(battler.baseHp, masteryLevel(battler.masteries, "toughness")),
-    flee: fleeFrom(masteryLevel(battler.masteries, "agility")),
+    maxHp: maxHpFrom(battler.baseHp, masteryLevel(boosted, "toughness")),
+    flee: fleeFrom(masteryLevel(boosted, "agility")),
     canDodge: true,
     damage: Math.round(damage),
-    def: weapon.def + bodyDefence(battler),
-    resist: NO_RESISTANCES,
+    def: weapon.def + bodyDefence(boosted),
+    resist: battler.resist ?? NO_RESISTANCES,
     mastery: weapon.mastery,
     accuracy: Math.round(accuracy),
     hitChance: hitChanceFrom(accuracy),
     variance: weapon.variance,
-    haste: hasteFrom(masteryLevel(battler.masteries, "agility")) * handling,
+    haste: hasteFrom(masteryLevel(boosted, "agility")) * handling,
     spd: weapon.spd,
     reach: weapon.reach,
     projectile: weapon.projectile ?? null,
     sight: battler.sight,
     statuses: weapon.statuses ?? NO_WEAPON_STATUSES,
+    knockback: weapon.knockback ?? 0,
   };
 }
 
@@ -271,14 +253,16 @@ export function castingSkill(
   return total / ((1 + elements.length) * MAX_MASTERY);
 }
 
+/** `requirementShare` reads the trained `masteries`, so what `boosted` adds is power and never makes up a shortfall. */
 export function spellPower(
   damage: number,
   requirements: Masteries | undefined,
   masteries: Masteries,
   physical?: PhysicalBlow,
+  boosted: Masteries = masteries,
 ): number {
   if (damage === 0) return 0;
-  const skill = castingSkill(masteries, requirements, physical);
+  const skill = castingSkill(boosted, requirements, physical);
   const magnitude =
     (Math.abs(damage) * (1 + skill * MASTERY_DAMAGE_BONUS) + skill * DAMAGE_AT_MAX_MASTERY) *
     requirementShare(masteries, requirements);
@@ -334,6 +318,17 @@ const iconSchema = v.pipe(
   })),
 );
 
+const hideSchema = v.object(
+  Object.fromEntries(
+    WEAPON_MASTERIES.map((mastery) => [
+      mastery,
+      v.optional(
+        v.pipe(v.number(), v.integer(), v.minValue(-MAX_ARMOR_DEF), v.maxValue(MAX_ARMOR_DEF)),
+      ),
+    ]),
+  ),
+) as v.GenericSchema<WeaponResistances>;
+
 const battlerSchema = v.object({
   baseHp: v.pipe(v.number(), v.integer(), v.minValue(MIN_BASE_HP), v.maxValue(MAX_BASE_HP)),
   rating: v.optional(
@@ -344,7 +339,9 @@ const battlerSchema = v.object({
   sight: v.optional(v.object({ up: levelSlack, down: levelSlack }), () => ({ up: 0, down: 0 })),
   kit: v.optional(kitSchema, () => []),
   elements: v.optional(v.array(v.picklist(ELEMENTS))),
+  resist: v.optional(hideSchema),
   immuneTo: v.optional(v.array(v.pipe(v.string(), v.minLength(1)))),
+  knockbackImmune: v.optional(v.boolean()),
   remains: v.optional(v.pipe(v.string(), v.minLength(1))),
   pvp: v.optional(v.boolean()),
   spells: v.optional(

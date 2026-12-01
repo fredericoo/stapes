@@ -23,9 +23,9 @@ an oblique cabinet projection with Three.js.
 - **Authored content lives in `data/`** and is copied into the store on deploy.
   The map is not authored directly: `data/world.json` is a compose tree
   (`/admin/compose`, `app/editor/compose/`), and the server builds the map from
-  it at start (`server/worldMap.ts`). The world being played prefers its own
-  checkpoint, so writing content alone changes nothing anybody can see until
-  the build or a save replaces the board.
+  it on every start (`server/worldMap.ts`). The board it saved is never read
+  at start, so the map changes only through version control, and a change to
+  the tree reaches players on the next start.
 
 ## Where things are written down
 
@@ -65,6 +65,9 @@ an oblique cabinet projection with Three.js.
   wander, with terrain steering them through a designed path, and the guided
   start from the wreck to the first camp that follows from it. Read it before
   moving a camp, a road or a hill near the start.
+- **`docs/trade.md`** — the intended design of trading with an NPC: item
+  prices, what a merchant buys and agrees to, its stock and cash, and the
+  trade window in the conversation bubble. Read it before building any of it.
 - **`docs/lighthouse.md`** — the lighthouse dungeon's intended design: its
   tiers, the tiles it is built from, how its pedestals open doors and the
   limits that shape its layout. Read it before building any of it.

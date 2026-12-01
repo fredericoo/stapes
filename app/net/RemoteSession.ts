@@ -20,6 +20,7 @@ import {
 } from "../game/constants";
 import {
   incapacitated,
+  rooted,
   inCombat,
   UNKNOWN_REMAINING_MS,
   type StatusInstance,
@@ -51,7 +52,10 @@ import {
   type ActorLocation,
 } from "../game/actors";
 import type { Conversation, TalkAction } from "../game/dialogRuntime";
+import { isRuneSlot } from "../lib/kit";
 import {
+  atRuneForge,
+  BELT_CLOSED_NOTICE,
   canConsumeFrom,
   canTalkFrom,
   canDropAt,
@@ -69,7 +73,7 @@ import {
 import { canBeginExtract, type Extraction, type ExtractionProgress } from "../game/extract";
 import { type Progress, windProgress } from "../game/progress";
 import { gravityPullOn } from "../game/gravity";
-import { type Equipment, emptyEquipment } from "../game/equipment";
+import { boostedMasteries, type Equipment, emptyEquipment } from "../game/equipment";
 import type { DeathCost } from "../game/deathCost";
 import { type Attributes, attributesOf } from "../game/attributes";
 import {
@@ -110,13 +114,18 @@ import { STRIKE_RECOVERY_STEPS, strikeRecoveryMs } from "../game/combat";
 import { DEFAULT_PLAY_MINUTES, type MinutesOfDay } from "../lib/clock";
 import {
   absoluteStandingElevation,
+  chunkKeyFor,
   chunkifyMap,
+  dropChunks,
   emptyMap,
+  getChunk,
   getStack,
+  presentLevels,
   isPlayerBody,
   setStacks,
 } from "../lib/mapData";
-import type { Coord, Direction, FlatMapFile, MapFile, TileDef } from "../lib/types";
+import type { ChunkCells, Coord, Direction, FlatMapFile, MapFile, TileDef } from "../lib/types";
+import { parseCoordKey } from "../lib/types";
 import { tilesByIdFromList } from "../lib/validation";
 import {
   CHAT_ARRIVAL_JITTER_MS,
@@ -137,6 +146,7 @@ import {
   type AfflictedPatch,
   type StatusIdsPatch,
   type PvpPatch,
+  type AimPatch,
   type CastingPatch,
   type ExtractionPatch,
   type HpPatch,
@@ -146,6 +156,7 @@ import {
   MAX_STEPS_AHEAD,
 } from "./protocol";
 import { ActorCells } from "./actorCells";
+import { chunksOutOfReach } from "./interest";
 
 type LiveChat = ChatBubble & { elapsedMs: number; heardAtMs: number };
 
@@ -215,6 +226,8 @@ export class RemoteSession implements PlaySession {
   private facing: Direction | null = null;
   private attackRecoveryMs = 0;
   private serverSeen: ActorLocation | null = null;
+  private reachCentre: string | null = null;
+  private dropsGroundOutOfReach = false;
   private chats: LiveChat[] = [];
   private nextChatId = 0;
   private echoes: Echo[] = [];
@@ -229,6 +242,7 @@ export class RemoteSession implements PlaySession {
   private readonly extractionsById = new Map<string, ExtractionProgress>();
   private readonly pvpOn = new Set<string>();
   private readonly castingsById = new Map<string, CastProgress>();
+  private readonly aimsById = new Map<string, string>();
   private equipment: Equipment = emptyEquipment();
   private depots: Depots = NO_DEPOTS;
   private spellCooldowns: Readonly<Record<string, number>> = {};
@@ -275,6 +289,14 @@ export class RemoteSession implements PlaySession {
   ) {
     this.tilesById = tilesByIdFromList(tiles);
     socket.addEventListener("message", this.onMessage);
+  }
+
+  /**
+   * Off by default because a bot routes to places it remembers across the
+   * board it holds, and a dropped chunk reads as ground with no floor.
+   */
+  setDropsGroundOutOfReach(on: boolean) {
+    this.dropsGroundOutOfReach = on;
   }
 
   setOnReady(cb: (() => void) | null) {
@@ -472,6 +494,7 @@ export class RemoteSession implements PlaySession {
       this.attackRecoveryMs = 0;
       this.facing = null;
       this.serverSeen = null;
+      this.reachCentre = null;
       this.lastSelf = null;
       this.motions.clear();
       this.chats = [];
@@ -489,6 +512,7 @@ export class RemoteSession implements PlaySession {
       this.pvpOn.clear();
       this.extractionsById.clear();
       this.castingsById.clear();
+      this.aimsById.clear();
       this.equipment = message.equipment;
       this.depots = message.depots;
       this.spellCooldowns = {};
@@ -515,6 +539,7 @@ export class RemoteSession implements PlaySession {
       this.applyPvp(message.pvp);
       this.applyExtractions(message.extractions);
       this.applyCastings(message.castings);
+      this.applyAims(message.aims);
       this.resetAfflicted(message.afflicted);
       this.setPlayers(message.playerCount ?? null);
       this.death = message.diedAway ?? null;
@@ -645,9 +670,17 @@ export class RemoteSession implements PlaySession {
     this.applyPvp(message.pvp);
     this.applyExtractions(message.extractions);
     this.applyCastings(message.castings);
-    for (const event of message.events) this.applyEvent(event);
+    this.applyAims(message.aims);
+    const back = rejoined(message.events);
+    for (const event of message.events) {
+      if (event.kind === "left" && back.has(event.actorId)) continue;
+      this.applyEvent(event);
+    }
     this.forgetDeparted(leaving);
+    if (this.dropsGroundOutOfReach && message.cells.length) this.dropOutOfReach();
     this.rebuildPredicted();
+    if (message.handover !== undefined)
+      this.send({ type: "handoverAck", handover: message.handover });
   };
 
   private setExtracting(extracting: Extraction | null) {
@@ -755,6 +788,13 @@ export class RemoteSession implements PlaySession {
     }
   }
 
+  private applyAims(patches: AimPatch[]) {
+    for (const patch of patches) {
+      if (patch.targetId) this.aimsById.set(patch.actorId, patch.targetId);
+      else this.aimsById.delete(patch.actorId);
+    }
+  }
+
   private applyCastings(patches: CastingPatch[]) {
     for (const patch of patches) {
       if (patch.progress) {
@@ -763,23 +803,6 @@ export class RemoteSession implements PlaySession {
         this.castingsById.delete(patch.actorId);
       }
     }
-  }
-
-  /**
-   * Read off `serverMap`, not `map`. Events are applied after the frame's
-   * cells and before `rebuildPredicted`, so at this point `map` is still the
-   * previous frame's board.
-   */
-  private walkDurationAt(actorId: string, at: { x: number; y: number; z: number }): number {
-    const stack = getStack(this.serverMap, at.x, at.y, at.z);
-    const stackIndex = stack.findIndex((placed) => placed.owner === actorId);
-    const def = stackIndex < 0 ? undefined : this.tilesById[stack[stackIndex]!.tileId];
-    if (!def) return WALK_DURATION_MS;
-    return walkDurationMsFor(
-      def,
-      this.walkSpeedPercentOf(actorId) +
-        groundWalkSpeedPercent(this.serverMap, { ...at, stackIndex }, this.tilesById),
-    );
   }
 
   private attributesOf(self: ActorSnapshot): Attributes | null {
@@ -802,10 +825,8 @@ export class RemoteSession implements PlaySession {
     return incapacitated(this.statuses, this.statusDefs);
   }
 
-  private walkSpeedPercentOf(actorId: string): number {
-    const statuses =
-      actorId === this.selfId ? this.statuses : (this.statusesById.get(actorId) ?? NO_STATUSES);
-    return walkSpeedPercentFrom(statuses, this.statusDefs);
+  private ownWalkSpeedPercent(): number {
+    return walkSpeedPercentFrom(this.statuses, this.statusDefs);
   }
 
   private applyCells(cells: CellPatch[]): readonly string[] {
@@ -815,6 +836,26 @@ export class RemoteSession implements PlaySession {
     this.actorCells.write(this.serverMap, cells);
     this.serverMap = setStacks(this.serverMap, cells);
     return leaving;
+  }
+
+  /**
+   * The server stops patching a chunk once it leaves the reach, so what the
+   * client still held there was a frozen copy that every sweep of the board
+   * kept paying for.
+   */
+  private dropOutOfReach() {
+    const at = this.find(this.serverMap, this.selfId, this.serverSeen);
+    if (!at) return;
+    const centre = chunkKeyFor(at.x, at.y);
+    if (centre === this.reachCentre) return;
+    this.reachCentre = centre;
+    const far = chunksOutOfReach(this.serverMap, at.x, at.y);
+    if (far.size === 0) return;
+    const emptied = ownedCellsIn(this.serverMap, far);
+    const leaving = this.ownersLeaving(emptied);
+    this.actorCells.write(this.serverMap, emptied);
+    this.serverMap = dropChunks(this.serverMap, far);
+    this.forgetDeparted(leaving);
   }
 
   private ownersLeaving(cells: CellPatch[]): readonly string[] {
@@ -851,6 +892,7 @@ export class RemoteSession implements PlaySession {
     this.pvpOn.delete(id);
     this.extractionsById.delete(id);
     this.castingsById.delete(id);
+    this.aimsById.delete(id);
     if (this.targetId === id) this.targetId = null;
   }
 
@@ -963,7 +1005,7 @@ export class RemoteSession implements PlaySession {
         to: event.to,
         direction: event.direction,
         elapsedMs: 0,
-        durationMs: this.walkDurationAt(event.actorId, event.from),
+        durationMs: event.durationMs,
       };
     } else if (event.kind === "fallStarted") {
       motion.fall = {
@@ -1147,11 +1189,12 @@ export class RemoteSession implements PlaySession {
     this.face(loc, choice.facing);
     if (!choice.step) return;
     if (this.castingsById.get(this.selfId)) return;
+    if (rooted(this.statuses, this.statusDefs)) return;
 
     const seq = this.nextStepSeq++;
     const durationMs = walkDurationMsFor(
       def,
-      this.walkSpeedPercentOf(this.selfId) + groundWalkSpeedPercent(this.map, loc, this.tilesById),
+      this.ownWalkSpeedPercent() + groundWalkSpeedPercent(this.map, loc, this.tilesById),
     );
     motion.walk = {
       from: { x: loc.x, y: loc.y, z: loc.z },
@@ -1486,6 +1529,7 @@ export class RemoteSession implements PlaySession {
       appearance: this.appearances.get(id) ?? null,
       extracting: id === this.selfId ? this.extracting : (this.extractionsById.get(id) ?? null),
       casting: this.castingsById.get(id) ?? null,
+      aiming: this.aimsById.get(id) ?? null,
       pvp: this.pvpOn.has(id),
       hidden: id === this.selfId && this.hidden,
     };
@@ -1571,6 +1615,11 @@ export class RemoteSession implements PlaySession {
     return context ? castableSpells(context) : [];
   }
 
+  beltOpen(): boolean {
+    const loc = this.kitLocation();
+    return loc != null && atRuneForge(this.map, this.tilesById, loc);
+  }
+
   cast(slot: CastSlot): boolean {
     const context = this.castContext();
     if (!context) return false;
@@ -1606,11 +1655,13 @@ export class RemoteSession implements PlaySession {
     const targetMotion = this.targetId ? this.motions.get(this.targetId) : undefined;
     const to = this.targetId && targetMotion ? this.locate(this.targetId, targetMotion) : null;
 
+    const masteries = masteriesFromXp(this.masteryXp);
     return {
       map: this.map,
       tilesById: this.tilesById,
       equipment: this.equipment,
-      masteries: masteriesFromXp(this.masteryXp),
+      masteries,
+      boosted: boostedMasteries(masteries, this.equipment, this.tilesById),
       caster: this.casterPoint(from, motion.walk?.to ?? null),
       casting: this.castingsById.get(this.selfId) ?? null,
       spells: this.naturalSpells(from.placed.tileId),
@@ -1797,7 +1848,12 @@ export class RemoteSession implements PlaySession {
   }
 
   moveItem(from: SlotRef, to: SlotRef, count?: number): boolean {
-    if (!this.canMoveItem(from, to, count)) return false;
+    if (!this.canMoveItem(from, to, count)) {
+      if ((isRuneSlot(from.kind) || isRuneSlot(to.kind)) && !this.beltOpen()) {
+        this.pendingNotices.push({ text: BELT_CLOSED_NOTICE, heardAtMs: this.now() });
+      }
+      return false;
+    }
     this.send(
       count === undefined ? { type: "moveItem", from, to } : { type: "moveItem", from, to, count },
     );
@@ -1870,6 +1926,23 @@ const NO_SPELLS: readonly NaturalSpell[] = [];
 
 const NO_OWNERS: readonly string[] = [];
 
+/**
+ * Actors whose last `joined` or `left` in one patch is `joined`. A tab that drops
+ * its socket and reconnects inside a tick is sent both, and the cells and hit
+ * points in the same patch already describe it back, so its `left` must not
+ * forget them.
+ */
+function rejoined(events: readonly MotionEvent[]): ReadonlySet<string> {
+  let back: Set<string> | null = null;
+  for (const event of events) {
+    if (event.kind === "joined") (back ??= new Set()).add(event.actorId);
+    else if (event.kind === "left") back?.delete(event.actorId);
+  }
+  return back ?? NO_ACTOR_IDS;
+}
+
+const NO_ACTOR_IDS: ReadonlySet<string> = new Set();
+
 function emptyMotion(): RemoteMotion {
   return { walk: null, fall: null, slide: null, strike: null, lastSeen: null };
 }
@@ -1901,7 +1974,25 @@ function offscreenActor(id: string): ActorSnapshot {
     appearance: null,
     extracting: null,
     casting: null,
+    aiming: null,
     pvp: false,
     hidden: false,
   };
+}
+
+function ownedCellsIn(map: MapFile, chunkKeys: ReadonlySet<string>): CellPatch[] {
+  const out: CellPatch[] = [];
+  for (const z of presentLevels(map)) {
+    for (const chunk of chunkKeys) appendOwnedCells(getChunk(map, z, chunk), z, out);
+  }
+  return out;
+}
+
+function appendOwnedCells(cells: ChunkCells | undefined, z: number, into: CellPatch[]) {
+  if (!cells) return;
+  for (const key in cells) {
+    if (!cells[key]!.some((placed) => placed.owner)) continue;
+    const { x, y } = parseCoordKey(key);
+    into.push({ x, y, z, stack: [] });
+  }
 }

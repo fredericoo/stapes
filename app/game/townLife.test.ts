@@ -4,7 +4,7 @@ import tilesJson from "../../data/tiles.json";
 import traitsJson from "../../data/traits.json";
 import { emptyMap, getStack, replaceStack } from "../lib/mapData";
 import { statusesById } from "../lib/status";
-import { tile } from "../lib/testTile";
+import { tile, withTraitsFirst } from "../lib/testTile";
 import { traitsById } from "../lib/traits";
 import type { MapFile } from "../lib/types";
 import { normalizeTiles } from "../lib/types";
@@ -14,6 +14,15 @@ import { GameSession, LOCAL_ACTOR_ID } from "./GameSession";
 const tiles = normalizeTiles(tilesJson as unknown[]);
 const traits = traitsById(traitsJson as unknown[]);
 const statuses = statusesById(statusesJson as unknown[]);
+
+/**
+ * No shipped character keeps hours, so the bedtime tests give the trait back
+ * to Brannoc Hale; his third spell is still "Go to sleep".
+ */
+const BEDTIME = { trait: "keeps-hours", with: { from: 22, to: 6, spell: 3, pace: 600 } };
+const bedtimeTiles = tiles.map((def) =>
+  def.id === "brannoc-hale" ? withTraitsFirst(def, BEDTIME) : def,
+);
 
 const HALF = 12;
 const MORNING = 10 * 60;
@@ -36,8 +45,8 @@ function field(
   return map;
 }
 
-function world(map: MapFile, clock: { minutes: number }) {
-  return new GameSession(map, tiles, {
+function world(map: MapFile, clock: { minutes: number }, defs = tiles) {
+  return new GameSession(map, defs, {
     actorIds: [LOCAL_ACTOR_ID],
     statuses,
     traits,
@@ -61,6 +70,7 @@ const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 function strike(session: GameSession, tileId: string) {
+  session.setPvp(true);
   session.setTarget(body(session, tileId).id);
   session.setAttackMode(true);
   run(session, 1_500);
@@ -114,7 +124,7 @@ describe("a cat", () => {
     );
     const ratHp = body(session, "rat").hp!;
 
-    run(session, 6_000);
+    run(session, 15_000);
 
     const rat = body(session, "rat");
     expect(rat === undefined || rat.hp! < ratHp).toBe(true);
@@ -126,7 +136,7 @@ describe("a townsperson", () => {
     const clock = { minutes: 21 * 60 };
     let map = field([[0, 0, "brannoc-hale"]], [-HALF, -HALF]);
     map = replaceStack(map, 6, 0, 0, [{ tileId: "grass" }, { tileId: "bed" }]);
-    const session = world(map, clock);
+    const session = world(map, clock, bedtimeTiles);
 
     run(session, 2_000);
     expect(body(session, "brannoc-hale").x).toBe(0);
@@ -140,6 +150,24 @@ describe("a townsperson", () => {
     clock.minutes = 7 * 60;
     run(session, 40_000);
     expect(apart(body(session, "brannoc-hale"), { x: 0, y: 0 })).toBeLessThanOrEqual(1);
+  });
+
+  it("waits out the rain at its shelter spot and goes back after", () => {
+    const shelter = { x: 6, y: 0, z: 0 };
+    let map = field([], [-HALF, -HALF]);
+    map = replaceStack(map, 0, 0, 0, [
+      { tileId: "grass" },
+      { tileId: "idris-kaya", direction: "s", spots: { shelter } },
+    ]);
+    const session = world(map, { minutes: MORNING });
+
+    session.setSky({ weather: "rain", areas: [] });
+    run(session, 10_000);
+    expect(apart(body(session, "idris-kaya"), shelter)).toBe(0);
+
+    session.setSky({ weather: "clear", areas: [] });
+    run(session, 20_000);
+    expect(apart(body(session, "idris-kaya"), { x: 0, y: 0 })).toBeLessThanOrEqual(1);
   });
 
   it("calls out to a player who comes near, and not to an empty street", () => {

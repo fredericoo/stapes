@@ -1,5 +1,7 @@
 import { PNG } from "pngjs";
 import type { Projection, Vec3 } from "./limb-caster";
+import { type Box, heightsInBox, scaleBox } from "./model-box";
+import { firstOnRay, marchHeights, stepsWithin } from "./ray-march";
 import { paletteRgba } from "./tileset-output";
 
 const SUPERSAMPLE = 3;
@@ -14,6 +16,8 @@ const MARCH_STEP_PX = 1 / 32;
 export type Model<H> = {
   sample: (p: Vec3, scale: number) => H | null;
   shade: (hit: H) => number;
+  /** A box, in the same pixels as `sample` at a scale of 1, outside which `sample` always answers null. */
+  bounds?: Box;
 };
 
 /**
@@ -29,6 +33,8 @@ export function castModel<H>(model: Model<H>, projection: Projection, scale = 1)
   const ground = projection.groundPx * scale;
   const top = projection.topPx * scale;
   const out = new Int16Array(size * size).fill(-1);
+  const heights = marchHeights(top, MARCH_STEP_PX * scale, (z) => z >= 0);
+  const bounds = model.bounds && scaleBox(model.bounds, scale);
   for (let v = 0; v < size; v++) {
     for (let u = 0; u < size; u++) {
       const votes = new Map<number, number>();
@@ -37,14 +43,17 @@ export function castModel<H>(model: Model<H>, projection: Projection, scale = 1)
         for (let i = 0; i < SUPERSAMPLE; i++) {
           const su = u + (i + 0.5) / SUPERSAMPLE;
           const sv = v + (j + 0.5) / SUPERSAMPLE;
-          for (let z = top; z >= 0; z -= MARCH_STEP_PX * scale) {
-            const hit = model.sample([su - ground + z, sv - ground + z, z], scale);
-            if (!hit) continue;
-            hits++;
-            const index = model.shade(hit);
-            votes.set(index, (votes.get(index) ?? 0) + 1);
-            break;
-          }
+          const [first, end] = bounds
+            ? stepsWithin(heights, ...heightsInBox(bounds, su - ground, sv - ground))
+            : [0, heights.length];
+          const hit = firstOnRay(end - first, (step) => {
+            const z = heights[first + step]!;
+            return model.sample([su - ground + z, sv - ground + z, z], scale);
+          });
+          if (!hit) continue;
+          hits++;
+          const index = model.shade(hit);
+          votes.set(index, (votes.get(index) ?? 0) + 1);
         }
       }
       if (hits * 2 < SUPERSAMPLE * SUPERSAMPLE) continue;

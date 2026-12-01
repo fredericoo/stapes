@@ -14,7 +14,13 @@ import {
 } from "../lib/interactions";
 import type { StatusDef } from "../lib/status";
 import { overLimitFor } from "./statuses";
-import { consumeVerb, EQUIP_FALLBACK_VERB, equipVerb, resolveConsumable } from "../lib/item";
+import {
+  consumeVerb,
+  EQUIP_FALLBACK_VERB,
+  equipVerb,
+  resolveConsumable,
+  resolveItem,
+} from "../lib/item";
 import type { Coord, MapFile, TileDef } from "../lib/types";
 import { MAX_LEVEL, MIN_LEVEL } from "../lib/types";
 import type { Progress } from "./progress";
@@ -82,6 +88,8 @@ export type InteractionOption = {
   name: string;
   health: { hp: number; maxHp: number } | null;
   active: boolean;
+  /** A switch thrown by opening the tile: labelled and ranked as Open is. */
+  opens?: boolean;
   far: boolean;
   blocked: OptionBlock | null;
   wait: Progress | null;
@@ -156,18 +164,22 @@ const ACTION_ORDER: Record<InteractionAction, number> = {
   follow: 3,
   reward: 4,
   teleport: 5,
-  switch: 6,
-  addStatus: 7,
-  removeStatus: 8,
-  setSpawn: 9,
-  craft: 10,
-  extract: 11,
-  equip: 12,
-  open: 13,
-  pickUp: 14,
+  addStatus: 6,
+  removeStatus: 7,
+  setSpawn: 8,
+  craft: 9,
+  extract: 10,
+  equip: 11,
+  open: 12,
+  pickUp: 13,
+  switch: 14,
   consume: 15,
   push: 16,
 };
+
+function rankOf(option: Pick<InteractionOption, "action" | "opens">): number {
+  return ACTION_ORDER[option.opens ? "open" : option.action];
+}
 
 /**
  * Blocked verbs keep their place, so a mouse button always means the same verb
@@ -180,7 +192,7 @@ export function rankedInteractionsAt(
   const key = refKey(ref);
   return options
     .filter((option) => refKey(option.ref) === key)
-    .sort((a, b) => ACTION_ORDER[a.action] - ACTION_ORDER[b.action]);
+    .sort((a, b) => rankOf(a) - rankOf(b));
 }
 
 export function topInteractionAt(
@@ -331,9 +343,7 @@ function inObjectWindow(self: ActorSnapshot, ref: ObjectRef): boolean {
 }
 
 function compareRows(a: InteractionOption, b: InteractionOption): number {
-  return (
-    ACTION_ORDER[a.action] - ACTION_ORDER[b.action] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-  );
+  return rankOf(a) - rankOf(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 function leadsBySubject(options: readonly InteractionOption[]): Map<string, InteractionOption> {
@@ -615,6 +625,7 @@ function slotOptions(
     label: string,
     active = false,
     blocked: OptionBlock | null = null,
+    opens = false,
   ) => {
     out.push({
       id: `${action}:${refKey(ref)}`,
@@ -629,6 +640,7 @@ function slotOptions(
       name,
       health: body ? healthOf(body) : null,
       active,
+      ...(opens ? { opens } : {}),
     });
   };
 
@@ -651,10 +663,15 @@ function slotOptions(
   }
 
   if (action === "equip" && stow) add("pickUp", LABELS.pickUp);
+  if (action === "switch") addCarryVerb(add, tilesById[placed.tileId]!, stow, equipSlot);
 
   if (canOpenFrom(map, tilesById, self, ref) || depotAt(map, tilesById, self, ref)) {
-    const isOpen = openedRef != null && refKey(openedRef) === refKey(ref);
-    add("open", isOpen ? CLOSE_LABEL : LABELS.open, isOpen);
+    if (switchesOnOpen(tilesById[placed.tileId])) {
+      if (canSwitchFrom(map, tilesById, self, ref)) add("switch", LABELS.open, false, null, true);
+    } else {
+      const isOpen = openedRef != null && refKey(openedRef) === refKey(ref);
+      add("open", isOpen ? CLOSE_LABEL : LABELS.open, isOpen);
+    }
   }
 
   const offered = offeredRecipes(map, tilesById, self, equipment, ref);
@@ -676,6 +693,30 @@ function slotOptions(
   }
 
   return out;
+}
+
+type AddOption = (
+  action: InteractionAction,
+  label: string,
+  active?: boolean,
+  blocked?: OptionBlock | null,
+  opens?: boolean,
+) => void;
+
+function switchesOnOpen(def: TileDef | undefined): boolean {
+  return def !== undefined && resolveSwitch(def)?.onOpen === true;
+}
+
+/**
+ * An item that is also a switch, such as a trap, leads with the switch, so the
+ * way to carry it is offered beside it, ranked ahead. With no room it is still
+ * offered, blocked, so the left button keeps meaning Pick up.
+ */
+function addCarryVerb(add: AddOption, def: TileDef, stow: boolean, equipSlot: EquipSlot | null) {
+  if (!resolveItem(def)) return;
+  if (stow) return add("pickUp", LABELS.pickUp);
+  if (equipSlot) return add("equip", equipVerb(def));
+  if (carriable(def)) add("pickUp", LABELS.pickUp, false, { kind: "noRoom" });
 }
 
 function actionBlock(
@@ -749,7 +790,8 @@ function objectAction(
   if (selfDef && canTeleportFrom(map, tilesById, self, ref, selfDef)) {
     return "teleport";
   }
-  if (canSwitchFrom(map, tilesById, self, ref)) return "switch";
+  const def = tilesById[getStack(map, ref.x, ref.y, ref.z)[ref.stackIndex]?.tileId ?? ""];
+  if (canSwitchFrom(map, tilesById, self, ref) && !switchesOnOpen(def)) return "switch";
   if (canAddStatusFrom(map, tilesById, self, ref)) return "addStatus";
   if (canRemoveStatusFrom(map, tilesById, self, ref)) return "removeStatus";
   if (canSetSpawnFrom(map, tilesById, self, ref)) return "setSpawn";

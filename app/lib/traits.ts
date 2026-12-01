@@ -267,6 +267,7 @@ const NUMBER_KINDS: Record<string, ParamKind> = {
   toHour: "hour",
   level: "level",
   rating: "rating",
+  over: "rating",
   steps: "steps",
 };
 
@@ -335,7 +336,10 @@ function mapSelector(raw: unknown, visit: Visitor, at: string): unknown {
     const kind = raw.type === "nearest" ? "bodies" : "things";
     const tileIds = mapScalar(raw.data.tileIds, kind, visit, within(at, "tiles"));
     if (tileIds === DROP) return DROP;
-    return { ...raw, data: { ...raw.data, tileIds } };
+    if (!Object.hasOwn(raw.data, "untagged")) return { ...raw, data: { ...raw.data, tileIds } };
+    const untagged = mapScalar(raw.data.untagged, "text", visit, within(at, "untagged"));
+    if (untagged === DROP) return DROP;
+    return { ...raw, data: { ...raw.data, tileIds, untagged } };
   }
   if (raw.type === "slot") {
     const name = visit.slot(raw.data.name, within(at, "slot"));
@@ -436,6 +440,11 @@ function mapStateDef(raw: unknown, visit: Visitor, at: string): unknown {
     const band = mapScalar(raw.band, "band", visit, within(at, "band"));
     if (band === DROP) delete out.band;
     else out.band = band;
+  }
+  if (Object.hasOwn(raw, "walkDurationMs")) {
+    const ms = mapScalar(raw.walkDurationMs, "ms", visit, within(at, "step ms"));
+    if (ms === DROP) delete out.walkDurationMs;
+    else out.walkDurationMs = ms;
   }
   if (Object.hasOwn(raw, "onEnter")) {
     const effects = mapList(raw.onEnter, mapEffect, visit, within(at, "on enter"));
@@ -591,6 +600,7 @@ function selectorHolds(selector: unknown, visit: Visitor): SlotHolds | undefined
     case "speaker":
     case "nearest":
     case "wanted":
+    case "foe":
       return "body";
     case "thing":
       return "thing";

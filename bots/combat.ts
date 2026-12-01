@@ -3,15 +3,16 @@ import type { ActorSnapshot } from "../app/game/GameSession";
 import { hurtsAnybody, resolveBattler } from "../app/lib/battler";
 import { resolveDialog } from "../app/lib/dialog";
 import { resolveConsumable } from "../app/lib/item";
+import { NOTHING_BELOW_RATIO } from "../app/lib/mastery";
 import type { StatusDef } from "../app/lib/status";
 import { PLAYER_TILE_ID } from "../app/game/constants";
 import type { Coord, TileDef } from "../app/lib/types";
 
 /**
- * Below a third of the bot's rating a kill teaches nothing
+ * Below this share of the bot's rating a kill teaches nothing
  * (`experienceMultiplier`), so prey at or above it is hunted first.
  */
-export const PREY_EXPERIENCE_RATIO = 1 / 3;
+export const PREY_EXPERIENCE_RATIO = NOTHING_BELOW_RATIO;
 
 export type Rated = Pick<ActorSnapshot, "id" | "tileId" | "x" | "y" | "z" | "hp" | "rating">;
 

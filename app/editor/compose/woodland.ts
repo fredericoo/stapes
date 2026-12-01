@@ -9,6 +9,12 @@ export type WoodlandOptions = {
   edge: number;
   /** The chance, 0 to 1, of a lone tree anywhere on its ground, however open. */
   outliers: number;
+  /**
+   * Cells the wood opens toward. When given, `edge` is counted from the nearest
+   * of them or from the edge of `bounds` instead of from the end of the ground,
+   * so the wood is thickest against whatever else ends its ground.
+   */
+  opensTo?: (x: number, y: number) => boolean;
 };
 
 /** What a cell of the wood's ground holds. */
@@ -24,9 +30,9 @@ export type Woodland = {
 };
 
 const THICKET_SCALE = 17;
-const THICKET_SWING = 0.5;
+const THICKET_SWING = 0.3;
 const CLUMP_SCALE = 6;
-const CLUMP_SWING = 0.45;
+const CLUMP_SWING = 0.25;
 
 /**
  * How far the wood's outline is pushed in or out, in edge bands, and how many
@@ -43,16 +49,24 @@ const EDGE_OCTAVES = 3;
 const VERGE = 4;
 const VERGE_FLOOR = 0.15;
 
-/** An open cell with this many trees among its eight neighbours is planted over, where the wood is this closed. */
-const PINHOLE_TREES = 6;
-const PINHOLE_CANOPY = 0.5;
-const PINHOLE_PASSES = 2;
-
-export const MIN_GLADE_CELLS = 14;
+/**
+ * A tree is not planted beside this many trees already planted. The cells
+ * before it in the scan are its west, north-west, north and north-east
+ * neighbours, so two of them still allows a line but never a clump.
+ */
+const MAX_TREES_BESIDE = 2;
 
 const TREE_STEP_COST = 4;
 const TREE_STEP_SWING = 4;
 const OPEN_STEP_COST = 1;
+
+/** The neighbours a row-by-row scan has already reached. */
+const BEFORE = [
+  [-1, 0],
+  [-1, -1],
+  [0, -1],
+  [1, -1],
+] as const;
 
 const N4 = [
   [0, -1],
@@ -69,17 +83,16 @@ function smooth(t: number): number {
 /**
  * Plants a wood over the cells of `bounds` that `ground` allows. The chance of
  * a tree is the density, scaled by two noise fields of different sizes, by a
- * canopy that rises from nothing at the edge of the ground to one `edge`
- * cells in, and by a verge either side of `path`. The edge is measured in a
- * straight line and pushed in and out by noise, so the wood ends in bays and
- * tongues rather than in the shape of its frame, and `outliers` puts lone
- * trees in the open beyond it.
+ * canopy that rises from nothing at the edge of the ground, or at the cells
+ * it `opensTo`, to one `edge` cells in, and by a verge either side of `path`.
+ * The edge is measured in a straight line and pushed in and out by noise, so
+ * the wood ends in bays and tongues rather than in the shape of its frame,
+ * and `outliers` puts lone trees in the open beyond it.
  *
- * In the close wood an open cell nearly ringed by trees is planted over,
- * because the camera draws the trees in front of it over it, and every glade
- * of at least `MIN_GLADE_CELLS` is joined to open ground outside or to the
- * path by felling the cheapest way there two cells wide. Where the canopy is
- * thin the gaps are left: a lone tree in a field is not a thicket.
+ * No tree is planted beside more than `MAX_TREES_BESIDE` others, so the
+ * trees stand apart rather than in clumps, and every open pocket that cannot
+ * be walked into is joined to open ground outside or to the path by felling
+ * the cheapest way there two cells wide.
  */
 export function growWoodland(
   bounds: Bounds,
@@ -97,13 +110,25 @@ export function growWoodland(
 
   /** One cell of padding so the frame's own edge counts as the end of the ground. */
   const pw = width + 2;
+  const opensTo = options.opensTo;
   const fromEdgePadded = distanceTo(pw, height + 2, (j) => {
     const x = (j % pw) - 1;
     const y = Math.floor(j / pw) - 1;
-    return x < 0 || y < 0 || x >= width || y >= height || cells[y * width + x] === OUTSIDE;
+    const inside = x >= 0 && y >= 0 && x < width && y < height;
+    if (opensTo) return !inside || opensTo(bounds.minX + x, bounds.minY + y);
+    return !inside || cells[y * width + x] === OUTSIDE;
   });
   const fromPath = path.size > 0 ? distanceTo(width, height, (i) => path.has(i)) : null;
 
+  const treesBefore = (x: number, y: number) => {
+    let trees = 0;
+    for (const [dx, dy] of BEFORE) {
+      const bx = x + dx - bounds.minX;
+      const by = y + dy - bounds.minY;
+      if (bx >= 0 && by >= 0 && bx < width && cells[by * width + bx] === TREE) trees++;
+    }
+    return trees;
+  };
   const canopy = new Float32Array(n);
   const edgeScale = Math.max(MIN_EDGE_SCALE, options.edge * EDGE_SCALE_SHARE);
   for (let i = 0; i < n; i++) {
@@ -126,29 +151,13 @@ export function growWoodland(
       ? VERGE_FLOOR + (1 - VERGE_FLOOR) * smooth((fromPath[i]! - 1) / VERGE)
       : 1;
     const chance = Math.max(options.density * closed * thicket * clump, options.outliers) * verge;
-    if (randomAt(x, y, options.seed) < chance) cells[i] = TREE;
-  }
-
-  const at = (x: number, y: number) =>
-    x < bounds.minX || y < bounds.minY || x > bounds.maxX || y > bounds.maxY
-      ? OUTSIDE
-      : cells[(y - bounds.minY) * width + (x - bounds.minX)]!;
-  for (let pass = 0; pass < PINHOLE_PASSES; pass++) {
-    const fill: number[] = [];
-    for (let i = 0; i < n; i++) {
-      if (cells[i] !== OPEN || path.has(i) || canopy[i]! < PINHOLE_CANOPY) continue;
-      let trees = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if ((dx || dy) && at(xOf(i) + dx, yOf(i) + dy) === TREE) trees++;
-        }
-      }
-      if (trees >= PINHOLE_TREES) fill.push(i);
+    if (randomAt(x, y, options.seed) < chance && treesBefore(x, y) < MAX_TREES_BESIDE) {
+      cells[i] = TREE;
     }
-    for (const i of fill) cells[i] = TREE;
   }
 
-  joinGlades(cells, width, height, path, options.seed);
+  const exit = opensTo ? (i: number) => opensTo(xOf(i), yOf(i)) : () => true;
+  joinGlades(cells, width, height, path, options.seed, exit);
   return { cells, canopy };
 }
 
@@ -196,10 +205,11 @@ function heap(cost: Float64Array) {
 }
 
 /**
- * Open ground counts as reached when it touches the ground's edge or the
- * path. Each glade that is not, largest first, is joined to what is by the
- * way that fells the fewest trees, each tree costed with a little noise so
- * the track bends round the thick of the wood instead of running straight.
+ * Open ground counts as reached when it touches the path, the edge of the
+ * bounds, or a cell beyond the ground that `exit` allows. Each glade that is
+ * not, largest first, is joined to what is by the way that fells the fewest
+ * trees, each tree costed with a little noise so the track bends round the
+ * thick of the wood instead of running straight.
  */
 function joinGlades(
   cells: Uint8Array,
@@ -207,6 +217,7 @@ function joinGlades(
   height: number,
   path: ReadonlySet<number>,
   seed: number,
+  exit: (i: number) => boolean,
 ) {
   const n = cells.length;
   const region = new Int32Array(n).fill(-1);
@@ -233,7 +244,7 @@ function joinGlades(
           continue;
         }
         const j = ny * width + nx;
-        if (cells[j] === OUTSIDE) home = true;
+        if (cells[j] === OUTSIDE && exit(j)) home = true;
         if (cells[j] !== OPEN || region[j] !== -1) continue;
         region[j] = id;
         stack.push(j);
@@ -245,7 +256,7 @@ function joinGlades(
 
   const glades = sizes
     .map((size, id) => ({ size, id }))
-    .filter((g) => !reached[g.id] && g.size >= MIN_GLADE_CELLS)
+    .filter((g) => !reached[g.id])
     .sort((a, b) => b.size - a.size || a.id - b.id);
   const stepCost = (i: number) =>
     cells[i] === TREE
@@ -279,6 +290,7 @@ function joinGlades(
       for (const [dx, dy] of N4) {
         const j = (y + dy) * width + (x + dx);
         if (cells[j] === OUTSIDE) {
+          if (!exit(j)) continue;
           end = i;
           break;
         }
@@ -292,6 +304,7 @@ function joinGlades(
     }
     if (end === -1) continue;
     for (let i = end; i !== -1; i = from[i]!) {
+      if (region[i] !== -1) reached[region[i]!] = true;
       const x = i % width;
       const y = Math.floor(i / width);
       for (let dy = 0; dy <= 1; dy++) {

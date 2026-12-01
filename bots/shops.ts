@@ -1,4 +1,14 @@
 import type { Conversation, TalkAction } from "../app/game/dialogRuntime";
+import { carriedInstances, type Equipment } from "../app/game/equipment";
+import {
+  buyPrice,
+  resolveMerchant,
+  stockCount,
+  type Deal,
+  type DealItem,
+} from "../app/lib/merchant";
+import { countOf } from "../app/lib/piles";
+import { itemPrice } from "../app/lib/price";
 import { waitingOn } from "../app/game/dialogRuntime";
 import {
   anchorPath,
@@ -8,6 +18,7 @@ import {
   type DialogCommand,
   type DialogDef,
   type TradeSide,
+  MAX_DIALOG_AMOUNT,
 } from "../app/lib/dialog";
 import type { TileDef } from "../app/lib/types";
 
@@ -26,6 +37,8 @@ export type Offer = {
   readonly giveCash: number;
   readonly min: number;
   readonly max: number;
+  /** Made through the trade window rather than a scripted `request_trade`. */
+  readonly merchant?: true;
 };
 
 const offersByCatalogue = new WeakMap<Record<string, TileDef>, readonly Offer[]>();
@@ -52,9 +65,65 @@ export function offersIn(tilesById: Record<string, TileDef>): readonly Offer[] {
         max: command.max,
       });
     }
+    offers.push(...merchantOffers(def, dialog, tilesById));
   }
   offersByCatalogue.set(tilesById, offers);
   return offers;
+}
+
+/**
+ * A merchant's trade window as offers of one thing each way: each thing in
+ * its authored stock for its price, and each thing it buys for what it pays.
+ * The stock read is the authored one, so a bot may walk to a merchant that
+ * has since sold out, and is refused there.
+ */
+function merchantOffers(
+  def: TileDef,
+  dialog: DialogDef,
+  tilesById: Record<string, TileDef>,
+): Offer[] {
+  const merchant = resolveMerchant(def);
+  const window = walkCommands(dialog).find(({ command }) => command.kind === "open_trade");
+  if (!merchant || !window) return [];
+  const base = { npc: def.id, npcName: def.name, path: window.path, merchant: true as const };
+  const sells = [...new Set(merchant.stock.map((entry) => entry.tileId))].flatMap((tileId) => {
+    const sold = tilesById[tileId];
+    if (!sold) return [];
+    const max = stockCount(merchant.stock, tileId);
+    const give = [{ tileId, count: 1 }];
+    return [{ ...base, take: [], give, takeCash: itemPrice(sold), giveCash: 0, min: 1, max }];
+  });
+  const buys = Object.values(tilesById).flatMap((bought) => {
+    const paid = buyPrice(merchant, bought);
+    if (paid === 0) return [];
+    const take = [{ tileId: bought.id, count: 1 }];
+    return [
+      { ...base, take, give: [], takeCash: 0, giveCash: paid, min: 1, max: MAX_DIALOG_AMOUNT },
+    ];
+  });
+  return [...sells, ...buys];
+}
+
+/** The deal that makes a merchant offer `amount` times, paying with what the bot carries. */
+export function dealFor(offer: Offer, amount: number, equipment: Equipment): Deal {
+  const items: DealItem[] = [];
+  for (const side of offer.take) {
+    let owed = side.count * amount;
+    for (const held of carriedInstances(equipment)) {
+      if (owed === 0) break;
+      if (held.tileId !== side.tileId || (held.contents?.length ?? 0) > 0) continue;
+      const count = Math.min(owed, countOf(held));
+      items.push({ itemId: held.id, count });
+      owed -= count;
+    }
+  }
+  return {
+    mine: { items, cash: offer.takeCash * amount },
+    theirs: {
+      items: offer.give.map((side) => ({ tileId: side.tileId, count: side.count * amount })),
+      cash: offer.giveCash * amount,
+    },
+  };
 }
 
 /**
@@ -68,11 +137,15 @@ export function nextTalk(
   conversation: Conversation,
   target: CommandPath,
   amount: number,
+  deal: () => Deal,
 ): TalkAction {
   const waiting = waitingOn(dialog, conversation);
   if (!waiting) return { kind: "close" };
   if (waiting.kind === "request_trade") {
     return samePath(conversation.pc, target) ? { kind: "trade", amount } : { kind: "cancel" };
+  }
+  if (waiting.kind === "open_trade") {
+    return samePath(conversation.pc, target) ? { kind: "deal", deal: deal() } : { kind: "cancel" };
   }
   const options = waiting.options;
   for (let index = 0; index < options.length; index++) {

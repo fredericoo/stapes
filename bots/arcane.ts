@@ -1,4 +1,4 @@
-import { castDurationMs, type CastSlot, type SpellButton } from "../app/game/casting";
+import { CAST_SQUARES, castDurationMs, type CastSlot, type SpellButton } from "../app/game/casting";
 import { dodgeChance, spellGuard, type Guarded } from "../app/game/combat";
 import { meanThroughGuard } from "../app/game/combatMetrics";
 import { affordsRecipe } from "../app/game/craft";
@@ -14,7 +14,12 @@ import {
 import { affectsBody } from "../app/lib/area";
 import { effectiveness, type Element } from "../app/lib/element";
 import type { CraftOutput, CraftRecipe } from "../app/lib/interactions";
-import { MAX_CRAFT_CHANCE, resolveAddStatus, resolveCraft } from "../app/lib/interactions";
+import {
+  MAX_CRAFT_CHANCE,
+  resolveAddStatus,
+  resolveCraft,
+  resolveRuneBelt,
+} from "../app/lib/interactions";
 import {
   reachOf,
   resolveStone,
@@ -134,25 +139,23 @@ export function lightStatuses(
 }
 
 /**
- * The longest reach of a bolt held in either hand, or null when neither holds
- * one or either holds a weapon: a bot that casts from both hands fights from
- * as far off as an archer, and one with a sword walks up to swing it and
- * casts on the way.
+ * The longest reach of a bolt on the belt, or null when the belt has none or
+ * either hand holds a weapon: a bot with bare hands casts from as far off as
+ * an archer, and one with a sword walks up to swing it and casts on the way.
  */
 export function castingReach(
   equipment: Equipment,
   tilesById: Record<string, TileDef>,
   masteries: Masteries,
 ): Reach | null {
-  const hands = ["weapon", "offhand"] as const;
-  const armed = hands.some((hand) => {
+  const armed = (["weapon", "offhand"] as const).some((hand) => {
     const def = tilesById[equipment[hand]?.tileId ?? ""];
     return def !== undefined && resolveWeapon(def) !== null;
   });
   if (armed) return null;
   let best: Reach | null = null;
-  for (const hand of hands) {
-    const stone = usableStone(tilesById[equipment[hand]?.tileId ?? ""], masteries);
+  for (const square of CAST_SQUARES) {
+    const stone = usableStone(tilesById[equipment[square]?.tileId ?? ""], masteries);
     if (!stone || boltDamage(stone, masteries) <= 0) continue;
     const reach = reachOf(stone);
     if (!best || reach.cells > best.cells) best = reach;
@@ -209,7 +212,7 @@ export function boltsPerSecond(
   target?: BoltTarget,
 ): number {
   let total = 0;
-  for (const square of ["weapon", "offhand", "charm"] as const) {
+  for (const square of CAST_SQUARES) {
     const stone = usableStone(tilesById[equipment[square]?.tileId ?? ""], masteries);
     if (!stone) continue;
     total += perSecond(boltDamage(stone, masteries, target), stone, masteries);
@@ -225,7 +228,7 @@ export function isLit(
   masteries: Masteries,
 ): boolean {
   if (carriedLightTileIds(equipment, tilesById).length > 0) return true;
-  return (["weapon", "offhand", "charm"] as const).some((square) => {
+  return CAST_SQUARES.some((square) => {
     const stone = usableStone(tilesById[equipment[square]?.tileId ?? ""], masteries);
     return stone !== null && lightStatuses(stone, statusDefs).length > 0;
   });
@@ -321,6 +324,17 @@ export type ForgeOrder = {
   readonly index: number;
   readonly recipe: CraftRecipe;
 };
+
+/** A stand beside `crafter`, a tile that opens the rune belt, to put a rune on it. */
+export type BeltOrder = { readonly crafter: string; readonly belt: true };
+
+/** One rune belt stand at each kind of tile that opens the belt; none when nothing waits to go on. */
+export function beltOrders(tilesById: Record<string, TileDef>, waiting: boolean): BeltOrder[] {
+  if (!waiting) return [];
+  return Object.values(tilesById)
+    .filter((def) => resolveRuneBelt(def) !== null)
+    .map((def) => ({ crafter: def.id, belt: true }));
+}
 
 /**
  * Every recipe whose outputs are all stones, by the tile that crafts it. The

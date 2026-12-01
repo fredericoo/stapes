@@ -1,3 +1,6 @@
+import { type Box, boxAround, heightsInBox, round } from "./model-box";
+import { firstOnRay, marchHeights, stepsWithin } from "./ray-march";
+
 export type Vec3 = [number, number, number];
 
 /** A tapered capsule: a limb, a pad, a stem, anything round along a line. */
@@ -27,30 +30,48 @@ export function scale(a: Vec3, k: number): Vec3 {
   return [a[0] * k, a[1] * k, a[2] * k];
 }
 
-export function normalise(a: Vec3): Vec3 {
-  return scale(a, 1 / Math.hypot(...a));
+/** `Math.hypot` guards against overflow these sizes never reach, and costs several times more on the casters' hottest path. */
+export function length(a: Vec3): number {
+  return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
 }
 
-type Bounded<L extends Capsule> = { limb: L; low: number; high: number };
+export function normalise(a: Vec3): Vec3 {
+  return scale(a, 1 / length(a));
+}
 
-/** How far `p` is inside the tapered capsule round a limb; positive is inside. */
-function insideLimb(limb: Capsule, p: Vec3): { depth: number; axis: Vec3 } {
-  const d: Vec3 = [limb.to[0] - limb.from[0], limb.to[1] - limb.from[1], limb.to[2] - limb.from[2]];
-  const rel: Vec3 = [p[0] - limb.from[0], p[1] - limb.from[1], p[2] - limb.from[2]];
-  const lengthSq = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
-  const t = Math.max(0, Math.min(1, (rel[0] * d[0] + rel[1] * d[1] + rel[2] * d[2]) / lengthSq));
-  const axis = add(limb.from, scale(d, t));
+type Bounded<L extends Capsule> = { limb: L; box: Box };
+
+/** The nearest point on a limb's axis to `p`, when `p` is inside the tapered capsule round it, or null. */
+function insideLimb(limb: Capsule, p: Vec3): Vec3 | null {
+  const { from, to } = limb;
+  const d0 = to[0] - from[0];
+  const d1 = to[1] - from[1];
+  const d2 = to[2] - from[2];
+  const rel0 = p[0] - from[0];
+  const rel1 = p[1] - from[1];
+  const rel2 = p[2] - from[2];
+  const lengthSq = d0 ** 2 + d1 ** 2 + d2 ** 2;
+  const t = Math.max(0, Math.min(1, (rel0 * d0 + rel1 * d1 + rel2 * d2) / lengthSq));
+  const axis0 = from[0] + d0 * t;
+  const axis1 = from[1] + d1 * t;
+  const axis2 = from[2] + d2 * t;
   const radius = limb.radiusFrom + (limb.radiusTo - limb.radiusFrom) * t;
-  const off = Math.hypot(p[0] - axis[0], p[1] - axis[1], p[2] - axis[2]);
-  return { depth: radius - off, axis };
+  const off0 = p[0] - axis0;
+  const off1 = p[1] - axis1;
+  const off2 = p[2] - axis2;
+  /** Written as a negated `>=` so a zero-length limb, whose `t` is NaN, misses as it always has. */
+  if (!(radius - Math.sqrt(off0 * off0 + off1 * off1 + off2 * off2) >= 0)) return null;
+  return [axis0, axis1, axis2];
 }
 
 function bounded<L extends Capsule>(limb: L): Bounded<L> {
-  const reach = Math.max(limb.radiusFrom, limb.radiusTo);
+  const reach = round(Math.max(limb.radiusFrom, limb.radiusTo));
   return {
     limb,
-    low: Math.min(limb.from[2], limb.to[2]) - reach,
-    high: Math.max(limb.from[2], limb.to[2]) + reach,
+    box: boxAround([
+      { at: limb.from, r: reach },
+      { at: limb.to, r: reach },
+    ]),
   };
 }
 
@@ -58,29 +79,42 @@ function bounded<L extends Capsule>(limb: L): Bounded<L> {
  * Walks the view ray down from `topPx`. A point at height `z` is drawn `z`
  * pixels up and to the left of where it stands, so the ray through sprite
  * pixel `u, v` meets `u - groundPx + z, v - groundPx + z` at that height.
+ * Only the heights where the ray passes a limb's box are walked, and only
+ * the limbs whose box it is in at that height are tested.
  */
 function castRay<L extends Capsule>(
   limbs: readonly Bounded<L>[],
   projection: Projection,
+  heights: Float64Array,
   u: number,
   v: number,
 ): Hit<L> | null {
-  const { groundPx, topPx } = projection;
-  for (let z = topPx; z > 0; z -= MARCH_STEP_PX) {
-    const p: Vec3 = [u - groundPx + z, v - groundPx + z, z];
-    for (const { limb, low, high } of limbs) {
-      if (z < low || z > high) continue;
-      const { depth, axis } = insideLimb(limb, p);
-      if (depth >= 0)
+  const { groundPx } = projection;
+  const x = u - groundPx;
+  const y = v - groundPx;
+  const spans = limbs.map(({ box }) => heightsInBox(box, x, y));
+  const low = Math.min(...spans.map(([from, to]) => (from > to ? Infinity : from)));
+  const high = Math.max(...spans.map(([from, to]) => (from > to ? -Infinity : to)));
+  const [first, end] = stepsWithin(heights, low, high);
+  return firstOnRay(end - first, (step) => {
+    const z = heights[first + step]!;
+    const p: Vec3 = [x + z, y + z, z];
+    for (let i = 0; i < limbs.length; i++) {
+      const [from, to] = spans[i]!;
+      if (z < from || z > to) continue;
+      const { limb } = limbs[i]!;
+      const axis = insideLimb(limb, p);
+      if (axis)
         return { limb, at: p, normal: normalise([p[0] - axis[0], p[1] - axis[1], p[2] - axis[2]]) };
     }
-  }
-  return null;
+    return null;
+  });
 }
 
 function samplePixel<L extends Capsule>(
   limbs: readonly Bounded<L>[],
   projection: Projection,
+  heights: Float64Array,
   shade: (hit: Hit<L>) => number,
   u: number,
   v: number,
@@ -92,6 +126,7 @@ function samplePixel<L extends Capsule>(
       const hit = castRay(
         limbs,
         projection,
+        heights,
         u + (i + 0.5) / SUPERSAMPLE,
         v + (j + 0.5) / SUPERSAMPLE,
       );
@@ -117,9 +152,10 @@ export function castSprite<L extends Capsule>(
   paintAt: (u: number, v: number, index: number) => void,
 ) {
   const boxes = limbs.map(bounded);
+  const heights = marchHeights(projection.topPx, MARCH_STEP_PX, (z) => z > 0);
   for (let v = 0; v < projection.spritePx; v++) {
     for (let u = 0; u < projection.spritePx; u++) {
-      const index = samplePixel(boxes, projection, shade, u, v);
+      const index = samplePixel(boxes, projection, heights, shade, u, v);
       if (index !== null) paintAt(u, v, index);
     }
   }

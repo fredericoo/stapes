@@ -96,6 +96,20 @@ Each rune has to read as itself in an 8×8 sprite, so the mark and the colour
 carry its identity: the element decides the palette, the material decides the
 base, and the mark decides which rune it is.
 
+### Rune chests
+
+A **rune chest** is a silver chest the runemaster has cut runes into. Lifting
+its lid does not open a box: it opens a room that only the hands of whoever
+lifted it can reach. Two people at one chest reach into two different rooms,
+and every rune chest opens on the same room for the same person, wherever the
+chest stands. Death does not reach into that room, and nothing in it spoils.
+Light shows through the cuts, so a rune chest glows faintly and its edge
+catches the light now and then.
+
+There are four: three in the depot in the druids' town, kept by Mirela
+Dobos, and one in the pub at the camp, so a castaway can put something away
+before the first long walk.
+
 ## Wyrd
 
 Wyrd is the one rune that is not of any of the three elements. **It stops

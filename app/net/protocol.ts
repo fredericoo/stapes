@@ -24,10 +24,15 @@ import {
   transitionSchema,
 } from "../lib/tileTransition";
 import { AREA_SHAPES, MAX_AREA_RADIUS, MIN_AREA_RADIUS } from "../lib/area";
-import { MAX_REACH_HEIGHT, STONE_SUBJECTS, type AreaBurst } from "../lib/item";
+import { MAX_REACH_HEIGHT, MAX_WORTH, STONE_SUBJECTS, type AreaBurst } from "../lib/item";
 import { particleEmitterSchema } from "../lib/particleVfx";
 import { MAX_CHAT_RAW_LENGTH } from "./chat";
 import { MAX_COMMAND_LENGTH, type CommandReply } from "../game/commands";
+import { MAX_DEAL_LINES, MAX_STOCK_COUNT } from "../lib/merchant";
+
+const dealCount = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_STOCK_COUNT));
+
+const dealCash = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_WORTH));
 
 const coordSchema = v.object({
   x: v.number(),
@@ -122,6 +127,11 @@ const pvpPatchSchema = v.object({
   on: v.boolean(),
 });
 
+const aimPatchSchema = v.object({
+  actorId: v.string(),
+  targetId: v.nullable(v.string()),
+});
+
 const extractionPatchSchema = v.object({
   actorId: v.string(),
   progress: v.nullable(v.object({ remainingMs: v.number(), durationMs: v.number() })),
@@ -194,6 +204,9 @@ const equipmentSchema = v.object({
   charm: v.optional(v.nullable(itemInstanceSchema), null),
   footwear: v.optional(v.nullable(itemInstanceSchema), null),
   bag: v.nullable(itemInstanceSchema),
+  rune1: v.optional(v.nullable(itemInstanceSchema), null),
+  rune2: v.optional(v.nullable(itemInstanceSchema), null),
+  rune3: v.optional(v.nullable(itemInstanceSchema), null),
 });
 
 const depotsSchema = v.record(v.string(), v.array(itemInstanceSchema));
@@ -206,6 +219,9 @@ const tolerantEquipmentSchema = v.fallback(equipmentSchema, {
   charm: null,
   footwear: null,
   bag: null,
+  rune1: null,
+  rune2: null,
+  rune3: null,
 });
 
 const tolerantMasteryXpSchema = v.fallback(masteryXpBlockSchema, {});
@@ -266,6 +282,11 @@ export type PvpPatch = {
   on: boolean;
 };
 
+export type AimPatch = {
+  actorId: string;
+  targetId: string | null;
+};
+
 export type ExtractionPatch = {
   actorId: string;
   progress: ExtractionProgress | null;
@@ -291,6 +312,7 @@ export type MotionEvent =
       from: { x: number; y: number; z: number };
       to: { x: number; y: number; z: number };
       direction: "n" | "e" | "s" | "w";
+      durationMs: number;
     }
   | {
       kind: "fallStarted";
@@ -394,6 +416,7 @@ export type ServerMessage =
       pvp: PvpPatch[];
       extractions: ExtractionPatch[];
       castings: CastingPatch[];
+      aims: AimPatch[];
       afflicted: AfflictedPatch[];
       equipment: Equipment;
       tags: string[];
@@ -433,6 +456,9 @@ export type ServerMessage =
       pvp: PvpPatch[];
       extractions: ExtractionPatch[];
       castings: CastingPatch[];
+      aims: AimPatch[];
+      /** Set on a frame of newly subscribed ground; the client answers it with `handoverAck`. */
+      handover?: number;
     }
   | {
       type: "chat";
@@ -475,6 +501,7 @@ export type ClientMessage =
       preferDescend: boolean;
     }
   | { type: "face"; direction: "n" | "e" | "s" | "w" }
+  | { type: "handoverAck"; handover: number }
   | { type: "interact"; ref: { x: number; y: number; z: number; stackIndex: number } }
   | { type: "pickUp"; ref: { x: number; y: number; z: number; stackIndex: number } }
   | { type: "equip"; ref: { x: number; y: number; z: number; stackIndex: number } }
@@ -513,6 +540,9 @@ const inboundSlotRefSchema = v.variant("kind", [
   v.object({ kind: v.literal("charm") }),
   v.object({ kind: v.literal("footwear") }),
   v.object({ kind: v.literal("bag") }),
+  v.object({ kind: v.literal("rune1") }),
+  v.object({ kind: v.literal("rune2") }),
+  v.object({ kind: v.literal("rune3") }),
   v.object({
     kind: v.literal("contents"),
     index: v.pipe(v.number(), v.integer(), v.minValue(0)),
@@ -600,6 +630,25 @@ const clientMessageSchema = v.variant("type", [
         kind: v.literal("trade"),
         amount: v.pipe(v.number(), v.integer(), v.minValue(1)),
       }),
+      v.object({
+        kind: v.literal("deal"),
+        deal: v.object({
+          mine: v.object({
+            items: v.pipe(
+              v.array(v.object({ itemId: v.pipe(v.string(), v.minLength(1)), count: dealCount })),
+              v.maxLength(MAX_DEAL_LINES),
+            ),
+            cash: dealCash,
+          }),
+          theirs: v.object({
+            items: v.pipe(
+              v.array(v.object({ tileId: v.pipe(v.string(), v.minLength(1)), count: dealCount })),
+              v.maxLength(MAX_DEAL_LINES),
+            ),
+            cash: dealCash,
+          }),
+        }),
+      }),
       v.object({ kind: v.literal("cancel") }),
       v.object({ kind: v.literal("close") }),
     ]),
@@ -644,6 +693,10 @@ const clientMessageSchema = v.variant("type", [
   v.object({
     type: v.literal("rebirth"),
   }),
+  v.object({
+    type: v.literal("handoverAck"),
+    handover: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  }),
 ]);
 
 export function parseClientMessage(raw: string): ClientMessage | null {
@@ -678,6 +731,7 @@ const serverMessageSchema = v.variant("type", [
     pvp: v.optional(v.array(pvpPatchSchema), () => []),
     extractions: v.optional(v.array(extractionPatchSchema), () => []),
     castings: v.optional(v.array(castingPatchSchema), () => []),
+    aims: v.optional(v.array(aimPatchSchema), () => []),
     afflicted: v.optional(v.array(afflictedPatchSchema), () => []),
     equipment: tolerantEquipmentSchema,
     tags: v.array(v.string()),
@@ -714,6 +768,12 @@ const serverMessageSchema = v.variant("type", [
         tileId: v.string(),
         pc: v.array(v.pipe(v.number(), v.integer(), v.minValue(0))),
         transcript: v.array(v.object({ who: v.picklist(["npc", "note"]), text: v.string() })),
+        merchant: v.optional(
+          v.object({
+            cash: v.pipe(v.number(), v.integer(), v.minValue(0)),
+            stock: v.array(v.object({ tileId: v.string(), count: dealCount })),
+          }),
+        ),
       }),
     ),
   }),
@@ -795,6 +855,7 @@ const serverMessageSchema = v.variant("type", [
           from: coordSchema,
           to: coordSchema,
           direction: directionSchema,
+          durationMs: v.number(),
         }),
         v.object({
           kind: v.literal("fallStarted"),
@@ -911,6 +972,8 @@ const serverMessageSchema = v.variant("type", [
     pvp: v.optional(v.array(pvpPatchSchema), () => []),
     extractions: v.optional(v.array(extractionPatchSchema), () => []),
     castings: v.optional(v.array(castingPatchSchema), () => []),
+    aims: v.optional(v.array(aimPatchSchema), () => []),
+    handover: v.optional(v.number()),
   }),
   v.object({
     type: v.literal("chat"),
@@ -972,7 +1035,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
 
 export const GAME_SOCKET_PATH = "/online/ws";
 
-export const PROTOCOL_VERSION = 42;
+export const PROTOCOL_VERSION = 45;
 
 export const MAX_STEPS_AHEAD = 5;
 

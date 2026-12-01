@@ -1,4 +1,6 @@
+import { resolveMerchant } from "../lib/merchant";
 import { useEffect, useMemo, useState } from "react";
+import { HARMLESS_TAG, VILLAGER_TAG } from "../lib/foes";
 import { HumanTab } from "./HumanTab";
 import { WALK_DURATION_MS } from "../game/constants";
 import type {
@@ -23,12 +25,11 @@ import type {
 import { DEFAULT_PARTICLES, type ParticleEmitterDef } from "../lib/particleVfx";
 import { ParticleFields } from "./ParticleFields";
 import { ParticleRuleFields } from "./ParticleRuleFields";
-import { ReflectiveFields } from "./ReflectiveFields";
 import { ProjectileTab } from "./ProjectileTab";
 import { VfxPreview } from "./VfxPreview";
 import { NO_VFX } from "../lib/statusVfx";
+import { autotileSliceCount } from "../lib/autotile";
 import {
-  AUTOTILE_SLICE_COUNT,
   DIRECTIONS,
   MAX_LIGHT_LEVEL,
   OCTANTS,
@@ -141,6 +142,15 @@ function expandClimbFrom(tile: TileDef): NonNullable<TileDef["climbFrom"]> {
     out[key] = resolveClimbFrom(tile, key);
   }
   return out;
+}
+
+function hasTag(tile: TileDef, tag: string): boolean {
+  return tile.tags?.includes(tag) ?? false;
+}
+
+function withTag(tile: TileDef, tag: string, on: boolean): TileDef {
+  const others = (tile.tags ?? []).filter((held) => held !== tag);
+  return { ...tile, tags: on ? [...others, tag] : others };
 }
 
 function withLightingDefaults(tile: TileDef): TileDef {
@@ -605,6 +615,7 @@ export function TileEditorDialog({
       type: draft.type,
       kind: draft.kind,
       attributes: {},
+      tags: draft.tags?.length ? draft.tags : undefined,
       anchor: draft.anchor,
       lightPassing: draft.lightPassing || lightPassingForced(draft) ? true : undefined,
       intangible: draft.intangible ? true : undefined,
@@ -613,9 +624,9 @@ export function TileEditorDialog({
       actor: draft.actor ? true : undefined,
       walkDurationMs: isActor ? draft.walkDurationMs : undefined,
       swims: isActor && draft.swims ? true : undefined,
+      movesOn: isActor && draft.movesOn?.length ? draft.movesOn : undefined,
       walkSpeedPercent: draft.walkSpeedPercent || undefined,
       wade: draft.wade ? true : undefined,
-      reflective: draft.reflective,
       footprint:
         mayCoverCells(draft) && draft.footprint && (draft.footprint.w > 1 || draft.footprint.d > 1)
           ? draft.footprint
@@ -624,6 +635,7 @@ export function TileEditorDialog({
         draft.type === "autotile" && draft.connectsTo?.length ? draft.connectsTo : undefined,
       scatterSeed: draft.type === "scatter" && draft.scatterSeed ? draft.scatterSeed : undefined,
       sliceColumns: draft.type === "autotile" ? draft.sliceColumns : undefined,
+      autotileMask: draft.type === "autotile" ? draft.autotileMask : undefined,
       climbFrom: climbFromForSave(draft, climbByFacing),
       particles: draft.particles,
       particleRule: draft.particles ? draft.particleRule : undefined,
@@ -959,7 +971,7 @@ export function TileEditorDialog({
           role="listbox"
           aria-label="Autotile slices"
         >
-          {Array.from({ length: AUTOTILE_SLICE_COUNT }, (_, i) => {
+          {Array.from({ length: autotileSliceCount(draft) }, (_, i) => {
             const defined = Boolean(draft.slices?.[i]);
             const selected = slice === i;
             return (
@@ -968,8 +980,8 @@ export function TileEditorDialog({
                 type="button"
                 role="option"
                 aria-selected={selected}
-                aria-label={autotileSliceTitle(i)}
-                title={`${autotileSliceTitle(i)}${defined ? "" : " — empty"}`}
+                aria-label={autotileSliceTitle(i, draft)}
+                title={`${autotileSliceTitle(i, draft)}${defined ? "" : " — empty"}`}
                 onClick={() => {
                   setSlice(i);
                   setFrameIndex(0);
@@ -993,7 +1005,7 @@ export function TileEditorDialog({
                       : "border-dashed border-muted opacity-55 hover:opacity-100",
                 ].join(" ")}
               >
-                <AutotileSlicePreview slice={i} size={32} />
+                <AutotileSlicePreview slice={i} tile={draft} size={32} />
                 <span
                   className={[
                     "pointer-events-none absolute right-0 bottom-0 px-0.5 font-mono text-[9px] leading-none",
@@ -1007,8 +1019,8 @@ export function TileEditorDialog({
           })}
         </div>
         <div className="flex items-center gap-2 text-[11px] text-muted">
-          <AutotileSlicePreview slice={slice} size={20} />
-          <span>{autotileSliceTitle(slice)}</span>
+          <AutotileSlicePreview slice={slice} tile={draft} size={20} />
+          <span>{autotileSliceTitle(slice, draft)}</span>
           {definedSlice ? (
             <span className="text-ink">· sprite defined</span>
           ) : (
@@ -1452,6 +1464,7 @@ export function TileEditorDialog({
           <TabPanel value={TAB_DIALOG} className="flex flex-col gap-3">
             <DialogEditor
               dialog={draft.interactions?.dialog}
+              merchant={draft.interactions?.merchant ? resolveMerchant(draft) : null}
               tiles={tiles}
               tilesets={tilesets}
               statusDefs={statusDefs}
@@ -1640,6 +1653,34 @@ export function TileEditorDialog({
                 />
                 Wade
               </label>
+              {draft.kind === "battler" ? (
+                <>
+                  <label
+                    className="flex items-center gap-2 text-sm"
+                    title="One of the town: guards never take this body for a foe."
+                  >
+                    <input
+                      type="checkbox"
+                      checked={hasTag(draft, VILLAGER_TAG)}
+                      onChange={(e) => setDraft(withTag(draft, VILLAGER_TAG, e.target.checked))}
+                      className="hard-checkbox"
+                    />
+                    Villager
+                  </label>
+                  <label
+                    className="flex items-center gap-2 text-sm"
+                    title="Game nobody needs to put down, like a deer: guards leave it alone."
+                  >
+                    <input
+                      type="checkbox"
+                      checked={hasTag(draft, HARMLESS_TAG)}
+                      onChange={(e) => setDraft(withTag(draft, HARMLESS_TAG, e.target.checked))}
+                      className="hard-checkbox"
+                    />
+                    Harmless
+                  </label>
+                </>
+              ) : null}
               <label
                 className="flex items-center gap-2 text-sm"
                 title={
@@ -1690,6 +1731,18 @@ export function TileEditorDialog({
               </label>
             ) : null}
 
+            {isActor ? (
+              <TileIdMultiSelect
+                tiles={tiles.filter((t) => t.id !== draft.id)}
+                tilesets={tilesets}
+                selectedIds={draft.movesOn ?? []}
+                onChange={(movesOn) => setDraft({ ...draft, movesOn })}
+                label="Moves on"
+                info="Its brain never walks it into a cell that holds none of these: an eel kept to water. It still finds its way back if something puts it elsewhere. Turn on Swims as well for water."
+                emptyHint="Anywhere it can walk."
+              />
+            ) : null}
+
             <label className="flex items-center gap-2 text-xs">
               <FieldLabel info="How much quicker or slower this is to walk on, as a percentage of the walker's own pace: -50 is half speed through mud, 100 is twice it along a road. Read off the surface under a body's feet, added to whatever that body is under, and held between -90 and 400 — no ground may stop somebody walking off it. Blank is ordinary ground.">
                 Ground speed %
@@ -1704,11 +1757,6 @@ export function TileEditorDialog({
                 className="w-24"
               />
             </label>
-
-            <ReflectiveFields
-              reflective={draft.reflective}
-              onChange={(reflective) => setDraft({ ...draft, reflective })}
-            />
 
             <div className="flex flex-col gap-2 border-t-2 border-border pt-3">
               <div className="flex items-center gap-2">

@@ -1,3 +1,4 @@
+import { isRuneSlot } from "../lib/kit";
 import type { NoiseStyle } from "../lib/noiseStyle";
 import type { ShelterFrom, WeatherKind } from "../lib/weather";
 import {
@@ -48,6 +49,8 @@ import {
   UNLOADED_TILE,
 } from "./residency";
 import {
+  type AddStatusInteraction,
+  MAX_BREAK_PERCENT,
   resolveRespawn,
   type EndureInteraction,
   type ExtractInteraction,
@@ -102,6 +105,8 @@ import {
   MAX_STACK_HEIGHT,
   MAX_LEVEL,
   MIN_LEVEL,
+  coversCells,
+  footprintOf,
   isDirectional,
   levelKey,
   resolveActor,
@@ -145,6 +150,9 @@ import {
   canClaimRewardFrom,
   canSwitchFrom,
   canTeleportFrom,
+  atRuneForge,
+  BELT_CLOSED_NOTICE,
+  beltOpenFor,
   equipSlotFrom,
   equipSlotsFor,
   interactiveDefAt,
@@ -181,6 +189,7 @@ import {
   despawnNotice,
   faceNotice,
   invisibleNotice,
+  whereNotice,
   statusAcquiredNotice,
   otherStatusNotice,
   otherStatusRemovedNotice,
@@ -216,7 +225,9 @@ import {
   TILE_COMMAND,
   TIME_COMMAND,
   WEATHER_COMMAND,
+  WHERE_COMMAND,
   type WeatherCommand,
+  type WhereCommand,
   type BrainCommand,
   type FaceCommand,
   type InvisibleCommand,
@@ -255,7 +266,6 @@ import {
 } from "./constants";
 import {
   type BattlerDef,
-  battlerRating,
   type NaturalSpell,
   DEFAULT_BATTLER,
   isImmune,
@@ -265,9 +275,11 @@ import {
   stoneHitChance,
   aimedBlow,
 } from "../lib/battler";
+import { foeTileIds } from "../lib/foes";
 import {
   experienceMultiplier,
   masteryMultiplier,
+  rating,
   hasExperience,
   levelForXp,
   MASTERIES,
@@ -275,6 +287,7 @@ import {
   type Masteries,
   masteriesFromXp,
   type MasteryXp,
+  masteryLevel,
   MIN_RATING,
   spellElements,
   xpForLevel,
@@ -307,8 +320,10 @@ import {
   magicDormant,
   carriedLightTileIds,
   wornOutfit,
+  boostedMasteries,
   effectiveBattler,
   emptyEquipment,
+  EQUIPMENT_SLOTS,
   HANDS,
   fightsWithAHand,
   handToSwing,
@@ -318,6 +333,7 @@ import {
   stoneLocked,
   weaponInHand,
   weaponSwungBy,
+  wornStopsKnockback,
 } from "./equipment";
 import {
   CAST_SQUARES,
@@ -356,8 +372,9 @@ import {
   extractEarnings,
   practiceEarnings,
 } from "./experience";
-import { mintCellItemIds, mintItemIds } from "./itemIds";
-import { dodgeAway, outranksSwing, swingToward, type StrikeState } from "./strike";
+import { mintCellItemIds, mintItemIds, stackNeedsItemIds } from "./itemIds";
+import { isPooledStack } from "../lib/stackPool";
+import { dodgeAway, knockedBack, outranksSwing, swingToward, type StrikeState } from "./strike";
 import { planDistanceSq, type ReachPoint } from "./distance";
 import { type BodyBoard, nearestOnTiles, TileColumns } from "./nearestBody";
 import {
@@ -396,7 +413,7 @@ import type { ItemInstance } from "../lib/itemInstance";
 import { instanceFromPlacement, mintItemId, placementFromInstance } from "../lib/itemInstance";
 import {
   cellForFeetAbs,
-  cellHasLooseGravity,
+  stackHasLooseGravity,
   findLooseGravityCells,
   gravityPullOn,
   looseGravityIndex,
@@ -411,6 +428,8 @@ import {
 } from "./mapMutations";
 import {
   canWalk,
+  type CanWalkOpts,
+  type WalkCheck,
   DIR_DELTA,
   flies,
   groundWalkSpeedPercent,
@@ -421,6 +440,7 @@ import {
   wadesAt,
   walkDurationMsFor,
 } from "./movement";
+import { walkDurationFrom } from "../lib/walkSpeed";
 import {
   CHASE_MAX_NODES,
   detourSlackFor,
@@ -431,6 +451,8 @@ import {
   reachableCells,
   HOME_DETOUR_SLACK,
   HOME_PATH_MAX_NODES,
+  keepsTo,
+  movesOnto,
   PATH_MAX_NODES,
   REFUGE_MAX_NODES,
   type PathStep,
@@ -451,18 +473,18 @@ import {
 } from "./navigation";
 import { brainReach, resolveBrain } from "../lib/brain";
 import { resolveDialog, type SwitchTo } from "../lib/dialog";
+import { openingState, resolveMerchant, type Deal, type MerchantState } from "../lib/merchant";
 import { dialogPlainText, pixelFontText } from "../lib/dialogText";
 import {
-  acceptTrade,
-  cancelTrade,
-  chooseOption,
   openConversation,
+  respond,
+  waitingOn,
   type Conversation,
   type DialogEffectDef,
   type PartnerView,
   type TalkAction,
 } from "./dialogRuntime";
-import { planDeal } from "./trade";
+import { planDeal, settleDeal, type DealRefusal } from "./trade";
 import { bodyNameFor } from "./displayName";
 import {
   enterBrainState,
@@ -482,6 +504,7 @@ import {
   type WalkOrderState,
 } from "./brainRuntime";
 import type { ConsumeSource } from "./itemUse";
+import { knockbackDirections, knockbackStep } from "./knockback";
 import { canCraftFrom, craftableRecipe, runCraft } from "./craft";
 import type { Extraction, ExtractionProgress } from "./extract";
 import {
@@ -502,14 +525,17 @@ import {
   type AreaCentre,
   areaBurstEffects,
   areaFloorCells,
+  areaGroundCells,
   reachesInArea,
 } from "./area";
 import { Rng } from "./rng";
+import { rateBody } from "./creatureRating";
+import { swingsWith } from "./arena";
 import { chooseStep, type StepRequest } from "./stepping";
 import { evictionsFor } from "./doorway";
-import { cellHasPlate, cellKey, findPlateCells, plateIndex, settlePlates } from "./pressurePlates";
+import { cellKey, findPlateCells, plateIndex, settlePlates, stackHasPlate } from "./pressurePlates";
 import {
-  cellIsWired,
+  stackIsWired,
   channelPowered,
   findWiredCells,
   readChannels,
@@ -525,16 +551,18 @@ import {
   applyLootDecay,
   applyPlacementTurns,
   findDecayCells,
+  stackHasDecay,
 } from "./decay";
-import { Weathering, findWeatheringCells } from "./weathering";
-import { Shedding, findSheddingCells, shedLanding, type DueShed } from "./shedding";
+import { Weathering, findWeatheringCells, stackWeathers } from "./weathering";
+import { Shedding, findSheddingCells, shedLanding, stackSheds, type DueShed } from "./shedding";
+import { ShelterIndex } from "./shelterIndex";
 import { CLEAR_SKY, underOpenSky, weatherOn, weatherOver, type Sky } from "./weatherOn";
 import {
   EndureIndex,
   type AfflictedPlacement,
   afflictionsFrom,
   applyConsumed,
-  cellAfflicts,
+  stackAfflicts,
   findAfflictCells,
   sufferersIn,
   flameLives,
@@ -546,6 +574,7 @@ import {
 } from "./endure";
 import { COMBAT_STATUS, COMBAT_STATUS_ID, type StatusDef } from "../lib/status";
 import { settleAllSpans, settleSpans, spanAnchor, spanningTileIds } from "../lib/footprint";
+import { awaitsCurrent, settleFlow } from "../lib/waterFlow";
 import { withTraits, type TraitCatalogue } from "../lib/traits";
 import { projectileEffect, projectileTiles, resolveProjectile } from "../lib/projectile";
 import {
@@ -554,12 +583,13 @@ import {
   endsInAnyWeather,
   applyStatus,
   overLimitFor,
-  grantRange,
+  landingRange,
   endOnDamage,
   enterCombat,
   incapacitated,
   inCombat,
   NO_STATUSES,
+  rooted,
   type StatusInstance,
   statusReading,
   walkSpeedPercentFrom,
@@ -626,6 +656,8 @@ export type ActorSnapshot = {
   appearance: HumanAppearance | null;
   extracting: ExtractionProgress | null;
   casting: CastProgress | null;
+  /** Whom this body's drawn ranged blow is at, while the shot would go. */
+  aiming: string | null;
   pvp: boolean;
   hidden: boolean;
 };
@@ -739,6 +771,16 @@ function facingToward(from: Coord, to: Coord): Direction | null {
   return dy > 0 ? "s" : "n";
 }
 
+const STACK_NEEDS_ITEM_IDS = 1 << 0;
+const STACK_DECAYS = 1 << 1;
+const STACK_WEATHERS = 1 << 2;
+const STACK_SHEDS = 1 << 3;
+const STACK_PLATE = 1 << 4;
+const STACK_WIRED = 1 << 5;
+const STACK_LOOSE_GRAVITY = 1 << 6;
+const STACK_AFFLICTS = 1 << 7;
+const STACK_UNOWNED_BODY = 1 << 8;
+
 const SHELTER_MAX_NODES = 256;
 
 const SHELTER_MEMORY_MS = 4000;
@@ -756,6 +798,8 @@ export interface PlaySession {
   setAttackMode(enabled: boolean): void;
   setPvp(enabled: boolean): boolean;
   spells(): SpellButton[];
+  /** Whether the player stands at a rune forge, where the belt can be changed. */
+  beltOpen(): boolean;
   cast(slot: CastSlot): boolean;
   cancelCast(): boolean;
   canInteract(ref: ObjectRef): boolean;
@@ -798,7 +842,10 @@ type AreaCast = {
   requirements: Masteries | undefined;
   physical: PhysicalBlow | undefined;
   masteries: Masteries;
+  boosted: Masteries;
 };
+
+type GroundCast = { ms: number; statusIds: readonly string[] };
 
 type CastingRun = {
   progress: CastProgress;
@@ -874,6 +921,7 @@ type PlanSearch = {
   allowDrops: boolean | undefined;
   board: MapFile;
   keepsDry: boolean;
+  keepsTo: readonly string[] | undefined;
   search: RouteSearch;
 };
 
@@ -979,6 +1027,7 @@ type ActorRuntime = {
     msLeft: number;
     sinceSeenMs: number;
     inReach: boolean;
+    ranged: boolean;
   } | null;
   nextBlow: Progress | null;
   attackRecoveryMs: number;
@@ -1003,6 +1052,24 @@ type ActorRuntime = {
 };
 
 const STANDING_STATUS_EVERY_MS = 1000;
+
+type StandingGrant = {
+  placed: PlacedTile;
+  def: TileDef;
+  statusId: string;
+  addStatus: AddStatusInteraction;
+  at: number;
+};
+
+/** `castBy` is what makes a placement somebody's: who it spares, and whom it blames. */
+function ownedAs(placed: PlacedTile, tileId: string, owner: string | undefined): PlacedTile {
+  const { castBy: _was, castElements: _wereElements, ...rest } = placed;
+  return { ...rest, tileId, ...(owner ? { castBy: owner } : {}) };
+}
+
+function brokeNotice(name: string): string {
+  return `The ${name.toLowerCase()} breaks.`;
+}
 const FIRE_SPREAD_EVERY_MS = 1000;
 
 const SELF_SPELL_MULTIPLIER = 1;
@@ -1037,19 +1104,30 @@ export type Death = {
   blame: Blame | null;
 };
 
+type StepChecks = {
+  map: MapFile;
+  loc: ActorLocation;
+  def: TileDef;
+  walks: Partial<Record<Direction, WalkCheck>>;
+  leaves: Partial<Record<Direction, boolean>>;
+};
+
 export class GameSession implements PlaySession {
   private board!: MapFile;
   private readonly tilesById: Record<string, TileDef>;
+  private readonly stackIndexes = new WeakMap<readonly PlacedTile[], number>();
   /**
-   * Every write settles the multi-cell footprints it touched, so the value read
-   * back can differ from the one assigned. Derive the next edit from `this.map`,
-   * never from a value already assigned to it.
+   * Every write settles the multi-cell footprints it touched and gives new
+   * water a current, so the value read back can differ from the one assigned.
+   * Derive the next edit from `this.map`, never from a value already assigned
+   * to it.
    */
   private get map(): MapFile {
     return this.board;
   }
   private set map(next: MapFile) {
-    this.board = settleSpans(this.board, next, this.tilesById);
+    const prev = this.board;
+    this.board = settleFlow(prev, settleSpans(prev, next, this.tilesById), this.tilesById);
   }
   /**
    * Steps and turns write through this, so a crowd walking one level copies
@@ -1058,6 +1136,8 @@ export class GameSession implements PlaySession {
    */
   private readonly draft = new MapDraft();
   private readonly actors = new Map<string, ActorRuntime>();
+  /** Kept until the body changes tile or what it holds and wears changes, which is when its star can. */
+  private readonly shownRatings = new Map<string, { def: TileDef; held: string; rating: number }>();
   /**
    * Plans still being searched, advanced by `advancePlanSearches` within
    * `BRAIN_PLAN_TICK_NODES` a tick. Its order is the queue the budget is
@@ -1070,6 +1150,7 @@ export class GameSession implements PlaySession {
   private readonly residentHomes = new Map<string, Coord>();
   private readonly walkingInto = new Map<string, ActorRuntime[]>();
   private tileIndex: Map<string, string[]> | null = null;
+  private foeTiles: string[] | null = null;
   private unclaimedOwners: Set<string> | null = null;
   /** Residents whose bodies are in a chunk that is out of memory, by chunk key. */
   private readonly frozenResidents = new Map<string, string>();
@@ -1097,6 +1178,12 @@ export class GameSession implements PlaySession {
   private readonly equipmentChanged = new Set<string>();
   readonly depots: DepotLedger;
   private readonly conversationChanged = new Set<string>();
+  /**
+   * Keyed by the NPC's actor id, which a resident keeps through death and
+   * respawn, so killing a merchant does not refill it. Never checkpointed:
+   * every start opens each merchant from its authored block.
+   */
+  private readonly merchants = new Map<string, MerchantState>();
   private readonly tagsChanged = new Set<string>();
   private readonly extractionChanged = new Set<string>();
   private readonly masteriesChanged = new Set<string>();
@@ -1109,6 +1196,7 @@ export class GameSession implements PlaySession {
   private readonly decay: DecayIndex;
   private readonly weathering: Weathering;
   private readonly shedding: Shedding;
+  private readonly shelterIndex = new ShelterIndex();
   private sky: Sky = CLEAR_SKY;
   private readonly afflictCells = new Map<string, AfflictCell>();
   private readonly endure: EndureIndex;
@@ -1315,6 +1403,11 @@ export class GameSession implements PlaySession {
    * A resumed board names its residents but not where they belong, so the
    * server hands over the cells its stored spawn points were authored at.
    */
+  /** Rates every body on the board now, so no tick pays for the first sight of one. */
+  rateCreatures() {
+    for (const actor of this.actors.values()) this.ratingOf(actor);
+  }
+
   setResidentHomes(points: readonly Pick<SpawnPoint, "ownerId" | "cell">[]) {
     for (const point of points) {
       if (!point.ownerId) continue;
@@ -1658,7 +1751,7 @@ export class GameSession implements PlaySession {
     for (const chk of stored.keys()) {
       for (const [zk, chunk] of chunkRecords(this.map, chk)) (levels[zk] ??= {})[chk] = chunk;
     }
-    this.reindexCells(cells);
+    this.reindexCells(cells, true);
     const back: MapFile = { version: this.map.version, levels };
     for (const body of listResidentBodies(back, this.tilesById)) {
       const owner = body.placed.owner;
@@ -1676,6 +1769,7 @@ export class GameSession implements PlaySession {
     this.looseGravityCells.forgetChunks(keys);
     this.weathering.forgetChunks(keys);
     this.shedding.forgetChunks(keys);
+    this.shelterIndex.forgetChunks(keys);
     for (const index of [this.wiredCells, this.afflictCells]) {
       for (const [key, entry] of index) {
         const cell = "cell" in entry ? entry.cell : entry;
@@ -1809,34 +1903,114 @@ export class GameSession implements PlaySession {
    * placement that has just become an item gets its id, before `armCell`
    * would read the missing id as a placement's clock.
    */
-  private reindexCells(cells: Iterable<Coord>) {
+  /**
+   * `fresh` cells are in chunks just put back, which no index holds a cell of,
+   * so only what a cell has is added and nothing is taken out.
+   */
+  private reindexCells(cells: Iterable<Coord>, fresh = false) {
+    const tiles = this.tilesById;
     for (const cell of cells) {
+      this.shelterIndex.forgetCell(cell);
       const key = cellKey(cell);
-      this.map = mintCellItemIds(this.map, cell, this.tilesById);
-      this.decay.armCell(this.map, cell, this.tilesById);
-      this.weathering.index(this.map, cell, this.tilesById);
-      this.shedding.index(this.map, cell, this.tilesById);
-      if (cellHasPlate(this.map, cell, this.tilesById)) {
+      let stack = getStack(this.map, cell.x, cell.y, cell.z);
+      let has = this.indexesOf(stack);
+      if (has & STACK_NEEDS_ITEM_IDS) {
+        this.map = mintCellItemIds(this.map, cell, tiles);
+        stack = getStack(this.map, cell.x, cell.y, cell.z);
+        has = this.indexesOf(stack);
+      }
+      if (fresh && has === 0) continue;
+      if (has & STACK_UNOWNED_BODY && !fresh) {
+        this.adoptBodiesIn(cell);
+        stack = getStack(this.map, cell.x, cell.y, cell.z);
+        has = this.indexesOf(stack);
+      }
+      if (has & STACK_DECAYS) this.decay.armStack(cell, stack, tiles);
+      if (has & STACK_WEATHERS || !fresh) this.weathering.mark(cell, (has & STACK_WEATHERS) !== 0);
+      if (has & STACK_SHEDS || !fresh) this.shedding.mark(cell, (has & STACK_SHEDS) !== 0);
+      if (has & STACK_PLATE) {
         this.plateCells.add(cell);
-      } else {
+      } else if (!fresh) {
         this.plateCells.delete(cell);
       }
-      if (cellIsWired(this.map, cell)) {
+      if (has & STACK_WIRED) {
         this.wiredCells.set(key, cell);
-      } else {
+      } else if (!fresh) {
         this.wiredCells.delete(key);
       }
-      if (cellHasLooseGravity(this.map, cell, this.tilesById)) {
+      if (has & STACK_LOOSE_GRAVITY) {
         this.looseGravityCells.add(cell);
-      } else {
+      } else if (!fresh) {
         this.looseGravityCells.delete(cell);
       }
-      if (cellAfflicts(this.map, cell, this.tilesById)) {
+      if (has & STACK_AFFLICTS) {
         if (!this.afflictCells.has(key))
           this.afflictCells.set(key, { cell, stack: null, holds: [] });
-      } else {
+      } else if (!fresh) {
         this.afflictCells.delete(key);
       }
+    }
+  }
+
+  /**
+   * Only a pooled stack's answer is kept: it is frozen and holds nothing
+   * nested, where any other stack's placements can be edited in place. A chunk
+   * read back from the store shares its stacks through one pool, so most of
+   * its cells ask about a stack already asked about.
+   */
+  private indexesOf(stack: readonly PlacedTile[]): number {
+    const pooled = isPooledStack(stack);
+    const known = pooled ? this.stackIndexes.get(stack) : undefined;
+    if (known !== undefined) return known;
+    const tiles = this.tilesById;
+    const has =
+      (stackNeedsItemIds(stack, tiles) ? STACK_NEEDS_ITEM_IDS : 0) |
+      (stackHasDecay(stack, tiles) ? STACK_DECAYS : 0) |
+      (stackWeathers(stack, tiles) ? STACK_WEATHERS : 0) |
+      (stackSheds(stack, tiles) ? STACK_SHEDS : 0) |
+      (stackHasPlate(stack, tiles) ? STACK_PLATE : 0) |
+      (stackIsWired(stack) ? STACK_WIRED : 0) |
+      (stackHasLooseGravity(stack, tiles) ? STACK_LOOSE_GRAVITY : 0) |
+      (stackAfflicts(stack, tiles) ? STACK_AFFLICTS : 0) |
+      (stack.some((placed) => this.isUnownedBody(placed)) ? STACK_UNOWNED_BODY : 0);
+    if (pooled) this.stackIndexes.set(stack, has);
+    return has;
+  }
+
+  /** The player's tile is left out: an authored player with no owner is the spawn mark, not a body. */
+  private isUnownedBody(placed: PlacedTile): boolean {
+    if (placed.owner || placed.tileId === PLAYER_TILE_ID) return false;
+    const def = this.tilesById[placed.tileId];
+    return def !== undefined && resolveActor(def);
+  }
+
+  /**
+   * A switch or a decay can turn a thing into a body, a mimic's crate or an
+   * egg, and a body on the board always has an actor. This gives each new one
+   * an actor where it stands, with that cell as its home, and drops what it
+   * carried as a thing: its item id, count and contents.
+   */
+  private adoptBodiesIn(cell: Coord) {
+    const stack = getStack(this.map, cell.x, cell.y, cell.z);
+    const taken = new Set(stack.flatMap((placed) => (placed.owner ? [placed.owner] : [])));
+    const adopted: { owner: string; tileId: string; stackIndex: number }[] = [];
+    const next = stack.map((placed, stackIndex) => {
+      if (!this.isUnownedBody(placed)) return placed;
+      const owner = this.residentIds.mint(taken);
+      taken.add(owner);
+      adopted.push({ owner, tileId: placed.tileId, stackIndex });
+      const { itemId: _itemId, count: _count, contents: _contents, ...body } = placed;
+      const def = this.tilesById[placed.tileId]!;
+      return {
+        ...body,
+        ...(isDirectional(def) && !body.direction ? { direction: DEFAULT_FACING } : {}),
+        owner,
+      };
+    });
+    this.map = replaceStack(this.map, cell.x, cell.y, cell.z, next);
+    for (const { owner, tileId, stackIndex } of adopted) {
+      this.residentHomes.set(owner, { x: cell.x, y: cell.y, z: cell.z });
+      this.addResident(owner, tileId, { ...cell, stackIndex });
     }
   }
 
@@ -2313,13 +2487,7 @@ export class GameSession implements PlaySession {
     const dialog = this.dialogOf(current.npcId);
     if (!dialog) return this.setConversation(actor, null);
 
-    const view = this.partnerViewFor(actor);
-    const next =
-      action.kind === "cancel"
-        ? cancelTrade(dialog, current, view)
-        : action.kind === "trade"
-          ? acceptTrade(dialog, current, action.amount, view)
-          : chooseOption(dialog, current, action.index, view);
+    const next = respond(dialog, current, action, this.partnerViewFor(actor));
     if (!next) return false;
     return this.settleConversation(actor, next);
   }
@@ -2364,9 +2532,54 @@ export class GameSession implements PlaySession {
 
   private setConversation(actor: ActorRuntime, next: Conversation | null): boolean {
     if (actor.conversation === next) return false;
-    actor.conversation = next;
+    actor.conversation = next && this.withMerchantView(next);
     this.conversationChanged.add(actor.id);
     return true;
+  }
+
+  private withMerchantView(conversation: Conversation): Conversation {
+    const { merchant: _shown, ...rest } = conversation;
+    const dialog = this.dialogOf(conversation.npcId);
+    if (!dialog || waitingOn(dialog, conversation)?.kind !== "open_trade") return rest;
+    const state = this.merchantStateOf(conversation.npcId);
+    return state ? { ...rest, merchant: state } : rest;
+  }
+
+  private merchantStateOf(npcId: string): MerchantState | null {
+    const known = this.merchants.get(npcId);
+    if (known) return known;
+    const npc = this.actors.get(npcId);
+    const merchant = npc && resolveMerchant(this.defFor(npc));
+    if (!merchant) return null;
+    const opened = openingState(merchant);
+    this.merchants.set(npcId, opened);
+    return opened;
+  }
+
+  private attemptDeal(partner: ActorRuntime, deal: Deal): DealRefusal | null {
+    const npcId = partner.conversation?.npcId;
+    const npc = npcId ? this.actors.get(npcId) : undefined;
+    const merchant = npc && resolveMerchant(this.defFor(npc));
+    const state = npcId && this.merchantStateOf(npcId);
+    if (!npcId || !merchant || !state) return "not-bought";
+    const outcome = settleDeal(
+      this.tilesById,
+      merchant,
+      state,
+      partner.equipment,
+      deal,
+      mintItemId,
+    );
+    if (!outcome.ok) return outcome.refusal;
+    this.setEquipment(partner, outcome.equipment);
+    this.merchants.set(npcId, outcome.state);
+    for (const actor of this.actors.values()) {
+      const shown = actor.conversation;
+      if (actor === partner || shown?.npcId !== npcId || !shown.merchant) continue;
+      actor.conversation = { ...shown, merchant: outcome.state };
+      this.conversationChanged.add(actor.id);
+    }
+    return null;
   }
 
   private tickConversations() {
@@ -2414,6 +2627,7 @@ export class GameSession implements PlaySession {
       rating: () => this.ratingOf(partner) ?? MIN_RATING,
       channelOn: (channel) => this.channelOn(channel),
       attempt: (effects) => this.attemptDialogEffects(partner.id, effects),
+      deal: (deal) => this.attemptDeal(partner, deal),
     };
   }
 
@@ -2662,7 +2876,9 @@ export class GameSession implements PlaySession {
       self: { x: loc.x, y: loc.y, z: loc.z },
       home: actor.home,
       spot: (name) => loc.placed.spots?.[name] ?? null,
-      nearestOnTile: (tileIds) => this.nearestOnTile(actor.id, loc, tileIds),
+      nearestOnTile: (tileIds, untagged) => this.nearestOnTile(actor.id, loc, tileIds, untagged),
+      nearestFoe: () =>
+        this.nearestOnTile(actor.id, loc, (this.foeTiles ??= foeTileIds(this.tilesById))),
       nearestThing: (tileIds) => {
         const key = tileIds.join("+");
         const known = thingsFound.get(key);
@@ -2698,6 +2914,10 @@ export class GameSession implements PlaySession {
         return body ? this.defFor(body).id : null;
       },
       nearestWanted: () => this.nearestWanted(actor.id, loc, sight),
+      isWantedPlayer: (id) => {
+        const body = this.actors.get(id);
+        return body !== undefined && this.wanted.has(id) && this.defFor(body).id === PLAYER_TILE_ID;
+      },
       report: (culpritId, cells) => this.reportCrime(actor, loc, culpritId, cells),
       attack: (id) => this.orderAttack(actor, id),
       cast: (spell, targetId) => this.castForBrain(actor, spell, targetId),
@@ -3298,10 +3518,12 @@ export class GameSession implements PlaySession {
         msLeft: swingWindupMs(attackerStats),
         sinceSeenMs: 0,
         inReach: true,
+        ranged: false,
       };
     }
     const windup = attacker.windup!;
     windup.inReach = true;
+    windup.ranged = isRanged(attackerStats);
     windup.sinceSeenMs = 0;
     if (!armed || returning) {
       /**
@@ -3351,6 +3573,7 @@ export class GameSession implements PlaySession {
     const struckId = target.id;
     const targetMaxHp = targetStats.maxHp;
     const projectile = attackerStats.projectile;
+    const knockback = attackerStats.knockback;
     this.queueBlow(flightMs, () =>
       this.landSwing({
         attackerId,
@@ -3362,6 +3585,7 @@ export class GameSession implements PlaySession {
         fromPoint,
         toPoint,
         projectile,
+        knockback,
       }),
     );
     return true;
@@ -3377,6 +3601,7 @@ export class GameSession implements PlaySession {
     fromPoint: ReachPoint;
     toPoint: ReachPoint;
     projectile: string | null | undefined;
+    knockback: number;
   }): void {
     const target = this.actors.get(blow.targetId);
     if (!target) return;
@@ -3412,6 +3637,44 @@ export class GameSession implements PlaySession {
         });
       }
     }
+    this.knockBack(target, blow.fromPoint, blow.knockback);
+  }
+
+  /**
+   * Moves a body up to `cells` away from `origin`, each cell by the rule a
+   * step of its own would follow, so it stops at whatever would stop it
+   * walking and falls from the first cell that does not hold it up. The move
+   * is written at once and reaches a client as `teleported`; the `knockback`
+   * strike is what draws the travel.
+   */
+  private knockBack(target: ActorRuntime, origin: { x: number; y: number }, cells: number) {
+    if (cells <= 0 || target.fall) return;
+    if (this.actors.get(target.id) !== target || (this.hpOf(target) ?? 0) <= 0) return;
+    const start = this.tryLocate(target);
+    if (!start) return;
+    const def = this.defFor(target);
+    if (coversCells(footprintOf(def, start.placed.direction))) return;
+    const body = this.bodyOf(target);
+    if (body?.knockbackImmune) return;
+    if (wornStopsKnockback(target.equipment, this.tilesById, body?.masteries ?? {})) return;
+    const away = knockbackDirections(origin, start);
+    const startPoint = this.reachPointOf(start);
+
+    let moved = false;
+    for (let cell = 0; cell < cells && !target.fall; cell++) {
+      const loc = this.locate(target);
+      const to = knockbackStep(this.map, loc, away, def, this.tilesById, (taken) =>
+        this.destinationTaken(taken, target),
+      );
+      if (!to) break;
+      this.moveThrough(target, to);
+      moved = true;
+      this.maybeStartFall(target);
+    }
+    if (!moved) return;
+
+    target.strike = knockedBack(startPoint, this.reachPointOf(this.locate(target)));
+    if (!target.fall) this.arriveIn(target);
   }
 
   private fireProjectile(
@@ -3939,6 +4202,10 @@ export class GameSession implements PlaySession {
     return stats;
   }
 
+  private boostedMasteriesOf(actor: ActorRuntime): Masteries {
+    return boostedMasteries(this.bodyOf(actor)?.masteries ?? {}, actor.equipment, this.tilesById);
+  }
+
   private baseBattlerOf(
     actor: ActorRuntime,
     hand: Hand | null = this.handOf(actor),
@@ -4010,7 +4277,11 @@ export class GameSession implements PlaySession {
       if (causer && !this.mayHarm(causer, actor)) return "refused";
     }
     const already = actor.statuses.some((instance) => instance.defId === def.id);
-    const range = grantRange(grant, def);
+    const masteries = this.boostedMasteriesOf(actor);
+    const range = landingRange(grant, def, {
+      AGILITY: masteryLevel(masteries, "agility"),
+      TOUGHNESS: masteryLevel(masteries, "toughness"),
+    });
     actor.statuses = applyStatus(actor.statuses, def, this.rng, range, causedBy, elements, blame);
     if (!already) this.say(actor.id, statusAcquiredNotice(def.name));
     this.noteStatusReading(actor);
@@ -4099,6 +4370,7 @@ export class GameSession implements PlaySession {
       tilesById: this.tilesById,
       equipment: actor.equipment,
       masteries: body?.masteries ?? {},
+      boosted: this.boostedMasteriesOf(actor),
       caster: this.casterPointOf(actor, from),
       casting: actor.casting?.progress ?? null,
       spells: this.spellsOf(actor),
@@ -4141,6 +4413,12 @@ export class GameSession implements PlaySession {
     return context ? castableSpells(context) : [];
   }
 
+  beltOpen(id: string = LOCAL_ACTOR_ID): boolean {
+    const actor = this.actors.get(id);
+    const loc = actor ? this.tryLocate(actor) : null;
+    return loc != null && atRuneForge(this.map, this.tilesById, loc);
+  }
+
   cast(slot: CastSlot, id: string = LOCAL_ACTOR_ID): boolean {
     const actor = this.actors.get(id);
     if (!actor) return false;
@@ -4160,7 +4438,7 @@ export class GameSession implements PlaySession {
       return false;
     }
 
-    const durationMs = castDurationMs(stone, context.masteries);
+    const durationMs = castDurationMs(stone, context.masteries, context.boosted);
     if (durationMs <= 0) {
       this.resolveCast(actor, slot, stone, context);
       return true;
@@ -4329,10 +4607,9 @@ export class GameSession implements PlaySession {
 
     const body = this.bodyOf(actor);
     if (!body) return;
+    const boosted = this.boostedMasteriesOf(actor);
 
-    const landing = atSomebodyElse
-      ? this.rollStoneLanding(actor, stats, stone, body.masteries)
-      : "landed";
+    const landing = atSomebodyElse ? this.rollStoneLanding(actor, stats, stone, boosted) : "landed";
     const landed = landing === "landed";
 
     let flightMs = 0;
@@ -4350,6 +4627,7 @@ export class GameSession implements PlaySession {
     const rolledMove = this.rollHealthMove(subject, effect, stone, elements, {
       stats,
       masteries: body.masteries,
+      boosted,
     });
     const rolledGrants = this.boltInflicts(effect.statuses);
     const move = landed ? rolledMove : null;
@@ -4375,6 +4653,8 @@ export class GameSession implements PlaySession {
         move,
         grants,
         cures: effect.cures ?? [],
+        knockback: landed && atSomebodyElse ? (effect.knockback ?? 0) : 0,
+        casterAt: this.tryLocate(actor),
         elements,
         spell,
         caster,
@@ -4386,6 +4666,15 @@ export class GameSession implements PlaySession {
                 requirements: stone.requirements,
                 physical: stone.physical,
                 masteries: body.masteries,
+                boosted,
+              },
+            }
+          : {}),
+        ...(effect.groundMs
+          ? {
+              ground: {
+                ms: effect.groundMs,
+                statusIds: (effect.statuses ?? []).map((grant) => grant.id),
               },
             }
           : {}),
@@ -4404,11 +4693,14 @@ export class GameSession implements PlaySession {
     move: HealthMove | null;
     grants: readonly StatusGrant[];
     cures: readonly string[];
+    knockback: number;
+    casterAt: Coord | null;
     elements: readonly Element[];
     spell: string;
     caster: string | null;
     blame: Blame;
     area?: AreaCast;
+    ground?: GroundCast;
   }): void {
     const subject = this.actors.get(bolt.subjectId);
     if (!subject) return;
@@ -4421,7 +4713,8 @@ export class GameSession implements PlaySession {
     else this.strikeBody(bolt.subjectId, bolt.projectile);
 
     /** Read before the hit: a hit that kills takes the subject off the board, and its area still lands. */
-    const centre = bolt.area ? this.areaCentreOf(subject) : null;
+    const landedAt = bolt.area || bolt.ground ? this.areaCentreOf(subject) : null;
+    const centre = bolt.area ? landedAt : null;
 
     const harmless = bolt.move?.kind === "harm" && actor && !this.mayHarm(actor, subject);
     if (bolt.physical && bolt.atSomebodyElse && actor && this.mayHarm(actor, subject)) {
@@ -4432,7 +4725,51 @@ export class GameSession implements PlaySession {
     }
 
     if (this.hpAfterHit(subject) > 0) this.afflict(subject, bolt.grants, bolt.cures, bolt);
+    const standing = this.actors.get(subject.id) === subject;
+    if (bolt.knockback > 0 && bolt.casterAt && actor && standing && this.mayHarm(actor, subject)) {
+      this.knockBack(subject, bolt.casterAt, bolt.knockback);
+    }
     if (bolt.area && centre) this.landArea(centre, bolt.area, bolt);
+    if (bolt.ground && landedAt) this.afflictGround(landedAt, bolt.area?.area, bolt.ground, bolt);
+  }
+
+  /**
+   * A status takes the ground whatever its chance, and it is put on from the
+   * bolt's own cell only, so an area's cells are reached by line of sight from
+   * there unless the area goes through walls.
+   */
+  private afflictGround(
+    centre: AreaCentre,
+    area: SpellArea | undefined,
+    ground: GroundCast,
+    from: { casterId: string; elements: readonly Element[] },
+  ) {
+    const range = { fromMs: ground.ms, toMs: ground.ms };
+    const light = (cell: Coord, statusIds: readonly string[]) => {
+      for (const statusId of statusIds) {
+        const def = this.statusDefs[statusId];
+        if (!def) continue;
+        for (const sufferer of sufferersIn(this.map, cell, statusId, this.tilesById)) {
+          this.endure.afflict(
+            cell,
+            sufferer.tileId,
+            sufferer.endure,
+            def,
+            range,
+            from.casterId,
+            from.elements,
+          );
+        }
+      }
+    };
+
+    light({ x: centre.x, y: centre.y, z: centre.z }, ground.statusIds);
+    const areaIds = area?.statuses?.map((grant) => grant.id) ?? [];
+    if (!area || areaIds.length === 0) return;
+    for (const at of areaGroundCells(this.map, this.tilesById, centre, area)) {
+      if (!reachesInArea(this.map, this.tilesById, centre, at, area)) continue;
+      light({ x: at.x, y: at.y, z: at.z }, areaIds);
+    }
   }
 
   /**
@@ -4526,6 +4863,7 @@ export class GameSession implements PlaySession {
     const { area } = cast;
     const actor = this.actors.get(from.casterId);
     const harmful = this.areaHarms(area);
+    const casterAt = actor ? this.tryLocate(actor) : null;
 
     for (const body of this.actors.values()) {
       const isCaster = body.id === from.casterId;
@@ -4536,13 +4874,23 @@ export class GameSession implements PlaySession {
       const point = reachPointAt(this.map, this.tilesById, at);
       if (!reachesInArea(this.map, this.tilesById, centre, point, area)) continue;
       this.strikeInArea(body, actor, isCaster, cast, from);
+      if (isCaster || !area.knockback) continue;
+      /** A body in the centre cell is no further out one way than another, so it is sent away from the caster. */
+      const origin = at.x === centre.x && at.y === centre.y ? casterAt : centre;
+      if (!origin) continue;
+      if (actor && !area.damage) {
+        this.notePendingHurt(body.id, actor.id);
+        this.flagCombat(actor);
+        this.flagCombat(body);
+      }
+      this.knockBack(body, origin, area.knockback);
     }
 
     this.raiseAreaBurst(centre, area);
   }
 
   private areaHarms(area: SpellArea): boolean {
-    if ((area.damage ?? 0) > 0) return true;
+    if ((area.damage ?? 0) > 0 || (area.knockback ?? 0) > 0) return true;
     return (area.statuses ?? []).some((grant) => this.statusDefs[grant.id]?.tone === "bad");
   }
 
@@ -4565,6 +4913,7 @@ export class GameSession implements PlaySession {
     const move = this.rollHealthMove(body, cast.area, cast, from.elements, {
       stats,
       masteries: cast.masteries,
+      boosted: cast.boosted,
     });
     if (move) {
       if (move.kind === "harm" && !isCaster && actor) {
@@ -4604,11 +4953,17 @@ export class GameSession implements PlaySession {
     effect: { damage?: number; variance?: number },
     stone: { requirements?: Masteries | undefined; physical?: PhysicalBlow | undefined },
     elements: readonly Element[],
-    context: { stats: FightingStats; masteries: Masteries },
+    context: { stats: FightingStats; masteries: Masteries; boosted: Masteries },
   ): HealthMove | null {
     if (!effect.damage) return null;
 
-    const power = spellPower(effect.damage, stone.requirements, context.masteries, stone.physical);
+    const power = spellPower(
+      effect.damage,
+      stone.requirements,
+      context.masteries,
+      stone.physical,
+      context.boosted,
+    );
     const roll: [number, number] = [this.rng.next(), this.rng.next()];
     const guardRoll = this.rng.next();
     const rolled = Math.round(power * damageFraction(effect.variance ?? 0, roll));
@@ -4618,7 +4973,7 @@ export class GameSession implements PlaySession {
       return { kind: "mend", amount, potential: amount };
     }
 
-    const guard = spellGuard(stone.physical, context.stats, this.bodyOf(subject)?.masteries ?? {});
+    const guard = spellGuard(stone.physical, context.stats, this.boostedMasteriesOf(subject));
     const through = damageAfterGuard(rolled, guard, guardRoll);
     return {
       kind: "harm",
@@ -4809,9 +5164,33 @@ export class GameSession implements PlaySession {
     return body;
   }
 
+  /**
+   * The star over a body, which experience and creature brains weigh too. A
+   * player's is what they have trained; every other body's is `rateBody` over
+   * what it holds and wears.
+   */
   private ratingOf(actor: ActorRuntime): number | null {
-    const body = this.bodyOf(actor);
-    return body ? battlerRating(body) : null;
+    if (!actor.resident) {
+      const body = this.bodyOf(actor);
+      return body ? rating(body.masteries) : null;
+    }
+    const loc = this.tryLocate(actor);
+    const def = loc ? this.tilesById[loc.placed.tileId] : undefined;
+    const body = def ? resolveBattler(def) : null;
+    if (!def || !body) return null;
+
+    const held = EQUIPMENT_SLOTS.map((slot) => actor.equipment[slot]?.tileId ?? "").join(",");
+    const known = this.shownRatings.get(actor.id);
+    if (known?.def === def && known.held === held) return known.rating;
+    const braced =
+      body.knockbackImmune || wornStopsKnockback(actor.equipment, this.tilesById, body.masteries);
+    const worn = { ...body, knockbackImmune: braced };
+    const reading = rateBody(def, worn, swingsWith(worn, actor.equipment, this.tilesById), {
+      tilesById: this.tilesById,
+      statusDefs: this.statusDefs,
+    });
+    this.shownRatings.set(actor.id, { def, held, rating: reading.rating });
+    return reading.rating;
   }
 
   /**
@@ -4919,7 +5298,52 @@ export class GameSession implements PlaySession {
     return emitters.map((e) => `${e.channel}=${e.value}`).join(",");
   }
 
+  /**
+   * A random step asks `canWalk` and `stepLeavesGround` of the same cell up to
+   * four times per direction before it takes it: the drop check, the hazard
+   * check, its landing and `chooseStep`. Both read only the board, so the
+   * answers are kept until the board, the body's cell or its tile changes.
+   */
+  private stepChecks: StepChecks | null = null;
+
+  private stepChecksAt(loc: ActorLocation, def: TileDef): StepChecks {
+    const known = this.stepChecks;
+    if (
+      known !== null &&
+      known.map === this.map &&
+      known.def === def &&
+      known.loc.x === loc.x &&
+      known.loc.y === loc.y &&
+      known.loc.z === loc.z &&
+      known.loc.stackIndex === loc.stackIndex
+    ) {
+      return known;
+    }
+    const fresh = { map: this.map, loc, def, walks: {}, leaves: {} };
+    this.stepChecks = fresh;
+    return fresh;
+  }
+
+  private walkCheck(
+    loc: ActorLocation,
+    direction: Direction,
+    def: TileDef,
+    opts?: CanWalkOpts,
+  ): WalkCheck {
+    const from = { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex };
+    if (opts?.preferDescend || opts?.flyToLevel !== undefined) {
+      return canWalk(this.map, from, direction, def, this.tilesById, opts);
+    }
+    const checks = this.stepChecksAt(loc, def);
+    return (checks.walks[direction] ??= canWalk(this.map, from, direction, def, this.tilesById));
+  }
+
   private stepLeavesGround(loc: ActorLocation, direction: Direction, def: TileDef): boolean {
+    const checks = this.stepChecksAt(loc, def);
+    return (checks.leaves[direction] ??= this.leavesGround(loc, direction, def));
+  }
+
+  private leavesGround(loc: ActorLocation, direction: Direction, def: TileDef): boolean {
     if (flies(def)) return false;
     const { dx, dy } = DIR_DELTA[direction];
     const fromAbs = standingAbs(this.map, loc.x, loc.y, loc.z, loc.stackIndex, this.tilesById);
@@ -4940,18 +5364,15 @@ export class GameSession implements PlaySession {
     direction: Direction,
   ): boolean {
     const def = this.defFor(actor);
-    const check = canWalk(
-      this.map,
-      { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex },
-      direction,
-      def,
-      this.tilesById,
-    );
+    const check = this.walkCheck(loc, direction, def);
     if (!check.ok) return false;
 
     const landing = this.stepLandingCell(loc, direction, def, check.to);
     if (!landing) return false;
     if (unsafeToStepOn(this.map, landing, this.tilesById, this.statusDefs, def, actor.id)) {
+      return true;
+    }
+    if (keepsTo(this.map, loc, def.movesOn) && !movesOnto(this.map, landing, def.movesOn)) {
       return true;
     }
     if (def.swims) return false;
@@ -5022,6 +5443,7 @@ export class GameSession implements PlaySession {
       allowDrops: order.allowDrops,
       board,
       keepsDry: !def.swims && !wadesIn(board, from, this.tilesById),
+      keepsTo: keepsTo(board, from, def.movesOn),
       search: new RouteSearch(
         world,
         from,
@@ -5079,14 +5501,15 @@ export class GameSession implements PlaySession {
   }
 
   private settlePlan(pending: PlanSearch, outcome: NavOutcome) {
-    const { actor, board, keepsDry } = pending;
+    const { actor, board, keepsDry, keepsTo: movesOn } = pending;
     const usable =
       outcome.ok &&
       outcome.legs.length > 0 &&
       outcome.legs.every(
         (leg) =>
           (leg.kind === "use" || !leg.drop || pending.allowDrops === true) &&
-          !(keepsDry && wadesIn(board, leg.to, this.tilesById)),
+          !(keepsDry && wadesIn(board, leg.to, this.tilesById)) &&
+          movesOnto(board, leg.to, movesOn),
       );
     if (!outcome.ok || !usable) {
       actor.failedPlan = { key: pending.key, atMs: this.elapsedMs };
@@ -5214,6 +5637,7 @@ export class GameSession implements PlaySession {
         drops: allowDrops ? "anywhere" : "never",
         arrive: corner ? cornerOf(at) : arrive,
         avoidWade: !def.swims,
+        movesOn: def.movesOn,
         ...(homeward
           ? { maxNodes: HOME_PATH_MAX_NODES, detourSlack: HOME_DETOUR_SLACK }
           : { maxNodes, detourSlack: detourSlackFor(maxNodes) }),
@@ -5396,6 +5820,7 @@ export class GameSession implements PlaySession {
         maxNodes: route.search ?? REFUGE_MAX_NODES,
         seenFrom: (cell) => hasLineOfSight(this.map, this.tilesById, threat, cell, def.height),
         avoidWade: !def.swims,
+        movesOn: def.movesOn,
       },
     );
     /**
@@ -5430,6 +5855,11 @@ export class GameSession implements PlaySession {
       return known.at;
     }
 
+    if (!this.mayShelterWithin(actor, loc, shelterFrom, cells)) {
+      actor.shelter = { at: null, from, shelterFrom, cells, atMs: this.elapsedMs };
+      return null;
+    }
+
     const self = { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex };
     const flood = reachableCells(
       this.map,
@@ -5449,6 +5879,25 @@ export class GameSession implements PlaySession {
     return actor.shelter.at;
   }
 
+  private mayShelterWithin(
+    actor: ActorRuntime,
+    loc: ActorLocation,
+    shelterFrom: ShelterFrom,
+    cells: number,
+  ): boolean {
+    const def = this.defFor(actor);
+    if (flies(def)) return true;
+    const abs = standingAbs(this.map, loc.x, loc.y, loc.z, loc.stackIndex, this.tilesById);
+    return this.shelterIndex.mayShelterWithin(
+      this.map,
+      this.sky,
+      { x: loc.x, y: loc.y, abs },
+      cells,
+      shelterFrom,
+      this.tilesById,
+    );
+  }
+
   private exposedAt(at: Coord, shelterFrom: ShelterFrom): boolean {
     if (shelterFrom === "sky") return underOpenSky(this.map, at, this.tilesById);
     return weatherOn(this.map, this.sky, at, this.tilesById) === shelterFrom;
@@ -5459,11 +5908,17 @@ export class GameSession implements PlaySession {
     return this.isConcealed(goal.id) ? null : this.actorCell(goal.id);
   }
 
-  private nearestOnTile(selfId: string, from: Coord, tileIds: readonly string[]): string | null {
+  private nearestOnTile(
+    selfId: string,
+    from: Coord,
+    tileIds: readonly string[],
+    untagged?: string,
+  ): string | null {
     const accept = (id: string) => {
       if (id === selfId) return false;
       const actor = this.actors.get(id);
-      return actor !== undefined && !actor.hidden;
+      if (actor === undefined || actor.hidden) return false;
+      return untagged === undefined || !actor.tags.includes(untagged);
     };
     return nearestOnTiles(tileIds, (tileId) => this.columnsOnTile(tileId), from, accept);
   }
@@ -5622,11 +6077,19 @@ export class GameSession implements PlaySession {
   }
 
   private walkDurationOf(actor: ActorRuntime, from: ActorLocation): number {
-    return walkDurationMsFor(
-      this.defFor(actor),
+    const def = this.defFor(actor);
+    const speedPercent =
       walkSpeedPercentFrom(actor.statuses, this.statusDefs) +
-        groundWalkSpeedPercent(this.map, from, this.tilesById),
-    );
+      groundWalkSpeedPercent(this.map, from, this.tilesById);
+    const stateMs = this.brainStateWalkDurationMs(actor, def);
+    if (stateMs === undefined) return walkDurationMsFor(def, speedPercent);
+    return walkDurationFrom(stateMs, speedPercent);
+  }
+
+  private brainStateWalkDurationMs(actor: ActorRuntime, def: TileDef): number | undefined {
+    const state = actor.brain?.state;
+    if (state === undefined || actor.brainOff) return undefined;
+    return resolveBrain(def)?.states[state]?.walkDurationMs;
   }
 
   private hasStatus(actor: ActorRuntime, id: string, atLeastMs: number | undefined): boolean {
@@ -5998,6 +6461,7 @@ export class GameSession implements PlaySession {
 
     if (this.noteCoolingRefusal(actor, loc, from)) return false;
     if (isBodySlot(to) && this.noteCoolingRefusal(actor, loc, to)) return false;
+    if (this.noteBeltRefusal(actor, loc, from, to)) return false;
 
     return this.applyKitChange(id, (at, equipment, depots) =>
       applyDepotMove(this.map, this.tilesById, at, equipment, depots, from, to, count),
@@ -6050,6 +6514,16 @@ export class GameSession implements PlaySession {
     return this.dropCandidate(from, to, id, count) != null;
   }
 
+  private noteBeltRefusal(
+    actor: ActorRuntime,
+    loc: ActorLocation,
+    ...slots: readonly SlotRef[]
+  ): boolean {
+    if (slots.every((slot) => beltOpenFor(slot.kind, this.map, this.tilesById, loc))) return false;
+    this.say(actor.id, BELT_CLOSED_NOTICE);
+    return true;
+  }
+
   private noteCoolingRefusal(actor: ActorRuntime, loc: ActorLocation, from: SlotRef): boolean {
     const instance = itemInSlot(this.map, this.tilesById, loc, actor.equipment, from);
     if (!instance || !stoneLocked(instance, this.tilesById)) return false;
@@ -6080,6 +6554,7 @@ export class GameSession implements PlaySession {
     const def = this.tilesById[instance.tileId];
     if (!def) return null;
     if (stoneLocked(held, this.tilesById)) return null;
+    if (!beltOpenFor(from.kind, this.map, this.tilesById, loc)) return null;
     const destination = dropDestinationAt(this.map, this.tilesById, loc, to, def);
     if (!destination) return null;
     return { actor, instance, destination };
@@ -6089,6 +6564,7 @@ export class GameSession implements PlaySession {
     const thrower = this.actors.get(id);
     const at = thrower ? this.tryLocate(thrower) : null;
     if (thrower && at && this.noteCoolingRefusal(thrower, at, from)) return false;
+    if (thrower && at && this.noteBeltRefusal(thrower, at, from)) return false;
 
     const candidate = this.dropCandidate(from, to, id, count);
     if (!candidate) return false;
@@ -6284,7 +6760,7 @@ export class GameSession implements PlaySession {
     this.cancelExtraction(actor);
     this.cancelCasting(actor);
 
-    const durationMs = extractDurationMs(extract, this.bodyOf(actor)?.masteries ?? {});
+    const durationMs = extractDurationMs(extract, this.boostedMasteriesOf(actor));
     const run: ExtractionRun = {
       ref,
       tileId: placed.tileId,
@@ -6441,7 +6917,27 @@ export class GameSession implements PlaySession {
         return this.runFaceCommand(command, id);
       case INVISIBLE_COMMAND:
         return this.runInvisibleCommand(command, id);
+      case WHERE_COMMAND:
+        return this.runWhereCommand(command, id);
     }
+  }
+
+  private runWhereCommand(command: WhereCommand, id: string): CommandOutcome {
+    const targetId = command.target ?? id;
+    const actor = this.actors.get(targetId);
+    const loc = actor ? this.tryLocate(actor) : null;
+    if (!actor || !loc) {
+      const refusal: CommandRefusal =
+        command.target === null
+          ? { kind: "nowhereToPlace" }
+          : { kind: "noSuchTarget", typed: targetId };
+      return { ok: false, refusal };
+    }
+
+    const at = { x: loc.x, y: loc.y, z: loc.z };
+    const name = actor.id === id ? null : (this.bodyName(actor.id) ?? actor.id);
+    this.say(id, whereNotice(name, at));
+    return { ok: true, data: { command: WHERE_COMMAND, target: actor.id, at } };
   }
 
   private runInvisibleCommand(command: InvisibleCommand, id: string): CommandOutcome {
@@ -6654,9 +7150,9 @@ export class GameSession implements PlaySession {
     if (!def) return { ok: false, refusal: { kind: "unknownTile", typed: command.tileId } };
     if (!isItem(def)) return { ok: false, refusal: { kind: "notAnItem", typed: command.tileId } };
 
-    const slot = giveSlot(def, command.square);
-    const instance: ItemInstance = { id: mintItemId(), tileId: def.id };
     const { equipment } = actor;
+    const slot = giveSlot(def, command.square, equipment);
+    const instance: ItemInstance = { id: mintItemId(), tileId: def.id };
     const into: SlotRef = slot === "contents" ? { kind: "contents", index: 0 } : { kind: slot };
     const placed = placeInSlot(this.map, this.tilesById, loc, equipment, into, instance);
     if (!placed) return { ok: false, refusal: this.refusedGift(equipment, name, def, slot) };
@@ -7033,8 +7529,13 @@ export class GameSession implements PlaySession {
     if (!def || !sw) return false;
 
     const before = getStack(this.map, ref.x, ref.y, ref.z);
+    const owner = sw.owner === "claim" ? id : undefined;
     const swap = (stack: PlacedTile[], at: number) =>
-      stack.map((placed, i) => (i === at ? { ...placed, tileId: sw.targetTileId } : placed));
+      stack.map((placed, i) => {
+        if (i !== at) return placed;
+        if (sw.owner === undefined) return { ...placed, tileId: sw.targetTileId };
+        return ownedAs(placed, sw.targetTileId, owner);
+      });
     const evicted = this.makeRoom(ref, swap(before, ref.stackIndex), loc);
     if (evicted === null) return false;
 
@@ -7216,20 +7717,43 @@ export class GameSession implements PlaySession {
   private grantStandingStatus(actor: ActorRuntime) {
     if (this.hpOf(actor) === null) return;
 
-    const grant = this.standingGrant(actor, this.locate(actor));
+    const loc = this.locate(actor);
+    const grant = this.standingGrant(actor, loc);
     if (!grant) return;
     const { placed, def, statusId } = grant;
-    this.grantStatus(actor, { id: statusId }, placed.castBy, placed.castElements, {
+    const outcome = this.grantStatus(actor, { id: statusId }, placed.castBy, placed.castElements, {
       source: this.statusName(statusId),
       by: conjuredName(def.name, placed, (id) => this.bodyName(id)),
       ...(placed.castBy ? { byId: placed.castBy } : {}),
     });
+    if (outcome !== "refused") this.spring(actor, loc, grant);
   }
 
-  private standingGrant(
-    actor: ActorRuntime,
-    loc: ActorLocation,
-  ): { placed: PlacedTile; def: TileDef; statusId: string } | null {
+  /**
+   * A tile that gives its status once, a trap, turns into its `becomes` tile
+   * with nobody owning it, or breaks and is gone. Without this the standing
+   * status would be given again every second to a body it holds in place.
+   */
+  private spring(actor: ActorRuntime, loc: ActorLocation, grant: StandingGrant) {
+    const { addStatus, placed, at } = grant;
+    if (addStatus.becomes === undefined && addStatus.breakPercent === undefined) return;
+    const breaks = this.rng.int(MAX_BREAK_PERCENT) < (addStatus.breakPercent ?? 0);
+    const becomes = addStatus.becomes;
+    const stack = getStack(this.map, loc.x, loc.y, loc.z);
+    const next =
+      breaks || becomes === undefined
+        ? stack.filter((_, i) => i !== at)
+        : stack.map((one, i) => (i === at ? ownedAs(one, becomes, undefined) : one));
+    this.map = replaceStack(this.map, loc.x, loc.y, loc.z, next);
+    this.reindexCells([{ x: loc.x, y: loc.y, z: loc.z }]);
+    if (!breaks) return;
+    const name = (becomes && this.tilesById[becomes]?.name) || grant.def.name;
+    const notice = brokeNotice(name);
+    this.say(actor.id, notice);
+    if (placed.castBy && placed.castBy !== actor.id) this.say(placed.castBy, notice);
+  }
+
+  private standingGrant(actor: ActorRuntime, loc: ActorLocation): StandingGrant | null {
     const stack = getStack(this.map, loc.x, loc.y, loc.z);
     for (let i = Math.min(loc.stackIndex, stack.length) - 1; i >= 0; i--) {
       const placed = stack[i]!;
@@ -7241,7 +7765,7 @@ export class GameSession implements PlaySession {
         const caster = this.actors.get(castBy);
         return caster ? this.mayHarm(caster, actor) : true;
       });
-      if (!spared) return { placed, def, statusId: addStatus.statusId };
+      if (!spared) return { placed, def, statusId: addStatus.statusId, addStatus, at: i };
     }
     return null;
   }
@@ -7249,7 +7773,8 @@ export class GameSession implements PlaySession {
   private standsInHarm(actor: ActorRuntime, loc: ActorLocation): boolean {
     if (this.hpOf(actor) === null) return false;
     const grant = this.standingGrant(actor, loc);
-    if (!grant || this.statusDefs[grant.statusId]?.tone !== "bad") return false;
+    if (!grant || grant.addStatus.hidden) return false;
+    if (this.statusDefs[grant.statusId]?.tone !== "bad") return false;
     return !isImmune(resolveBattler(this.defFor(actor)), grant.statusId);
   }
 
@@ -7427,9 +7952,16 @@ export class GameSession implements PlaySession {
       appearance: actor.appearance,
       extracting: actor.extraction?.progress ?? null,
       casting: actor.casting?.progress ?? null,
+      aiming: this.aimingOf(actor),
       pvp: actor.pvp,
       hidden: actor.hidden,
     };
+  }
+
+  private aimingOf(actor: ActorRuntime): string | null {
+    const windup = actor.windup;
+    if (!windup?.ranged || !windup.inReach || !actor.nextBlow) return null;
+    return windup.targetId;
   }
 
   actorSnapshots(): ActorSnapshot[] {
@@ -7618,13 +8150,15 @@ export class GameSession implements PlaySession {
     if (request.directions.length === 0) return false;
     if (this.incapacitated(actor)) return false;
     const loc = this.locate(actor);
+    const def = this.defFor(actor);
     const choice = chooseStep(
       this.map,
       { x: loc.x, y: loc.y, z: loc.z, stackIndex: loc.stackIndex },
       request,
-      this.defFor(actor),
+      def,
       this.tilesById,
       (to) => this.destinationTaken(to, actor),
+      (direction, opts) => this.walkCheck(loc, direction, def, opts),
     );
     if (!choice) return false;
 
@@ -7634,6 +8168,7 @@ export class GameSession implements PlaySession {
 
     if (!choice.step) return false;
     if (actor.casting) return false;
+    if (rooted(actor.statuses, this.statusDefs)) return false;
     if (landing && walkKey(choice.step.to) !== walkKey(landing)) return false;
 
     this.forgetWalk(actor);
@@ -7699,15 +8234,30 @@ export class GameSession implements PlaySession {
 
   /**
    * `settleSpans` reads what a cell held before the edit, which an edit in
-   * place overwrites. It only looks at chunks holding a multi-cell tile, so
-   * anywhere else the edit can skip it and be written through the draft.
+   * place overwrites. It only looks at chunks holding a multi-cell tile, and a
+   * body edit changes only the body's own placement, so the settling can change
+   * something only where one of the cells holds a footprint part or water with
+   * no current. Anywhere else the edit is written through the draft.
    */
   private writeBodyEdit(cells: readonly Coord[], edit: (draft?: MapDraft) => MapFile) {
-    if (cells.some((cell) => this.chunkHoldsSpanning(cell))) {
+    if (
+      cells.some((cell) => this.chunkHoldsSpanning(cell)) &&
+      cells.some((cell) => this.cellSettlesOnWrite(cell))
+    ) {
       this.map = edit();
       return;
     }
     this.board = edit(this.draft);
+  }
+
+  private cellSettlesOnWrite(cell: Coord): boolean {
+    const spanning = spanningTileIds(this.tilesById);
+    return getStack(this.map, cell.x, cell.y, cell.z).some(
+      (placed) =>
+        placed.span !== undefined ||
+        spanning.has(placed.tileId) ||
+        awaitsCurrent(placed, this.tilesById),
+    );
   }
 
   private chunkHoldsSpanning(cell: Coord): boolean {
@@ -7816,8 +8366,12 @@ export class GameSession implements PlaySession {
  * Named `bag`, a bag goes on the back and anything else goes into the bag.
  * Named nothing, an item goes where `equipSlotsFor` wears it first, or into the bag.
  */
-function giveSlot(def: TileDef, square: GiveCommand["square"]): GiveSlot {
-  if (square === null) return equipSlotsFor(def)[0] ?? "contents";
+function giveSlot(def: TileDef, square: GiveCommand["square"], equipment: Equipment): GiveSlot {
+  if (square === null) {
+    const homes = equipSlotsFor(def);
+    if (!homes.every(isRuneSlot)) return homes[0] ?? "contents";
+    return homes.find((home) => equipment[home] == null) ?? "contents";
+  }
   if (square === "bag" && !resolveContainer(def)) return "contents";
   return square;
 }

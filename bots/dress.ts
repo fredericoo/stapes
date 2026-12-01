@@ -7,7 +7,8 @@ import { resolveLight } from "../app/lib/tileResolve";
 import type { TileDef } from "../app/lib/types";
 import type { EquipSlot } from "../app/game/affordances";
 import { isLit } from "./arcane";
-import { bestUpgrade, gearSlots, stoneHanded, type Taste } from "./gear";
+import { bestUpgrade, gearSlots, type Taste } from "./gear";
+import { isRuneSlot } from "../app/lib/kit";
 
 export type Dressing =
   | { readonly kind: "move"; readonly from: SlotRef; readonly to: SlotRef; readonly tileId: string }
@@ -23,6 +24,8 @@ export type Judge = {
   readonly spends: (tileId: string) => boolean;
   /** Moves that failed lately, by tile id, which are not tried again yet. */
   readonly refused: (tileId: string) => boolean;
+  /** Standing at a rune forge, the one place a rune goes on or comes off the belt. */
+  readonly beltOpen: boolean;
 };
 
 type Carried = { readonly from: SlotRef; readonly instance: ItemInstance };
@@ -60,6 +63,7 @@ export function nextDressing(
     const heldIn = isBodySlot(from) ? from.kind : null;
     const upgrade = def && bestUpgrade(def, equipment, tilesById, body, taste, heldIn);
     if (!upgrade || upgrade.gain <= 0) continue;
+    if (isRuneSlot(upgrade.slot) && !judge.beltOpen) continue;
     if (!best || upgrade.gain > best.gain) {
       const to = { kind: upgrade.slot };
       best = { dressing: { kind: "move", from, to, tileId: instance.tileId }, gain: upgrade.gain };
@@ -70,11 +74,10 @@ export function nextDressing(
   const emptying = emptyHandBag(equipment, tilesById);
   if (emptying) return emptying;
 
-  const stoneHands = stoneHanded(equipment, tilesById, taste, body.masteries);
   for (const { from, instance } of carried) {
     if (judge.keeps(instance.tileId) || (instance.contents?.length ?? 0) > 0) continue;
     const def = tilesById[instance.tileId];
-    if (!def || gearSlots(def, taste.style, stoneHands).includes(from.kind as EquipSlot)) continue;
+    if (!def || gearSlots(def, taste.style).includes(from.kind as EquipSlot)) continue;
     const upgrade = bestUpgrade(def, equipment, tilesById, body, taste);
     if (upgrade && upgrade.gain <= 0) return { kind: "drop", from, tileId: def.id };
   }

@@ -1,0 +1,142 @@
+{
+  "time": "12:00",
+  "zoom": 4,
+  "look": [5, 4],
+  "cells": [
+    {
+      "from": [-4, -4],
+      "to": [14, 10],
+      "tiles": ["grass-2"]
+    },
+    {
+      "at": [0, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "sheep",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [3, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "deer",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [0, 3],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "sheep",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [3, 3],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "deer",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [0, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "sheep",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [3, 6],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "deer",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [0, 9],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "sheep",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [3, 9],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "deer",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [7, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "player",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [7, 4],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "rabbit",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [9, 3],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "sheep",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [10, 4],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "sheep",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [9, 5],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "sheep",
+          "facing": "e"
+        }
+      ]
+    }
+  ]
+}

@@ -74,14 +74,15 @@
     "name": "Roofs",
     "file": "roofs.png",
     "width": 160,
-    "height": 64
+    "height": 96
   },
   {
     "id": "water",
     "name": "Water",
     "file": "water.png",
-    "width": 112,
-    "height": 376
+    "width": 8,
+    "height": 2048,
+    "translucent": true
   },
   {
     "id": "respawn",
@@ -140,13 +141,6 @@
     "height": 256
   },
   {
-    "id": "small-slimes",
-    "name": "Small slimes",
-    "file": "small-slimes.png",
-    "width": 128,
-    "height": 192
-  },
-  {
     "id": "ramps",
     "name": "Ramps",
     "file": "ramps.png",
@@ -165,16 +159,16 @@
     "id": "deep-water",
     "name": "Deep Water",
     "file": "deep-water.png",
-    "width": 112,
-    "height": 376,
+    "width": 8,
+    "height": 8,
     "translucent": true
   },
   {
     "id": "swamp",
     "name": "Swamp",
     "file": "swamp.png",
-    "width": 112,
-    "height": 376,
+    "width": 8,
+    "height": 8,
     "translucent": true
   },
   {
@@ -252,8 +246,8 @@
     "id": "snow-beasts",
     "name": "Snow Beasts",
     "file": "snow-beasts.png",
-    "width": 144,
-    "height": 232
+    "width": 160,
+    "height": 320
   },
   {
     "id": "shore-foam",
@@ -303,14 +297,14 @@
     "name": "Rune Temple",
     "file": "rune-temple.png",
     "width": 144,
-    "height": 64
+    "height": 32
   },
   {
     "id": "deep-woods",
     "name": "Deep Woods",
     "file": "deep-woods.png",
-    "width": 128,
-    "height": 64
+    "width": 192,
+    "height": 96
   },
   {
     "id": "gold",
@@ -324,7 +318,7 @@
     "name": "Spoils",
     "file": "spoils.png",
     "width": 64,
-    "height": 16
+    "height": 24
   },
   {
     "id": "lighthouse",
@@ -345,7 +339,7 @@
     "name": "Grass",
     "file": "grass.png",
     "width": 48,
-    "height": 376,
+    "height": 2048,
     "translucent": true
   },
   {
@@ -374,6 +368,139 @@
     "name": "Camp",
     "file": "camp.png",
     "width": 48,
+    "height": 64
+  },
+  {
+    "id": "cauldron",
+    "name": "Cauldron",
+    "file": "cauldron.png",
+    "width": 64,
+    "height": 16
+  },
+  {
+    "id": "forest-beasts",
+    "name": "Forest beasts",
+    "file": "forest-beasts.png",
+    "width": 160,
+    "height": 384
+  },
+  {
+    "id": "snake",
+    "name": "Snakes",
+    "file": "snake.png",
+    "width": 160,
+    "height": 384
+  },
+  {
+    "id": "cyclops",
+    "name": "Cyclops",
+    "file": "cyclops.png",
+    "width": 240,
+    "height": 192
+  },
+  {
+    "id": "deer",
+    "name": "Deer",
+    "file": "deer.png",
+    "width": 200,
+    "height": 160
+  },
+  {
+    "id": "wyvern",
+    "name": "Wyvern",
+    "file": "wyvern.png",
+    "width": 224,
+    "height": 672
+  },
+  {
+    "id": "trolls",
+    "name": "Trolls",
+    "file": "trolls.png",
+    "width": 160,
+    "height": 512
+  },
+  {
+    "id": "traps",
+    "name": "Traps",
+    "file": "traps.png",
+    "width": 16,
+    "height": 8
+  },
+  {
+    "id": "sheep",
+    "name": "Sheep",
+    "file": "sheep.png",
+    "width": 96,
+    "height": 128
+  },
+  {
+    "id": "spiders",
+    "name": "Spiders",
+    "file": "spiders.png",
+    "width": 200,
+    "height": 264
+  },
+  {
+    "id": "rune-chest",
+    "name": "Rune chest",
+    "file": "rune-chest.png",
+    "width": 96,
+    "height": 16
+  },
+  {
+    "id": "shore-beasts",
+    "name": "Shore beasts",
+    "file": "shore-beasts.png",
+    "width": 256,
+    "height": 480
+  },
+  {
+    "id": "mountain-beasts",
+    "name": "Mountain beasts",
+    "file": "mountain-beasts.png",
+    "width": 200,
+    "height": 160
+  },
+  {
+    "id": "fire-beasts",
+    "name": "Fire beasts",
+    "file": "fire-beasts.png",
+    "width": 200,
+    "height": 560
+  },
+  {
+    "id": "bog-imp",
+    "name": "Bog imp",
+    "file": "bog-imp.png",
+    "width": 80,
+    "height": 64
+  },
+  {
+    "id": "wild-beasts",
+    "name": "Wild beasts",
+    "file": "wild-beasts.png",
+    "width": 160,
+    "height": 640
+  },
+  {
+    "id": "training-dummy",
+    "name": "Training dummy",
+    "file": "training-dummy.png",
+    "width": 32,
     "height": 32
+  },
+  {
+    "id": "slimes",
+    "name": "Slimes",
+    "file": "slimes.png",
+    "width": 160,
+    "height": 768
+  },
+  {
+    "id": "bat",
+    "name": "Bat",
+    "file": "bat.png",
+    "width": 128,
+    "height": 128
   }
 ]

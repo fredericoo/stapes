@@ -105,8 +105,9 @@ an agent drives", lists every call.
   the same `.dev/stapes.db` as yours, playing `data/world-staging.json`, so stop
   your `bun dev` in that worktree first: only one process can hold the
   database, and your next `bun dev` builds the whole island back. `CHROMIUM_PATH` overrides the
-  browser it launches, for a machine whose installed Chromium is not the build
-  this version of Playwright downloads
+  browser it launches; without it, a machine that lacks the build this version
+  of Playwright downloads falls back to `/opt/pw-browsers/chromium`
+  (`scripts/chromium-path.ts`)
 - `bun run typecheck` — route typegen, then all three tsconfigs
 - `bun run lint` — oxlint, run under Bun so it can load the TypeScript plugin
   in `lint/plugin.ts`, whose `stapes/no-comments` rule rejects every comment
@@ -129,17 +130,26 @@ an agent drives", lists every call.
   another block of the same sheet: each cell gets the source block's full cell
   wherever the source cell is transparent. Which blocks, on which sheet, is the `JOBS`
   list at the top of the script
-- `bun run generate:water` — rebuild the water autotile from two masks: the wave
-  frames in `scripts/wave-frames.png` and the green shapes in the `floors` sheet.
-  Writes `data/tilesets/water.png` and the `water` tile's 47 slices together
+- `bun run generate:water` — redraw `data/tilesets/water.png` and the `water`
+  tile's 256 slices: water painted in one key colour, which the world shader
+  replaces with the tile's `colorCycle` ramp, inside a wet line of black at
+  30%, with the bank left out so the ground under the water shows. Writes the
+  `colorCycle` with the sheet, since the key is baked into it
 - `bun run generate:camp` — copy the two canvas tents out of the tiny-ranch
-  sheet onto the cell grid of `data/tilesets/camp.png` and draw the bedroll
-  beside them; writes the `tent`, `tent-2` and `bedroll` tiles.
+  sheet onto the cell grid of `data/tilesets/camp.png` and cast the bedroll in
+  its four facings below them; writes the `tent`, `tent-2` and `bedroll` tiles.
+  `PREVIEW=<dir>` also writes each bedroll facing cast four times larger.
 - `bun run generate:low-roofs` — draw the low-pitch roof into the free right-hand
   side of `data/tilesets/roofs.png` and write its six tiles: `low-roof-<colour>`,
   an eave rising two units across its cell, and `low-roof-<colour>-ridge`, a
   one-unit ridge on the same pitch, in red, yellow and blue. Geometry drawn
   through the game's own projection, shaded with `roof-1`'s shingle pattern
+- `bun run generate:thatched-roofs` — draw the thatched roof into rows 8 to 11
+  of `data/tilesets/roofs.png`, growing the sheet, and write its four tiles:
+  `thatch-roof` and `thatch-roof-ridge` for a steep roof, `low-roof-thatch` and
+  `low-roof-thatch-ridge` for a low one. Cast with the low roofs' caster
+  (`scripts/roof-caster.ts`) in courses of straw with moss; the steep pair
+  takes its outline from `roof-1` and `roof-3`
 - `bun run generate:ramps` — redraw `data/tilesets/ramps.png`, the `ramp` and
   `stone-stairs` sprites in all four facings, cast through the game's own
   projection in the colours of the single sprite each had before. Rewrites only
@@ -202,7 +212,7 @@ an agent drives", lists every call.
   over eight frames, one frame apart per cell so the wave runs along the shore
 - `bun run generate:swamp` — redraw `data/tilesets/deep-water.png`,
   `swamp.png` and `swamp-plants.png`. `deep-water` and `swamp` are
-  `water.png`'s open-water frames recoloured, faded out in opacity towards
+  each painted in its `colorCycle` key colour, faded out in opacity towards
   every side they do not connect on, on sheets marked `translucent`. `reeds`,
   `cattails`, `duckweed` and `swamp-lily` are cast through the game's
   projection with the hats' caster, each with a `-trodden` twin it swaps
@@ -214,12 +224,16 @@ an agent drives", lists every call.
   trees grown from a seed per species and cast through the game's projection.
   The growth settings and seeds are constants in the script
 - `bun run generate:deep-woods` — redraw `data/tilesets/deep-woods.png`:
-  `old-tree` (a 2×2 footprint with a wide dark crown and buttress roots),
+  the old tree as stacked pieces: `old-tree` (a level of trunk on buttress
+  roots), `old-tree-trunk` (half a level) and `old-tree-crown` (four
+  crowns, picked per cell), with growth rings on the cut top of the base
+  and the trunk,
   `fallen-log` (2×1, an uprooted trunk with its root plate on edge),
   `tree-stump`, and the ground cover `fern` with its `fern-trodden`
   twin, `undergrowth` and `tree-roots`, all cast through the game's projection
   with `limb-caster` and `model-caster`. `bun run scene scripts/scenes/deep-woods.json`
-  draws them beside the forest and swamp tiles
+  draws them beside the forest and swamp tiles, and `scripts/scenes/old-trees.json`
+  draws old trees of every height
 - `bun run generate:apple-trees` — redraw `data/tilesets/apple-trees.png`:
   `apple-tree`, a low trunk forking under a wide crown, ray-traced in the
   game's projection. The crown is a dark core under a shell of evenly spaced
@@ -252,8 +266,8 @@ an agent drives", lists every call.
   also writes `sand.png` there, a field of the sand faces picked the way
   the renderer picks them
 - `bun run generate:lava` — redraw `data/tilesets/lava.png` and its tiles. All
-  three are autotiles with `dirt`'s rounded outline, read from `floors.png` as
-  `generate:water` does, and are meant to be stacked: sand, `basalt`,
+  three are autotiles with `dirt`'s rounded outline, read from `floors.png`,
+  and are meant to be stacked: sand, `basalt`,
   `lava-crust`, `lava`, each with its own edge over the layer beneath.
   `lava` is 16 frames of a sum of waves, each with a spatial frequency chosen
   so that the per-cell frame offset (`phase`) carries it across the cell border
@@ -277,9 +291,9 @@ an agent drives", lists every call.
   `cat` tile, so its behaviour and stats are the cat's until edited.
   `scripts/scenes/cats.json` shows every coat on grass
 - `bun run generate:snow-beasts` — redraw `data/tilesets/snow-beasts.png` and
-  the sprites of `snow-wolf` and `yeti`. The snow wolf is the wolf's own
-  frames read out of `animals.png` with its coat recoloured, so it follows any
-  change to the wolf's frames. The yeti is a 3D figure of bones (chest,
+  the sprites of `snow-wolf` and `yeti`. The snow wolf is cast from the same
+  model as the wolf (`scripts/wolf-model.ts`) in snow colours, so it follows
+  any change to the wolf's shape. The yeti is a 3D figure of bones (chest,
   shoulders, head, horns, arms, fists, legs, feet) rendered through the game's
   projection in four facings and three poses of a stride: fur roughened by
   noise, bare skin on the hands, feet and face, and a toon render's lines:
@@ -397,6 +411,143 @@ an agent drives", lists every call.
   larger instead of touching `data/`. The brain and battler in the script are
   only what a new tile starts with; a re-run leaves the ones in `tiles.json`
   alone
+- `bun run generate:bog-imp` — draw `data/tilesets/bog-imp.png` and point the
+  `bog-imp` tile at it, cast through `scripts/quadruped-caster.ts` from
+  `scripts/bog-imp-model.ts`: a short lime goblin, mostly head, in a two-cell
+  frame, standing and in a four-frame stride. Only the drawing is generated,
+  and its brain, battler and spells stay as authored. `PREVIEW=<dir>` writes
+  the sheet enlarged instead
+- `bun run generate:cyclops` — draw `data/tilesets/cyclops.png` and point the
+  `cyclops` tile at it, cast through `scripts/quadruped-caster.ts` from
+  `scripts/cyclops-model.ts`: a hunched one-eyed cave giant whose arms and
+  legs are jointed limbs, in a six-cell frame, standing and in a four-frame
+  stride. Only the drawing is generated, and its brain, battler and spells
+  stay as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full
+  cast takes about a second
+- `bun run generate:deer` — draw `data/tilesets/deer.png` and point the `deer`
+  tile at it, cast through `scripts/quadruped-caster.ts` from
+  `scripts/deer-model.ts`: a stag with the wolf's kind of jointed legs and
+  four-frame trot in a five-cell frame, and antlers drawn as outlined lines
+  one pixel wide over the cast. Only the drawing is generated, and its brain and battler stay
+  as authored. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
+  takes under a second. `scripts/scenes/deer.json` shows every facing
+  beside the wolf, the boar and the rabbit
+- `bun run generate:sheep` — draw `data/tilesets/sheep.png` and write the
+  `sheep` tile's drawing, cast through `scripts/quadruped-caster.ts` from
+  `scripts/sheep-model.ts`: a lumpy white fleece on short grey-brown legs
+  with a dark face. Its brain, battler and respawn are authored in
+  `tiles.json` and survive a re-run. `PREVIEW=<dir>` writes the sheet enlarged instead.
+  `scripts/scenes/sheep.json` shows every facing beside the deer and a flock
+- `bun run generate:wyvern` — draw `data/tilesets/wyvern.png` and write the
+  `green-wyvern`, `red-wyvern` and `grey-wyvern` tiles, cast through
+  `scripts/quadruped-caster.ts` from `scripts/wyvern-model.ts`: a wyvern
+  hovering in a seven-cell frame, its body pitched head up and its two legs
+  hanging, in a four-frame wing beat that plays standing still and moving.
+  The wing membranes are the caster's `sheets` and their fold lines its
+  one-pixel `strokes`. The model is cast once in codes and painted in each
+  colourway's palette. Only the drawing is generated: each tile's brain,
+  battler, spells and respawn are authored in `tiles.json` and survive a
+  re-run. `PREVIEW=<dir>` writes the sheet enlarged instead; a full cast
+  takes about ten seconds. `scripts/scenes/wyvern.json` shows every
+  facing of all three beside the cyclops, the player and the wolf
+- `bun run generate:trolls` — draw `data/tilesets/trolls.png` and point the
+  `cave-troll`, `troll`, `river-troll` and `moss-troll` tiles at it, cast
+  through `scripts/quadruped-caster.ts` from `scripts/troll-model.ts`: one
+  stooped, long-armed troll body in four kinds, the cave troll (fire), the
+  plain troll, the river troll (water) and the moss troll (nature), each
+  standing and in a four-frame stride. Only the drawing is generated, and
+  each troll's brain, battler and spells stay as authored. `PREVIEW=<dir>`
+  writes the sheet enlarged instead; a full cast takes about ten seconds
+- `bun run generate:forest-beasts` — draw `data/tilesets/forest-beasts.png`
+  and write the `boar`, `raccoon` and `wolf` tiles, cast the way the bear is
+  from one four-legged model in `scripts/quadruped-caster.ts` with a part list
+  each: the boar's bristled ridge and snout, the raccoon's mask and ringed
+  tail. The wolf has more: legs jointed at stifle and hock or elbow and wrist,
+  a four-frame trot, a body drawn half as long again facing south and east,
+  where it walks towards the viewer and the projection lays its length over
+  its height, and the yeti's kind of line wherever its tail or a leg is seen
+  against another piece well behind it. `PREVIEW=<dir>` writes the sheet
+  enlarged instead of touching `data/`, and `LARGE=1` with it also casts each
+  facing six times larger. As with the bear, the brain
+  and battler in the script are only what a new tile starts with
+- `bun run generate:snake` — draw `data/tilesets/snake.png` and write the
+  `snake`, `cobra` and `anaconda` tiles, cast through
+  `scripts/quadruped-caster.ts` from `scripts/snake-model.ts`: a body with no
+  legs, swept as a tube along an S-shaped wave under a flat head, sized and
+  coloured per kind. The cobra rears higher and spreads a hood; the anaconda
+  is twice as thick and keeps its head low. Four slither frames each move the
+  wave a quarter on towards the tail; the standing frame holds the head up
+  with the tongue out. The snake's brain and battler stay as authored, and the
+  cobra's and anaconda's in the script are only what a new tile starts with.
+  `PREVIEW=<dir>` writes the sheet enlarged instead
+- `bun run generate:spiders` — draw `data/tilesets/spiders.png` and write the
+  `spider`, `giant-spider`, `spider-web` and `web-shot` tiles. The two spiders
+  are cast through `scripts/quadruped-caster.ts` from `scripts/spider-model.ts`:
+  a head and abdomen with eight legs swept as tubes, walking on alternate sets
+  of four. The giant has a five-cell frame. The web and the web-shot are drawn by
+  hand. As with the bear, the brains and battlers in the script are only what
+  a new tile starts with. `PREVIEW=<dir>` writes the sheet enlarged instead; a
+  full cast takes about two seconds. `scripts/scenes/spiders.json` shows every
+  facing beside a slime and a snake, with webs on grass and dirt
+- `bun run generate:shore-beasts` — draw `data/tilesets/shore-beasts.png` and
+  write the `wreck-crab`, `surf-eel`, `crate-mimic` and `drowned-sailor`
+  tiles, cast through `scripts/quadruped-caster.ts` from
+  `scripts/shore-beasts-model.ts`. The eel's body runs under the ground plane,
+  which the cast never draws, so only its reared neck and the crests of its
+  coils show. The mimic's frames are put together by `scripts/mimic-art.ts`
+  from `wooden-box`'s own art: up on cast legs, gnawing standing and walking,
+  its lid the box's top swung open on its hinge and drawn by casting each
+  pixel back onto it. Shut, it is the box on legs. The script also writes
+  `mimic-crate`, a copy of `wooden-box` whose Open turns it into the mimic.
+  The crab is modelled claws-forward and turned a quarter, because it walks
+  sideways. Frames of different sizes are stacked down the sheet by
+  `scripts/beast-sheet.ts`. The brains and battlers in the script are only
+  what a new tile starts with. `PREVIEW=<dir>` writes the sheet
+  enlarged instead
+- `bun run generate:fire-beasts` — draw `data/tilesets/fire-beasts.png` and
+  write the `dune-vulture`, `cinder-toad`, `salamander-matriarch`,
+  `salamander-hatchling` and `salamander-egg` tiles, from
+  `scripts/fire-beasts-model.ts` the same way. The vulture hovers and beats
+  its wings standing still as well as moving; the hatchling is the matriarch's
+  model at half her size and in the egg's orange. The egg is cast by
+  `scripts/model-caster.ts`. `PREVIEW=<dir>` as above
+- `bun run generate:mountain-beasts` — draw
+  `data/tilesets/mountain-beasts.png` and write the `ridge-goat` tile from
+  `scripts/goat-model.ts`, on the deer's frame and legs, coloured like a
+  Valais blackneck. Its horns and beard are outlined one-pixel lines, as the
+  deer's antlers are.
+  `PREVIEW=<dir>` as above
+- `bun run generate:wild-beasts` — draw `data/tilesets/wild-beasts.png` and
+  write the `reed-heron`, `glass-scorpion`, `frost-moth`, `peat-man` and
+  `cave-olm` tiles from `scripts/wild-beasts-model.ts`, with the leg and pose
+  helpers `scripts/shore-beasts-model.ts` exports. The heron keeps to water
+  (`movesOn`); the olm swims but crawls cave floors, since in water the wade
+  cut hides a body that low; the moth hovers, beating its wings standing still as
+  well, and gives off a cold light on every frame. `PREVIEW=<dir>` as above
+- `bun run generate:slimes` — draw `data/tilesets/slimes.png` and rewrite
+  the art of the six slimes, cast through `scripts/quadruped-caster.ts` from
+  `scripts/slime-model.ts`: a glossy dome of jelly that squashes, hops and
+  lands, with a ball floating in it that shows through the jelly (`core`),
+  and a crown for its element: a drop of water, flames, or a sprout. The
+  small slimes are the same model smaller, with no ball. Only the art is
+  written; brains and battlers stay as authored. `PREVIEW=<dir>` as above
+- `bun run generate:bat` — draw `data/tilesets/bat.png` and rewrite the
+  `bat`'s art from `scripts/bat-model.ts`: membrane wings scalloped between
+  three long fingers, beating in four frames standing or moving
+- `bun run generate:training-dummy` — draw `data/tilesets/training-dummy.png`
+  and rewrite the `training-dummy`'s art from `scripts/training-dummy-model.ts`,
+  cast side-on, facing east: a stuffed burlap man on a post with a target on its
+  chest and a plain sack for a head
+- `bun run preview:beast <model.ts> <EXPORT> [--on <ground tile>] [--out <dir>] [--scale <n>]`
+  — cast one `Beast` a model module exports, every facing and pose, and
+  write `<dir>/<id>.png` enlarged on the commonest colour of the ground tile's
+  art (`grass-2` unless `--on` names another), with a line between frames.
+  For judging a creature on the ground it lives on; `data/` is not touched
+- `bun run guide:cast <guides.ts> [--out <file.png>] [--scale <n>]` — cast
+  the `Guide` a module exports by default, solids built from `box`, `rotate`
+  and `union` in `scripts/guide-cast.ts`, and write its frames as one sheet:
+  where a hinged lid's or a wing's edge falls at each angle, to hold hand-made
+  art against
 - `bun run generate:gold` — draw `data/tilesets/gold.png` and write the money:
   `gold`, worth 1, and `gold-bar`, worth 100, both piling to 100. Drawn by
   hand, a coin from above and the bar as a 2 px box
@@ -407,6 +558,10 @@ an agent drives", lists every call.
   faces. The sprites are 3D models cast through the game's projection by
   `scripts/model-caster.ts`; `PREVIEW=<dir>` also writes each face cast four
   times larger
+- `bun run generate:cauldron` — write `cauldron` from the full cauldron in
+  the Ultima VI sheet (`ultima-vi.png`, 240,336), recoloured to our palette,
+  with bubbles rising and popping on the stew over four frames. Its steam is a
+  particle emitter authored on the tile
 - `bun run generate:lanterns` — draw `data/tilesets/lanterns.png` and write
   `lantern` and `candle`, each with its unlit tile and a `switch` between the
   two. A lantern is an iron-framed glass box lit from inside, short enough to
@@ -435,9 +590,8 @@ an agent drives", lists every call.
   palette index per letter, with a dark edge under every pixel that has
   nothing below it. Their drop chances and prices are authored, not generated
 - `bun run generate:rune-temple` — draw `data/tilesets/rune-temple.png` and
-  write the rune temple's props: `bone-forge`, `crystal-forge` and
-  `obsidian-forge`, which are `stone-forge` recoloured for each material (the
-  bone forge with its basin filled flat and a shimmer sweeping across it); two
+  write the rune temple's props: `rune-forge`, which is `stone-forge`
+  recoloured, with its basin filled flat and a shimmer sweeping across it; two
   mineable `obsidian-vein` faces; and the `obsidian-shard` item they drop. The veins
   and the item are cast by `scripts/model-caster.ts`; `PREVIEW=<dir>` also
   writes each cast four times larger
@@ -457,7 +611,8 @@ an agent drives", lists every call.
   with players standing in a few scenarios, and print what a tick costs and
   how many bytes it puts on the wire. `--scenario <name>` for one,
   `--seconds <n>` for a shorter run, `--scale <n>` to put `n` of every resident
-  on the map, each copy on a nearby cell with the same floor
+  on the map, each copy on a nearby cell with the same floor, `--weather rain`
+  (or `fog`) to tick it under that sky everywhere
 - `bun run bench:respawn` — take respawning items off their cells on
   `data/map.json`, one per checkpoint, and print what each checkpoint costs
   and how many bytes it writes
@@ -468,6 +623,12 @@ an agent drives", lists every call.
   one player and let them leave, then print how many ticks the empty world
   runs over `--seconds <n>` (20) and the CPU they cost. A world at rest runs
   none
+- `bun run bench:walk` — build the world from `data/world.json` into a real
+  ticking `GameServer`, seat one player at the spawn and move them a cell
+  every 200ms along a line (`--cells` 150, `--dx` 0, `--dy` -1, north), then
+  print what a tick cost, how much of the slowest was putting chunks back on
+  the board, and how late ticks started. Runs differ by several milliseconds
+  at the tail, so compare a few of each
 - `bun run bench:crowd` — seat a crowd of walking players on a real
   `GameServer` against `data/map.json`, and print the tick rate the world
   keeps, what a tick costs and which parts of it cost that. `--players <n>`
@@ -560,6 +721,10 @@ an agent drives", lists every call.
     creature's rating. It is the figure to compare a creature's rating
     against. The Arena casts no spells, so a caster is harder than its even
     level
+  - `prices` lists every item's price, whether it was computed from the
+    item's stats or authored, beside what the dialog shops charge for it
+    today, and names the items with no price, which no merchant trades.
+    `--category <name>` shows one category
 - `bun run scene <scene.json> --out <file.png>` — draw a few hand-written cells
   with the game's own renderer and no game behind it, and screenshot them. A
   scene lists tile stacks by cell, each tile with an optional facing, plus the
@@ -627,7 +792,6 @@ Authored content is `data/`:
 - `tilesets/*.png` + `tilesets.json`
 - `tiles.json` — tile definitions
 - `statuses.json` — status definitions
-- `weather.json` — the rectangles rain and fog are kept to
 - `map.json` — sparse stacked map (levels -64..+64, `MIN_LEVEL` and `MAX_LEVEL`)
 
 It has two homes behind one interface (`app/lib/dataStore.ts`):
@@ -647,21 +811,20 @@ edits save immediately.
 `serializeMap` round-trips byte-for-byte, so saving an unmodified map leaves
 `git status` clean rather than reformatting the file.
 
-**The world people are in is a third source of truth.** It prefers its own
-checkpoint to the authored content, and carries each player's kit, tags,
-masteries, statuses and health across a change of map. Three things replace its
-board with the authored map:
+**The world people are in plays the authored map.** Every start replaces its
+board with the map `data/world.json` builds, so the map changes only through
+version control. What players dropped, picked or opened on the board lasts
+until the next start; each player's kit, tags, masteries, statuses, health,
+depot and position carry over, and a position the new map has no room or floor
+for moves to the nearest free cell or to the spawn. Besides a start, three
+things replace the board:
 
-- **Every deploy**, through `POST /api/seed`. Players stay where they are
-  standing. The map, tiles, statuses and tilesets saved in a deployed editor
-  since the last deploy are overwritten by `data/`, so an edit made there lasts
-  until the next deploy unless it is committed too.
-- **Save in `/admin/compose`.** The server builds the map from the saved tree
-  and replaces the world's board with it, unless it came out the same. Players
-  keep their kit and stay where they are standing.
-- **A start whose tree, tile catalogue or map builder changed**, which is any
-  deploy that touches them. The same as a save; a restart with nothing changed
-  keeps the board.
+- **Every deploy**, through `POST /api/seed`, when the image's content differs
+  from the store's. Tiles, statuses and tilesets saved in a deployed editor
+  since the last deploy are overwritten by `data/`.
+- **Save in `/admin/compose`** on a dev server. The server builds the map from
+  the saved tree and replaces the world's board with it, unless it came out the
+  same. Players keep their kit and stay where they are standing.
 - **`POST /api/reset`**, with the `ADMIN_SECRET` bearer token, which also
   destroys every position, kit, reward and mastery.
 
