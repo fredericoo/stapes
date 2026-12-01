@@ -517,6 +517,13 @@ an agent drives", lists every call.
   Valais blackneck. Its horns and beard are outlined one-pixel lines, as the
   deer's antlers are.
   `PREVIEW=<dir>` as above
+- `bun run generate:wild-beasts` — draw `data/tilesets/wild-beasts.png` and
+  write the `reed-heron`, `glass-scorpion`, `frost-moth`, `peat-man` and
+  `cave-olm` tiles from `scripts/wild-beasts-model.ts`, with the leg and pose
+  helpers `scripts/shore-beasts-model.ts` exports. The heron keeps to water
+  (`movesOn`); the olm swims but crawls cave floors, since in water the wade
+  cut hides a body that low; the moth hovers, beating its wings standing still as
+  well, and gives off a cold light on every frame. `PREVIEW=<dir>` as above
 - `bun run preview:beast <model.ts> <EXPORT> [--on <ground tile>] [--out <dir>] [--scale <n>]`
   — cast one `Beast` a model module exports, every facing and pose, and
   write `<dir>/<id>.png` enlarged on the commonest colour of the ground tile's
