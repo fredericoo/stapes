@@ -1,6 +1,6 @@
 import { getStack, replaceStack } from "../lib/mapData";
 import type { ItemDef } from "../lib/item";
-import { pileMax, resolveContainer, resolveItem } from "../lib/item";
+import { containerCapacity, pileMax, resolveContainer, resolveItem } from "../lib/item";
 import { mintItemId, type ItemInstance } from "../lib/itemInstance";
 import {
   canSplit,
@@ -118,9 +118,12 @@ export function containerViewOf(
   };
 }
 
-export function capacityOf(instance: ItemInstance, tilesById: Record<string, TileDef>): number {
-  const def = tilesById[instance.tileId];
-  return def ? (resolveContainer(def)?.size ?? 0) : 0;
+export function capacityOf(
+  holder: Pick<ItemInstance, "tileId" | "contents">,
+  tilesById: Record<string, TileDef>,
+): number {
+  const def = tilesById[holder.tileId];
+  return def ? containerCapacity(def, holder.contents) : 0;
 }
 
 function groundContainerAt(
@@ -199,9 +202,7 @@ function slotHasRoom(
   if (slot.kind === "depot") return false;
   const placed = groundContainerAt(map, tilesById, actor, slot.ref);
   if (!placed) return false;
-  const def = tilesById[placed.tileId];
-  const size = def ? (resolveContainer(def)?.size ?? 0) : 0;
-  return stowFits(placed.contents ?? [], instance, size, tilesById);
+  return stowFits(placed.contents ?? [], instance, capacityOf(placed, tilesById), tilesById);
 }
 
 export function bodySlotHasRoom(
@@ -449,7 +450,7 @@ function editContents(
     const placed = groundContainerAt(map, tilesById, actor, container.ref);
     const def = placed && tilesById[placed.tileId];
     if (!placed || !def) return null;
-    const next = edit(placed.contents ?? [], resolveContainer(def)?.size ?? 0);
+    const next = edit(placed.contents ?? [], containerCapacity(def, placed.contents));
     return next && { map: withGroundContents(map, container.ref, next), equipment };
   }
   const where = container.kind === "bag" ? "bag" : container.hand;
@@ -698,9 +699,7 @@ function fillSlot(
 
   const placed = groundContainerAt(map, tilesById, actor, slot.ref);
   if (!placed) return null;
-  const def = tilesById[placed.tileId];
-  const size = def ? (resolveContainer(def)?.size ?? 0) : 0;
-  const contents = stow(placed.contents ?? [], instance, size, tilesById);
+  const contents = stow(placed.contents ?? [], instance, capacityOf(placed, tilesById), tilesById);
   if (!contents) return null;
   return {
     map: withGroundContents(map, slot.ref, contents),

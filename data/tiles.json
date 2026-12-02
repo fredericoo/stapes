@@ -227954,7 +227954,9 @@
       "item": {
         "type": "container",
         "size": 32,
-        "equippable": false
+        "equippable": false,
+        "sizedToContents": true,
+        "openVerb": "Search"
       },
       "decay": {
         "tileId": "human-skeleton",

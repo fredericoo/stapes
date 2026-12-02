@@ -1,6 +1,6 @@
 import type { DecayInteraction } from "../lib/interactions";
 import { resolveDecay } from "../lib/interactions";
-import { isItem, resolveContainer } from "../lib/item";
+import { containerCapacity, isItem, resolveContainer } from "../lib/item";
 import type { ItemInstance } from "../lib/itemInstance";
 import { countOf, peelOne, stackWithItem, stow, withCount } from "../lib/piles";
 import type { StackEdit } from "../lib/mapData";
@@ -393,9 +393,13 @@ function turnOf(
   return pile ? { kind: "peeled", tileId: decay.tileId } : { kind: "turned", tileId: decay.tileId };
 }
 
-function roomIn(tileId: string, tilesById: Record<string, TileDef>): number {
+function roomIn(
+  tileId: string,
+  contents: readonly ItemInstance[],
+  tilesById: Record<string, TileDef>,
+): number {
   const def = tilesById[tileId];
-  return def ? (resolveContainer(def)?.size ?? 0) : 0;
+  return def ? containerCapacity(def, contents) : 0;
 }
 
 function decayedContents(
@@ -457,7 +461,7 @@ function slotAfter(
         "contents",
         due,
         tilesById,
-        roomIn(instance.tileId, tilesById),
+        roomIn(instance.tileId, instance.contents ?? [], tilesById),
         mintId,
       )
     : null;
@@ -524,7 +528,7 @@ function decayedItemsInStack(
           "ground",
           due,
           tilesById,
-          roomIn(placed.tileId, tilesById),
+          roomIn(placed.tileId, placed.contents ?? [], tilesById),
           mintId,
         )
       : null;

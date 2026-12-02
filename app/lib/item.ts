@@ -87,6 +87,14 @@ export type ContainerItem = {
   type: "container";
   size: number;
   equippable: boolean;
+  /**
+   * Has exactly as many squares as it holds things, so nothing can be put in
+   * and it shrinks as it is emptied; `size` is then only the most it is
+   * filled with.
+   */
+  sizedToContents?: boolean;
+  /** What opening it is called on the button, in place of "Open". */
+  openVerb?: string;
 };
 
 export const ARMOR_SLOTS = ["head", "armor", "footwear", "charm"] as const;
@@ -305,6 +313,13 @@ export function pileMax(def: TileDef): number {
   return MIN_PILE;
 }
 
+/** How many squares a container has while holding `contents`. */
+export function containerCapacity(def: TileDef, contents: readonly unknown[] = []): number {
+  const container = resolveContainer(def);
+  if (!container) return 0;
+  return container.sizedToContents ? contents.length : container.size;
+}
+
 export function equipVerb(def: TileDef): string {
   const item = resolveItem(def);
   if (!item) return EQUIP_FALLBACK_VERB;
@@ -477,6 +492,8 @@ const containerSchema = v.object({
   type: v.literal("container"),
   size: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_CONTAINER_SIZE)),
   equippable: v.boolean(),
+  sizedToContents: v.optional(v.boolean()),
+  openVerb: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))),
 });
 
 const weaponResistancesSchema = v.object(
@@ -906,6 +923,8 @@ function itemFieldsForSave(item: ItemDef): ItemDef {
     type: "container",
     size: item.size,
     equippable: item.equippable,
+    ...(item.sizedToContents ? { sizedToContents: true } : {}),
+    ...(item.openVerb?.trim() ? { openVerb: item.openVerb.trim() } : {}),
   };
 }
 

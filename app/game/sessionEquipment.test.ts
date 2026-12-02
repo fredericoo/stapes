@@ -155,7 +155,7 @@ const tiles: TileDef[] = [
     kind: "item",
     intangible: true,
     interactions: {
-      item: { ...DEFAULT_CONTAINER, size: 32, equippable: false },
+      item: { ...DEFAULT_CONTAINER, size: 32, equippable: false, sizedToContents: true },
       decay: { tileId: SKELETON_TILE_ID, fromMs: ROT_MS, toMs: ROT_MS, sealsContents: true },
     },
   }),
@@ -1235,6 +1235,20 @@ describe("dying with something on you", () => {
     });
     expect(takeFirst()).toBe(false);
     expect(session.pickUp(top(), "looter")).toBe(false);
+  });
+
+  it("makes the corpse exactly as big as what it holds, so nothing more goes in", () => {
+    const session = doomed();
+    session.pickUp(refAt(session, 0, 1));
+    advance(session, LONG_ENOUGH_TO_KILL_MS);
+    session.spawn("looter", { at: { x: 1, y: 0, z: 0, direction: "w" } });
+    session.runCommand(`/give ${SWORD} offhand looter`);
+    const top = { x: 0, y: 0, z: 0, stackIndex: tilesAt(session, 0, 0).length - 1 };
+
+    expect(corpseAt(session, 0, 0)?.contents).toHaveLength(1);
+    expect(
+      session.moveItem({ kind: "offhand" }, { kind: "ground", ref: top, index: 1 }, 1, "looter"),
+    ).toBe(false);
   });
 
   it("lets a looter take from the corpse before it rots", () => {

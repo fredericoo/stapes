@@ -86,7 +86,13 @@ const STAGES: Stage[] = [
     drawing: CORPSE,
     kind: "item",
     interactions: {
-      item: { type: "container", size: 32, equippable: false },
+      item: {
+        type: "container",
+        size: 32,
+        equippable: false,
+        sizedToContents: true,
+        openVerb: "Search",
+      },
       decay: { tileId: "human-skeleton", ...ROT_MS, sealsContents: true },
     },
   },

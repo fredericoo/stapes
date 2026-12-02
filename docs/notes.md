@@ -14769,9 +14769,17 @@ corpse is shaped so that cannot happen again:
   both stay openable. It is walked over, so a doorway where somebody died
   stays a doorway.
 - **A container that cannot be moved.** It is not `equippable`, so no hand or
-  bag takes it, and it has no `push`. It is opened where it lies.
-- **32 squares.** Two of the largest bags fit with room to spare, so a death
-  never has to choose what to leave out.
+  bag takes it, and it has no `push`. It is searched where it lies: its
+  `openVerb` is "Search".
+- **As many squares as it holds things.** It is `sizedToContents`, so a corpse
+  with one apple shows one square rather than thirty-two empty ones, nothing
+  can be put in, and it shrinks as it is looted. Once empty it offers nothing
+  and an open window onto it closes (`canOpenFrom`). Its `size` of 32 is only
+  the most a death puts in it: two of the largest bags with room to spare.
+- **Its sprite spills three pixels into the cell to its west.** A body is
+  longer than a cell, and the renderer draws whatever a sprite spills into its
+  west neighbour on top of that cell's contents, so the feet lie over a box
+  beside the corpse. The drawing is pushed as far east as the pool allows.
 - **It rots, and what it held goes with it.** `human-corpse` decays into
   `human-skeleton` after 15 to 20 minutes, and the skeleton into nothing
   after as long again. The skeleton is a `prop`, not an item, so it cannot be
