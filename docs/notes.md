@@ -15770,6 +15770,21 @@ disappearing mid-rise.
   beside the picked one. Burning a bush to `picked-bush` instead of to nothing
   would close the loop through machinery that already works.
 
+### Fire melts an Isa ice cube, and a shove keeps its melt clock
+
+`ice-cube` endures `burned` with a durability of 4, one second of fire, and
+turns into nothing. Any burn reaches it the way it reaches grass: a flame in
+its cell, a bolt's `groundMs`, or a spreading fire. Its `push` has an empty
+`moveOnTileIds`, so it can be shoved over any ground, and it is
+`affectedByGravity`, so it can be shoved off a ledge.
+
+A shove moves the cube to another cell, and an anonymous placement's decay is
+keyed by cell. `DecayIndex.carry` moves the deadline with the column. Without
+it the landing cell armed a fresh 20 seconds, so the caster could raise a
+second cube while the shoved one stood, and the old cell's entry melted the
+next cube conjured there early. An `EndureIndex` pool is not carried: a cube
+shoved off a flame part-melted is whole again.
+
 ### Water puts out a burn: `removeStatus`
 
 `interactions.removeStatus` is the inverse of `addStatus`: `{ trigger, statusId,

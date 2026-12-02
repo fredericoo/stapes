@@ -170,6 +170,23 @@ export class DecayIndex {
     this.file(key, { kind: "loot", itemId, cell: { ...cell }, dueMs: this.elapsedMs + lifetimeMs });
   }
 
+  /**
+   * Moves the deadlines of a shoved column's anonymous placements to the cell
+   * it landed in. Left behind, the old entry would turn whatever of that tile
+   * came to stand there next, and the landing cell would arm a fresh lifetime.
+   */
+  carry(from: Coord, to: Coord, moved: readonly PlacedTile[], stayed: readonly PlacedTile[]) {
+    for (const { tileId, itemId } of moved) {
+      if (itemId) continue;
+      const fromKey = entryKey(from, tileId);
+      const entry = this.entries.get(fromKey);
+      if (entry?.kind !== "placement") continue;
+      if (!stayed.some((placed) => placed.tileId === tileId)) this.entries.delete(fromKey);
+      const toKey = entryKey(to, tileId);
+      if (!this.entries.has(toKey)) this.entries.set(toKey, { ...entry, cell: { ...to } });
+    }
+  }
+
   private file(key: string, entry: DecayEntry) {
     this.entries.set(key, entry);
     if (entry.dueMs < this.nextDueMs) this.nextDueMs = entry.dueMs;

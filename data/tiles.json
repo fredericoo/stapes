@@ -71703,7 +71703,7 @@
   {
     "id": "rune-glacier",
     "name": "Isa",
-    "description": "Clear ice in a gold rim, carved with the rune of ice. Raises a block of ice in front of you, half a storey high, that melts as the rune is ready to cast again.",
+    "description": "Clear ice in a gold rim, carved with the rune of ice. Raises a block of ice in front of you, half a storey high, that you can push over any ground. It melts as the rune is ready to cast again, or at once in fire.",
     "height": 0,
     "type": "simple",
     "kind": "item",
@@ -200238,7 +200238,21 @@
       ]
     },
     "lightPassing": true,
+    "affectedByGravity": true,
     "interactions": {
+      "push": {
+        "climb": "half",
+        "moveOnTileIds": []
+      },
+      "endure": {
+        "durability": 4,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      },
       "decay": {
         "tileId": "",
         "fromMs": 20000,

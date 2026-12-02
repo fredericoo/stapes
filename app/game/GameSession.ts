@@ -6270,9 +6270,11 @@ export class GameSession implements PlaySession {
 
     const from = { x: ref.x, y: ref.y, z: ref.z };
     const shovedOwner = getStack(this.map, ref.x, ref.y, ref.z)[ref.stackIndex]?.owner;
-    const count = pushedColumn(this.map, ref).length;
+    const column = pushedColumn(this.map, ref);
+    const count = column.length;
     const landed = getStack(this.map, to.x, to.y, to.z).length;
     this.map = moveColumn(this.map, ref, count, to, undefined);
+    this.decay.carry(from, to, column, getStack(this.map, from.x, from.y, from.z));
 
     const object = { ...to, stackIndex: landed };
     actor.slide = {
