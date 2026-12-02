@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   APPROACH_NOTE,
   beltSpell,
@@ -11,11 +11,16 @@ import {
 } from "../game/casting";
 import type { Equipment } from "../game/equipment";
 import { castKeyLabel } from "../game/heldDirections";
+import { itemCard } from "../game/itemCard";
 import { slotKey, type SlotRef } from "../game/itemMoves";
 import type { ItemInstance } from "../lib/itemInstance";
 import type { RuneSlot } from "../lib/kit";
+import type { MasteryXp } from "../lib/mastery";
+import type { StatusDef } from "../lib/status";
 import type { TileDef, TilesetDef } from "../lib/types";
+import { useCoarsePointer } from "../lib/useMediaQuery";
 import { Tooltip } from "../ui/Tooltip";
+import { ItemCard } from "./ItemCard";
 import { KeyHint } from "./KeyHint";
 import { useTap } from "./useTap";
 import { SpritePreview, TilePreview } from "./TilePreview";
@@ -85,6 +90,8 @@ export function RuneBelt({
   onStopCast,
   tilesById,
   tilesets,
+  masteryXp,
+  statusDefs,
   layout = "sidebar",
   className = "",
 }: {
@@ -97,6 +104,8 @@ export function RuneBelt({
   onStopCast: () => void;
   tilesById: Record<string, TileDef>;
   tilesets: TilesetDef[];
+  masteryXp: MasteryXp;
+  statusDefs: Record<string, StatusDef>;
   layout?: RuneBeltLayout;
   className?: string;
 }) {
@@ -124,6 +133,8 @@ export function RuneBelt({
             onStopCast={onStopCast}
             tilesById={tilesById}
             tilesets={tilesets}
+            masteryXp={masteryXp}
+            statusDefs={statusDefs}
             sizePx={SOCKET_PX[layout]}
           />
         ))}
@@ -160,6 +171,23 @@ function stateNote(spell: SpellButton, key: string): string {
   return cast ? `${refusal}, ${cast}` : refusal;
 }
 
+/**
+ * Opens a socket's tooltip the moment a mouse is over it or it has focus,
+ * bypassing the provider's hover delay. A touch never opens it, because a
+ * tap on a socket casts.
+ */
+function usePointedAt() {
+  const coarse = useCoarsePointer();
+  const [pointedAt, setPointedAt] = useState(false);
+  const handlers = {
+    onPointerEnter: () => setPointedAt(true),
+    onPointerLeave: () => setPointedAt(false),
+    onFocus: () => setPointedAt(true),
+    onBlur: () => setPointedAt(false),
+  };
+  return { pointedAt: pointedAt && !coarse, handlers };
+}
+
 /** True for `FLARE_MS` after `cooldownMs` reaches zero from above it. */
 function useReadyFlare(cooldownMs: number): boolean {
   const was = useRef(cooldownMs);
@@ -186,6 +214,8 @@ function RuneSocket({
   onStopCast,
   tilesById,
   tilesets,
+  masteryXp,
+  statusDefs,
   sizePx,
 }: {
   square: RuneSlot;
@@ -198,6 +228,8 @@ function RuneSocket({
   onStopCast: () => void;
   tilesById: Record<string, TileDef>;
   tilesets: TilesetDef[];
+  masteryXp: MasteryXp;
+  statusDefs: Record<string, StatusDef>;
   sizePx: number;
 }) {
   const slot: SlotRef = { kind: square };
@@ -226,13 +258,22 @@ function RuneSocket({
       ? "empty, drag a rune here"
       : "empty, fill it at a rune forge";
   const label = name ? `${name}: ${state}` : `Rune ${index + 1}: ${state}`;
+  const { pointedAt, handlers } = usePointedAt();
+  const card = useMemo(
+    () => (tile ? itemCard(tile, instance, masteryXp, statusDefs) : null),
+    [tile, instance, masteryXp, statusDefs],
+  );
 
   return (
     <Tooltip
-      content={`${name || `Rune ${index + 1}`}${keyLabel ? ` (${keyLabel})` : ""} — ${state}`}
+      content={card && tile ? <ItemCard card={card} tile={tile} tilesets={tilesets} /> : null}
+      side="top"
+      open={card != null && pointedAt && held == null}
+      className="pointer-events-none"
     >
       <button
         ref={attach}
+        {...handlers}
         type="button"
         role="listitem"
         aria-label={label}
@@ -312,9 +353,11 @@ function NaturalSocket({
   const flaring = useReadyFlare(spell.cooldownMs);
   const appearance = spellAppearance(spell);
   const state = stateNote(spell, "");
+  const { pointedAt, handlers } = usePointedAt();
   return (
-    <Tooltip content={`${spell.name} — ${state}`}>
+    <Tooltip content={`${spell.name} — ${state}`} open={pointedAt}>
       <button
+        {...handlers}
         type="button"
         role="listitem"
         aria-label={`${spell.name}: ${state}`}

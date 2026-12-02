@@ -437,6 +437,8 @@ export function GameViewport({
       onStopCast={stopCast}
       tilesById={tilesById}
       tilesets={tilesets}
+      masteryXp={masteryXp}
+      statusDefs={statusDefs}
       layout={layout}
     />
   );
