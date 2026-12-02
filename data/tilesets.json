@@ -507,7 +507,7 @@
     "id": "corpse",
     "name": "Corpse",
     "file": "corpse.png",
-    "width": 32,
+    "width": 48,
     "height": 16
   }
 ]

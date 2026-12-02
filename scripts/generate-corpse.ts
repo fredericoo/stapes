@@ -8,8 +8,15 @@ const FRAME_MS = 200;
 const MINUTE_MS = 60_000;
 const ROT_MS = { fromMs: 15 * MINUTE_MS, toMs: 20 * MINUTE_MS };
 
-const SPRITE_CELLS = 2;
-const SPRITE_PX = SPRITE_CELLS * CELL_SIZE;
+/**
+ * Three cells wide with the ground cell in the middle, so the body can lie
+ * across into the cell to the east: what a sprite spills west is drawn over
+ * that cell's contents, and what it spills east is drawn under them.
+ */
+const SPRITE_W_CELLS = 3;
+const SPRITE_H_CELLS = 2;
+const SPRITE_W_PX = SPRITE_W_CELLS * CELL_SIZE;
+const SPRITE_H_PX = SPRITE_H_CELLS * CELL_SIZE;
 
 /** Palette index for each character of the drawings: outline, skin, blood, the pool of blood and bone. */
 const INK: Record<string, number> = {
@@ -33,42 +40,42 @@ const INK: Record<string, number> = {
  * pool of blood spreads from under it to the south-east.
  */
 const CORPSE = [
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "            hhO ",
-  "           hSSO ",
-  "          SBspPp",
-  "        SSsBSSpp",
-  "        SSBOOpp ",
-  "       SsSpPPpp ",
-  "      SsOSpppPp ",
-  "     sOppssOPp  ",
-  "     OpppOOpp   ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "              hhO       ",
+  "             hSSO       ",
+  "           SSBspPp      ",
+  "           SsBSSpp      ",
+  "          SSBOOpp       ",
+  "         SsSpPPpp       ",
+  "        SsOSpppPp       ",
+  "       sOppssOPp        ",
+  "       OpppOOpp         ",
 ];
 
 /** The same body once it has rotted, in the colours of `skull-player`. */
 const SKELETON = [
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "                ",
-  "            TTO ",
-  "           TOtO ",
-  "          TtOOTO",
-  "         TOTTTO ",
-  "        TTOOOO  ",
-  "       TtTO     ",
-  "      TOOTO     ",
-  "     tO  ttO    ",
-  "     O   OO     ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "                        ",
+  "              TTO       ",
+  "             TOtO       ",
+  "            TtOOTO      ",
+  "           TOTTTO       ",
+  "          TTOOOO        ",
+  "         TtTO           ",
+  "        TOOTO           ",
+  "       tO  ttO          ",
+  "       O   OO           ",
 ];
 
 type Stage = {
@@ -113,7 +120,7 @@ function stageTile(stage: Stage, column: number): TileDef {
     type: "simple",
     kind: stage.kind,
     attributes: {},
-    anchor: { tilesetId: TILESET_ID, x: column * SPRITE_CELLS, y: 0 },
+    anchor: { tilesetId: TILESET_ID, x: column * SPRITE_W_CELLS, y: 0 },
     intangible: true,
     affectedByGravity: true,
     lightPassing: true,
@@ -122,8 +129,8 @@ function stageTile(stage: Stage, column: number): TileDef {
       frames: [
         {
           sprite: {
-            rect: { x: 0, y: 0, w: SPRITE_CELLS, h: SPRITE_CELLS },
-            base: { x: SPRITE_CELLS - 1, y: SPRITE_CELLS - 1 },
+            rect: { x: 0, y: 0, w: SPRITE_W_CELLS, h: SPRITE_H_CELLS },
+            base: { x: 1, y: SPRITE_H_CELLS - 1 },
           },
           durationMs: FRAME_MS,
         },
@@ -132,13 +139,13 @@ function stageTile(stage: Stage, column: number): TileDef {
   };
 }
 
-const sheet = new PNG({ width: STAGES.length * SPRITE_PX, height: SPRITE_PX });
+const sheet = new PNG({ width: STAGES.length * SPRITE_W_PX, height: SPRITE_H_PX });
 sheet.data.fill(0);
 STAGES.forEach((stage, column) => {
   stage.drawing.forEach((row, y) => {
     [...row].forEach((ch, x) => {
       const index = INK[ch];
-      if (index !== undefined) paint(sheet, column * SPRITE_PX + x, y, index);
+      if (index !== undefined) paint(sheet, column * SPRITE_W_PX + x, y, index);
     });
   });
 });

@@ -14776,10 +14776,12 @@ corpse is shaped so that cannot happen again:
   can be put in, and it shrinks as it is looted. Once empty it offers nothing
   and an open window onto it closes (`canOpenFrom`). Its `size` of 32 is only
   the most a death puts in it: two of the largest bags with room to spare.
-- **Its sprite spills three pixels into the cell to its west.** A body is
-  longer than a cell, and the renderer draws whatever a sprite spills into its
-  west neighbour on top of that cell's contents, so the feet lie over a box
-  beside the corpse. The drawing is pushed as far east as the pool allows.
+- **Its sprite is three cells wide and lies mostly east of its cell.** A body
+  is longer than a cell. What a sprite spills into its west neighbour is drawn
+  over that cell's contents, so feet there lie on top of a box beside the
+  corpse; what it spills east is drawn under the east cell's, which reads as
+  the body lying partly behind it. The frame is `w: 3` with the ground cell in
+  the middle (`base.x` 1), and the drawing sits as far east as it can.
 - **It rots, and what it held goes with it.** `human-corpse` decays into
   `human-skeleton` after 15 to 20 minutes, and the skeleton into nothing
   after as long again. The skeleton is a `prop`, not an item, so it cannot be
