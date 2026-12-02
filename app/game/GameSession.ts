@@ -2371,6 +2371,12 @@ export class GameSession implements PlaySession {
 
     const turned = applyConsumed(this.map, consumed, this.tilesById);
     this.map = turned.map;
+    for (const swap of turned.turned) {
+      this.noteTransition("disappear", swap.tileId, swap.cell, swap.fromIndex);
+      if (swap.into) {
+        this.noteTransition("appear", swap.into.tileId, swap.cell, swap.into.stackIndex);
+      }
+    }
     this.reindexCells(turned.changed);
   }
 

@@ -15785,6 +15785,11 @@ second cube while the shoved one stood, and the old cell's entry melted the
 next cube conjured there early. An `EndureIndex` pool is not carried: a cube
 shoved off a flame part-melted is whole again.
 
+A tile that fire wears away raises its `disappear` transition, and the tile it
+becomes its `appear`, the way a decay does (`applyWornThrough`). Before the cube
+no tile that burns had a `disappear` transition, so nothing showed that
+`applyConsumed` reported no swaps and the cube vanished from a flame in one frame.
+
 ### Water puts out a burn: `removeStatus`
 
 `interactions.removeStatus` is the inverse of `addStatus`: `{ trigger, statusId,

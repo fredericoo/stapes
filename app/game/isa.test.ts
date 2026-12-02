@@ -127,7 +127,7 @@ describe("the Isa rune", () => {
     expect(cubeAt(session, shoved)).toBe(false);
   });
 
-  it("melts at once when shoved onto a flame", () => {
+  it("melts at once, and is seen to melt, when shoved onto a flame", () => {
     const session = new GameSession(field({ x: 4, y: ROW, z: 0 }), tiles, { statuses });
     session.spawn("climber", {
       at: { ...START, direction: "e" },
@@ -138,8 +138,12 @@ describe("the Isa rune", () => {
     expect(session.push(cubeRef(session, FRONT), "climber")).toBe(true);
     runMs(session, 500);
     expect(cubeAt(session, { x: 4, y: ROW, z: 0 })).toBe(true);
+    session.takeTransitions();
     runMs(session, 2_000);
     expect(cubeAt(session, { x: 4, y: ROW, z: 0 })).toBe(false);
+    expect(session.takeTransitions().map(({ note }) => note)).toContainEqual(
+      expect.objectContaining({ side: "disappear", tileId: "ice-cube", x: 4, y: ROW, z: 0 }),
+    );
   });
 
   it("melts the cube before the rune can raise another, so one caster never stacks two", () => {

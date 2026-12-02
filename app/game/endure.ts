@@ -5,6 +5,7 @@ import type { StatusDef } from "../lib/status";
 import type { Coord, MapFile, PlacedTile, TileDef } from "../lib/types";
 import { canReplaceStack } from "../lib/validation";
 import type { Element } from "../lib/element";
+import type { TurnedPlacement } from "./decay";
 import { cellKey } from "./pressurePlates";
 import type { Rng } from "./rng";
 import { advanceStatuses, applyStatus, type StatusInstance } from "./statuses";
@@ -345,30 +346,34 @@ function emberOf(pool: Endurance, kindledBy: Kindling, instance: StatusInstance)
 export type EndureResult = {
   map: MapFile;
   changed: Coord[];
+  turned: TurnedPlacement[];
 };
 
 function consumedStack(
   map: MapFile,
   consumed: Consumed,
   tilesById: Record<string, TileDef>,
-): PlacedTile[] | null {
+): { stack: PlacedTile[]; turned: TurnedPlacement[] } | null {
   const { cell, tileId, becomes } = consumed;
   if (becomes && !tilesById[becomes]) return null;
 
   const stack = getStack(map, cell.x, cell.y, cell.z);
   const next: PlacedTile[] = [];
-  let turned = false;
-  for (const placed of stack) {
+  const turned: TurnedPlacement[] = [];
+  stack.forEach((placed, fromIndex) => {
     if (placed.tileId !== tileId || placed.owner || placed.itemId) {
       next.push(placed);
-      continue;
+      return;
     }
-    turned = true;
+    const into = becomes ? { tileId: becomes, stackIndex: next.length } : undefined;
+    turned.push({ cell, tileId, fromIndex, into });
     if (becomes) next.push({ ...placed, tileId: becomes });
-  }
-  if (!turned) return null;
+  });
+  if (turned.length === 0) return null;
 
-  return canReplaceStack(map, cell.x, cell.y, cell.z, next, tilesById).ok ? next : null;
+  return canReplaceStack(map, cell.x, cell.y, cell.z, next, tilesById).ok
+    ? { stack: next, turned }
+    : null;
 }
 
 export function applyConsumed(
@@ -377,14 +382,16 @@ export function applyConsumed(
   tilesById: Record<string, TileDef>,
 ): EndureResult {
   const changed: Coord[] = [];
+  const turned: TurnedPlacement[] = [];
   let next = map;
   for (const one of consumed) {
-    const stack = consumedStack(next, one, tilesById);
-    if (!stack) continue;
-    next = replaceStack(next, one.cell.x, one.cell.y, one.cell.z, stack);
+    const consumedHere = consumedStack(next, one, tilesById);
+    if (!consumedHere) continue;
+    next = replaceStack(next, one.cell.x, one.cell.y, one.cell.z, consumedHere.stack);
     changed.push(one.cell);
+    turned.push(...consumedHere.turned);
   }
-  return { map: next, changed };
+  return { map: next, changed, turned };
 }
 
 export function sufferersIn(
