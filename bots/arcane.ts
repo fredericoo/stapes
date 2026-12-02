@@ -170,7 +170,7 @@ export function onCaster(stone: ArcaneStoneItem): boolean {
 
 /** Whether the stone can be cast at nobody: on its caster, or conjured on the cell ahead. */
 function castsUnaimed(stone: ArcaneStoneItem): boolean {
-  return stone.effect.kind === "conjure" || stone.effect.on === "caster";
+  return stone.effect.kind === "conjure" || onCaster(stone);
 }
 
 /**

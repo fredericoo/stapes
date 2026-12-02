@@ -1,6 +1,13 @@
 import type { NaturalSpell } from "../lib/battler";
 import { type AreaShape, areaOffsets } from "../lib/area";
-import type { ArcaneStoneItem, ConjureArea, ConjureEffect, Reach, StoneSubject } from "../lib/item";
+import type {
+  ArcaneStoneItem,
+  ConjureArea,
+  ConjureEffect,
+  DashEffect,
+  Reach,
+  StoneSubject,
+} from "../lib/item";
 import { reachOf, resolveStone } from "../lib/item";
 import {
   type Masteries,
@@ -20,6 +27,7 @@ import type { AnchoredSprite, Coord, Direction, MapFile, PlacedTile, TileDef } f
 import { DIRECTIONS, resolveActor } from "../lib/types";
 import { canPlace } from "../lib/validation";
 import { canReach } from "./combat";
+import { dashLanding } from "./dash";
 import type { ReachPoint } from "./distance";
 import type { Equipment } from "./equipment";
 import { RUNE_SLOTS } from "../lib/kit";
@@ -158,6 +166,9 @@ function harmsOnLanding(stone: ArcaneStoneItem): boolean {
 }
 
 function reachability(context: CastContext, stone: ArcaneStoneItem): Castability {
+  if (stone.effect.kind === "dash") {
+    return dashLandingOf(context, stone.effect) ? CASTABLE : refused("blocked");
+  }
   if (!needsTarget(stone)) return CASTABLE;
 
   const target = context.target;
@@ -342,8 +353,16 @@ function lowestBodyIn(
   return undefined;
 }
 
+export function dashLandingOf(context: CastContext, effect: DashEffect): Coord | null {
+  const { caster, map, tilesById } = context;
+  const body = tilesById[caster.tileId];
+  if (!body) return null;
+  return dashLanding(map, caster, caster.facing, effect.cells, body, tilesById);
+}
+
 export function needsTarget(stone: Pick<ArcaneStoneItem, "effect">): boolean {
   if (stone.effect.kind === "conjure") return true;
+  if (stone.effect.kind === "dash") return false;
   return stone.effect.on === "target";
 }
 

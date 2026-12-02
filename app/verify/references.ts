@@ -103,6 +103,7 @@ class References {
       this.tile(`${path}.effect.tileId`, subject, effect.tileId);
       return;
     }
+    if (effect.kind === "dash") return;
     this.projectile(`${path}.effect.projectile`, subject, effect.projectile);
     this.grants(`${path}.effect.statuses`, subject, effect.statuses);
   }

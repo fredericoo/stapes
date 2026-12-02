@@ -8565,6 +8565,30 @@ facing, and each is a way the server's idea of the caster lagged the browser's:
   server. `faceActor` now writes the turn onto the walk too — in place, since a
   new walk object is announced as a new step.
 
+#### A dash is a knockback its caster gives itself, in one move
+
+`dash` is the third stone effect beside `bolt` and `conjure`: `{ kind: "dash",
+cells }` moves the caster up to `cells` the way they face. It is drawn by the
+`knockback` strike and written with `moveThrough`, as a knockback is, so a
+client sees a `teleported` body slide back into its new cell. The Raido rune is
+the one stone with it.
+
+**It is one move, not one per cell.** `knockBack` walks a body a cell at a time
+and starts its fall in the first cell that does not hold it up, which is right
+for a blow and wrong for a leap. `dashLanding` (`app/game/dash.ts`) asks for
+room for the body at the height of its feet in every cell it passes over, then
+judges the landing as a step from the last of them at that height. A hole is
+air at that height, so it is passed over; a wall or a cube is not, so it cuts
+the dash short. With no landing at the full distance it tries one cell fewer,
+down to an ordinary step, and with none at all the cast is refused as
+`blocked` and costs nothing, as a conjure into a wall is. A landing that is
+itself open air drops the caster from there.
+
+**A step under way lands first.** The cast is judged from the cell the caster
+is arriving in, so `dash` commits the walk before it moves. Otherwise a dash
+pressed while running started from the cell being left and landed a cell short
+of where the button said.
+
 ### The cooldown is per stone, durable, and locks the square
 
 `ItemInstance.cooldownMs`, so two identical stones in two hands cool

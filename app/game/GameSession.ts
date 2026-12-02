@@ -504,6 +504,7 @@ import {
   type WalkOrderState,
 } from "./brainRuntime";
 import type { ConsumeSource } from "./itemUse";
+import { dashLanding } from "./dash";
 import { knockbackDirections, knockbackStep } from "./knockback";
 import { canCraftFrom, craftableRecipe, runCraft } from "./craft";
 import type { Extraction, ExtractionProgress } from "./extract";
@@ -3677,6 +3678,34 @@ export class GameSession implements PlaySession {
     if (!target.fall) this.arriveIn(target);
   }
 
+  /**
+   * A knockback its caster gives itself, the way it faces, drawn by the same
+   * strike. It is one move rather than one per cell, so it clears a hole that
+   * a knockback would drop into. A step under way lands first, because the
+   * cast was judged from the cell it was arriving in.
+   */
+  private dash(actor: ActorRuntime, cells: number) {
+    if (actor.walk) this.commitWalk(actor);
+    this.maybeStartFall(actor);
+    if (actor.fall) return;
+    const start = this.locate(actor);
+    const startPoint = this.reachPointOf(start);
+    const to = dashLanding(
+      this.map,
+      start,
+      actorDirection(start),
+      cells,
+      this.defFor(actor),
+      this.tilesById,
+      (taken) => this.destinationTaken(taken, actor),
+    );
+    if (!to) return;
+    this.moveThrough(actor, to);
+    this.maybeStartFall(actor);
+    actor.strike = knockedBack(startPoint, this.reachPointOf(this.locate(actor)));
+    if (!actor.fall) this.arriveIn(actor);
+  }
+
   private fireProjectile(
     tileId: string | null | undefined,
     fromEnd: ActorLocation | Coord,
@@ -4547,6 +4576,8 @@ export class GameSession implements PlaySession {
     const heardAt = this.tryLocate(actor);
     if (stone.effect.kind === "bolt") {
       this.castBolt(actor, slot, stone, stone.effect, elements);
+    } else if (stone.effect.kind === "dash") {
+      this.dash(actor, stone.effect.cells);
     } else this.castConjure(actor, slot, context, stone.effect, elements);
 
     if (heardAt) this.recordCastSound(actor, heardAt, stone);

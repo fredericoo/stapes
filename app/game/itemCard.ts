@@ -476,13 +476,15 @@ function stoneStats(stone: ArcaneStoneItem, statusDefs: Record<string, StatusDef
   const stats =
     effect.kind === "bolt"
       ? boltStats(stone, effect, statusDefs)
-      : [
-          { term: "conjure" as const, value: conjuredLine(effect), tone: "plain" as const },
-          rangeStat(stone),
-          ...(effect.consumesCaster
-            ? [{ term: "costs" as const, value: "Your life", tone: "bad" as const }]
-            : []),
-        ];
+      : effect.kind === "dash"
+        ? [{ term: "dash" as const, value: cellsLabel(effect.cells), tone: "plain" as const }]
+        : [
+            { term: "conjure" as const, value: conjuredLine(effect), tone: "plain" as const },
+            rangeStat(stone),
+            ...(effect.consumesCaster
+              ? [{ term: "costs" as const, value: "Your life", tone: "bad" as const }]
+              : []),
+          ];
   stats.push({
     term: "cooldown",
     value: formatDuration(stone.cooldownMs),

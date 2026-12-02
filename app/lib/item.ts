@@ -155,7 +155,17 @@ export type StoneEffect =
       /** How long its statuses, and its area's, run on the tiles where it lands. Absent leaves the ground alone. */
       groundMs?: number;
     }
-  | ConjureEffect;
+  | ConjureEffect
+  | DashEffect;
+
+/**
+ * Moves its caster up to `cells` the way they face, over any hole in between,
+ * by the move a knockback makes. @see `dashLanding` in `app/game/dash.ts`
+ */
+export type DashEffect = {
+  kind: "dash";
+  cells: number;
+};
 
 /**
  * `count` is how many bodies it stands up, each in a cell of its own; a thing is
@@ -205,7 +215,7 @@ export type StoneSubject = "caster" | "target";
 
 export const STONE_SUBJECTS: StoneSubject[] = ["caster", "target"];
 
-export const STONE_EFFECT_KINDS = ["bolt", "conjure"] as const;
+export const STONE_EFFECT_KINDS = ["bolt", "conjure", "dash"] as const;
 
 export type StoneEffectKind = (typeof STONE_EFFECT_KINDS)[number];
 
@@ -624,6 +634,10 @@ const stoneEffectSchema = v.variant("kind", [
     consumesCaster: v.optional(v.boolean()),
     area: v.optional(conjureAreaSchema),
   }),
+  v.object({
+    kind: v.literal("dash"),
+    cells: knockbackSchema,
+  }),
 ]);
 
 export const stoneSchema = v.object({
@@ -973,6 +987,7 @@ export function stoneForSave(stone: ArcaneStoneItem): ArcaneStoneItem {
 }
 
 function stoneEffectForSave(effect: StoneEffect): StoneEffect {
+  if (effect.kind === "dash") return { kind: "dash", cells: Math.round(effect.cells) };
   if (effect.kind === "conjure") {
     return {
       kind: "conjure",
