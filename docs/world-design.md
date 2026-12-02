@@ -139,7 +139,7 @@ the coast and `tower-hill`, and it is the only place the Raido rune is found.
 Its `hollow-terrain` is a hill drawn with a `plan` (see `docs/notes.md`), and
 each part of the climb depends on heights that are easy to change by accident:
 
-- **The stair needs the Glacier.** Four tiers of the stair rise one storey each
+- **The stair needs Isa.** Four tiers of the stair rise one storey each
   from the yard to the peak, and none has a ramp. The ice cube is half a
   storey, so it climbs one storey and no more; the tiers are four cells deep so
   a caster can stand back from the next cliff and raise the cube on the tier
@@ -162,7 +162,7 @@ each part of the climb depends on heights that are easy to change by accident:
   the rune once. A player who gives theirs away and drops in again is shut in
   until they die, as at the white peak's pit.
 - **No road may cross its frame.** A road that crosses a cliff lays its own
-  ramp, which would climb the stair without the Glacier. `shrine-trail` passes
+  ramp, which would climb the stair without Isa. `shrine-trail` passes
   south-west of the frame.
 
 `bun run verify stranded` does not list the hollow: nobody can reach it

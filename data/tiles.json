@@ -71703,8 +71703,8 @@
   },
   {
     "id": "rune-glacier",
-    "name": "Glacier",
-    "description": "Clear ice in a gold rim, carved with a cube. Raises a block of ice in front of you, half a storey high, that melts as the rune is ready to cast again.",
+    "name": "Isa",
+    "description": "Clear ice in a gold rim, carved with the rune of ice. Raises a block of ice in front of you, half a storey high, that melts as the rune is ready to cast again.",
     "height": 0,
     "type": "simple",
     "kind": "item",

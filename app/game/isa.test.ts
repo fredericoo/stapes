@@ -64,7 +64,7 @@ const cubesAt = (session: GameSession, at: Coord) =>
 const cubeAt = (session: GameSession, at: Coord) =>
   getStack(session.getMap(), at.x, at.y, at.z).some((p) => p.tileId === "ice-cube");
 
-describe("the Glacier rune", () => {
+describe("the Isa rune", () => {
   it("is needed: a wall one full level high cannot be climbed from the floor", () => {
     const session = climber(null);
     expect(stepEast(session)).toEqual({ x: 3, y: ROW, z: 0 });
