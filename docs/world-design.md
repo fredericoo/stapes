@@ -132,6 +132,42 @@ that, and each islet has to sit across the line the bridge runs on. Moving an
 islet or the road can leave a bridge that misses the islet beside it, or a
 road that stops on an island.
 
+## Raido Hollow
+
+`raido-hollow` is a group in the deep woods north-west of the druids' town, between
+the coast and `tower-hill`, and it is the only place the Raido rune is found.
+Its `hollow-terrain` is a hill drawn with a `plan` (see `docs/notes.md`), and
+each part of the climb depends on heights that are easy to change by accident:
+
+- **The stair needs the Glacier.** Four tiers of the stair rise one storey each
+  from the yard to the peak, and none has a ramp. The ice cube is half a
+  storey, so it climbs one storey and no more; the tiers are four cells deep so
+  a caster can stand back from the next cliff and raise the cube on the tier
+  they are on. The broken pillars and the sign at the foot, and the two on the
+  peak, are what tells a player there is something up there.
+- **The hollow is two storeys below the peak and ringed two storeys high.** A
+  player drops from the peak into the hollow and nothing in it climbs back out:
+  one cube is half a storey short of a two-storey wall. Several casters can
+  stack cubes into a staircase, which is allowed.
+- **The way out is the ridge, and only the Raido crosses it.** A notch in the
+  rim's west side opens onto a ledge over `hollow-mere`, and five stepping
+  stones run south from it, each a cell of water apart, all at the hollow's
+  floor. The water round them is `deep-water` (`hollow-mere-deep`), which no
+  body steps into or drops into, so without the Raido a player cannot leave the
+  hollow at all. Shallow `water` there would let a player drop off the ledge
+  and wade out without the rune. The last stone is the only one beside dry
+  ground, and dropping off it leaves the hollow.
+- **The chest and a rune forge stand in the ruined temple** in the hollow, so
+  the rune can go on the belt where it is found. The chest gives each player
+  the rune once. A player who gives theirs away and drops in again is shut in
+  until they die, as at the white peak's pit.
+- **No road may cross its frame.** A road that crosses a cliff lays its own
+  ramp, which would climb the stair without the Glacier. `shrine-trail` passes
+  south-west of the frame.
+
+`bun run verify stranded` does not list the hollow: nobody can reach it
+without a spell, so nobody is stranded there.
+
 ## Rating zones
 
 A player's journey runs through five zones, each sized for what the player
