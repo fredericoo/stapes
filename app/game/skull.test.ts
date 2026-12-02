@@ -167,18 +167,14 @@ const tiles: TileDef[] = [
     intangible: true,
     interactions: {
       item: { type: "container", size: 32, equippable: false },
-      decay: { tileId: SKELETON, fromMs: ROT_MS, toMs: ROT_MS },
+      decay: { tileId: SKELETON, fromMs: ROT_MS, toMs: ROT_MS, sealsContents: true },
     },
   }),
   tile({
     id: SKELETON,
     name: "%s's skeleton",
-    kind: "item",
     intangible: true,
-    interactions: {
-      item: { type: "container", size: 32, equippable: false },
-      decay: { tileId: "", fromMs: ROT_MS, toMs: ROT_MS },
-    },
+    interactions: { decay: { tileId: "", fromMs: ROT_MS, toMs: ROT_MS } },
   }),
 ];
 

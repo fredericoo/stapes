@@ -14772,16 +14772,23 @@ corpse is shaped so that cannot happen again:
   bag takes it, and it has no `push`. It is opened where it lies.
 - **32 squares.** Two of the largest bags fit with room to spare, so a death
   never has to choose what to leave out.
-- **It rots.** `human-corpse` decays into `human-skeleton` after 15 to 20
-  minutes, and the skeleton into nothing after as long again. The turn keeps
-  the engraving, the description and the contents. Decay never removes a
-  container with something in it (`turnOf` in `app/game/decay.ts`), so a
-  skeleton nobody has emptied stays; once emptied, it is re-armed with a fresh
-  lifetime the next time its cell is reindexed and goes then.
-- **Drawn at the player's scale.** The standing `player` head is three pixels
-  by two, so the corpse is a body about nine pixels long, drawn by hand in
-  `scripts/generate-corpse.ts`. A body cast from a 3D model at this size read
-  as comic, and a larger hand-drawn one dwarfed the player beside it.
+- **It rots, and what it held goes with it.** `human-corpse` decays into
+  `human-skeleton` after 15 to 20 minutes, and the skeleton into nothing
+  after as long again. The skeleton is a `prop`, not an item, so it cannot be
+  opened, picked up or pushed. Its decay is `sealsContents`: the corpse turns
+  even though the skeleton cannot hold anything, and the placement keeps the
+  engraving, the description and the contents, out of reach. They are still
+  in the board's data, which is what a spell that raises the skeleton with
+  its belongings would read. The skeleton's own decay is a placement decay,
+  which removes the placement whatever it holds, so the contents are deleted
+  with it.
+- **Drawn at the player's scale, and bare.** The standing `player` head is
+  three pixels by two, so the corpse is a body about eleven pixels long,
+  lying head to the north-east, drawn by hand in
+  `scripts/generate-corpse.ts`. It wears nothing and is bloodied, since a
+  fixed outfit would not be the clothes the player wore. Its outline is one
+  pixel on the sides only. A body cast from a 3D model read as comic at this
+  size, and a larger hand-drawn one dwarfed the player beside it.
 
 Townsfolk and creatures are not affected: they still spill their kit and
 drop their remains onto the floor.
@@ -15098,6 +15105,11 @@ what people are *carrying* on the same clock — a berry ripens the same whether
 it is on the floor, in a chest or in your bag. The swap itself is the same one
 plates and receivers make — `canReplaceStack`, refuse rather than force — and
 everything interesting is in *where the deadline lives*.
+
+**A container that still holds something does not turn**, unless its decay is
+`sealsContents`: then it turns into its next tile even when that tile cannot
+hold the contents, which stay on the placement out of reach, and go when that
+placement does. A player's corpse rotting into a skeleton is the case.
 
 **A lifetime is a range, drawn once per placement.** `fromMs`/`toMs` rather than
 one number, because the motivating case spawns in bursts: a fight's worth of

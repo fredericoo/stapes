@@ -227959,7 +227959,8 @@
       "decay": {
         "tileId": "human-skeleton",
         "fromMs": 900000,
-        "toMs": 1200000
+        "toMs": 1200000,
+        "sealsContents": true
       }
     },
     "sprite": {
@@ -227987,7 +227988,7 @@
     "name": "%s's skeleton",
     "height": 0,
     "type": "simple",
-    "kind": "item",
+    "kind": "prop",
     "attributes": {},
     "anchor": {
       "tilesetId": "corpse",
@@ -227998,11 +227999,6 @@
     "affectedByGravity": true,
     "lightPassing": true,
     "interactions": {
-      "item": {
-        "type": "container",
-        "size": 32,
-        "equippable": false
-      },
       "decay": {
         "tileId": "",
         "fromMs": 900000,

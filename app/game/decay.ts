@@ -378,7 +378,8 @@ function turnOf(
 
   const target = tilesById[decay.tileId];
   if (!target) return STAYS;
-  if (held > (resolveContainer(target)?.size ?? 0)) return STAYS;
+  const sealed = decay.sealsContents === true && site === "floor";
+  if (!sealed && held > (resolveContainer(target)?.size ?? 0)) return STAYS;
 
   if (site === "floor") {
     return pile

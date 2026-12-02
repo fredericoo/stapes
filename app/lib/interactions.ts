@@ -51,6 +51,12 @@ export type DecayInteraction = {
   tileId: string;
   fromMs: number;
   toMs: number;
+  /**
+   * A container turns even into a tile that cannot hold what it holds, and
+   * keeps it out of reach; whatever it becomes takes the contents with it when
+   * it goes. Without it, a container that still holds something never turns.
+   */
+  sealsContents?: boolean;
 };
 
 /** While `in` is the weather on the placement's cell, it turns into `tileId` after the wait, or is removed when that is empty. */
@@ -945,6 +951,7 @@ const decaySchema = v.pipe(
     tileId: v.string(),
     fromMs: v.pipe(v.number(), v.integer(), v.minValue(1)),
     toMs: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    sealsContents: v.optional(v.boolean()),
   }),
   v.check((d) => d.toMs >= d.fromMs, "decay toMs must be at least fromMs"),
 );
@@ -1315,6 +1322,7 @@ export function interactionsForSave(
           tileId: decay!.tileId.trim(),
           fromMs: decayFromMs,
           toMs: decayToMs,
+          ...(decay!.sealsContents ? { sealsContents: true } : {}),
         }
       : undefined;
   const shed = interactions?.shed;

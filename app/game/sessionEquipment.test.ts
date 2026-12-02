@@ -11,6 +11,8 @@ import { GameSession, LOCAL_ACTOR_ID } from "./GameSession";
 import { FRAME, tile } from "../lib/testTile";
 
 const BAG_TILE_ID = "basic-bag";
+const SKELETON_TILE_ID = "skeleton";
+const ROT_MS = 60_000;
 
 const CERTAIN = { accuracy: 100, variance: 0, spd: 100 };
 
@@ -152,7 +154,15 @@ const tiles: TileDef[] = [
     id: PLAYER_CORPSE_TILE_ID,
     kind: "item",
     intangible: true,
-    interactions: { item: { ...DEFAULT_CONTAINER, size: 32, equippable: false } },
+    interactions: {
+      item: { ...DEFAULT_CONTAINER, size: 32, equippable: false },
+      decay: { tileId: SKELETON_TILE_ID, fromMs: ROT_MS, toMs: ROT_MS, sealsContents: true },
+    },
+  }),
+  tile({
+    id: SKELETON_TILE_ID,
+    intangible: true,
+    interactions: { decay: { tileId: "", fromMs: ROT_MS, toMs: ROT_MS } },
   }),
   tile({
     id: "light-sword",
@@ -1200,6 +1210,54 @@ describe("dying with something on you", () => {
 
     const orders = tossesAsItDies(session, rat.id).map((note) => note.tossedFrom?.order);
     expect(orders).toEqual([0, 1]);
+  });
+
+  function rot(session: GameSession) {
+    session.passTimeAsleep(ROT_MS);
+    session.tick(TICK_MS);
+  }
+
+  it("rots into a skeleton that keeps what the corpse held out of reach", () => {
+    const session = doomed();
+    session.pickUp(refAt(session, 0, 1));
+    const cherry = session.getSnapshot().equipment.bag!.contents![0]!;
+    advance(session, LONG_ENOUGH_TO_KILL_MS);
+    session.spawn("looter", { at: { x: 1, y: 0, z: 0, direction: "w" } });
+    const top = () => ({ x: 0, y: 0, z: 0, stackIndex: tilesAt(session, 0, 0).length - 1 });
+    const takeFirst = () =>
+      session.moveItem({ kind: "ground", ref: top(), index: 0 }, { kind: "offhand" }, 1, "looter");
+
+    rot(session);
+
+    expect(getStack(session.getMap(), 0, 0, 0).at(-1)).toMatchObject({
+      tileId: SKELETON_TILE_ID,
+      contents: [cherry],
+    });
+    expect(takeFirst()).toBe(false);
+    expect(session.pickUp(top(), "looter")).toBe(false);
+  });
+
+  it("lets a looter take from the corpse before it rots", () => {
+    const session = doomed();
+    session.pickUp(refAt(session, 0, 1));
+    advance(session, LONG_ENOUGH_TO_KILL_MS);
+    session.spawn("looter", { at: { x: 1, y: 0, z: 0, direction: "w" } });
+    const top = { x: 0, y: 0, z: 0, stackIndex: tilesAt(session, 0, 0).length - 1 };
+
+    expect(
+      session.moveItem({ kind: "ground", ref: top, index: 0 }, { kind: "offhand" }, 1, "looter"),
+    ).toBe(true);
+  });
+
+  it("takes what the skeleton held with it when it goes", () => {
+    const session = doomed();
+    session.pickUp(refAt(session, 0, 1));
+    advance(session, LONG_ENOUGH_TO_KILL_MS);
+
+    rot(session);
+    rot(session);
+
+    expect(tilesAt(session, 0, 0)).toEqual(["grass"]);
   });
 
   it("hands the death over holding everything, the bag emptied", () => {
