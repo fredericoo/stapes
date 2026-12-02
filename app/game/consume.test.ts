@@ -6,7 +6,7 @@ import { type StatusGrant, DEFAULT_CONTAINER } from "../lib/item";
 import { emptyMap, getStack, replaceStack } from "../lib/mapData";
 import type { MapFile, TileDef } from "../lib/types";
 import { normalizeTiles } from "../lib/types";
-import { BRAIN_TICK_MS, NOISE_LIFETIME_MS, TICK_MS } from "./constants";
+import { BRAIN_TICK_MS, NOISE_LIFETIME_MS, PLAYER_CORPSE_TILE_ID, TICK_MS } from "./constants";
 import { GameSession } from "./GameSession";
 import { COMBAT_STATUS_ID, overLimitWords, type StatusDef, statusesById } from "../lib/status";
 import { snapToTick } from "./statuses";
@@ -72,6 +72,12 @@ const tiles: TileDef[] = [
     kind: "item",
     intangible: true,
     interactions: { item: { ...DEFAULT_CONTAINER } },
+  }),
+  tile({
+    id: PLAYER_CORPSE_TILE_ID,
+    kind: "item",
+    intangible: true,
+    interactions: { item: { ...DEFAULT_CONTAINER, size: 32, equippable: false } },
   }),
   consumable("cherry", 5, "crunch"),
   consumable("poison", -10, "glug"),
@@ -210,7 +216,7 @@ describe("eating off the floor", () => {
     expect(session.consume({ kind: "floor", ref: refAt(session, 1, 0) })).toBe(true);
 
     expect(session.actorSnapshots()).toEqual([]);
-    expect(tilesAt(session, 0, 0)).toEqual(["grass", BAG_TILE_ID]);
+    expect(tilesAt(session, 0, 0)).toEqual(["grass", PLAYER_CORPSE_TILE_ID]);
   });
 
   it("refuses one two cells away", () => {

@@ -19,6 +19,7 @@ import {
   EQUIP_FALLBACK_VERB,
   equipVerb,
   resolveConsumable,
+  resolveContainer,
   resolveItem,
 } from "../lib/item";
 import type { Coord, MapFile, TileDef } from "../lib/types";
@@ -670,7 +671,9 @@ function slotOptions(
       if (canSwitchFrom(map, tilesById, self, ref)) add("switch", LABELS.open, false, null, true);
     } else {
       const isOpen = openedRef != null && refKey(openedRef) === refKey(ref);
-      add("open", isOpen ? CLOSE_LABEL : LABELS.open, isOpen);
+      const def = tilesById[placed.tileId];
+      const verb = (def && resolveContainer(def)?.openVerb) ?? LABELS.open;
+      add("open", isOpen ? CLOSE_LABEL : verb, isOpen);
     }
   }
 

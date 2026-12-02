@@ -14,6 +14,8 @@ export const PUSH_STEP_MS = WALK_DURATION_MS;
 
 export const PLAYER_TILE_ID = "player";
 
+export const PLAYER_CORPSE_TILE_ID = "human-corpse";
+
 export const BRAIN_TICK_MS = WALK_DURATION_MS;
 
 export const BRAIN_ATTENTION_FLOOR_CELLS = 24;

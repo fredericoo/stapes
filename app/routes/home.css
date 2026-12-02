@@ -1029,8 +1029,8 @@
 }
 
 .home-death-art img {
-  width: var(--cell);
-  height: var(--cell);
+  width: calc(var(--cell) * 3);
+  height: calc(var(--cell) * 2);
 }
 
 .home-death-art figcaption {

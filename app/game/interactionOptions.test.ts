@@ -9,6 +9,7 @@ import {
 import type { Equipment } from "./equipment";
 import { emptyEquipment } from "./equipment";
 import { emptyMap, getStack, replaceStack } from "../lib/mapData";
+import type { ItemInstance } from "../lib/itemInstance";
 import type { MapFile, TileDef } from "../lib/types";
 import { tilesByIdFromList } from "../lib/validation";
 import { extractKey } from "./extract";
@@ -81,6 +82,22 @@ const tiles: TileDef[] = [
     kind: "item",
     intangible: true,
     interactions: { item: { ...DEFAULT_CONTAINER, size: 2, equippable: false } },
+  }),
+  tile({
+    id: "corpse",
+    name: "Corpse",
+    height: 0,
+    kind: "item",
+    intangible: true,
+    interactions: {
+      item: {
+        ...DEFAULT_CONTAINER,
+        size: 32,
+        equippable: false,
+        sizedToContents: true,
+        openVerb: "Search",
+      },
+    },
   }),
   tile({
     id: "mimic-chest",
@@ -1222,6 +1239,31 @@ describe("listInteractionOptions — bags on the floor", () => {
     expect(actionsIn(listInteractionOptions(map, tilesById, me, [me], null, FULL_KIT))).toEqual([
       "open",
     ]);
+  });
+});
+
+describe("listInteractionOptions — a corpse", () => {
+  function withCorpse(contents: ItemInstance[]): MapFile {
+    return replaceStack(field(), 1, 0, 0, [
+      { tileId: "grass" },
+      { tileId: "corpse", itemId: "itm_corpse", contents },
+    ]);
+  }
+
+  it("is searched rather than opened", () => {
+    const map = withCorpse([{ id: "itm_sword", tileId: "sword" }]);
+    const me = playerAt(map);
+
+    const options = listInteractionOptions(map, tilesById, me, [me], null, KIT);
+
+    expect(options.map((o) => [o.action, o.label])).toEqual([["open", "Search"]]);
+  });
+
+  it("offers nothing once it has been emptied", () => {
+    const map = withCorpse([]);
+    const me = playerAt(map);
+
+    expect(listInteractionOptions(map, tilesById, me, [me], null, KIT)).toEqual([]);
   });
 });
 

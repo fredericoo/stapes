@@ -12,7 +12,10 @@ export type DeathCost = {
   levelsLost: readonly LevelLost[];
 };
 
-/** `bagLeft` is optional because rows written while death was permanent do not carry it. */
+/**
+ * `bagLeft` says the bags held something, which is now on the corpse. It is
+ * optional because rows written while death was permanent do not carry it.
+ */
 export const deathCostSchema = v.object({
   bagLeft: v.optional(v.boolean(), false),
   levelsLost: v.array(
