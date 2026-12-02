@@ -842,6 +842,12 @@ hands everybody a fresh body under the name they already have.
 
 A deployment keeps all of this in one directory on one volume: `stapes.db` and
 its write-ahead log, plus `clients/`, the last few client builds.
+
+`POST /api/review-setup`, with the `ADMIN_SECRET` bearer token, saves
+administrator commands that the seeded `admin` account's character runs the
+next time it enters, and gives that account a character named Reviewer if it has
+none. A PR preview sends its description's `review-setup` block there.
+
 `POST /api/backup` snapshots the database into `BACKUP_DIR`, and every deploy
 calls it before replacing the server.
 

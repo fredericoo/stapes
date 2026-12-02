@@ -433,6 +433,23 @@ export function createApi(world: World, bundle: ClientBundle, config: Config) {
         detail: { summary: "Close the world to everybody but administrators, or reopen it" },
       },
     )
+    .post(
+      "/review-setup",
+      async ({ headers, body, status }) => {
+        if (!(await authorized(headers.authorization, config))) {
+          return status(404, "Not found");
+        }
+        const set = await world.setUpReview(body.script);
+        if ("error" in set) return status(400, set.error);
+        return { ok: true as const, ...set };
+      },
+      {
+        body: t.Object({ script: t.String({ maxLength: 8_000 }) }),
+        detail: {
+          summary: "Save commands the seeded administrator's character runs when it next enters",
+        },
+      },
+    )
     .post("/backup", async ({ headers, status }) => {
       if (!(await authorized(headers.authorization, config))) {
         return status(404, "Not found");
