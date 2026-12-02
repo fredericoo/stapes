@@ -143,14 +143,14 @@ export function stackRemoves(
   return false;
 }
 
-/** The sources in a cell that put out what the cell removes and go out by themselves: a flame on water. */
+/** The sources in a cell that put out what the cell removes: a flame on water. */
 export function dousedIn(map: MapFile, cell: Coord, tilesById: Record<string, TileDef>): string[] {
   const stack = getStack(map, cell.x, cell.y, cell.z);
   const doused = new Set<string>();
   for (const placed of stack) {
     const def = tilesById[placed.tileId];
     const addStatus = def ? resolveAddStatus(def) : null;
-    if (!addStatus?.ground || !resolveDecay(def!)) continue;
+    if (!addStatus?.ground) continue;
     if (stackRemoves(stack, addStatus.statusId, tilesById)) doused.add(placed.tileId);
   }
   return [...doused];

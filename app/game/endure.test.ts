@@ -526,10 +526,10 @@ describe("a flame in a world", () => {
     expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "flame"]);
   });
 
-  it("cannot burn what stands in water", () => {
+  it("goes out over water before it can burn what stands there", () => {
     const play = session(world([{ at: ORIGIN, stack: ["dirt", "water", "grass", "flame"] }]));
     run(play, Math.ceil(BURN_MS / TICK_MS) + 2);
-    expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "water", "grass", "flame"]);
+    expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "water", "grass"]);
   });
 
   it("does not spread into water", () => {
@@ -543,10 +543,10 @@ describe("a flame in a world", () => {
     expect(stackIds(play.getMap(), 1, 0)).toEqual(["dirt", "water", "grass"]);
   });
 
-  it("goes out the moment it is in water, when it is one that goes out at all", () => {
+  it("goes out the moment it is in water, even one that would burn forever", () => {
     const play = session(world([{ at: ORIGIN, stack: ["dirt", "water"] }]));
-    expect(play.runCommand("/tile fading-flame 0 0 0", "local").ok).toBe(true);
-    expect(stackIds(play.getMap(), 0, 0)).toContain("fading-flame");
+    expect(play.runCommand("/tile flame 0 0 0", "local").ok).toBe(true);
+    expect(stackIds(play.getMap(), 0, 0)).toContain("flame");
     play.tick(TICK_MS);
     expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "water"]);
   });

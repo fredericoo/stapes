@@ -15812,12 +15812,12 @@ stops burning.
 - **Nothing in the cell can burn, and a flame put in it goes out.**
   `stackRemoves` is the one question: `sufferersIn` returns nothing for a
   status the cell removes, so neither a flame in the cell, a spreading fire nor
-  a bolt's `groundMs` can light anything there. A source that goes out by
-  itself (a `decay`, as `arcane-flame` and `campfire` have) is taken off the
-  board the first tick after it lands in such a cell (`dousedIn`, `putOut` in
-  `tickAfflictions`), with its `disappear` transition. A permanent source is
-  left lit, burning nothing, so a hearth and lava never vanish because water
-  was authored beside them.
+  a bolt's `groundMs` can light anything there. A source of that status
+  (`addStatus.ground`, as every fire tile has) is taken off the board the first
+  tick it is in such a cell (`dousedIn`, `putOut` in `tickAfflictions`), with its
+  `disappear` transition. That includes a permanent `flame` or `lava`; no cell of
+  either shipped map holds fire and water together, so nothing is put out at
+  start.
 - **A creature does not seek water when it burns.** Brains have no rule that
   reads the body's own statuses as a reason to move. A creature that cannot
   swim still keeps out of water (see "A creature that cannot swim does not
