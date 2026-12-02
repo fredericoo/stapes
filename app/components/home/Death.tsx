@@ -13,9 +13,10 @@ export function Death() {
         </figure>
         <div className="home-death-text">
           <p>
-            When you die, your corpse stays where you fell, holding your skull and everything that
-            was in your bag, for anybody to open. You keep the bag itself and everything you were
-            wearing and holding.
+            When you die, your corpse stays where you fell, with your name and how you died on it,
+            holding everything that was in your bag for anybody to open. In time it rots to a
+            skeleton, and an empty one crumbles away. You keep the bag itself and everything you
+            were wearing and holding.
           </p>
           <p>
             Every mastery loses a tenth of its experience, which can cost you levels. You come back

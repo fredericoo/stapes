@@ -405,9 +405,8 @@ an agent drives", lists every call.
   `cave-wall-grey` and of `ice`, cast through
   the game's projection the way the swamp trees are
 - `bun run generate:corpse` — draw `data/tilesets/corpse.png` and write the
-  `human-corpse` tile a player becomes when they die: a body lying on its
-  back, cast from tapered capsules in the skin and tunic colours of
-  `human_base.png`
+  `human-corpse` tile a player becomes when they die and the `human-skeleton`
+  it rots into, both drawn by hand at the scale of the `player` sprite
 - `bun run generate:bear` — draw `data/tilesets/bear.png` and write the `bear`
   tile: a 3D model cast through the game's projection by
   `scripts/model-caster.ts`, once for each facing and walking pose.

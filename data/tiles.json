@@ -9140,8 +9140,7 @@
             "tileId": "basic-bag",
             "chance": 100
           }
-        ],
-        "remains": "skull-player"
+        ]
       },
       "push": {
         "climb": "none",
@@ -227956,6 +227955,58 @@
         "type": "container",
         "size": 32,
         "equippable": false
+      },
+      "decay": {
+        "tileId": "human-skeleton",
+        "fromMs": 900000,
+        "toMs": 1200000
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "human-skeleton",
+    "name": "%s's skeleton",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "corpse",
+      "x": 2,
+      "y": 0
+    },
+    "intangible": true,
+    "affectedByGravity": true,
+    "lightPassing": true,
+    "interactions": {
+      "item": {
+        "type": "container",
+        "size": 32,
+        "equippable": false
+      },
+      "decay": {
+        "tileId": "",
+        "fromMs": 900000,
+        "toMs": 1200000
       }
     },
     "sprite": {

@@ -14285,7 +14285,7 @@ and reading `castBy` in six places is how they would come apart.
 of the tile's own, so one `arcane-flame` def reads as somebody's where a stone
 lit it and as plain "Arcane Flame" where a hearth did. Three callers: the look
 label, the interaction row, and the `Blame` a death by it writes — which is why
-a skull now names the fire exactly as the player saw it named while they were
+a corpse now names the fire exactly as the player saw it named while they were
 standing in it.
 
 Nothing is stored. `castBy` is an actor id and the name is derived from it at
@@ -14748,8 +14748,10 @@ the berries it was carrying.
 ### A death costs what the bag held and a tenth of the experience
 
 A player who dies becomes a corpse: one `human-corpse` on the cell they died
-on (`PLAYER_CORPSE_TILE_ID`, drawn by `generate:corpse`), holding their
-`skull-player` and everything their bags held. The bags themselves stay on
+on (`PLAYER_CORPSE_TILE_ID`, drawn by `generate:corpse`), engraved with their
+name and described with the cause of death, holding everything their bags
+held. A player leaves no skull: the `player` tile authors no `remains`, and
+`kill` does not read it for a player. The bags themselves stay on
 the player, emptied, and a bag moved into a hand is emptied too, so holding
 it is no way to keep what is in it. Everything else they wore and held stays
 on them. Every mastery loses a tenth of its experience
@@ -14768,11 +14770,18 @@ corpse is shaped so that cannot happen again:
   stays a doorway.
 - **A container that cannot be moved.** It is not `equippable`, so no hand or
   bag takes it, and it has no `push`. It is opened where it lies.
-- **32 squares.** Two of the largest bags and the skull fit with room to
-  spare, so a death never has to choose what to leave out.
-- **No rot.** Like the dropped bag before it, a player's corpse stays until
-  somebody empties it; only a creature's loot is armed with
-  `LOOT_LIFETIME_MS`.
+- **32 squares.** Two of the largest bags fit with room to spare, so a death
+  never has to choose what to leave out.
+- **It rots.** `human-corpse` decays into `human-skeleton` after 15 to 20
+  minutes, and the skeleton into nothing after as long again. The turn keeps
+  the engraving, the description and the contents. Decay never removes a
+  container with something in it (`turnOf` in `app/game/decay.ts`), so a
+  skeleton nobody has emptied stays; once emptied, it is re-armed with a fresh
+  lifetime the next time its cell is reindexed and goes then.
+- **Drawn at the player's scale.** The standing `player` head is three pixels
+  by two, so the corpse is a body about nine pixels long, drawn by hand in
+  `scripts/generate-corpse.ts`. A body cast from a 3D model at this size read
+  as comic, and a larger hand-drawn one dwarfed the player beside it.
 
 Townsfolk and creatures are not affected: they still spill their kit and
 drop their remains onto the floor.
@@ -14924,7 +14933,8 @@ sentences hanging in the air. An author picks the art and the world fills in the
 rest. `dropRemains` reads whose it is off the *tile* rather
 than the id, on `app/game/displayName.ts`' argument — an id is how a body is
 keyed, not what it is — which is also what makes a creature's
-skull read "Troll" and a player's read their own name. A tile whose name has no
+skull read "Troll" and a player's corpse read their own name; `dropCorpse`
+engraves and describes a player's corpse the same way. A tile whose name has no
 `%s` in it simply ignores the engraving, which is what lets the plain
 `Troll skull` be a perfectly good thing for a troll to leave.
 

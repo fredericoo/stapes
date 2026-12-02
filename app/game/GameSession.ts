@@ -4087,42 +4087,37 @@ export class GameSession implements PlaySession {
   }
 
   private dropRemains(target: ActorRuntime, at: ActorLocation, blame?: Blame): Dropped | null {
-    const remains = this.remainsOf(target, at, blame);
-    if (!remains) return null;
-    const placements = [placementFromInstance(remains)];
+    const def = this.tilesById[at.placed.tileId];
+    const remains = def ? resolveBattler(def)?.remains : undefined;
+    if (!remains || !this.tilesById[remains]) return null;
+
+    const placements: PlacedTile[] = [
+      {
+        tileId: remains,
+        itemId: mintItemId(),
+        engraved: bodyNameFor({ tileId: at.placed.tileId, name: target.name }, this.tilesById),
+        ...(blame ? { description: causeOfDeath(blame) } : {}),
+      },
+    ];
     const cell = this.dropOnFloor(at, placements);
     return cell && { cell, placements };
   }
 
-  private remainsOf(target: ActorRuntime, at: ActorLocation, blame?: Blame): ItemInstance | null {
-    const def = this.tilesById[at.placed.tileId];
-    const remains = def ? resolveBattler(def)?.remains : undefined;
-    if (!remains || !this.tilesById[remains]) return null;
-    return {
-      id: mintItemId(),
-      tileId: remains,
-      engraved: bodyNameFor({ tileId: at.placed.tileId, name: target.name }, this.tilesById),
-      ...(blame ? { description: causeOfDeath(blame) } : {}),
-    };
-  }
-
   /**
-   * A player leaves one container holding their remains and everything their
-   * bags held, so nothing lies on top of anything else, and the bags stay on
-   * their back. A catalogue without the corpse tile loses all of it, as a
-   * floor with no room does.
+   * A player leaves one container, engraved with who they were and how they
+   * died, holding everything their bags held; the bags stay on their back.
+   * A catalogue without the corpse tile loses all of it, as a floor with no
+   * room does.
    */
   private dropCorpse(target: ActorRuntime, at: ActorLocation, blame?: Blame) {
     if (!this.tilesById[PLAYER_CORPSE_TILE_ID]) return;
-    const remains = this.remainsOf(target, at, blame);
-    const contents = [...(remains ? [remains] : []), ...this.packedOf(target.equipment)];
     this.dropOnFloor(at, [
       {
         tileId: PLAYER_CORPSE_TILE_ID,
         itemId: mintItemId(),
         engraved: bodyNameFor({ tileId: at.placed.tileId, name: target.name }, this.tilesById),
         ...(blame ? { description: causeOfDeath(blame) } : {}),
-        contents,
+        contents: this.packedOf(target.equipment),
       },
     ]);
   }
