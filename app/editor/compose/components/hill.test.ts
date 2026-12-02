@@ -76,6 +76,22 @@ describe("hill", () => {
     expect(walks(built, { x: 9, y: 6 }, { x: 14, y: 6 }), sketch(built)).toBe(false);
   });
 
+  it("stacks a wall shorter than a level until it fills the level", () => {
+    const built = buildTree(
+      land(SIZE, [
+        node(
+          "hill",
+          { terrace: 0, wall: "marble-block", plan: ["", ".22", ".22"] },
+          { frame: frame(8, 4, 4, 4) },
+        ),
+      ]),
+    );
+    const blocks = (z: number) =>
+      getStack(built.map, 9, 5, z).filter((p) => p.tileId === "marble-block").length;
+    expect([blocks(0), blocks(1)], sketch(built)).toEqual([2, 2]);
+    expect(built.elevation.get("9,5"), sketch(built)).toBe(2);
+  });
+
   it("is climbed by the ramp a point of its own puts on the nearest cliff", () => {
     const built = raised({ levels: 1, ramps: [{ x: 0, y: 10 }] });
     expect(walks(built, FOOT, TOP), sketch(built)).toBe(true);

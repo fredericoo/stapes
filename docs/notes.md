@@ -17427,6 +17427,11 @@ laid exactly as for any other hill, and two levels side by side in one plan
 meet in a sheer cliff, which separate hill nodes cannot do: a hill raises no
 cell beside higher ground.
 
+A hill's `wall` may be shorter than a level, such as `marble-block`, which is
+half of one: each level of the column is then that many walls stacked, two
+half blocks a level, as a temple's podium is. The way out of Raido Hollow
+is built that way, of temple stone rather than rock.
+
 ### A dungeon is caves stacked one level apart
 
 `dungeon` (`components/dungeon.ts`) builds its `level` children itself, the

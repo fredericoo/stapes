@@ -1,6 +1,11 @@
 import * as v from "valibot";
 import type { StackEdit } from "../../../lib/mapData";
-import type { Direction, PlacedTile } from "../../../lib/types";
+import {
+  HEIGHT_PER_LEVEL,
+  physicalHeight,
+  type Direction,
+  type PlacedTile,
+} from "../../../lib/types";
 import {
   fbm,
   gridIndex,
@@ -396,6 +401,15 @@ export const hill: Component<HillProps> = {
       };
     }
     const tile = (id: string, direction?: Direction) => placed(id, ctx.tilesById, direction);
+    const wallDef = ctx.tilesById[props.wall];
+    /** A wall shorter than a level, such as a half block, is stacked until it fills one. */
+    const courses = Math.max(
+      1,
+      Math.floor(
+        HEIGHT_PER_LEVEL / Math.max(1, wallDef ? physicalHeight(wallDef) : HEIGHT_PER_LEVEL),
+      ),
+    );
+    const wall = () => Array.from({ length: courses }, () => tile(props.wall));
     const flat = (p: PlacedTile) => isFlat(p, ctx.tilesById);
     /** A cell's level above the hill's base: its own terraces inside the hill, and what earlier hills made of it outside. */
     const levelAt = (x: number, y: number) => {
@@ -449,8 +463,8 @@ export const hill: Component<HillProps> = {
           heads.has(i) && z === L - 1
             ? [...under, tile(props.rampBlock), tile(props.rampBlock)]
             : around(i, (l) => l === z)
-              ? [...under, tile(props.wall)]
-              : [tile(props.wall)];
+              ? [...under, ...wall()]
+              : wall();
         edits.push({ x, y, z: z0 + z, stack: column });
       }
       const edge = !heads.has(i) && around(i, (l) => l < L);
