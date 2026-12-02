@@ -2275,16 +2275,16 @@
             "key": "wreck-tove",
             "props": {
               "tile": "tove-arnesdatter",
+              "facing": "e",
               "at": {
-                "x": 457,
-                "y": 823
+                "x": 452,
+                "y": 822
               },
               "placement": {
-                "direction": "w",
                 "spots": {
                   "bed": {
-                    "x": 500,
-                    "y": 864,
+                    "x": 492,
+                    "y": 863,
                     "z": 0
                   }
                 }
@@ -2298,8 +2298,8 @@
               "tile": "bedroll",
               "facing": "e",
               "at": {
-                "x": 460,
-                "y": 824
+                "x": 452,
+                "y": 823
               }
             }
           },

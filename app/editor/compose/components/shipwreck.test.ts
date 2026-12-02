@@ -91,14 +91,15 @@ describe("shipwreck", () => {
     });
 
     it.each([1, 2, 3, 4])(
-      "lights the fire on dry sand two cells off and leaves a way inland, seed %i",
+      "lights the fire on dry sand off every straight line from the castaway and leaves a way inland, seed %i",
       (seed) => {
         const built = awake(seed);
         const castaway = stands(built, "player")[0]!;
         const fires = stands(built, "flame");
         expect(fires, sketch(built)).toHaveLength(1);
         const fire = fires[0]!;
-        expect(Math.max(Math.abs(fire.x - castaway.x), Math.abs(fire.y - castaway.y))).toBe(2);
+        const off = [Math.abs(fire.x - castaway.x), Math.abs(fire.y - castaway.y)].sort();
+        expect(off, sketch(built)).toEqual([1, 2]);
         expect(wetAt(built, fire.x, fire.y), sketch(built)).toBe(false);
         const stepOff = [
           { x: castaway.x, y: castaway.y - 1 },
