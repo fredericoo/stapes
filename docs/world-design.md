@@ -156,11 +156,21 @@ each part of the climb depends on heights that are easy to change by accident:
   body steps into or drops into, so without the Raido a player cannot leave the
   hollow at all. Shallow `water` there would let a player drop off the ledge
   and wade out without the rune. The last stone is the only one beside dry
-  ground, and dropping off it leaves the hollow.
+  ground, and dropping off it leaves the hollow. The ledge and the stones are
+  their own hill, `hollow-stones`, built of `marble-block` under flagstone,
+  the stone the temples are built of, so the way out reads as made rather
+  than grown.
 - **The chest and a rune forge stand in the ruined temple** in the hollow, so
-  the rune can go on the belt where it is found. The chest gives each player
-  the rune once. A player who gives theirs away and drops in again is shut in
-  until they die, as at the white peak's pit.
+  the rune can go on the belt where it is found. The chest is a `relic-chest`
+  and gives each player the rune and nothing else, once: a legendary rune
+  takes one bag slot, where a gold pile and essence beside it took three. A
+  player who gives theirs away and drops in again is shut in until they die,
+  as at the white peak's pit.
+- **Opening the chest wakes the hollow.** A `relic-chest` creaks loudly when
+  taken from, the noise the moss trolls and anacondas walk towards
+  (`investigates-noises`, and the moss troll's own `investigating` state).
+  Without it a player could walk in past them: a moss troll sees two cells.
+  The white peak's temple chest is a `relic-chest` too.
 - **No road may cross its frame.** A road that crosses a cliff lays its own
   ramp, which would climb the stair without Isa. `shrine-trail` passes
   south-west of the frame.

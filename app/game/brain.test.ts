@@ -3791,8 +3791,14 @@ describe("the cobra and the anaconda we ship", () => {
     expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("HSSSS");
   });
 
-  it("leaves somebody alone three cells from the anaconda", () => {
-    const session = field("anaconda", 3);
+  it("has the anaconda go for somebody seven cells off", () => {
+    const session = field("anaconda", 7);
+
+    expect(noisesOver(session, BRAIN_TICK_MS * 4)).toContain("HHHSSS");
+  });
+
+  it("leaves somebody alone nine cells from the anaconda", () => {
+    const session = field("anaconda", 9);
 
     expect(noisesOver(session, BRAIN_TICK_MS * 4)).not.toContain("HHHSSS");
   });
