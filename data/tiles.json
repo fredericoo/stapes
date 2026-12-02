@@ -71798,6 +71798,97 @@
     }
   },
   {
+    "id": "rune-raido",
+    "name": "Raido",
+    "description": "Green jade in a gold rim, carved with the rune of the journey. Carries you two cells the way you face, clear over a gap a step would fall into.",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "runes",
+      "x": 7,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "stone",
+        "effect": {
+          "kind": "dash",
+          "cells": 2
+        },
+        "cooldownMs": 6000,
+        "requirements": {
+          "arcane": 10,
+          "nature": 5
+        },
+        "casterEffect": {
+          "durationMs": 400,
+          "particles": {
+            "ratePerSecond": 50,
+            "ttlFromMs": 500,
+            "ttlToMs": 900,
+            "spawnRadiusCells": 0.4,
+            "spawnElevFrom": 0,
+            "spawnElevTo": 4,
+            "riseFrom": -1,
+            "riseTo": 1,
+            "driftCellsPerSecond": 0.15,
+            "lit": false,
+            "ownDepth": true,
+            "gravity": 0.6,
+            "offsetX": "",
+            "offsetY": "",
+            "offsetElev": "",
+            "shape": null,
+            "sizeFromPx": 5,
+            "sizeToPx": null,
+            "radiusFromPx": 1,
+            "radiusToPx": 1,
+            "alphaFrom": 1,
+            "alphaTo": 0,
+            "ramp": [
+              {
+                "at": 0,
+                "color": "#ffffff"
+              },
+              {
+                "at": 0.5,
+                "color": "#91db69"
+              },
+              {
+                "at": 1,
+                "color": "#1ebc73"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
     "id": "rune-blossom",
     "name": "Blossom",
     "description": "Obsidian, carved with two linked buds. You flower and mend fast.",

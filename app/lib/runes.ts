@@ -57,4 +57,5 @@ export const ESSENCE_OF: Readonly<Record<Element, string>> = {
  */
 export const LEGENDARY_RUNES: Readonly<Record<string, { essence: RuneEssence }>> = {
   "rune-glacier": { essence: "water" },
+  "rune-raido": { essence: "nature" },
 };
