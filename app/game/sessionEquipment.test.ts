@@ -6,7 +6,7 @@ import { parseServerMessage } from "../net/protocol";
 import type { ItemInstance } from "../lib/itemInstance";
 import type { MapFile, TileDef } from "../lib/types";
 import { damageThroughGuard, guardBand } from "./combat";
-import { TICK_MS } from "./constants";
+import { PLAYER_CORPSE_TILE_ID, TICK_MS } from "./constants";
 import { GameSession, LOCAL_ACTOR_ID } from "./GameSession";
 import { FRAME, tile } from "../lib/testTile";
 
@@ -147,6 +147,12 @@ const tiles: TileDef[] = [
     kind: "item",
     intangible: true,
     interactions: { item: { ...DEFAULT_CONTAINER } },
+  }),
+  tile({
+    id: PLAYER_CORPSE_TILE_ID,
+    kind: "item",
+    intangible: true,
+    interactions: { item: { ...DEFAULT_CONTAINER, size: 32, equippable: false } },
   }),
   tile({
     id: "light-sword",
@@ -1126,8 +1132,10 @@ describe("dying with something on you", () => {
     return getStack(session.getMap(), x, y, 0).map((p) => p.tileId);
   }
 
-  function packAt(session: GameSession, x: number, y: number) {
-    return getStack(session.getMap(), x, y, 0).find((placed) => placed.tileId === BAG_TILE_ID);
+  function corpseAt(session: GameSession, x: number, y: number) {
+    return getStack(session.getMap(), x, y, 0).find(
+      (placed) => placed.tileId === PLAYER_CORPSE_TILE_ID,
+    );
   }
 
   function doomed(): GameSession {
@@ -1145,23 +1153,23 @@ describe("dying with something on you", () => {
     return session;
   }
 
-  it("leaves a player's bag where the body fell, and nothing else", () => {
+  it("leaves a player's corpse where the body fell, and nothing else", () => {
     const session = doomed();
 
     advance(session, LONG_ENOUGH_TO_KILL_MS);
 
     expect(session.actorIds()).not.toContain(LOCAL_ACTOR_ID);
-    expect(tilesAt(session, 0, 0)).toEqual(["grass", BAG_TILE_ID]);
+    expect(tilesAt(session, 0, 0)).toEqual(["grass", PLAYER_CORPSE_TILE_ID]);
   });
 
-  it("drops the pack whole, with what was in it still inside", () => {
+  it("empties the bag into the corpse", () => {
     const session = doomed();
     session.pickUp(refAt(session, 0, 1));
     const cherry = session.getSnapshot().equipment.bag!.contents![0]!;
 
     advance(session, LONG_ENOUGH_TO_KILL_MS);
 
-    expect(packAt(session, 0, 0)?.contents).toEqual([cherry]);
+    expect(corpseAt(session, 0, 0)?.contents).toEqual([cherry]);
   });
 
   function tossesAsItDies(session: GameSession, id: string) {
@@ -1171,21 +1179,6 @@ describe("dying with something on you", () => {
     }
     return session.drainTransitions().filter((note) => note.tossedFrom);
   }
-
-  it("tosses the bag from halfway up the body, where it fell", () => {
-    const session = doomed();
-
-    expect(tossesAsItDies(session, LOCAL_ACTOR_ID)).toMatchObject([
-      {
-        side: "appear",
-        tileId: BAG_TILE_ID,
-        x: 0,
-        y: 0,
-        z: 0,
-        tossedFrom: { x: 0, y: 0, elev: 2, order: 0 },
-      },
-    ]);
-  });
 
   it("tosses a shorter creature's kit from lower down", () => {
     const session = new GameSession(withBody(field(), 1, 0, "packrat"), tiles);
@@ -1209,39 +1202,9 @@ describe("dying with something on you", () => {
     expect(orders).toEqual([0, 1]);
   });
 
-  it("keeps the identity of the pack it drops", () => {
+  it("hands the death over holding everything, the bag emptied", () => {
     const session = doomed();
-    const packId = session.getSnapshot().equipment.bag!.id;
-
-    advance(session, LONG_ENOUGH_TO_KILL_MS);
-
-    expect(packAt(session, 0, 0)?.itemId).toBe(packId);
-  });
-
-  it("leaves every bag it carries, in the bag slot and in both hands", () => {
-    const session = doomed();
-    expect(session.moveItem({ kind: "weapon" }, { kind: "contents", index: 1 })).toBe(true);
-    session.runCommand(`/give ${BAG_TILE_ID} weapon`);
-    session.runCommand(`/give ${BAG_TILE_ID} offhand`);
-    const { weapon, offhand, bag } = session.getSnapshot().equipment;
-    expect([weapon?.tileId, offhand?.tileId, bag?.tileId]).toEqual([
-      BAG_TILE_ID,
-      BAG_TILE_ID,
-      BAG_TILE_ID,
-    ]);
-
-    advance(session, LONG_ENOUGH_TO_KILL_MS);
-
-    const dropped = getStack(session.getMap(), 0, 0, 0).filter(
-      (placed) => placed.tileId === BAG_TILE_ID,
-    );
-    expect(dropped.map((placed) => placed.itemId).sort()).toEqual(
-      [weapon!.id, offhand!.id, bag!.id].sort(),
-    );
-  });
-
-  it("hands the death over holding everything but the bag, and a new empty one", () => {
-    const session = doomed();
+    session.pickUp(refAt(session, 0, 1));
     const playerId = selfId(session);
     const { weapon, bag } = session.getSnapshot().equipment;
 
@@ -1249,8 +1212,27 @@ describe("dying with something on you", () => {
 
     const death = session.drainDeaths().find((one) => one.id === playerId);
     expect(death?.equipment.weapon).toEqual(weapon);
-    expect(death?.equipment.bag).toMatchObject({ tileId: BAG_TILE_ID, contents: [] });
-    expect(death?.equipment.bag?.id).not.toBe(bag?.id);
+    expect(death?.equipment.bag).toEqual({ ...bag, contents: [] });
+  });
+
+  it("keeps a bag held in a hand as well as the one on the back", () => {
+    const session = doomed();
+    expect(session.moveItem({ kind: "weapon" }, { kind: "contents", index: 1 })).toBe(true);
+    session.runCommand(`/give ${BAG_TILE_ID} weapon`);
+    session.runCommand(`/give ${BAG_TILE_ID} offhand`);
+    const playerId = selfId(session);
+    const { weapon, offhand, bag } = session.getSnapshot().equipment;
+
+    advance(session, LONG_ENOUGH_TO_KILL_MS);
+
+    const death = session.drainDeaths().find((one) => one.id === playerId);
+    const kept = death?.equipment;
+    expect([kept?.weapon?.id, kept?.offhand?.id, kept?.bag?.id]).toEqual([
+      weapon!.id,
+      offhand!.id,
+      bag!.id,
+    ]);
+    expect(corpseAt(session, 0, 0)?.contents?.map((item) => item.tileId)).toEqual([SWORD]);
   });
 
   it("takes a tenth of each mastery's experience, and names the levels that cost", () => {

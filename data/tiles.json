@@ -227935,5 +227935,47 @@
         "toMs": 240000
       }
     }
+  },
+  {
+    "id": "human-corpse",
+    "name": "%s's corpse",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "corpse",
+      "x": 0,
+      "y": 0
+    },
+    "intangible": true,
+    "affectedByGravity": true,
+    "lightPassing": true,
+    "interactions": {
+      "item": {
+        "type": "container",
+        "size": 32,
+        "equippable": false
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
   }
 ]

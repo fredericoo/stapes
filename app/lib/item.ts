@@ -265,7 +265,8 @@ export const MAX_REACH_HEIGHT = 20;
 
 export const DEFAULT_WEAPON_STATUS_CHANCE = 10;
 
-export const MAX_CONTAINER_SIZE = 12;
+/** A player's corpse holds every bag they could carry and their skull, which is what sets this. */
+export const MAX_CONTAINER_SIZE = 32;
 
 /**
  * Equal to `MAX_WEAPON_DAMAGE` because a blow is weighed against guard on the

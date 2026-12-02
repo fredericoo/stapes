@@ -259,6 +259,7 @@ import {
   FALL_MS_PER_HEIGHT,
   LOOT_LIFETIME_MS,
   NOISE_LIFETIME_MS,
+  PLAYER_CORPSE_TILE_ID,
   PLAYER_TILE_ID,
   STRIKE_DURATION_MS,
   TICK_MS,
@@ -3990,15 +3991,12 @@ export class GameSession implements PlaySession {
       actor.assailants?.delete(target.id);
     }
 
-    if (loc) {
-      const carried = target.resident
-        ? spilled(target.equipment, this.tilesById)
-        : this.packsOf(target.equipment);
-      const kit = this.dropKit(carried, loc);
+    if (loc && target.resident) {
+      const kit = this.dropKit(spilled(target.equipment, this.tilesById), loc);
       const remains = this.dropRemains(target, loc, blame);
-      if (target.resident) {
-        for (const dropped of [kit, remains]) if (dropped) this.armLoot(dropped);
-      }
+      for (const dropped of [kit, remains]) if (dropped) this.armLoot(dropped);
+    } else if (loc) {
+      this.dropCorpse(target, loc, blame);
     }
 
     this.pendingDeaths.push(this.deathOf(target, loc, blame));
@@ -4018,7 +4016,7 @@ export class GameSession implements PlaySession {
       equipment: target.resident ? emptyEquipment() : this.rebirthKit(target.equipment),
       masteryXp,
       tags: target.tags,
-      cost: masteryXp && deathCost(before, masteryXp, this.packsOf(target.equipment).length > 0),
+      cost: masteryXp && deathCost(before, masteryXp, this.packedOf(target.equipment).length > 0),
       at: loc && { x: loc.x, y: loc.y, z: loc.z },
       name: loc
         ? bodyNameFor({ tileId: loc.placed.tileId, name: target.name }, this.tilesById)
@@ -4028,28 +4026,28 @@ export class GameSession implements PlaySession {
   }
 
   /**
-   * The kit a player comes back with: everything but the bags it left on the
-   * floor, topped up from the `player` tile's kit. The starter bag is
-   * emptied because the kit may author one with things in it, and a death
-   * must not mint those again.
+   * The kit a player comes back with: everything they died with, their bags
+   * emptied into the corpse, topped up from the `player` tile's kit. The
+   * starter bag is emptied because the kit may author one with things in it,
+   * and a death must not mint those again.
    */
   private rebirthKit(died: Equipment): Equipment {
     const kept = { ...died };
-    for (const slot of packSlots(died, this.tilesById)) kept[slot] = null;
+    for (const slot of packSlots(died, this.tilesById)) {
+      const pack = died[slot];
+      if (pack) kept[slot] = { ...pack, contents: [] };
+    }
     const starter = this.rollKit(PLAYER_TILE_ID);
     const bag = starter.bag && { ...starter.bag, contents: [] };
     return toppedUpKit(kept, { ...starter, bag }, this.tilesById);
   }
 
   /**
-   * A player's bag, and a bag moved into a hand too, so holding it as you die
-   * does not save it.
+   * What a player's bags held, a bag moved into a hand included, so holding it
+   * as you die does not save what is in it.
    */
-  private packsOf(equipment: Equipment): ItemInstance[] {
-    return packSlots(equipment, this.tilesById).flatMap((slot) => {
-      const held = equipment[slot];
-      return held ? [held] : [];
-    });
+  private packedOf(equipment: Equipment): ItemInstance[] {
+    return packSlots(equipment, this.tilesById).flatMap((slot) => equipment[slot]?.contents ?? []);
   }
 
   /**
@@ -4089,20 +4087,44 @@ export class GameSession implements PlaySession {
   }
 
   private dropRemains(target: ActorRuntime, at: ActorLocation, blame?: Blame): Dropped | null {
+    const remains = this.remainsOf(target, at, blame);
+    if (!remains) return null;
+    const placements = [placementFromInstance(remains)];
+    const cell = this.dropOnFloor(at, placements);
+    return cell && { cell, placements };
+  }
+
+  private remainsOf(target: ActorRuntime, at: ActorLocation, blame?: Blame): ItemInstance | null {
     const def = this.tilesById[at.placed.tileId];
     const remains = def ? resolveBattler(def)?.remains : undefined;
     if (!remains || !this.tilesById[remains]) return null;
+    return {
+      id: mintItemId(),
+      tileId: remains,
+      engraved: bodyNameFor({ tileId: at.placed.tileId, name: target.name }, this.tilesById),
+      ...(blame ? { description: causeOfDeath(blame) } : {}),
+    };
+  }
 
-    const placements: PlacedTile[] = [
+  /**
+   * A player leaves one container holding their remains and everything their
+   * bags held, so nothing lies on top of anything else, and the bags stay on
+   * their back. A catalogue without the corpse tile loses all of it, as a
+   * floor with no room does.
+   */
+  private dropCorpse(target: ActorRuntime, at: ActorLocation, blame?: Blame) {
+    if (!this.tilesById[PLAYER_CORPSE_TILE_ID]) return;
+    const remains = this.remainsOf(target, at, blame);
+    const contents = [...(remains ? [remains] : []), ...this.packedOf(target.equipment)];
+    this.dropOnFloor(at, [
       {
-        tileId: remains,
+        tileId: PLAYER_CORPSE_TILE_ID,
         itemId: mintItemId(),
         engraved: bodyNameFor({ tileId: at.placed.tileId, name: target.name }, this.tilesById),
         ...(blame ? { description: causeOfDeath(blame) } : {}),
+        contents,
       },
-    ];
-    const cell = this.dropOnFloor(at, placements);
-    return cell && { cell, placements };
+    ]);
   }
 
   private ageProjectiles(tickMs: number) {

@@ -38,6 +38,7 @@
     "generate:grass": "bun scripts/generate-grass.ts",
     "generate:brinks": "bun scripts/generate-brinks.ts",
     "generate:stalagmites": "bun scripts/generate-stalagmites.ts",
+    "generate:corpse": "bun scripts/generate-corpse.ts",
     "generate:deep-woods": "bun scripts/generate-deep-woods.ts",
     "generate:mushrooms": "bun scripts/generate-mushrooms.ts",
     "generate:traps": "bun scripts/generate-traps.ts",

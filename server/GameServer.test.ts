@@ -3158,7 +3158,7 @@ describe("dying and coming back", () => {
     }));
   }
 
-  it("writes the kit they come back with, without the bag, in the batch that drops the body", async () => {
+  it("writes the kit they come back with, the bag emptied, in the batch that drops the body", async () => {
     await armedAlice();
 
     await killAndTick("alice");

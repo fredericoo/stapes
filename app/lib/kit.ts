@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ARMOR_SLOTS, MAX_CONTAINER_SIZE } from "./item";
+import { ARMOR_SLOTS } from "./item";
 
 export const EQUIP_SLOTS = [
   "head",
@@ -60,7 +60,9 @@ export type KitEntry = KitContent & {
 
 export type Kit = KitEntry[];
 
-export const MAX_KIT_ENTRIES = (EQUIP_SLOTS.length + MAX_CONTAINER_SIZE) * 2;
+const MAX_KIT_BAG_SIZE = 12;
+
+export const MAX_KIT_ENTRIES = (EQUIP_SLOTS.length + MAX_KIT_BAG_SIZE) * 2;
 
 const tileIdSchema = v.pipe(v.string(), v.trim(), v.minLength(1));
 

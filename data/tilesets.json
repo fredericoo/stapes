@@ -502,5 +502,12 @@
     "file": "bat.png",
     "width": 128,
     "height": 128
+  },
+  {
+    "id": "corpse",
+    "name": "Corpse",
+    "file": "corpse.png",
+    "width": 16,
+    "height": 16
   }
 ]

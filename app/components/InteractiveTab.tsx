@@ -32,6 +32,7 @@ import {
   DEFAULT_SHED,
   MAX_SHED,
   DEFAULT_DEPOT,
+  MAX_DEPOT_SIZE,
   DEFAULT_RUNE_BELT,
   DEFAULT_EMIT,
   DEFAULT_EXTRACT,
@@ -56,7 +57,7 @@ import { DEFAULT_BATTLER } from "../lib/battler";
 import { EXTRACT_SPEEDUP_PER_LEVEL } from "../game/extract";
 import { MASTERIES, MASTERY_LABELS } from "../lib/mastery";
 import { CraftFields } from "./CraftFields";
-import { DEFAULT_WEAPON, MAX_CONTAINER_SIZE, resolveContainer, resolveItem } from "../lib/item";
+import { DEFAULT_WEAPON, resolveContainer, resolveItem } from "../lib/item";
 import { DEFAULT_PROJECTILE_SPEED } from "../lib/projectile";
 import type { StatusDef } from "../lib/status";
 import { WEATHER_KINDS, type WeatherKind } from "../lib/weather";
@@ -615,7 +616,7 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
               </FieldLabel>
               <NumberInput
                 min={1}
-                max={MAX_CONTAINER_SIZE}
+                max={MAX_DEPOT_SIZE}
                 step={1}
                 value={depot.size}
                 onChange={(size) => setDepot({ size })}

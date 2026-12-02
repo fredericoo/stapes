@@ -5,7 +5,7 @@ import { engravedName } from "../lib/engraving";
 import { emptyMap, getStack, replaceStack } from "../lib/mapData";
 import { statusesById } from "../lib/status";
 import type { MapFile, PlacedTile, TileDef } from "../lib/types";
-import { TICK_MS } from "./constants";
+import { PLAYER_CORPSE_TILE_ID, TICK_MS } from "./constants";
 import { GameSession, LOCAL_ACTOR_ID } from "./GameSession";
 import { FRAME, tile } from "../lib/testTile";
 
@@ -158,6 +158,13 @@ const tiles: TileDef[] = [
     kind: "item",
     interactions: { item: { type: "artifact" } },
   }),
+  tile({
+    id: PLAYER_CORPSE_TILE_ID,
+    name: "%s's corpse",
+    kind: "item",
+    intangible: true,
+    interactions: { item: { type: "container", size: 32, equippable: false } },
+  }),
 ];
 
 const boneless = tiles.filter((def) => def.id !== SKULL);
@@ -198,13 +205,22 @@ function skullAt(session: GameSession, x: number, y: number) {
   return stack.find((placed) => placed.tileId === SKULL) ?? null;
 }
 
+function corpseAt(session: GameSession, x: number, y: number, z = 0) {
+  const stack = getStack(session.getMap(), x, y, z);
+  return stack.find((placed) => placed.tileId === PLAYER_CORPSE_TILE_ID) ?? null;
+}
+
+function skullInCorpseAt(session: GameSession, x: number, y: number) {
+  return corpseAt(session, x, y)?.contents?.find((item) => item.tileId === SKULL) ?? null;
+}
+
 function fight(session: GameSession, targetId: string) {
   session.setTarget(targetId);
   session.setAttackMode(true);
 }
 
 describe("a player who dies", () => {
-  it("leaves a skull engraved with who they were", () => {
+  it("leaves a corpse and a skull in it, both engraved with who they were", () => {
     const session = new GameSession(field([{ tileId: "hearth" }]), tiles, {
       statuses: catalogue,
       names: { [LOCAL_ACTOR_ID]: "Arthur" },
@@ -212,8 +228,9 @@ describe("a player who dies", () => {
 
     advanceUntilDead(session);
 
-    const skull = skullAt(session, 0, 0);
+    const skull = skullInCorpseAt(session, 0, 0);
     expect(skull?.engraved).toBe("Arthur");
+    expect(corpseAt(session, 0, 0)?.engraved).toBe("Arthur");
     expect(engravedName("%s's skull", skull?.engraved)).toBe("Arthur's skull");
   });
 
@@ -224,7 +241,7 @@ describe("a player who dies", () => {
 
     advanceUntilDead(session);
 
-    expect(skullAt(session, 0, 0)?.description).toBe("Cause of death: Burned by Hearth");
+    expect(skullInCorpseAt(session, 0, 0)?.description).toBe("Cause of death: Burned by Hearth");
   });
 
   it("writes the cause where nobody walking past recites it", () => {
@@ -234,7 +251,7 @@ describe("a player who dies", () => {
 
     advanceUntilDead(session);
 
-    expect(skullAt(session, 0, 0)?.inscription).toBeUndefined();
+    expect(skullInCorpseAt(session, 0, 0)?.inscription).toBeUndefined();
   });
 
   it("says which blow it was and who swung it", () => {
@@ -244,7 +261,7 @@ describe("a player who dies", () => {
 
     advanceUntilDead(session);
 
-    expect(skullAt(session, 0, 0)?.description).toBe("Cause of death: Fangs by Wolf");
+    expect(skullInCorpseAt(session, 0, 0)?.description).toBe("Cause of death: Fangs by Wolf");
   });
 
   it("names an unnamed blow something rather than nothing", () => {
@@ -254,7 +271,7 @@ describe("a player who dies", () => {
 
     advanceUntilDead(session);
 
-    expect(skullAt(session, 0, 0)?.description).toBe("Cause of death: A blow by Wolf");
+    expect(skullInCorpseAt(session, 0, 0)?.description).toBe("Cause of death: A blow by Wolf");
   });
 
   it("mints the skull an identity", () => {
@@ -264,7 +281,7 @@ describe("a player who dies", () => {
 
     advanceUntilDead(session);
 
-    expect(skullAt(session, 0, 0)?.itemId).toMatch(/^itm_/);
+    expect(skullInCorpseAt(session, 0, 0)?.id).toMatch(/^itm_/);
   });
 
   it("leaves none where the catalogue has no skull", () => {
@@ -274,22 +291,22 @@ describe("a player who dies", () => {
 
     advanceUntilDead(session);
 
-    expect(skullAt(session, 0, 0)).toBeNull();
+    expect(skullInCorpseAt(session, 0, 0)).toBeNull();
   });
 
-  it("leaves the skull on the level above when its square is already full", () => {
+  it("lays the corpse on top of whatever already lies on its square", () => {
     const heavy = tiles.map((def): TileDef => (def.id === SKULL ? { ...def, height: 1 } : def));
-    const full = [{ tileId: "grass" }, ...Array.from({ length: 4 }, () => ({ tileId: SKULL }))];
-    let map = field(full);
-    map = withBody(map, 1, 0, "wolf", full);
+    const pile = [{ tileId: "grass" }, { tileId: SKULL }, { tileId: SKULL }];
+    let map = field(pile);
+    map = withBody(map, 1, 0, "wolf");
     const session = new GameSession(map, heavy);
     const wolf = session.actorSnapshots().find((a) => a.tileId === "wolf")!;
     fight(session, wolf.id);
 
     advanceUntilDead(session);
 
-    const above = getStack(session.getMap(), 0, 0, 1);
-    expect(above.map((placed) => placed.tileId)).toEqual([SKULL]);
+    const stack = getStack(session.getMap(), 0, 0, 0);
+    expect(stack.at(-1)?.tileId).toBe(PLAYER_CORPSE_TILE_ID);
   });
 });
 

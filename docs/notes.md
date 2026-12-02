@@ -6775,21 +6775,21 @@ people and one for everything else.
   That gate used to be "only a kit with something in it", which came to the same
   thing while every creature had an empty one and stopped the day a rat could be
   authored carrying meat.
-- **Dying drops it.** `kill` → `dropKit` lays the kit on the corpse's cell. A
-  creature's bag spills its contents and the bag itself stays with the body; a
-  player drops only their bag, whole, with its contents still inside — see
-  *A death costs the bag and a tenth of the experience*.
+- **Dying drops it.** `kill` → `dropKit` lays the kit on the cell the body
+  died on. A creature's bag spills its contents and the bag itself stays with
+  the body; a player leaves a `human-corpse` holding what their bags held —
+  see *A death costs what the bag held and a tenth of the experience*.
 
 **A death is the moment the session stops being able to answer for somebody**,
 and everything a reload hands back is read from storage — so a death has to write
 itself down before it destroys the only copy of what it knew.
 
-- **What drops does not die with the body.** `kill` drops what falls onto
-  the corpse's cell first, all of it or none of it: a sword somebody put in
-  their bag a moment ago is still a sword in the world, findable by whoever
-  walks past. A cell that refuses it is one with no floor to stand on (the body
-  died falling, or in water); items take no height, so a floor never runs out
-  of room. The bag is then lost with the body.
+- **What drops does not die with the body.** `kill` lays the corpse, with
+  everything the bags held inside it, before it forgets the body: a sword
+  somebody put in their bag a moment ago is still a sword in the world,
+  findable by whoever walks past. A cell that refuses it is one with no floor
+  to stand on (the body died falling, or in water); items take no height, so a
+  floor never runs out of room. What the bags held is then lost with the body.
 - **The `Death` carries what the runtime knew**, because `GameSession.kill`
   deletes it: where, who did it, the kit and experience the player comes back
   with, their tags, and what the death cost (`DeathCost`). Nothing downstream
@@ -6799,7 +6799,7 @@ itself down before it destroys the only copy of what it knew.
   `tags:` unchanged, `hp:` empty and `status:` empty, and deletes `pos:` and
   `pvp:`, so the next seat stands on the world's spawn with PvP off. The
   deletes are tombstones in the `WorldStore` commit that writes the board, so
-  the board and the rows cannot disagree about where the bag went.
+  the board and the rows cannot disagree about where the bag's contents went.
 - **Hit points need nothing.** They are rebuilt from the tile on every load, so a
   respawned body is at full health by construction rather than by a reset.
 - **`noteDeaths` forces a flush**, rather than leaving it to the next one. This
@@ -14587,8 +14587,8 @@ Storage keeps a `pvp:` row per player, written the moment the switch moves
 rather than on the periodic flush: a switch somebody turned off and a crash a
 second later must not add up to a player who comes back fightable. Off is written
 as well as on, or turning it off would last exactly until the next reconnect. A death deletes
-it, so every player comes back unfightable (see *A death costs the bag and a
-tenth of the experience*). It rides across a world replacement on the tags' argument — it records a
+it, so every player comes back unfightable (see *A death costs what the bag
+held and a tenth of the experience*). It rides across a world replacement on the tags' argument — it records a
 decision the player made, and nothing an author writes into a map has any bearing
 on it.
 
@@ -14745,21 +14745,44 @@ is a thing you are holding on exactly the terms a crate is. Nothing nests, so
 one level of spilling is the whole of it. A deer that had picked a bush leaves
 the berries it was carrying.
 
-### A death costs the bag and a tenth of the experience
+### A death costs what the bag held and a tenth of the experience
 
-A player who dies drops their bag, whole, contents and all, so whoever reaches
-it first takes the bag in one pickup. A bag moved into a hand drops too, so
-holding it is no way to keep it. Everything else they wore and held stays on
-them. Every mastery loses a tenth of its experience (`XP_SHARE_LOST_ON_DEATH`
-in `app/game/experience.ts`), a tenth of the whole and not of the level's
-progress, so a death can cost several levels and can take a mastery down to 1.
+A player who dies becomes a corpse: one `human-corpse` on the cell they died
+on (`PLAYER_CORPSE_TILE_ID`, drawn by `generate:corpse`), holding their
+`skull-player` and everything their bags held. The bags themselves stay on
+the player, emptied, and a bag moved into a hand is emptied too, so holding
+it is no way to keep what is in it. Everything else they wore and held stays
+on them. Every mastery loses a tenth of its experience
+(`XP_SHARE_LOST_ON_DEATH` in `app/game/experience.ts`), a tenth of the whole
+and not of the level's progress, so a death can cost several levels and can
+take a mastery down to 1.
+
+The corpse used to be two things: the bag, dropped whole, and the skull
+dropped after it. The skull has height, so it lay on the bag as a lid
+(`coveredBySomething`) and nobody could open or pick up the bag under it. The
+corpse is shaped so that cannot happen again:
+
+- **Height 0 and intangible.** Nothing it holds up can bury another
+  container, and a second death on the same square lays a second corpse that
+  both stay openable. It is walked over, so a doorway where somebody died
+  stays a doorway.
+- **A container that cannot be moved.** It is not `equippable`, so no hand or
+  bag takes it, and it has no `push`. It is opened where it lies.
+- **32 squares.** Two of the largest bags and the skull fit with room to
+  spare, so a death never has to choose what to leave out.
+- **No rot.** Like the dropped bag before it, a player's corpse stays until
+  somebody empties it; only a creature's loot is armed with
+  `LOOT_LIFETIME_MS`.
+
+Townsfolk and creatures are not affected: they still spill their kit and
+drop their remains onto the floor.
 
 The kit they come back with is `GameSession.rebirthKit`: what they kept,
 topped up by `toppedUpKit` (`app/game/battlerKit.ts`) from the kit the
 `player` tile authors — a basic bag, a rusty sword, a torch and a cloth
 tunic. A slot is filled only when it is empty and the kit does not already
 hold that item elsewhere, so a torch moved to the weapon hand is not doubled,
-and nothing goes into the hand a two-handed weapon claims. The new bag is
+and nothing goes into the hand a two-handed weapon claims. The starter bag is
 emptied, so a `player` kit that authors one with things in it does not mint
 them again.
 
@@ -14785,7 +14808,7 @@ with the tag `town` is a second door onto the same contents, and one tagged
   signed-in user's id. Two characters of one account online at once share one
   stash in memory, so neither can move a copy of an item the other already
   took out. The stash is stored under `depot:<userId>`, which a death does not touch
-  and `pruneRemembered` does not prune: death takes the bag and leaves the
+  and `pruneRemembered` does not prune: death empties the bag and leaves the
   depot.
 - **Not on the map.** The contents are never in a `PlacedTile`, because the
   map is shared and a depot is not. They reach the client in `hello.depots`
