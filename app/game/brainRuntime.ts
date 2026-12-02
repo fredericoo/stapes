@@ -143,6 +143,19 @@ export function initialMemory(brain: BrainDef): BrainMemory {
 }
 
 /**
+ * A body that dies can come back under the same id, as a player does, so a
+ * slot or blow still naming it would pick the old quarrel back up with the new body.
+ */
+export function forgetBody(memory: BrainMemory, id: string) {
+  for (const [name, bound] of Object.entries(memory.blackboard)) {
+    if (boundBody(bound) === id) delete memory.blackboard[name];
+  }
+  if (memory.hurtBy === id) memory.hurtBy = null;
+  if (memory.heardFrom === id) memory.heardFrom = null;
+  if (memory.lastBlow?.by === id) memory.lastBlow = null;
+}
+
+/**
  * Enters `state` as a transition does, except that `onEnter` is left for the
  * next `stepBrain` to run: `started` is false, and its effects need a context.
  */

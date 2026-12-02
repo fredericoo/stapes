@@ -489,6 +489,7 @@ import { planDeal, settleDeal, type DealRefusal } from "./trade";
 import { bodyNameFor } from "./displayName";
 import {
   enterBrainState,
+  forgetBody,
   initialMemory,
   stepBrain,
   within,
@@ -2967,6 +2968,14 @@ export class GameSession implements PlaySession {
     if (fading) this.fadeAway(actor);
   }
 
+  private forgetAlertsAbout(culpritId: string) {
+    for (const [listenerId, culprits] of this.pendingAlerts) {
+      const kept = culprits.filter((id) => id !== culpritId);
+      if (kept.length === 0) this.pendingAlerts.delete(listenerId);
+      else if (kept.length < culprits.length) this.pendingAlerts.set(listenerId, kept);
+    }
+  }
+
   private ageWanted(ms: number) {
     for (const [id, leftMs] of this.wanted) {
       if (leftMs > ms) this.wanted.set(id, leftMs - ms);
@@ -4040,9 +4049,11 @@ export class GameSession implements PlaySession {
     this.pendingHurt.delete(target.id);
     this.pendingAlerts.delete(target.id);
     this.wanted.delete(target.id);
+    this.forgetAlertsAbout(target.id);
     for (const actor of this.actors.values()) {
       if (actor.targetId === target.id) actor.targetId = null;
       actor.assailants?.delete(target.id);
+      if (actor.brain) forgetBody(actor.brain, target.id);
     }
 
     if (loc && target.resident) {
