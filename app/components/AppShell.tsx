@@ -13,6 +13,7 @@ export type Destination = { to: string; label: string };
 
 export const ADMIN_DESTINATIONS: Destination[] = [
   { to: "/admin/tiles", label: "Tiles" },
+  { to: "/admin/sprite", label: "Sprites" },
   { to: "/admin/statuses", label: "Statuses" },
   { to: "/admin/traits", label: "Traits" },
   { to: "/admin/compose", label: "Map" },

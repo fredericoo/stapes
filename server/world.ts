@@ -27,6 +27,7 @@ import { CLOSE_MAINTENANCE, KEEPALIVE_INTERVAL_MS } from "../app/net/protocol";
 import type { Config } from "./config";
 import type { Database } from "./db";
 import { Feedback } from "./feedback";
+import { SpriteEdits } from "./spriteEdits";
 import { Deaths, type DeathRecord } from "./deaths";
 import { leadersOf, type Contender, type RealmState } from "./realm";
 import { mkdir, readFile } from "node:fs/promises";
@@ -65,6 +66,7 @@ export class World {
     readonly characters: Characters,
     readonly maintenance: Maintenance,
     readonly feedback: Feedback,
+    readonly spriteEdits: SpriteEdits,
     readonly deaths: Deaths,
     private readonly rawBlobs: Blobs,
     private readonly db: Database,
@@ -107,6 +109,7 @@ export class World {
       characters,
       await Maintenance.load(db),
       new Feedback(db),
+      new SpriteEdits(db),
       deaths,
       blobs,
       db,

@@ -170,6 +170,17 @@ const MIGRATIONS: readonly string[] = [
      PRIMARY KEY (key, n)
    )`,
   `ALTER TABLE blob ADD COLUMN parts_key TEXT`,
+  `CREATE TABLE IF NOT EXISTS sprite_edit (
+     id      INTEGER PRIMARY KEY AUTOINCREMENT,
+     file    TEXT NOT NULL,
+     at      INTEGER NOT NULL,
+     author  TEXT NOT NULL,
+     note    TEXT NOT NULL,
+     sha256  TEXT NOT NULL,
+     width   INTEGER NOT NULL,
+     height  INTEGER NOT NULL,
+     bytes   BLOB NOT NULL
+   )`,
 ];
 
 export async function openDatabase(path: string, { exclusive = false } = {}): Promise<Database> {

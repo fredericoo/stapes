@@ -18,6 +18,10 @@ const PNG_TYPE = "image/png";
 
 const SAFE_TILESET_NAME = /^[a-zA-Z0-9._-]+\.png$/;
 
+export function isTilesetFileName(fileName: string): boolean {
+  return SAFE_TILESET_NAME.test(fileName);
+}
+
 const TILESET_VERSION_HEX_LENGTH = 16;
 
 export const TILESET_VERSION_PARAM = "v";
@@ -148,12 +152,12 @@ export class DataStore {
   }
 
   async readTilesetPng(fileName: string): Promise<Uint8Array<ArrayBuffer> | null> {
-    if (!SAFE_TILESET_NAME.test(fileName)) return null;
+    if (!isTilesetFileName(fileName)) return null;
     return this.blobs.getBytes(TILESET_PREFIX + fileName);
   }
 
   async writeTilesetPng(fileName: string, bytes: Uint8Array<ArrayBuffer>) {
-    if (!SAFE_TILESET_NAME.test(fileName)) {
+    if (!isTilesetFileName(fileName)) {
       throw new Error("Invalid tileset filename");
     }
     await this.blobs.put(TILESET_PREFIX + fileName, bytes, PNG_TYPE);

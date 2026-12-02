@@ -2,6 +2,7 @@ import { treaty } from "@elysiajs/eden";
 import type { Api } from "../../server/api";
 import type { DeathRecord } from "../../server/deaths";
 import type { FeedbackEntry } from "../../server/feedback";
+import type { SpriteEditSummary } from "../../server/spriteEdits";
 import type { MaintenanceState } from "../../server/maintenance";
 import type { PlayerEntry } from "../../server/world";
 import type { RealmState } from "../../server/realm";
@@ -105,6 +106,23 @@ export async function uploadTileset(file: File, name: string): Promise<void> {
 
 export async function uploadTilesetBytes(name: string, bytes: Uint8Array): Promise<void> {
   await uploadTileset(new File([bytes as BlobPart], name, { type: "image/png" }), name);
+}
+
+export async function fetchSpriteEdits(file?: string): Promise<SpriteEditSummary[]> {
+  return unwrap(await client.api["sprite-edits"].get({ query: { file } })).edits;
+}
+
+export function spriteEditUrl(id: number): string {
+  return `/api/sprite-edits/${id}`;
+}
+
+export async function saveSpriteEdit(
+  file: string,
+  png: Uint8Array,
+  note: string,
+): Promise<SpriteEditSummary> {
+  const sent = new File([png as BlobPart], file, { type: "image/png" });
+  return unwrap(await client.api["sprite-edits"].post({ file, note, png: sent })).edit;
 }
 
 export async function fetchMaintenance(): Promise<MaintenanceState | null> {

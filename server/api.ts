@@ -4,7 +4,8 @@ import { BOARD_CHUNK_SEPARATOR } from "../app/lib/boardView";
 import { MAX_LEVEL, MIN_LEVEL } from "../app/lib/types";
 import { parseMapDoc } from "../app/editor/compose/doc";
 import { readPngSize } from "../app/lib/png";
-import { TILESET_VERSION_PARAM } from "../app/lib/dataStore";
+import { TILESET_VERSION_PARAM, isTilesetFileName } from "../app/lib/dataStore";
+import { MAX_SPRITE_PNG_BYTES, decodePng, refusalOfEdit, type Sheet } from "../app/lib/spriteSheet";
 import { readAppearance, type HumanAppearance } from "../app/lib/humanSprite";
 import { untar } from "./untar";
 import { PROTOCOL_VERSION } from "../app/net/protocol";
@@ -21,6 +22,7 @@ import {
   MAX_FEEDBACK_CONTEXT_BYTES,
   MAX_FEEDBACK_LENGTH,
 } from "./feedback";
+import { MAX_SPRITE_NOTE_LENGTH, SPRITE_EDIT_LIST_LIMIT } from "./spriteEdits";
 
 const FEEDBACK_LIST_LIMIT = 500;
 
@@ -376,6 +378,72 @@ export function createApi(world: World, bundle: ClientBundle, config: Config) {
       {
         params: t.Object({ file: t.String() }),
         body: t.Object({ file: t.File() }),
+      },
+    )
+
+    .get(
+      "/sprite-edits",
+      async ({ query }) => {
+        /**
+         * Saved sprite edits are listed and fetched without signing in, like the
+         * tilesets they replace, so a session working on a branch can pull one
+         * with `bun run sprite:pull` and nothing but the world's address.
+         */
+        return { edits: await world.spriteEdits.list(query.file, SPRITE_EDIT_LIST_LIMIT) };
+      },
+      { query: t.Object({ file: t.Optional(t.String()) }) },
+    )
+    .get(
+      "/sprite-edits/:id",
+      async ({ params, status }) => {
+        const found = await world.spriteEdits.bytes(params.id);
+        if (!found) return status(404, "No such sprite edit");
+        return new Response(found.bytes as unknown as BodyInit, {
+          headers: {
+            "Content-Type": "image/png",
+            "Content-Disposition": `inline; filename="${found.file}"`,
+            "Cache-Control": `public, max-age=${VERSIONED_TILESET_MAX_AGE_S}, immutable`,
+          },
+        });
+      },
+      { params: t.Object({ id: t.Numeric() }) },
+    )
+    .post(
+      "/sprite-edits",
+      async ({ body, request, status }) => {
+        const viewer = await signedIn(request);
+        if (viewer?.role !== "ADMIN") return status(404, "Not found");
+        if (!isTilesetFileName(body.file)) return status(400, "That is not a tileset file name");
+        const png = body.png as File;
+        if (png.size > MAX_SPRITE_PNG_BYTES) return status(400, "That sheet is too big to store");
+        const bytes = new Uint8Array(await png.arrayBuffer()) as Uint8Array<ArrayBuffer>;
+        let edited: Sheet;
+        try {
+          edited = await decodePng(bytes);
+        } catch (error) {
+          return status(400, error instanceof Error ? error.message : "Not a PNG");
+        }
+        const baseBytes = await store.readTilesetPng(body.file);
+        const base = baseBytes ? await decodePng(baseBytes) : null;
+        const refusal = refusalOfEdit(base, edited);
+        if (refusal) return status(400, refusal);
+        const edit = await world.spriteEdits.add({
+          file: body.file,
+          at: Date.now(),
+          author: viewer.username,
+          note: (body.note ?? "").trim(),
+          width: edited.width,
+          height: edited.height,
+          bytes,
+        });
+        return { edit };
+      },
+      {
+        body: t.Object({
+          file: t.String(),
+          png: t.File(),
+          note: t.Optional(t.String({ maxLength: MAX_SPRITE_NOTE_LENGTH })),
+        }),
       },
     )
 

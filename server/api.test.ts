@@ -14,6 +14,14 @@ import { FEEDBACK_PER_WINDOW } from "./feedback";
 import { xpForLevel } from "../app/lib/mastery";
 import type { RealmState } from "./realm";
 import { SEEDED_ADMIN_USERNAME } from "./auth";
+import {
+  PALETTE_COLOURS,
+  colourAt,
+  colourIndex,
+  decodePng,
+  encodePng,
+  hexToColour,
+} from "../app/lib/spriteSheet";
 import { ClientBundle } from "./clientBundle";
 import { GameSocket } from "./sockets";
 import { readConfig } from "./config";
@@ -820,5 +828,67 @@ describe("the board, read a chunk at a time", () => {
   it("is read by administrators only", async () => {
     expect((await read("/board", {})).status).toBe(404);
     expect((await read("/board/chunks?chunks=0,0", {})).status).toBe(404);
+  });
+});
+
+describe("sprite edits", () => {
+  const SHEET = "mushrooms.png";
+
+  beforeEach(async () => {
+    await mkdir(join(directory, "seed", "tilesets"), { recursive: true });
+    await copyFile(`data/tilesets/${SHEET}`, join(directory, "seed", "tilesets", SHEET));
+  });
+
+  async function edited(colour: number): Promise<Uint8Array<ArrayBuffer>> {
+    const sheet = await decodePng(new Uint8Array(await Bun.file(`data/tilesets/${SHEET}`).bytes()));
+    sheet.pixels[0] = colourIndex(sheet, colour);
+    return encodePng(sheet);
+  }
+
+  function save(png: Uint8Array<ArrayBuffer>, headers: Record<string, string>): Promise<Response> {
+    const form = new FormData();
+    form.set("file", SHEET);
+    form.set("note", "darker cap");
+    form.set("png", new File([png], SHEET, { type: "image/png" }));
+    return api.handle(
+      new Request("http://localhost/api/sprite-edits", { method: "POST", headers, body: form }),
+    );
+  }
+
+  function read(path: string): Promise<Response> {
+    return api.handle(new Request(`http://localhost/api${path}`));
+  }
+
+  it("keeps each save as a version anybody can list and fetch back byte for byte", async () => {
+    const first = await edited(PALETTE_COLOURS[0]!);
+    const second = await edited(PALETTE_COLOURS[1]!);
+    expect((await save(first, { cookie })).status).toBe(200);
+    expect((await save(second, { cookie })).status).toBe(200);
+
+    const { edits } = (await (await read(`/sprite-edits?file=${SHEET}`)).json()) as {
+      edits: { id: number; file: string; note: string; author: string }[];
+    };
+    expect(edits.map((e) => [e.file, e.note, e.author])).toEqual([
+      [SHEET, "darker cap", SEEDED_ADMIN_USERNAME],
+      [SHEET, "darker cap", SEEDED_ADMIN_USERNAME],
+    ]);
+
+    const older = await read(`/sprite-edits/${edits[1]!.id}`);
+    expect(older.headers.get("content-type")).toBe("image/png");
+    const sheet = await decodePng(new Uint8Array(await older.arrayBuffer()));
+    expect(colourAt(sheet, 0, 0)).toBe(PALETTE_COLOURS[0]!);
+  });
+
+  it("refuses a colour outside the project palette", async () => {
+    const response = await save(await edited(hexToColour("#123456")), { cookie });
+
+    expect(response.status).toBe(400);
+    expect(await response.text()).toMatch(/not in the project palette/);
+  });
+
+  it("takes saves from administrators only", async () => {
+    expect((await save(await edited(PALETTE_COLOURS[0]!), {})).status).toBe(404);
+    const { edits } = (await (await read("/sprite-edits")).json()) as { edits: unknown[] };
+    expect(edits).toEqual([]);
   });
 });
