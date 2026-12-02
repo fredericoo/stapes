@@ -545,7 +545,7 @@ import {
   settleSignals,
   type ExtraEmitter,
 } from "./signals";
-import type { DecayEntry, ItemDecay, LootDecay, PlacementDecay } from "./decay";
+import type { DecayEntry, ItemDecay, LootDecay, PlacementDecay, PlacementTurn } from "./decay";
 import {
   DecayIndex,
   applyDecay,
@@ -564,6 +564,8 @@ import {
   type AfflictedPlacement,
   afflictionsFrom,
   applyConsumed,
+  dousedIn,
+  stackRemoves,
   stackAfflicts,
   findAfflictCells,
   sufferersIn,
@@ -2289,12 +2291,16 @@ export class GameSession implements PlaySession {
 
   private tickAfflictions(tickMs: number) {
     if (this.afflictCells.size === 0) return;
+    const doused: PlacementTurn[] = [];
     for (const entry of this.afflictCells.values()) {
       const { cell } = entry;
       const stack = getStack(this.map, cell.x, cell.y, cell.z);
       if (stack !== entry.stack) {
         entry.stack = stack;
         entry.holds = this.afflictionHolds(cell);
+        for (const tileId of dousedIn(this.map, cell, this.tilesById)) {
+          doused.push({ cell, tileId, into: "" });
+        }
       }
       for (const { source, def, sufferer } of entry.holds) {
         this.endure.hold(
@@ -2310,6 +2316,16 @@ export class GameSession implements PlaySession {
         );
       }
     }
+    if (doused.length > 0) this.putOut(doused);
+  }
+
+  private putOut(doused: PlacementTurn[]) {
+    const turned = applyPlacementTurns(this.map, doused, this.tilesById);
+    this.map = turned.map;
+    for (const swap of turned.turned) {
+      this.noteTransition("disappear", swap.tileId, swap.cell, swap.fromIndex);
+    }
+    this.reindexCells(turned.changed);
   }
 
   /**
@@ -4327,6 +4343,7 @@ export class GameSession implements PlaySession {
     const def = this.statusDefs[grant.id];
     if (!def) return "refused";
     if (isImmune(resolveBattler(this.defFor(actor)), grant.id)) return "refused";
+    if (this.standsInWhatRemoves(actor, grant.id)) return "refused";
     if (def.tone === "bad" && causedBy !== undefined) {
       const causer = this.actors.get(causedBy);
       if (causer && !this.mayHarm(causer, actor)) return "refused";
@@ -7758,6 +7775,13 @@ export class GameSession implements PlaySession {
     actor.standingStatusMs = 0;
     this.clearStandingStatus(actor);
     this.grantStandingStatus(actor);
+  }
+
+  private standsInWhatRemoves(actor: ActorRuntime, statusId: string): boolean {
+    const loc = this.tryLocate(actor);
+    if (!loc) return false;
+    const stack = getStack(this.map, loc.x, loc.y, loc.z);
+    return stackRemoves(stack, statusId, this.tilesById, loc.stackIndex);
   }
 
   private clearStandingStatus(actor: ActorRuntime) {

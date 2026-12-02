@@ -1,5 +1,11 @@
 import type { Affliction, EndureInteraction } from "../lib/interactions";
-import { afflictionFor, resolveAddStatus, resolveDecay, resolveEndure } from "../lib/interactions";
+import {
+  afflictionFor,
+  resolveAddStatus,
+  resolveDecay,
+  resolveEndure,
+  resolveRemoveStatus,
+} from "../lib/interactions";
 import { getStack, listCoords, presentLevels, replaceStack } from "../lib/mapData";
 import type { StatusDef } from "../lib/status";
 import type { Coord, MapFile, PlacedTile, TileDef } from "../lib/types";
@@ -116,6 +122,38 @@ export function flameLives(
   return afflictionsFrom(map, cell, tilesById).some(
     (source) => source.fades && source.statusId === statusId,
   );
+}
+
+/**
+ * Whether a placement among the first `below` of the stack takes `statusId` off
+ * whoever steps in, as water takes off a burn. Such a cell cannot hold that
+ * status on anything in it.
+ */
+export function stackRemoves(
+  stack: readonly PlacedTile[],
+  statusId: string,
+  tilesById: Record<string, TileDef>,
+  below = stack.length,
+): boolean {
+  for (let i = 0; i < below && i < stack.length; i++) {
+    const def = tilesById[stack[i]!.tileId];
+    const removeStatus = def ? resolveRemoveStatus(def) : null;
+    if (removeStatus?.trigger === "step" && removeStatus.statusId === statusId) return true;
+  }
+  return false;
+}
+
+/** The sources in a cell that put out what the cell removes and go out by themselves: a flame on water. */
+export function dousedIn(map: MapFile, cell: Coord, tilesById: Record<string, TileDef>): string[] {
+  const stack = getStack(map, cell.x, cell.y, cell.z);
+  const doused = new Set<string>();
+  for (const placed of stack) {
+    const def = tilesById[placed.tileId];
+    const addStatus = def ? resolveAddStatus(def) : null;
+    if (!addStatus?.ground || !resolveDecay(def!)) continue;
+    if (stackRemoves(stack, addStatus.statusId, tilesById)) doused.add(placed.tileId);
+  }
+  return [...doused];
 }
 
 export function afflictionsFrom(
@@ -405,8 +443,10 @@ export function sufferersIn(
     endure: EndureInteraction;
     affliction: Affliction;
   }[] = [];
+  const stack = getStack(map, cell.x, cell.y, cell.z);
+  if (stackRemoves(stack, statusId, tilesById)) return out;
   const seen = new Set<string>();
-  for (const placed of getStack(map, cell.x, cell.y, cell.z)) {
+  for (const placed of stack) {
     if (seen.has(placed.tileId)) continue;
     if (placed.owner || placed.itemId) continue;
     const endure = endureOf(placed.tileId, tilesById);
