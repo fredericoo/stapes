@@ -11,13 +11,15 @@ const ROT_MS = { fromMs: 15 * MINUTE_MS, toMs: 20 * MINUTE_MS };
 const SPRITE_CELLS = 2;
 const SPRITE_PX = SPRITE_CELLS * CELL_SIZE;
 
-/** Palette index for each character of the drawings: outline, skin, blood and bone. */
+/** Palette index for each character of the drawings: outline, skin, blood, the pool of blood and bone. */
 const INK: Record<string, number> = {
   O: 0,
   h: 3,
   S: 19,
   s: 13,
   B: 9,
+  P: 9,
+  p: 3,
   T: 27,
   t: 25,
 };
@@ -26,8 +28,9 @@ const INK: Record<string, number> = {
  * Drawn by hand at the scale of the `player` sprite, whose head is three
  * pixels by two: a bare, bloodied body lying head to the north-east, an arm
  * under it and the legs together. It wears nothing, because a player's clothes are not the
- * corpse's to show. The outline is one pixel on the sides only, lighter than
- * the standing sprite's, since nothing lying flat stands out from the ground.
+ * corpse's to show. The outline is one pixel along the bottom and right
+ * edges only, a shadow on the ground rather than a ring round the body. The
+ * pool of blood spreads from under it to the south-east.
  */
 const CORPSE = [
   "                ",
@@ -35,16 +38,16 @@ const CORPSE = [
   "                ",
   "                ",
   "                ",
-  "           OO   ",
-  "          OhhO  ",
-  "         OhSSO  ",
-  "        OSBsO   ",
-  "       OSsBSO   ",
-  "      OSsBSSO   ",
-  "     OSSBOOO    ",
-  "    OSsSO       ",
-  "   OSsOSO       ",
-  "  OsOOOssO      ",
+  "                ",
+  "                ",
+  "          hhO   ",
+  "         hSSO   ",
+  "        SBsOPp  ",
+  "       SsBSSOp  ",
+  "      SSBOOOp   ",
+  "     SsSOPPp    ",
+  "    SsOSOpp     ",
+  "   sOOpssO      ",
   "   O   OO       ",
 ];
 
@@ -55,16 +58,16 @@ const SKELETON = [
   "                ",
   "                ",
   "                ",
-  "           OO   ",
-  "          OTTO  ",
-  "         OTOtO  ",
-  "        OTOOO   ",
-  "       OTtOTO   ",
-  "      OTOTTTO   ",
-  "     OTTOOOO    ",
-  "    OTtTO       ",
-  "   OTOOTO       ",
-  "  OtO OttO      ",
+  "                ",
+  "                ",
+  "          TTO   ",
+  "         TOtO   ",
+  "        TtOOTO  ",
+  "       TOTTTO   ",
+  "      TTOOOO    ",
+  "     TtTO       ",
+  "    TOOTO       ",
+  "   tO  ttO      ",
   "   O   OO       ",
 ];
 

@@ -14783,11 +14783,12 @@ corpse is shaped so that cannot happen again:
   which removes the placement whatever it holds, so the contents are deleted
   with it.
 - **Drawn at the player's scale, and bare.** The standing `player` head is
-  three pixels by two, so the corpse is a body about eleven pixels long,
+  three pixels by two, so the corpse is a body about ten pixels long,
   lying head to the north-east, drawn by hand in
-  `scripts/generate-corpse.ts`. It wears nothing and is bloodied, since a
+  `scripts/generate-corpse.ts`. It wears nothing, is bloodied and lies in a pool of blood that the
+  skeleton does not keep, since a
   fixed outfit would not be the clothes the player wore. Its outline is one
-  pixel on the sides only. A body cast from a 3D model read as comic at this
+  pixel along the bottom and right edges only. A body cast from a 3D model read as comic at this
   size, and a larger hand-drawn one dwarfed the player beside it.
 
 Townsfolk and creatures are not affected: they still spill their kit and
