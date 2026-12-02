@@ -72,6 +72,7 @@ const tiles = [
     interactions: { reward: { actionName: "Open" } },
   }),
   tile({ id: "plain-chest", interactions: { reward: {} } }),
+  tile({ id: "noisy-chest", interactions: { reward: { sound: "CREAK", soundStyle: "loud" } } }),
 ];
 const tilesById = tilesByIdFromList(tiles);
 
@@ -255,6 +256,22 @@ describe("taking a reward", () => {
     const ids = session.getSnapshot().equipment.bag!.contents!.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.every((id) => id.startsWith("itm_"))).toBe(true);
+  });
+
+  it("makes the chest's noise over the taker", () => {
+    const session = new GameSession(board("noisy-chest"), tiles);
+    expect(session.interact(CHEST)).toBe(true);
+
+    expect(session.drainNoise().map(({ text, style, x, y }) => ({ text, style, x, y }))).toEqual([
+      { text: "CREAK", style: "loud", x: ME.x, y: ME.y },
+    ]);
+  });
+
+  it("makes no noise from a chest that has none", () => {
+    const session = new GameSession(board(), tiles);
+    session.interact(CHEST);
+
+    expect(session.drainNoise()).toEqual([]);
   });
 
   it("marks the taker, and refuses them the second time", () => {

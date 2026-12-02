@@ -6733,6 +6733,7 @@ export class GameSession implements PlaySession {
     this.setEquipment(actor, { ...actor.equipment, bag: { ...bag, contents } });
     this.setTags(actor, [...actor.tags, reward.tag]);
     this.say(actor.id, rewardNotice(reward, giverDef, this.tilesById));
+    if (reward.sound?.trim()) this.recordNoise(actor.id, loc, reward.sound, reward.soundStyle);
     return true;
   }
 
