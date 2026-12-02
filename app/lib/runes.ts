@@ -14,7 +14,6 @@ export type RuneKind = { material: RuneMaterial; essence: RuneEssence };
 export const RUNE_KINDS: Readonly<Record<string, RuneKind>> = {
   "rune-light": { material: "bone", essence: "neutral" },
   "rune-spark": { material: "bone", essence: "neutral" },
-  "rune-flame": { material: "bone", essence: "fire" },
   "rune-cinder": { material: "bone", essence: "fire" },
   "rune-sleet": { material: "bone", essence: "water" },
   "rune-barbs": { material: "bone", essence: "nature" },
@@ -56,6 +55,7 @@ export const ESSENCE_OF: Readonly<Record<Element, string>> = {
  * has no blank and is in no carving pool. The essence is what casting it needs.
  */
 export const LEGENDARY_RUNES: Readonly<Record<string, { essence: RuneEssence }>> = {
+  "rune-flame": { essence: "fire" },
   "rune-glacier": { essence: "water" },
   "rune-raido": { essence: "nature" },
 };

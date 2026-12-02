@@ -15943,7 +15943,7 @@
                           },
                           {
                             "kind": "say",
-                            "text": "With fire, {item:rune-flame} or {item:rune-cinder}."
+                            "text": "With fire, {item:rune-cinder}."
                           },
                           {
                             "kind": "say",
@@ -16288,10 +16288,6 @@
             "output": {
               "kind": "one",
               "items": [
-                {
-                  "tileId": "rune-flame",
-                  "weight": 1
-                },
                 {
                   "tileId": "rune-cinder",
                   "weight": 1
@@ -69695,8 +69691,8 @@
   },
   {
     "id": "rune-flame",
-    "name": "Flame",
-    "description": "Bone, carved with a rising flame. Kindles a fire where you point it.",
+    "name": "Kenaz",
+    "description": "Red jasper in a gold rim, carved with the rune of the torch. Kindles a fire where you point it, and sets alight the tree or bush in front of you.",
     "height": 0,
     "type": "simple",
     "kind": "item",
@@ -82729,10 +82725,6 @@
                 {
                   "tileId": "rune-barbs",
                   "weight": 2
-                },
-                {
-                  "tileId": "rune-flame",
-                  "weight": 1
                 }
               ]
             }

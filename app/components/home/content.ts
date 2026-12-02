@@ -72,7 +72,7 @@ export const FEATURES: Feature[] = [
     id: "fire",
     title: "The world changes",
     body: "Trees burn down. Rivers freeze, and you can walk across them. What you change above ground stays changed.",
-    caption: "Two players cast Flame at a line of trees as night falls.",
+    caption: "Two players cast Kenaz at a line of trees as night falls.",
     stone: sprite("stone-flame"),
     media: clip("feature-fire"),
   },

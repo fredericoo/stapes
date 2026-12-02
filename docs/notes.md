@@ -8635,7 +8635,7 @@ plainly see something in a square and plainly cannot empty it.
 
 `ArcaneStoneItem.castTimeMs` is what a stone costs *in front*, where the cooldown
 is what it costs afterwards. Absent is instant, which is what every stone was
-before this. Every shipped stone now carries one: Flame three seconds, Verdance
+before this. Every shipped stone now carries one: Kenaz three seconds, Verdance
 a second and a half, and the attack ladders one, one and a half and two seconds
 by rung, each paid for with two more cells of reach. @see "What is authored, so
 far" below
@@ -8664,7 +8664,7 @@ far" below
   half, so a caster ten levels past on Arcane and short on Fire is still slower,
   not faster: the surplus speeds up a stone you can fully cast and does nothing
   for one you cannot.
-- **That is what keeps a starter spell worth carrying.** Flame asks Arcane 10 and
+- **That is what keeps a cheap spell worth carrying.** Kenaz asks Arcane 10 and
   Fire 1, so it is three seconds the day you can first hold one and 0.6 of one by
   Arcane 19. The spell does not get stronger, it gets quick. The stones at the
   top of the ladder ask thirty-odd points and stay slow for a long time, which is
@@ -9116,7 +9116,7 @@ applied, and the traits are the section below.
 
 **Every stone has a cast time, and every one that reaches somebody else was
 given two cells of reach for it.** The rungs were 3.5, 4.5 and 5.5 and instant,
-and Flame went from 3.5 to 5.5 with the three seconds it already had. Verdance
+and Kenaz went from 3.5 to 5.5 with the three seconds it already had. Verdance
 lands on its caster, so it has no reach to raise and pays its second and a half
 with nothing back. An instant stone
 with a cast-time twin is strictly the better stone, and a cast a blow breaks is
@@ -9252,8 +9252,8 @@ of the time and cuts it short; rung three lands it three times in four and lets
 it run the length the status def itself authors, so the top rung reads as the
 same spell landing properly rather than as a different spell.
 
-**Flame is beside the ladder rather than on it.** It asks what rung one asks, so
-it is the first stone anybody presses, and it costs forty-five seconds — many
+**Kenaz (`rune-flame`) is beside the ladder rather than on it.** It asks what
+rung one asks, and it costs forty-five seconds — many
 times the whole ladder — because what it leaves behind is a light source that
 cooks, burns whoever steps in it, and outlives every attack stone's cooldown. It
 is fire's utility, not fire's rung one; Cinder is that, so an arcanist has
@@ -11712,7 +11712,7 @@ single-element forges (`stone-forge-cinder`, `-flame`, `-spark`, `-bolt`,
 
 | spends                  | gives                                                         |
 | ----------------------- | ------------------------------------------------------------- |
-| 1 blank stone           | one of: Spark 3, Light 3, Cinder 2, Sleet 2, Barbs 2, Flame 1 (weights) |
+| 1 blank stone           | one of: Spark 3, Light 3, Cinder 2, Sleet 2, Barbs 2 (weights) |
 | 2 Cinder / Sleet / Barbs / Spark | Ember / Frost / Thorns / Bolt, 100%                  |
 | 2 Ember / Frost / Thorns / Bolt  | Pyre / Rime / Bramble / Lance, 75%                   |
 | 1 Frost + 1 Thorns      | Verdance, 100%                                                |
@@ -11769,7 +11769,7 @@ the player can hold whichever rune comes out.
 
 | blank    | fee     | plain        | fire             | water                | nature                           |
 | -------- | ------- | ------------ | ---------------- | -------------------- | -------------------------------- |
-| bone     | 10 gold | Light, Spark | Flame, Cinder    | Sleet                | Barbs                            |
+| bone     | 10 gold | Light, Spark | Cinder           | Sleet                | Barbs                            |
 | crystal  | 30 gold | Bolt, Lance  | Ember, Pyre      | Frost, Rime          | Thorns, Bramble, Verdance, Bloom |
 | obsidian | 60 gold | Stomp        | Inferno, Berserk | Shatter, Crystallise | Overgrowth, Blossom              |
 
@@ -11785,8 +11785,17 @@ the player can hold whichever rune comes out.
   an element (Bloom 15); obsidian runes are the area runes at 45 Arcane and
   15 of an element, and the Toughness 40 runes. Verdance and Bloom need
   water and nature; they are under nature.
-- **A pool of one is not random.** Bone with water essence is always Sleet,
-  bone with nature essence always Barbs, and plain obsidian always Stomp.
+- **A pool of one is not random.** Bone with fire essence is always Cinder,
+  bone with water essence always Sleet, bone with nature essence always Barbs,
+  and plain obsidian always Stomp.
+- **A legendary rune is in no pool.** `LEGENDARY_RUNES` holds Isa
+  (`rune-glacier`), Raido (`rune-raido`) and Kenaz (`rune-flame`). Each is
+  meant to be found once, in one place, and to open a way that nothing else
+  opens: Isa's ice cube climbs half a storey, Raido's dash crosses a gap, and
+  Kenaz's flame burns down the tree in front of you. Nobody carves or forges
+  one and no creature drops one, which `runeCrafting.test.ts` checks.
+  `generate:runes` draws each as a stone of its element's colour in a gold rim
+  (`LEGENDS`), in a cell of its essence's row. No chest holds Kenaz yet.
 - **The fee follows the tier**: 10, 30 and 60 gold. Dagny Rook sells a
   ready-carved Light for 25 and Spark for 40, so carving your own bone blank
   (3 bone and 10 gold) is cheaper and a gamble; the material makes most of
