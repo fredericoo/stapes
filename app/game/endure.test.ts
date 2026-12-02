@@ -121,6 +121,7 @@ const tiles: TileDef[] = [
       decay: { tileId: "", fromMs: FLAME_LIFETIME_MS, toMs: FLAME_LIFETIME_MS },
     },
   }),
+  tile({ id: "water", interactions: { removeStatus: { trigger: "step", statusId: "burned" } } }),
   tile({
     id: "haunt",
     height: 2,
@@ -523,6 +524,31 @@ describe("a flame in a world", () => {
     const play = session(world([{ at: ORIGIN, stack: ["dirt", "tree", "flame"] }]));
     run(play, Math.ceil((BURN_MS * 3) / TICK_MS));
     expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "flame"]);
+  });
+
+  it("goes out over water before it can burn what stands there", () => {
+    const play = session(world([{ at: ORIGIN, stack: ["dirt", "water", "grass", "flame"] }]));
+    run(play, Math.ceil(BURN_MS / TICK_MS) + 2);
+    expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "water", "grass"]);
+  });
+
+  it("does not spread into water", () => {
+    const play = session(
+      world([
+        { at: ORIGIN, stack: ["grass", "fading-flame"] },
+        { at: { x: 1, y: 0, z: 0 }, stack: ["dirt", "water", "grass"] },
+      ]),
+    );
+    run(play, Math.ceil(FLAME_LIFETIME_MS / 2 / TICK_MS));
+    expect(stackIds(play.getMap(), 1, 0)).toEqual(["dirt", "water", "grass"]);
+  });
+
+  it("goes out the moment it is in water, even one that would burn forever", () => {
+    const play = session(world([{ at: ORIGIN, stack: ["dirt", "water"] }]));
+    expect(play.runCommand("/tile flame 0 0 0", "local").ok).toBe(true);
+    expect(stackIds(play.getMap(), 0, 0)).toContain("flame");
+    play.tick(TICK_MS);
+    expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "water"]);
   });
 
   function grassRow(length: number, flame: string): { at: Coord; stack: string[] }[] {

@@ -15800,19 +15800,24 @@ stops burning.
 
 - **A `step` removal runs on arrival and every standing second**, in
   `GameSession.clearStandingStatus`, called beside `grantStandingStatus` from
-  `statusOnArrival` and `tickStandingStatuses`. A burn a bolt puts on somebody
-  already in the water therefore lasts at most one standing period, not its
-  full length. Refusing the grant outright would need the grant to ask what
-  the body stands in, and a second is short enough that it was not worth it.
-- **It runs before the grant**, so a cell authored to both take a status off
-  and put one on leaves the body with the one it hands over.
-- **Every removal in the column counts**, not only the topmost one as for a
-  grant. Nothing lying over the water stops it being water.
+  `statusOnArrival` and `tickStandingStatuses`.
+- **A body standing in it cannot take the status at all.** `grantStatus`
+  refuses it (`standsInWhatRemoves`), so a fire bolt that hits somebody in the
+  water does not burn them for the second until the next standing removal. It
+  is refused like an immunity, before the duration is rolled.
+- **Every removal in the column under the body counts**, not only the topmost
+  one as for a grant. Nothing lying over the water stops it being water.
 - **Only the named status goes.** A body burning and poisoned comes out of
   the water poisoned.
-- **Bodies only.** It does not put out burning ground: nothing in the endure
-  sweep reads it, and water in the same cell as a burning floor is not a case
-  the shipped map has.
+- **Nothing in the cell can burn, and a flame put in it goes out.**
+  `stackRemoves` is the one question: `sufferersIn` returns nothing for a
+  status the cell removes, so neither a flame in the cell, a spreading fire nor
+  a bolt's `groundMs` can light anything there. A source of that status
+  (`addStatus.ground`, as every fire tile has) is taken off the board the first
+  tick it is in such a cell (`dousedIn`, `putOut` in `tickAfflictions`), with its
+  `disappear` transition. That includes a permanent `flame` or `lava`; no cell of
+  either shipped map holds fire and water together, so nothing is put out at
+  start.
 - **A creature does not seek water when it burns.** Brains have no rule that
   reads the body's own statuses as a reason to move. A creature that cannot
   swim still keeps out of water (see "A creature that cannot swim does not

@@ -14,7 +14,6 @@ import { GameSession } from "./GameSession";
 import { FRAME, tile } from "../lib/testTile";
 
 const TICKS_PER_STEP = Math.ceil(WALK_DURATION_MS / TICK_MS) + 1;
-const TICKS_PER_SECOND = Math.round(1_000 / TICK_MS);
 const BURN_MS = 4_000;
 
 const PLAYER_BASE_HP = 8;
@@ -212,12 +211,10 @@ describe("stepping into water", () => {
     expect(held(play, id)).toEqual([]);
   });
 
-  it("puts out a burn that lands while you stand in it, within a second", () => {
+  it("refuses a burn while you stand in it", () => {
     const play = session(world(["water", "brazier"]));
     step(play, "e");
     expect(play.activateAddStatus({ x: 2, y: 0, z: 0, stackIndex: 1 })).toBe(true);
-    expect(held(play)).toEqual(["burned"]);
-    run(play, TICKS_PER_SECOND);
     expect(held(play)).toEqual([]);
   });
 });
