@@ -869,5 +869,8 @@ export function canOpenFrom(
   ref: ObjectRef,
 ): boolean {
   const def = reachableItemDefAt(map, tilesById, actor, ref);
-  return def != null && resolveContainer(def) != null;
+  const container = def ? resolveContainer(def) : null;
+  if (!container) return false;
+  if (!container.sizedToContents) return true;
+  return (getStack(map, ref.x, ref.y, ref.z)[ref.stackIndex]?.contents?.length ?? 0) > 0;
 }

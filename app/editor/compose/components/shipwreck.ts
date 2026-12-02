@@ -33,8 +33,21 @@ const DEBRIS_DRIFT_CELLS = 6;
 const ADRIFT_SALT = 0xad21f7;
 const PICK_SALT = 0x3c1e;
 const UINT32 = 4294967296;
-/** How far from the castaway its fire is lit: near enough to see, far enough not to wake standing in it. */
-const FIRE_CELLS = 2;
+/**
+ * Where the castaway's fire may be lit, a knight's move away: near enough to
+ * see, and on no straight or diagonal line from where they wake, so walking
+ * straight off in any direction never takes them into it.
+ */
+const FIRE_OFFSETS = [
+  [-1, -2],
+  [1, -2],
+  [2, -1],
+  [2, 1],
+  [1, 2],
+  [-1, 2],
+  [-2, 1],
+  [-2, -1],
+] as const;
 const N4 = [
   [0, -1],
   [1, 0],
@@ -61,8 +74,9 @@ function pick(entries: ReadonlyArray<{ tile: string; weight: number }>, hash: nu
  * lands within `clearing` cells of the middle or touches another piece, so
  * whoever wakes there can walk off between them. A `castaway` wakes on the
  * beach cell beside the sea nearest the middle, before any timber lands, with
- * its `fire` a couple of cells inland. Without sand for the hull the node is
- * refused; a piece with nowhere to go is left out.
+ * its `fire` a knight's move inland, off every line they could walk straight
+ * along. Without sand for the hull the node is refused; a piece with nowhere
+ * to go is left out.
  */
 export const shipwreck: Component<ShipwreckProps> = {
   type: "shipwreck",
@@ -150,19 +164,9 @@ export const shipwreck: Component<ShipwreckProps> = {
       }
       reserve(wakes);
       if (props.fire) {
-        const ring: Array<{ x: number; y: number }> = [];
-        for (let dy = -FIRE_CELLS; dy <= FIRE_CELLS; dy++) {
-          for (let dx = -FIRE_CELLS; dx <= FIRE_CELLS; dx++) {
-            const c = { x: wakes.x + dx, y: wakes.y + dy };
-            if (
-              Math.max(Math.abs(dx), Math.abs(dy)) === FIRE_CELLS &&
-              dryBeach(c.x, c.y) &&
-              !bySea(c.x, c.y)
-            ) {
-              ring.push(c);
-            }
-          }
-        }
+        const ring = FIRE_OFFSETS.map(([dx, dy]) => ({ x: wakes.x + dx, y: wakes.y + dy })).filter(
+          (c) => dryBeach(c.x, c.y) && !bySea(c.x, c.y),
+        );
         const lit = nearest(ring, middle).find(
           (c) => placing.put(props.fire!, c, { on: beach }).ok,
         );

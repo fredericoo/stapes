@@ -39,9 +39,9 @@ describe("the shipped skull", () => {
     expect(isEngravable(skull.name)).toBe(true);
   });
 
-  it("is what the player is authored to leave, and it exists", () => {
+  it("is what a troll is authored to leave, and it exists", () => {
     const byId = new Map(tiles.map((def) => [def.id, def]));
-    for (const id of ["player", "cave-troll"]) {
+    for (const id of ["cave-troll"]) {
       const remains = resolveBattler(byId.get(id)!)?.remains;
       expect(remains).toBeTruthy();
       expect(byId.get(remains!)).toBeDefined();
@@ -50,5 +50,12 @@ describe("the shipped skull", () => {
 
   it("does not pile", () => {
     expect(pileMax(skull)).toBe(1);
+  });
+});
+
+describe("the shipped corpse", () => {
+  it("is named with a hole for whoever it was", () => {
+    const corpse = normalizeTiles(tilesJson).find((def) => def.id === "human-corpse")!;
+    expect(isEngravable(corpse.name)).toBe(true);
   });
 });

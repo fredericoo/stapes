@@ -5,7 +5,13 @@ import type { Equipment } from "../game/equipment";
 import type { Conversation, TalkAction } from "../game/dialogRuntime";
 import { emptyEquipment } from "../game/equipment";
 import type { InteractionOption } from "../game/interactionOptions";
-import { containerViewOf, type OpenedContainer, type SlotRef } from "../game/itemMoves";
+import {
+  type ContainerView,
+  containerViewOf,
+  type OpenedContainer,
+  type SlotRef,
+} from "../game/itemMoves";
+import { engravedName } from "../lib/engraving";
 import type { CastSlot, SpellButton } from "../game/casting";
 import type { CraftingWindow } from "../game/craft";
 import { itemUseFor } from "../game/itemUse";
@@ -42,6 +48,14 @@ import { WindowStack } from "./WindowStack";
 import { bagGained, newlyEquipped, statsMood, useNotice } from "./panelNotice";
 
 const NO_STATUSES: ActiveStatus[] = [];
+
+function containerTitle(
+  container: Pick<ContainerView, "tileId" | "engraved">,
+  tilesById: Record<string, TileDef>,
+): string {
+  const name = tilesById[container.tileId]?.name;
+  return name ? engravedName(name, container.engraved) : "Container";
+}
 
 const NO_STATUS_DEFS: Record<string, StatusDef> = {};
 
@@ -401,7 +415,7 @@ export function GameViewport({
         equipment={equipment}
         tiles={tiles}
         tilesets={tilesets}
-        title={tilesById[heldContainer.tileId]?.name ?? "Container"}
+        title={containerTitle(heldContainer, tilesById)}
         onClose={() => setOpenHand(null)}
         drag={drag}
         masteryXp={masteryXp}
@@ -417,7 +431,7 @@ export function GameViewport({
       equipment={equipment}
       tiles={tiles}
       tilesets={tilesets}
-      title={tilesById[openedContainer.tileId]?.name ?? "Container"}
+      title={containerTitle(openedContainer, tilesById)}
       onClose={() => onOpenContainer?.(null)}
       drag={drag}
       masteryXp={masteryXp}
@@ -437,6 +451,8 @@ export function GameViewport({
       onStopCast={stopCast}
       tilesById={tilesById}
       tilesets={tilesets}
+      masteryXp={masteryXp}
+      statusDefs={statusDefs}
       layout={layout}
     />
   );

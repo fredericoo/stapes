@@ -46,10 +46,10 @@ export function DeathScreen({
           <div className="flex flex-col gap-2 text-center text-sm text-pretty text-paper/80">
             <p>
               {cost?.bagLeft
-                ? "Your bag stayed where you fell, with everything in it. You kept everything else."
+                ? "Everything in your bag is on your corpse, where you fell. You kept everything else."
                 : "You kept everything you had."}
             </p>
-            <p>Every mastery lost a tenth of its experience. You start again with a new bag.</p>
+            <p>Every mastery lost a tenth of its experience.</p>
           </div>
           {cost && cost.levelsLost.length > 0 ? <LevelsLost levels={cost.levelsLost} /> : null}
         </div>

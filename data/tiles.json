@@ -9140,8 +9140,7 @@
             "tileId": "basic-bag",
             "chance": 100
           }
-        ],
-        "remains": "skull-player"
+        ]
       },
       "push": {
         "climb": "none",
@@ -228128,6 +228127,98 @@
         "fromMs": 120000,
         "toMs": 240000
       }
+    }
+  },
+  {
+    "id": "human-corpse",
+    "name": "%s's corpse",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "corpse",
+      "x": 0,
+      "y": 0
+    },
+    "intangible": true,
+    "affectedByGravity": true,
+    "lightPassing": true,
+    "interactions": {
+      "item": {
+        "type": "container",
+        "size": 32,
+        "equippable": false,
+        "sizedToContents": true,
+        "openVerb": "Search"
+      },
+      "decay": {
+        "tileId": "human-skeleton",
+        "fromMs": 900000,
+        "toMs": 1200000,
+        "sealsContents": true
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 3,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "human-skeleton",
+    "name": "%s's skeleton",
+    "height": 0,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "corpse",
+      "x": 3,
+      "y": 0
+    },
+    "intangible": true,
+    "affectedByGravity": true,
+    "lightPassing": true,
+    "interactions": {
+      "decay": {
+        "tileId": "",
+        "fromMs": 900000,
+        "toMs": 1200000
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 3,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 200
+        }
+      ]
     }
   }
 ]

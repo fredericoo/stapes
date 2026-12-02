@@ -9,14 +9,7 @@ import { MAX_SOUND_LENGTH, type ItemDef } from "./item";
 import { noiseStyleSchema, type NoiseStyle } from "./noiseStyle";
 import { kitForSave } from "./kit";
 import { merchantForSave, type MerchantDef } from "./merchant";
-import {
-  itemForSave,
-  stoneForSave,
-  MAX_CONTAINER_SIZE,
-  MAX_WORTH,
-  resolveItem,
-  weaponForSave,
-} from "./item";
+import { itemForSave, stoneForSave, MAX_WORTH, resolveItem, weaponForSave } from "./item";
 import { MASTERIES, MIN_RATING, type Mastery, WEAPON_MASTERIES } from "./mastery";
 import { MAX_PROJECTILE_SPEED, MIN_PROJECTILE_SPEED, type ProjectileBlock } from "./projectile";
 import { type CraftOutcome, resolveTransition, type Transition } from "./tileTransition";
@@ -59,6 +52,12 @@ export type DecayInteraction = {
   tileId: string;
   fromMs: number;
   toMs: number;
+  /**
+   * A container turns even into a tile that cannot hold what it holds, and
+   * keeps it out of reach; whatever it becomes takes the contents with it when
+   * it goes. Without it, a container that still holds something never turns.
+   */
+  sealsContents?: boolean;
 };
 
 /** While `in` is the weather on the placement's cell, it turns into `tileId` after the wait, or is removed when that is empty. */
@@ -261,7 +260,7 @@ export type CraftInteraction = {
   failed?: Transition;
 };
 
-export const MAX_CRAFT_OUTPUTS = MAX_CONTAINER_SIZE;
+export const MAX_CRAFT_OUTPUTS = 12;
 
 export const MAX_CRAFT_INPUTS = 4;
 
@@ -273,7 +272,7 @@ export const MAX_CRAFT_WEIGHT = 1000;
 
 export const MAX_CRAFT_RECIPES = 24;
 
-export const MAX_REWARD_ITEMS = MAX_CONTAINER_SIZE;
+export const MAX_REWARD_ITEMS = 12;
 
 export const MIN_REWARD_COUNT = 1;
 
@@ -340,8 +339,10 @@ export const DEFAULT_REWARD: RewardInteraction = {
 
 export const DEFAULT_RUNE_BELT: RuneBeltInteraction = {};
 
+export const MAX_DEPOT_SIZE = 12;
+
 export const DEFAULT_DEPOT: DepotInteraction = {
-  size: MAX_CONTAINER_SIZE,
+  size: MAX_DEPOT_SIZE,
 };
 
 export const DEFAULT_CRAFT_RECIPE: CraftRecipe = {
@@ -568,7 +569,7 @@ function readPlacedReward(placed: PlacedTile, def: TileDef): PlacedReward | null
 }
 
 const depotSchema = v.object({
-  size: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_CONTAINER_SIZE)),
+  size: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_DEPOT_SIZE)),
 });
 
 const depotCache = new WeakMap<TileDef, DepotInteraction | null>();
@@ -955,6 +956,7 @@ const decaySchema = v.pipe(
     tileId: v.string(),
     fromMs: v.pipe(v.number(), v.integer(), v.minValue(1)),
     toMs: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    sealsContents: v.optional(v.boolean()),
   }),
   v.check((d) => d.toMs >= d.fromMs, "decay toMs must be at least fromMs"),
 );
@@ -1328,6 +1330,7 @@ export function interactionsForSave(
           tileId: decay!.tileId.trim(),
           fromMs: decayFromMs,
           toMs: decayToMs,
+          ...(decay!.sealsContents ? { sealsContents: true } : {}),
         }
       : undefined;
   const shed = interactions?.shed;
