@@ -30,6 +30,7 @@ const HillSchema = v.object({
   ramp: v.optional(field.tile(TILES.any), "ramp"),
   rampBlock: v.optional(field.tile(TILES.any), "half-stone"),
   ramps: v.optional(field.points(), []),
+  plan: v.optional(v.array(v.pipe(v.string(), v.regex(/^[0-9.]*$/))), []),
 });
 
 export type HillProps = v.InferOutput<typeof HillSchema>;
@@ -298,6 +299,25 @@ function levelsOf(
 }
 
 /**
+ * A hill drawn cell by cell: each character of a row of `plan` is the level
+ * of that cell of the frame, rows from the top, and a `.`, a `0` or a cell
+ * past the end of its row is left as it is. Nothing is rounded, filled or
+ * lowered, so a gap or a pit the plan draws stays.
+ */
+function plannedLevels(
+  g: CellGrid,
+  plan: readonly string[],
+  raisable: (x: number, y: number) => boolean,
+): Uint8Array {
+  return Uint8Array.from({ length: g.width * g.height }, (_, i) => {
+    const x = gridX(g, i);
+    const y = gridY(g, i);
+    const drawn = Number(plan[y - g.minY]?.[x - g.minX]);
+    return Number.isInteger(drawn) && raisable(x, y) ? drawn : 0;
+  });
+}
+
+/**
  * Raises ground the way Rune Isle's hills are built (`docs/terrain.md`): a
  * raised cell is a column with one `wall` on every level under its top,
  * standing on ground wherever a neighbour's ground lies on that level, with
@@ -348,24 +368,27 @@ export const hill: Component<HillProps> = {
           const def = ctx.tilesById[p.tileId];
           return !def || (def.height > 0 && !TILES.standing.test(def) && !TILES.cover.test(def));
         });
-    const level = levelsOf(
-      g,
-      props,
-      ctx.seed,
-      (x, y) => {
-        const stack = stackOn(x, y);
-        if (stack.length === 0 || isWet(stack)) return false;
-        if (ctx.raisedAt(x, y) !== base) return false;
-        const ledge = props.terrace > 0;
-        return (
-          !N8.some(([dx, dy]) => {
-            const beside = ctx.raisedAt(x + dx, y + dy);
-            return beside > base || (ledge && beside < base) || built(x + dx, y + dy);
-          }) && !built(x, y)
-        );
-      },
-      ctx.covered,
-    );
+    const onBase = (x: number, y: number) => {
+      const stack = stackOn(x, y);
+      if (stack.length === 0 || isWet(stack)) return false;
+      return ctx.raisedAt(x, y) === base && !built(x, y);
+    };
+    const ledge = props.terrace > 0;
+    const level =
+      props.plan.length > 0
+        ? plannedLevels(g, props.plan, onBase)
+        : levelsOf(
+            g,
+            props,
+            ctx.seed,
+            (x, y) =>
+              onBase(x, y) &&
+              !N8.some(([dx, dy]) => {
+                const beside = ctx.raisedAt(x + dx, y + dy);
+                return beside > base || (ledge && beside < base) || built(x + dx, y + dy);
+              }),
+            ctx.covered,
+          );
     if (!level.some((l) => l > 0)) {
       return {
         ok: false,

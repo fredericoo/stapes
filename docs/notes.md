@@ -17413,6 +17413,20 @@ refused, so a tree never holds a cave nobody can walk into.
   to be floor anyway or rock: a flight already there leaves a cell between
   the two that only the shaft reaches.
 
+### A hill can be drawn cell by cell
+
+A hill's `plan` is a list of rows of digits, one character per cell of its
+frame from the top-left, each the level that cell is raised to; `.`, `0` and a
+cell past the end of a row are left as they are. With a plan the hill skips
+its ellipse, terraces, masks, pit filling and knob lowering, and keeps only the
+check that a cell is dry ground on the hill's base level. It exists for
+designed climbs, Raido Hollow first, where a one-cell gap is the puzzle:
+`fillPits` would raise a gap closed at both ends, and `lowerKnobs` would flatten
+a stepping stone smaller than sixteen cells. The walls, brinks and tops are
+laid exactly as for any other hill, and two levels side by side in one plan
+meet in a sheer cliff, which separate hill nodes cannot do: a hill raises no
+cell beside higher ground.
+
 ### A dungeon is caves stacked one level apart
 
 `dungeon` (`components/dungeon.ts`) builds its `level` children itself, the

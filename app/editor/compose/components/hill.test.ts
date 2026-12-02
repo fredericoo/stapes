@@ -59,6 +59,23 @@ describe("hill", () => {
     expect(built.elevation.get(`${TOP.x - 6},${TOP.y}`), sketch(built)).toBe(1);
   });
 
+  it("raises each cell of a plan to the level drawn for it, and keeps a one-cell gap", () => {
+    const built = buildTree(
+      land(SIZE, [
+        node(
+          "hill",
+          { terrace: 0, plan: ["", ".2222.2222", ".2222.2222", ".2222.2222", "....1"] },
+          { frame: frame(8, 4, 12, 6) },
+        ),
+      ]),
+    );
+    const at = (x: number, y: number) => built.elevation.get(`${8 + x},${4 + y}`) ?? 0;
+    expect([at(1, 2), at(5, 2), at(6, 2), at(4, 4), at(0, 0)], sketch(built)).toEqual([
+      2, 0, 2, 1, 0,
+    ]);
+    expect(walks(built, { x: 9, y: 6 }, { x: 14, y: 6 }), sketch(built)).toBe(false);
+  });
+
   it("is climbed by the ramp a point of its own puts on the nearest cliff", () => {
     const built = raised({ levels: 1, ramps: [{ x: 0, y: 10 }] });
     expect(walks(built, FOOT, TOP), sketch(built)).toBe(true);
