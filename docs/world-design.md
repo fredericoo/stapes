@@ -24,7 +24,9 @@ Two consequences for anyone editing the map:
 In `data/world.json`:
 
 - **The wreck** (`shipwreck`) wakes every new player on the first sand beside
-  the sea, with a `flame` two cells inland (its `castaway` and `fire` props).
+  the sea, with a `flame` a knight's move inland (its `castaway` and `fire`
+  props): off every straight and diagonal line from the waking cell, so a
+  player who walks straight off in any direction does not step into it.
   The `flame` never burns out; a `campfire` decays and is put out by rain.
   Tove Arnesdatter (`wreck-tove`) stands beside it, calls "Another one off the wreck! Over here, by the fire." to
   any player who has not talked to her yet, and tells the player to follow
