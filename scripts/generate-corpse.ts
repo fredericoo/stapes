@@ -24,8 +24,8 @@ const INK: Record<string, number> = {
 
 /**
  * Drawn by hand at the scale of the `player` sprite, whose head is three
- * pixels by two: a bare, bloodied body lying head to the north-east, one leg
- * kicked out. It wears nothing, because a player's clothes are not the
+ * pixels by two: a bare, bloodied body lying head to the north-east, an arm
+ * under it and the legs together. It wears nothing, because a player's clothes are not the
  * corpse's to show. The outline is one pixel on the sides only, lighter than
  * the standing sprite's, since nothing lying flat stands out from the ground.
  */
@@ -35,17 +35,17 @@ const CORPSE = [
   "                ",
   "                ",
   "                ",
-  "          OO    ",
-  "         OhhO   ",
-  "        OhSShO  ",
-  "       OSBsSO   ",
-  "      OSsBBsO   ",
-  "     OSBBsOO    ",
-  "    OSSBsO      ",
-  "   OSsBOO       ",
-  "  OSsOOsBOO     ",
-  " OsOO  OOOsO    ",
-  "  O       O     ",
+  "           OO   ",
+  "          OhhO  ",
+  "         OhSSO  ",
+  "        OSBsO   ",
+  "       OSsBSO   ",
+  "      OSsBSSO   ",
+  "     OSSBOOO    ",
+  "    OSsSO       ",
+  "   OSsOSO       ",
+  "  OsOOOssO      ",
+  "   O   OO       ",
 ];
 
 /** The same body once it has rotted, in the colours of `skull-player`. */
@@ -55,17 +55,17 @@ const SKELETON = [
   "                ",
   "                ",
   "                ",
-  "          OO    ",
-  "         OTTO   ",
-  "        OTTTtO  ",
-  "       OtOTOO   ",
-  "      OTOTO     ",
-  "     OTtTO      ",
-  "    OTOTO       ",
-  "   OTtTOO       ",
-  "  OTOOOttOO     ",
-  " OtO   OOOtO    ",
-  "  O       O     ",
+  "           OO   ",
+  "          OTTO  ",
+  "         OTOtO  ",
+  "        OTOOO   ",
+  "       OTtTTO   ",
+  "      OTOTTTO   ",
+  "     OTTOOOO    ",
+  "    OTtTO       ",
+  "   OTOOTO       ",
+  "  OtO OttO      ",
+  "   O   OO       ",
 ];
 
 type Stage = {
