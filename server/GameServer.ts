@@ -449,6 +449,12 @@ const HIDDEN_KEY_PREFIX = "hidden:";
 const DIED_AWAY_KEY_PREFIX = "diedAway:";
 
 /**
+ * Keyed by character: the administrator commands a pull request's preview set
+ * up for its reviewer, run as that character the next time it enters.
+ */
+const REVIEW_SETUP_KEY_PREFIX = "reviewSetup:";
+
+/**
  * Keyed by account, not character. Never pruned and never cleared by a death:
  * a depot is the one thing a player keeps across lives.
  */
@@ -504,6 +510,7 @@ export type CharacterSheet = {
 };
 
 type SavedDiedAway = { cost: DeathCost; savedAt: number };
+type SavedReviewSetup = { commands: string[]; savedAt: number };
 type SavedDepots = { depots: Depots; savedAt: number };
 
 const savedStatusSchema = v.object({
@@ -1681,7 +1688,38 @@ export class GameServer {
       this.pvpKey(actorId),
       this.hiddenKey(actorId),
       this.diedAwayKey(actorId),
+      this.reviewSetupKey(actorId),
     ]);
+  }
+
+  /** Replaces whatever setup was waiting, so a redeploy runs only the newest one. */
+  async setUpForReview(actorId: string, commands: readonly string[]): Promise<void> {
+    await this.ctx.storage.put(this.reviewSetupKey(actorId), {
+      commands: [...commands],
+      savedAt: this.now(),
+    } satisfies SavedReviewSetup);
+  }
+
+  private reviewSetupKey(actorId: string): string {
+    return `${REVIEW_SETUP_KEY_PREFIX}${actorId}`;
+  }
+
+  /**
+   * Runs before the `hello`, so the reviewer's first frame already has the
+   * position, kit and masteries the commands gave. Cleared before running, so a
+   * command that throws cannot repeat on every join.
+   */
+  private async runReviewSetup(actorId: string) {
+    const key = this.reviewSetupKey(actorId);
+    const saved = await this.ctx.storage.get<SavedReviewSetup>(key);
+    if (!saved) return;
+    await this.ctx.storage.delete(key);
+    for (const text of saved.commands) {
+      await this.loadDestinationOf(text);
+      const reply = this.session!.runCommand(text, actorId);
+      if (!reply.ok) console.warn(`[review setup] ${text}: ${reply.notice}`);
+    }
+    this.collectTransitionEvents(this.session!);
   }
 
   private async lastStatusesOf(actorId: string): Promise<StatusInstance[] | undefined> {
@@ -1946,6 +1984,7 @@ export class GameServer {
     await this.ensureLoaded();
 
     await this.seatActor(actorId);
+    if (admin) await this.runReviewSetup(actorId);
     if (!this.session!.hiddenOf(actorId)) this.events.push({ kind: "joined", actorId });
 
     this.sendHello(socket, actorId, await this.takeDiedAway(actorId));

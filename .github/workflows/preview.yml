@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read
     env:
       # Built from the PR number because Coolify's compose deployments do not return the preview URL.
       PREVIEW_ORIGIN: https://pr-${{ github.event.number }}.${{ vars.PREVIEW_DOMAIN }}
@@ -156,6 +157,24 @@ jobs:
             fail "the served client speaks protocol v${CLIENT_VERSION} and the server speaks v${SERVER_VERSION}, so every socket is closed with 4001 and nobody can enter this preview. The branch is behind a main that bumped PROTOCOL_VERSION — rebase it."
           fi
           echo "client and server both speak protocol v${SERVER_VERSION}"
+
+      # Read from the API rather than the event, so re-running this job after editing the
+      # description picks up the new block. Without a block there is nothing to set up.
+      - name: Set up the reviewer's character from the description's review-setup block
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/pulls/${{ github.event.number }}" --jq '.body // ""' > body.md
+          awk '/^```review-setup[[:space:]]*$/ { inside = 1; next } inside && /^```/ { exit } inside { print }' body.md > setup.txt
+          if [ ! -s setup.txt ]; then
+            echo "The description has no review-setup block."
+            exit 0
+          fi
+          jq -Rs '{ script: . }' setup.txt > setup.json
+          curl --fail-with-body -sS -X POST "${PREVIEW_ORIGIN}/api/review-setup" \
+            -H "Authorization: Bearer ${{ secrets.PREVIEW_ADMIN_SECRET }}" \
+            -H "Content-Type: application/json" \
+            --data @setup.json
 
       - name: Say what is live
         run: curl -sS "${PREVIEW_ORIGIN}/api/health"

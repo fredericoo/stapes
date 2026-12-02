@@ -2371,6 +2371,12 @@ export class GameSession implements PlaySession {
 
     const turned = applyConsumed(this.map, consumed, this.tilesById);
     this.map = turned.map;
+    for (const swap of turned.turned) {
+      this.noteTransition("disappear", swap.tileId, swap.cell, swap.fromIndex);
+      if (swap.into) {
+        this.noteTransition("appear", swap.into.tileId, swap.cell, swap.into.stackIndex);
+      }
+    }
     this.reindexCells(turned.changed);
   }
 
@@ -6270,9 +6276,11 @@ export class GameSession implements PlaySession {
 
     const from = { x: ref.x, y: ref.y, z: ref.z };
     const shovedOwner = getStack(this.map, ref.x, ref.y, ref.z)[ref.stackIndex]?.owner;
-    const count = pushedColumn(this.map, ref).length;
+    const column = pushedColumn(this.map, ref);
+    const count = column.length;
     const landed = getStack(this.map, to.x, to.y, to.z).length;
     this.map = moveColumn(this.map, ref, count, to, undefined);
+    this.decay.carry(from, to, column, getStack(this.map, from.x, from.y, from.z));
 
     const object = { ...to, stackIndex: landed };
     actor.slide = {

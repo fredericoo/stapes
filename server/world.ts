@@ -18,7 +18,8 @@ import {
 } from "./worldMap";
 import { StackPool } from "../app/lib/stackPool";
 import { parseSharedMap } from "../app/lib/mapData";
-import { createAuth, seedAdmin, type Auth } from "./auth";
+import { isCommand } from "../app/game/commands";
+import { SEEDED_ADMIN_USERNAME, createAuth, seedAdmin, type Auth } from "./auth";
 import { resolveAuthSecret } from "./authSecret";
 import { Characters, type RosterEntry } from "./characters";
 import type { Refused } from "./guests";
@@ -206,6 +207,28 @@ export class World {
     await this.server.join(socket, characterId, { admin, accountId });
     if (this.restartAtMs !== null) socket.send(restartNotice(this.restartAtMs - Date.now()));
     if (!socket.closed) await this.characters.markSeen(characterId, Date.now());
+  }
+
+  /**
+   * Gives the seeded administrator a character, if it has none, and saves the
+   * commands it runs when it next enters. A preview calls this with the setup
+   * block of its pull request's description.
+   */
+  async setUpReview(script: string): Promise<{ character: string; commands: string[] } | Refused> {
+    const commands = reviewCommands(script);
+    const notCommand = commands.find((line) => !isCommand(line));
+    if (notCommand) return { error: `Not a command: ${notCommand}` };
+    const find = await this.db.prepare("SELECT id FROM user WHERE username = ?");
+    const admin = (await find.get([SEEDED_ADMIN_USERNAME])) as { id: string } | undefined;
+    if (!admin) return { error: `There is no ${SEEDED_ADMIN_USERNAME} account.` };
+    let [character] = await this.characters.listFor(admin.id);
+    if (!character) {
+      const made = await this.characters.create(admin.id, REVIEWER_CHARACTER_NAME);
+      if ("error" in made) return made;
+      character = made.character;
+    }
+    await this.server.setUpForReview(character.id, commands);
+    return { character: character.name, commands };
   }
 
   async deleteCharacter(characterId: string, userId: string): Promise<{ ok: true } | Refused> {
@@ -515,3 +538,13 @@ function stamp(): string {
 }
 
 export const WEBSOCKET_SERVICE_RESTART = 1012;
+
+const REVIEWER_CHARACTER_NAME = "Reviewer";
+
+/** One command per line; blank lines are skipped and anything else must be a command. */
+function reviewCommands(script: string): string[] {
+  return script
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}

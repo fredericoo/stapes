@@ -153,7 +153,7 @@ left is the change. Set `deviceScaleFactor: 2` — this game is pixel art, and a
 
 ## Manual Testing
 
-`How to Test` is for local manual verification by a human. Assume a MacBook unless told otherwise.
+`How to Test` is for manual verification by a human. Assume a MacBook unless told otherwise. When the PR's preview can be set up for the test, write the steps against the preview (see "Set up the preview so the reviewer only signs in and tests" below); otherwise write them against `bun dev`.
 
 Include every step needed to exercise the behavior:
 
@@ -170,6 +170,47 @@ This is an example of the level of detail expected. Do not force every PR into t
 6. Release shift and walk into the wall.
 7. Confirm the outline is gone and the player does not pass through.
 ```
+
+### Set up the preview so the reviewer only signs in and tests
+
+Every PR gets a preview world at `https://pr-<number>.<preview domain>`. When the
+change is something a player does in the game, prepare the seeded `admin`
+account's character for it, so the reviewer signs in, presses Play and is
+already where the test happens, with the kit and masteries it needs.
+
+Put a `review-setup` block in the description. Each line is an administrator
+command, the same ones an admin types in chat (`COMMAND_USAGE` in
+`app/game/commands.ts`):
+
+````md
+```review-setup
+/goto -20 15 0
+/face self e
+/mastery arcane 10
+/mastery water 5
+/give rune-glacier rune1
+/tile flame +4 15 0
+```
+````
+
+- Every deploy of the preview reads the block from the description and sends it
+  to `POST /api/review-setup`. The admin account gets a character named
+  Reviewer if it has none, and that character runs the commands the next time
+  it enters, before it is shown. They run once per deploy.
+- Editing the description does not deploy. Re-run the preview workflow's
+  `client for preview` job, or push, to send the new block.
+- Pick the place from the map the previews play, `data/world-staging.json`, not
+  `data/world.json`. `bun run build:map data/world-staging.json --out <file>`
+  writes it out to search for coordinates. Check that the ground there is what
+  the test needs, and place anything missing with `/tile`.
+- `/goto` and `/spawn` read every number as a map coordinate. `/tile` reads a
+  signed number (`+4`, `-3`) as an offset from where the character stands and
+  an unsigned one as a coordinate, so a tile west or north of 0 is placed with
+  an offset after a `/goto`.
+- A command that fails is logged by the server and skipped; the rest still
+  run. Try the block on `bun dev` first by typing the lines in chat as an admin.
+- `How to Test` then starts at signing in: "Sign in to the preview as `admin`
+  and press Play on Reviewer", then the steps of the test itself.
 
 ## Anti-Patterns
 

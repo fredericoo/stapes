@@ -822,3 +822,59 @@ describe("the board, read a chunk at a time", () => {
     expect((await read("/board/chunks?chunks=0,0", {})).status).toBe(404);
   });
 });
+
+describe("setting up a preview for its reviewer", () => {
+  const SECRET = "preview-secret";
+
+  function setUp(script: string, secret: string | null = SECRET): Promise<Response> {
+    const config = readConfig({ DATA_DIR: join(directory, "data"), ADMIN_SECRET: SECRET } as never);
+    return createApi(world, new ClientBundle(config), config).handle(
+      new Request("http://localhost/api/review-setup", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(secret ? { authorization: `Bearer ${secret}` } : {}),
+        },
+        body: JSON.stringify({ script }),
+      }),
+    );
+  }
+
+  async function enterAsAdmin(characterId: string) {
+    const socket = openSocket();
+    await world.join(socket, characterId, { admin: true });
+    const sheet = await world.server.characterSheet(characterId);
+    await world.leave(socket);
+    return sheet;
+  }
+
+  it("gives the admin a character that enters already placed, equipped and trained", async () => {
+    const response = await setUp("/goto 1 0\n\n/give rune-glacier rune1\n/mastery arcane 10\n");
+    expect(response.status).toBe(200);
+    const [character] = (await me(cookie)).characters;
+    expect(character?.name).toBe("Reviewer");
+
+    const sheet = await enterAsAdmin(character!.id);
+
+    expect(sheet.position).toMatchObject({ x: 1, y: 0, z: 0 });
+    expect(sheet.equipment?.rune1?.tileId).toBe("rune-glacier");
+    expect(sheet.masteryXp.arcane).toBe(xpForLevel(10));
+  });
+
+  it("runs the setup on the next join only", async () => {
+    await setUp("/health -1");
+    const [character] = (await me(cookie)).characters;
+
+    const first = await enterAsAdmin(character!.id);
+    const second = await enterAsAdmin(character!.id);
+
+    expect(first.hp).not.toBeNull();
+    expect(second.hp).toBe(first.hp);
+  });
+
+  it("refuses a line that is not a command, and anybody without the secret", async () => {
+    expect((await setUp("goto 1 0")).status).toBe(400);
+    expect((await setUp("/goto 1 0", null)).status).toBe(404);
+    expect((await me(cookie)).characters).toEqual([]);
+  });
+});
