@@ -57,6 +57,16 @@ describe("a box in reach", () => {
     expect(read.container.location).toEqual({ kind: "ground", ref: REF });
   });
 
+  it("carries whose it is, so the window can name the corpse", () => {
+    const map = replaceStack(emptyMap(), 1, 0, 0, [
+      { tileId: "grass" },
+      { tileId: "chest", itemId: CHEST_ID, engraved: "Arthur", contents: [] },
+    ]);
+    const read = readOpenedContainer(map, tilesById, ME, NO_DEPOTS, REF, null);
+
+    expect(read.kind === "open" && read.container.engraved).toBe("Arthur");
+  });
+
   it("stays open across a read that names the same thing", () => {
     const read = readOpenedContainer(board(), tilesById, ME, NO_DEPOTS, REF, CHEST_ID);
     expect(read.kind).toBe("open");

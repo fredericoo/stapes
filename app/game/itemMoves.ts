@@ -54,6 +54,7 @@ export type ContainerRef =
 
 export type ContainerView = {
   tileId: string;
+  engraved?: string;
   size: number;
   contents: readonly ItemInstance[];
 };
@@ -111,6 +112,7 @@ export function containerViewOf(
 ): ContainerView {
   return {
     tileId: instance.tileId,
+    ...(instance.engraved ? { engraved: instance.engraved } : {}),
     size: capacityOf(instance, tilesById),
     contents: instance.contents ?? [],
   };
