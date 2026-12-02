@@ -2149,7 +2149,6 @@ export class GameSession implements PlaySession {
     this.pendingProjectiles = [];
     this.pendingTransitions = [];
     this.pendingAreaBursts = [];
-    this.pendingTeleports = [];
     this.pendingSwings = [];
     this.ageDamageNumbers(tickMs);
     this.ageNoises(tickMs);
@@ -3241,6 +3240,10 @@ export class GameSession implements PlaySession {
     if (this.heldForViewer.length > MAX_HELD_TRANSITIONS) {
       this.heldForViewer.shift();
     }
+  }
+
+  teleportPending(id: string): boolean {
+    return this.pendingTeleports.includes(id);
   }
 
   drainTeleports(): string[] {

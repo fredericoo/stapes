@@ -2490,6 +2490,7 @@ export class GameServer {
         continue;
       }
 
+      if (session.teleportPending(actorId)) return;
       const outcome = session.requestStep(actorId, intent.to, {
         preferDescend: intent.preferDescend,
       });
@@ -3540,9 +3541,17 @@ export class GameServer {
     }
   }
 
+  /**
+   * A body moved without walking is no longer where its client's steps start
+   * from, so the steps it has queued or still has on their way are refused.
+   * The client starts its next chain when it hears `teleported`.
+   */
   private collectTeleportEvents(session: GameSession) {
     for (const actorId of session.drainTeleports()) {
       this.events.push({ kind: "teleported", actorId });
+      if (!this.socketsByActor.has(actorId)) continue;
+      this.closeChain(actorId);
+      this.dropQueuedSteps(actorId);
     }
   }
 

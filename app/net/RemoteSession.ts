@@ -953,7 +953,10 @@ export class RemoteSession implements PlaySession {
 
     if (event.kind === "teleported") {
       this.motions.set(event.actorId, emptyMotion());
-      if (event.actorId === this.selfId) this.abandonPrediction();
+      if (event.actorId === this.selfId) {
+        this.abandonPrediction();
+        this.stepChain += 1;
+      }
       return;
     }
 

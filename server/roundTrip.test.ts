@@ -422,6 +422,34 @@ describe("walking a round trip away from the world", () => {
     return { remote, advance, stepsSent, walkedTo };
   }
 
+  it("walks on from where a dash cast mid-walk lands, never back towards where it began", async () => {
+    const internals = harness.server as unknown as {
+      session: { actorPosition(id: string): ActorPosition | null };
+    };
+    const { remote, advance } = await playFar("alice", () => {});
+    await advance(300);
+    void remote.command("/give rune-raido rune1");
+    void remote.command("/mastery arcane 20");
+    void remote.command("/mastery nature 10");
+    await advance(1_500);
+
+    const worldX: number[] = [];
+    remote.setInput({ directions: ["e"] });
+    let cast = false;
+    await advance(WALK_DURATION_MS * 15, () => {
+      if (!cast && worldX.length > 40) cast = remote.cast({ from: "square", square: "rune1" });
+      worldX.push(internals.session.actorPosition("alice")!.x);
+    });
+    remote.setInput({ directions: [] });
+
+    expect(cast).toBe(true);
+    expect(worldX.filter((x, i) => i > 0 && x < worldX[i - 1]!)).toEqual([]);
+    const stillest = Math.max(
+      ...worldX.map((x, i) => worldX.slice(i).findIndex((later) => later !== x)),
+    );
+    expect(stillest * 16).toBeLessThan(WALK_DURATION_MS * 5);
+  });
+
   it("walks none of the steps drawn before a refusal was heard", async () => {
     const wallX = SPAWN_X + 2;
     const internals = harness.server as unknown as {
