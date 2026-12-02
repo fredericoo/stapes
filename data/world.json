@@ -1822,6 +1822,573 @@
             ]
           },
           {
+            "type": "group",
+            "key": "raido-hollow",
+            "frame": {
+              "x": 232,
+              "y": 260,
+              "w": 48,
+              "h": 46
+            },
+            "children": [
+              {
+                "type": "clear",
+                "key": "hollow-clearing",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 48,
+                  "h": 46
+                },
+                "props": {
+                  "remove": [
+                    "tree",
+                    "old-tree",
+                    "old-tree-trunk",
+                    "old-tree-crown",
+                    "dead-tree",
+                    "apple-tree",
+                    "small-bush",
+                    "bush",
+                    "fallen-log",
+                    "tree-stump",
+                    "tuft",
+                    "fern",
+                    "undergrowth",
+                    "tree-roots",
+                    "red-flowers",
+                    "yellow-flowers",
+                    "mushroom-patch",
+                    "blue-mushroom-patch"
+                  ]
+                }
+              },
+              {
+                "type": "hill",
+                "key": "hollow-terrain",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 48,
+                  "h": 46
+                },
+                "props": {
+                  "ground": "sand",
+                  "cover": "grass",
+                  "terrace": 0,
+                  "roughness": 0,
+                  "plan": [
+                    "",
+                    "",
+                    "..................4444444444444444444444444444",
+                    "..................4444444444444444444444444444",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................2222222222222222222222222244",
+                    "..................2222222222222222222222222244",
+                    "..................2222222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4422222222222222222222222244",
+                    "..................4444444444444444444444444444",
+                    "..................4444444444444444444444444444",
+                    "..........................444444444444",
+                    "..........................444444444444",
+                    "..........................444444444444",
+                    "..........................444444444444",
+                    "..........................444444444444",
+                    "..........................444444444444",
+                    "..........................333333333333",
+                    "..........................333333333333",
+                    "..........................333333333333",
+                    "..........................333333333333",
+                    "..........................222222222222",
+                    "..........................222222222222",
+                    "..........................222222222222",
+                    "..........................222222222222",
+                    "..........................111111111111",
+                    "..........................111111111111",
+                    "..........................111111111111",
+                    "..........................111111111111",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "type": "hill",
+                "key": "hollow-stones",
+                "frame": {
+                  "x": 0,
+                  "y": 0,
+                  "w": 48,
+                  "h": 46
+                },
+                "props": {
+                  "ground": "flagstone-floor",
+                  "brink": "flagstone-floor",
+                  "wall": "marble-block",
+                  "terrace": 0,
+                  "roughness": 0,
+                  "plan": [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ".............22222",
+                    ".............22222",
+                    ".............22222",
+                    ".............22222",
+                    ".............22222",
+                    "",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    "",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    "",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    "",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    "",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    ".............2222",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                }
+              },
+              {
+                "type": "fill",
+                "key": "hollow-mere",
+                "frame": {
+                  "x": 9,
+                  "y": 7,
+                  "w": 9,
+                  "h": 32
+                },
+                "props": {
+                  "tiles": [
+                    "water",
+                    "deep-water"
+                  ],
+                  "edge": [
+                    "water"
+                  ],
+                  "edgeWidth": 1,
+                  "mode": "replace"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "hollow-mere-ledge",
+                    "frame": {
+                      "x": 4,
+                      "y": 2,
+                      "w": 5,
+                      "h": 5
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-mere-stone-0",
+                    "frame": {
+                      "x": 4,
+                      "y": 8,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-mere-stone-1",
+                    "frame": {
+                      "x": 4,
+                      "y": 13,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-mere-stone-2",
+                    "frame": {
+                      "x": 4,
+                      "y": 18,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-mere-stone-3",
+                    "frame": {
+                      "x": 4,
+                      "y": 23,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-mere-stone-4",
+                    "frame": {
+                      "x": 4,
+                      "y": 28,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "fill",
+                "key": "hollow-mere-deep",
+                "frame": {
+                  "x": 12,
+                  "y": 8,
+                  "w": 6,
+                  "h": 31
+                },
+                "props": {
+                  "tiles": [
+                    "water",
+                    "deep-water"
+                  ],
+                  "edge": [],
+                  "edgeWidth": 0,
+                  "mode": "replace"
+                },
+                "children": [
+                  {
+                    "type": "mask",
+                    "key": "hollow-deep-ledge",
+                    "frame": {
+                      "x": 1,
+                      "y": 1,
+                      "w": 5,
+                      "h": 5
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-deep-stone-0",
+                    "frame": {
+                      "x": 1,
+                      "y": 7,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-deep-stone-1",
+                    "frame": {
+                      "x": 1,
+                      "y": 12,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-deep-stone-2",
+                    "frame": {
+                      "x": 1,
+                      "y": 17,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-deep-stone-3",
+                    "frame": {
+                      "x": 1,
+                      "y": 22,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  },
+                  {
+                    "type": "mask",
+                    "key": "hollow-deep-stone-4",
+                    "frame": {
+                      "x": 1,
+                      "y": 27,
+                      "w": 4,
+                      "h": 4
+                    },
+                    "props": {
+                      "shape": "rect",
+                      "op": "subtract"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "temple",
+                "key": "hollow-temple",
+                "frame": {
+                  "x": 27,
+                  "y": 7,
+                  "w": 9,
+                  "h": 9
+                },
+                "props": {
+                  "height": 2,
+                  "gap": 1,
+                  "base": "none",
+                  "roof": "open",
+                  "ruin": 60,
+                  "floor": "moss-flagstone",
+                  "block": "marble-block"
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-chest",
+                "props": {
+                  "tile": "relic-chest",
+                  "at": {
+                    "x": 31,
+                    "y": 11
+                  },
+                  "placement": {
+                    "rewardTag": "raido-hollow",
+                    "rewardTileIds": [
+                      "rune-raido"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-forge",
+                "props": {
+                  "tile": "rune-forge",
+                  "at": {
+                    "x": 31,
+                    "y": 9
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-troll-0",
+                "props": {
+                  "tile": "moss-troll",
+                  "at": {
+                    "x": 23,
+                    "y": 6
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-troll-1",
+                "props": {
+                  "tile": "moss-troll",
+                  "at": {
+                    "x": 40,
+                    "y": 7
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-troll-2",
+                "props": {
+                  "tile": "moss-troll",
+                  "at": {
+                    "x": 39,
+                    "y": 17
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-anaconda-0",
+                "props": {
+                  "tile": "anaconda",
+                  "at": {
+                    "x": 23,
+                    "y": 16
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-anaconda-1",
+                "props": {
+                  "tile": "anaconda",
+                  "at": {
+                    "x": 31,
+                    "y": 18
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-sign",
+                "props": {
+                  "tile": "sign",
+                  "at": {
+                    "x": 25,
+                    "y": 41
+                  },
+                  "placement": {
+                    "inscription": "Raido Hollow\nThe old stair has fallen.\nClimb, if you can."
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-pillar-0",
+                "props": {
+                  "tile": "marble-pillar-broken",
+                  "at": {
+                    "x": 27,
+                    "y": 41
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-pillar-1",
+                "props": {
+                  "tile": "marble-pillar-broken",
+                  "at": {
+                    "x": 36,
+                    "y": 41
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-rubble-0",
+                "props": {
+                  "tile": "rubble",
+                  "at": {
+                    "x": 29,
+                    "y": 40
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-rubble-1",
+                "props": {
+                  "tile": "rubble",
+                  "at": {
+                    "x": 33,
+                    "y": 40
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-peak-pillar-0",
+                "props": {
+                  "tile": "marble-pillar-broken",
+                  "at": {
+                    "x": 27,
+                    "y": 23
+                  }
+                }
+              },
+              {
+                "type": "tile",
+                "key": "hollow-peak-pillar-1",
+                "props": {
+                  "tile": "marble-pillar-broken",
+                  "at": {
+                    "x": 36,
+                    "y": 23
+                  }
+                }
+              }
+            ]
+          },
+          {
             "type": "hill",
             "key": "gull-downs",
             "frame": {
@@ -17324,9 +17891,9 @@
               "placement": {
                 "engraved": "Torvald Berg",
                 "inscription": "Torvald's last page",
-                "description": "The summit split under my feet and I fell into the ice. Broke my leg on the ledge. There is a way out east onto the crown's shelf, but a lip of ice rings it, a full storey high, and nobody climbs that. I left Sigrid's Glacier rune in the chest on the shelf. Set it in a slot and it raises a block of ice to stand on; climb it before it melts. My leg will not take me up. Tell Edvard I found the top."
+                "description": "The summit split under my feet and I fell into the ice. Broke my leg on the ledge. There is a way out east onto the crown's shelf, but a lip of ice rings it, a full storey high, and nobody climbs that. I left Sigrid's Isa rune in the chest on the shelf. Set it in a slot and it raises a block of ice to stand on; climb it before it melts. My leg will not take me up. Tell Edvard I found the top."
               },
-              "description": "The summit split under my feet and I fell into the ice. Broke my leg on the ledge. Below me, at the very bottom of the pit, stands an old temple with no door, and a chest in its heart. Sigrid swore her Glacier rune was laid there: set it on your belt at the old rune forge beside the chest and it raises a block of ice to stand on, the only way up out of that pit, and over the lip of ice a full storey high that rings the crown's shelf. My leg will not take me down to it. Tell Edvard I found the top."
+              "description": "The summit split under my feet and I fell into the ice. Broke my leg on the ledge. Below me, at the very bottom of the pit, stands an old temple with no door, and a chest in its heart. Sigrid swore her Isa rune was laid there: set it on your belt at the old rune forge beside the chest and it raises a block of ice to stand on, the only way up out of that pit, and over the lip of ice a full storey high that rings the crown's shelf. My leg will not take me down to it. Tell Edvard I found the top."
             }
           },
           {
@@ -17407,7 +17974,7 @@
             "type": "tile",
             "key": "mtn-glacier-chest",
             "props": {
-              "tile": "quest-chest",
+              "tile": "relic-chest",
               "at": {
                 "x": 619,
                 "y": 143,

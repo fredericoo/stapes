@@ -57,7 +57,7 @@ import { DEFAULT_BATTLER } from "../lib/battler";
 import { EXTRACT_SPEEDUP_PER_LEVEL } from "../game/extract";
 import { MASTERIES, MASTERY_LABELS } from "../lib/mastery";
 import { CraftFields } from "./CraftFields";
-import { DEFAULT_WEAPON, resolveContainer, resolveItem } from "../lib/item";
+import { DEFAULT_WEAPON, MAX_SOUND_LENGTH, resolveContainer, resolveItem } from "../lib/item";
 import { DEFAULT_PROJECTILE_SPEED } from "../lib/projectile";
 import type { StatusDef } from "../lib/status";
 import { WEATHER_KINDS, type WeatherKind } from "../lib/weather";
@@ -74,6 +74,7 @@ import {
   SwitchField,
 } from "../ui";
 import { TileIdMultiSelect } from "./TileIdMultiSelect";
+import { SoundStyleField } from "./SoundStyleField";
 
 const COMPARISON_OPTIONS: Array<{ value: PlateComparison; label: string }> = [
   { value: "eq", label: "=" },
@@ -592,6 +593,25 @@ export function InteractiveTab({ draft, onChange, tiles, tilesets, statusDefs }:
               Only the player who took it sees this tile. Everyone else, and the rules, still see
               this one.
             </p>
+            <div className="flex flex-wrap items-end gap-4">
+              <label className="flex flex-col gap-1 text-xs">
+                <FieldLabel info="Comic-book noise shown over whoever takes it. Creatures that investigate noises hear it and come to look. Blank is silent.">
+                  Sound
+                </FieldLabel>
+                <Input
+                  type="text"
+                  className="w-32"
+                  maxLength={MAX_SOUND_LENGTH}
+                  value={reward.sound ?? ""}
+                  placeholder="creak"
+                  onChange={(e) => patchReward({ sound: e.target.value || undefined })}
+                />
+              </label>
+              <SoundStyleField
+                value={reward.soundStyle}
+                onChange={(soundStyle) => patchReward({ soundStyle })}
+              />
+            </div>
           </div>
         ) : null}
       </section>

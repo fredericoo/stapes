@@ -57,6 +57,7 @@ import {
 const EFFECT_OPTIONS: Array<{ value: StoneEffectKind; label: string }> = [
   { value: "bolt", label: "Bolt" },
   { value: "conjure", label: "Conjure" },
+  { value: "dash", label: "Dash" },
 ];
 
 const SUBJECT_OPTIONS: Array<{ value: StoneSubject; label: string }> = [
@@ -78,6 +79,7 @@ const BLOW_INFO = `Magic is weighed against the subject's resist: the arcane res
 const BLANK_EFFECTS: Record<StoneEffectKind, StoneEffect> = {
   bolt: { kind: "bolt", damage: -10, on: "caster" },
   conjure: { kind: "conjure", tileId: "" },
+  dash: { kind: "dash", cells: 2 },
 };
 
 const DEFAULT_STONE_STATUS_CHANCE = 100;
@@ -92,6 +94,7 @@ const EFFECT_INFO: Record<StoneEffectKind, string> = {
   bolt: "Magic is not aimed: no accuracy, no dodge — the cooldown is spent and the stone answers. A physical blow at a target is aimed, and misses and is dodged as a swing is. Scaled by the caster's Arcane and the stone's elements, averaged; the figure is what it does for somebody who has learnt nothing. A harm goes through resist, or defence for a physical blow, and the wheel. A mend is stopped by neither, stops at full health, and trains by what it actually restored.",
   conjure:
     "Places a tile at the target's cell, or in front of the caster with nothing targeted. The player never picks a square. A body stands in a free cell beside the caster instead.",
+  dash: "Moves the caster the way they face, as a knockback would, but in one move: it passes over a hole and lands on the far side. Anything taller than a step in between cuts it short. Refused when the caster cannot move at all.",
 };
 
 export function StoneFields({
@@ -304,6 +307,15 @@ export function StoneFields({
             tilesets={tilesets}
           />
         </div>
+      ) : effect.kind === "dash" ? (
+        <StatField
+          label="Cells"
+          info="How far the caster moves. Every cell before the last is passed over, so a hole there is cleared."
+          value={effect.cells}
+          min={1}
+          max={MAX_KNOCKBACK_CELLS}
+          onChange={(cells) => onChange({ effect: { ...effect, cells: Math.max(1, cells) } })}
+        />
       ) : (
         <div className="flex flex-col gap-3">
           <label className="flex flex-col gap-1 text-xs">
@@ -453,9 +465,9 @@ export function StoneFields({
         <ElementReading
           elements={spellElements(stone.requirements)}
           harms={
-            stone.effect.kind !== "bolt" ||
-            (stone.effect.damage ?? 0) > 0 ||
-            (stone.effect.area?.damage ?? 0) > 0
+            stone.effect.kind === "conjure" ||
+            (stone.effect.kind === "bolt" && (stone.effect.damage ?? 0) > 0) ||
+            (stone.effect.kind === "bolt" && (stone.effect.area?.damage ?? 0) > 0)
           }
         />
         <div className="flex flex-wrap gap-4">

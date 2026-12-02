@@ -254,7 +254,8 @@ const GLYPHS = {
   zigzag: ["...#.", "..#..", ".###.", "...#.", "..#..", ".#..."],
   spear: ["..#..", ".###.", "..#..", "..#..", "..#..", "..#.."],
   impact: ["..#..", "..#..", "..#..", "#####", "#...#", "#...#"],
-  cube: ["..###", ".#..#", "###.#", "#..##", "#..#.", "###.."],
+  isa: ["..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+  raido: ["###..", "#..#.", "#.#..", "##...", "#.#..", "#..#."],
 } satisfies Record<string, Glyph>;
 
 interface Rune {
@@ -301,12 +302,21 @@ const RUNES: Rune[][] = [
 ];
 
 /**
- * A legendary rune is no blank's: it is ice set in a gold rim, so it reads as
- * none of the three materials. Each sits in a free cell of its essence's row.
+ * A legendary rune is no blank's: it is a stone of its element's colour set
+ * in a gold rim, so it reads as none of the three materials. Each sits in a
+ * free cell of its essence's row.
  */
-const RELIC: Base = { mask: BASES.crystal.mask, fill: 30, lit: 19, dark: 17 };
-const LEGENDS: { id: string; glyph: keyof typeof GLYPHS; cx: number; cy: number }[] = [
-  { id: "glacier", glyph: "cube", cx: 5, cy: 1 },
+const RELIC_RIM = { mask: BASES.crystal.mask, lit: 19, dark: 17 };
+const LEGENDS: {
+  id: string;
+  glyph: keyof typeof GLYPHS;
+  cx: number;
+  cy: number;
+  fill: number;
+  mark: number;
+}[] = [
+  { id: "glacier", glyph: "isa", cx: 5, cy: 1, fill: 30, mark: 31 },
+  { id: "raido", glyph: "raido", cx: 7, cy: 2, fill: 16, mark: 6 },
 ];
 
 const BLANKS: { id: string; name: string; material: Material }[] = [
@@ -479,8 +489,8 @@ for (const legend of LEGENDS) {
     legend.cy,
     "crystal",
     "neutral",
-    { glyph: GLYPHS[legend.glyph], colour: 31 },
-    RELIC,
+    { glyph: GLYPHS[legend.glyph], colour: legend.mark },
+    { ...RELIC_RIM, fill: legend.fill },
   );
   tiles.push({ id, ...cellSprite(legend.cx, legend.cy) } as TileDef);
 }

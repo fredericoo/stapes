@@ -385,6 +385,10 @@ function checkSounds(def: TileDef, findings: Findings) {
   const itemProblem = itemSound === undefined ? null : asteriskError(itemSound);
   if (itemProblem) findings.error(def.id, "interactions.item.sound", itemProblem);
 
+  const rewardSound = resolveRewardDef(def)?.sound;
+  const rewardProblem = rewardSound === undefined ? null : asteriskError(rewardSound);
+  if (rewardProblem) findings.error(def.id, "interactions.reward.sound", rewardProblem);
+
   const brain = resolveBrain(def);
   for (const [name, state] of Object.entries(brain?.states ?? {})) {
     state.onEnter?.forEach((effect, index) => {

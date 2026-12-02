@@ -5,7 +5,8 @@ import type { DialogDef } from "./dialog";
 import { MAX_HOUR_OF_DAY } from "./clock";
 import { WEATHER_KINDS, type WeatherKind } from "./weather";
 import { ELEMENTS } from "./element";
-import type { ItemDef } from "./item";
+import { MAX_SOUND_LENGTH, type ItemDef } from "./item";
+import { noiseStyleSchema, type NoiseStyle } from "./noiseStyle";
 import { kitForSave } from "./kit";
 import { merchantForSave, type MerchantDef } from "./merchant";
 import { itemForSave, stoneForSave, MAX_WORTH, resolveItem, weaponForSave } from "./item";
@@ -193,6 +194,9 @@ export type SetSpawnInteraction = {
 export type RewardInteraction = {
   actionName?: string;
   claimedTileId?: string;
+  /** A noise made where the taker stands, which a brain listening for noises hears. */
+  sound?: string;
+  soundStyle?: NoiseStyle;
 };
 
 /**
@@ -210,8 +214,7 @@ export type RewardItem = {
   count: number;
 };
 
-export type PlacedReward = {
-  actionName?: string;
+export type PlacedReward = RewardInteraction & {
   tag: string;
   items: RewardItem[];
   requires: RewardRequirements;
@@ -499,6 +502,8 @@ export function resolveSwitch(def: TileDef): SwitchInteraction | null {
 const rewardSchema = v.object({
   actionName: v.optional(v.string()),
   claimedTileId: v.optional(v.string()),
+  sound: v.optional(v.pipe(v.string(), v.maxLength(MAX_SOUND_LENGTH))),
+  soundStyle: v.optional(noiseStyleSchema),
 });
 
 const rewardCache = new WeakMap<TileDef, RewardInteraction | null>();
@@ -1225,10 +1230,13 @@ export function interactionsForSave(
   const reward = interactions?.reward;
   const rewardActionName = reward?.actionName?.trim();
   const claimedTileId = reward?.claimedTileId?.trim();
+  const rewardSound = reward?.sound?.trim();
   const savedReward = reward
     ? {
         ...(rewardActionName ? { actionName: rewardActionName } : {}),
         ...(claimedTileId ? { claimedTileId } : {}),
+        ...(rewardSound ? { sound: rewardSound } : {}),
+        ...(rewardSound && reward.soundStyle ? { soundStyle: reward.soundStyle } : {}),
       }
     : undefined;
   const savedDepot = interactions?.depot ? { size: interactions.depot.size } : undefined;

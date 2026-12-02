@@ -71702,8 +71702,8 @@
   },
   {
     "id": "rune-glacier",
-    "name": "Glacier",
-    "description": "Clear ice in a gold rim, carved with a cube. Raises a block of ice in front of you, half a storey high, that melts within half a minute.",
+    "name": "Isa",
+    "description": "Clear ice in a gold rim, carved with the rune of ice. Raises a block of ice in front of you, half a storey high, that melts as the rune is ready to cast again.",
     "height": 0,
     "type": "simple",
     "kind": "item",
@@ -71773,6 +71773,97 @@
         "reach": {
           "cells": 2.5,
           "height": 2
+        }
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1,
+              "h": 1
+            },
+            "base": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "durationMs": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "rune-raido",
+    "name": "Raido",
+    "description": "Green jade in a gold rim, carved with the rune of the journey. Carries you two cells the way you face, clear over a gap a step would fall into.",
+    "height": 0,
+    "type": "simple",
+    "kind": "item",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "runes",
+      "x": 7,
+      "y": 2
+    },
+    "lightPassing": true,
+    "intangible": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "item": {
+        "type": "stone",
+        "effect": {
+          "kind": "dash",
+          "cells": 2
+        },
+        "cooldownMs": 6000,
+        "requirements": {
+          "arcane": 10,
+          "nature": 5
+        },
+        "casterEffect": {
+          "durationMs": 400,
+          "particles": {
+            "ratePerSecond": 50,
+            "ttlFromMs": 500,
+            "ttlToMs": 900,
+            "spawnRadiusCells": 0.4,
+            "spawnElevFrom": 0,
+            "spawnElevTo": 4,
+            "riseFrom": -1,
+            "riseTo": 1,
+            "driftCellsPerSecond": 0.15,
+            "lit": false,
+            "ownDepth": true,
+            "gravity": 0.6,
+            "offsetX": "",
+            "offsetY": "",
+            "offsetElev": "",
+            "shape": null,
+            "sizeFromPx": 5,
+            "sizeToPx": null,
+            "radiusFromPx": 1,
+            "radiusToPx": 1,
+            "alphaFrom": 1,
+            "alphaTo": 0,
+            "ramp": [
+              {
+                "at": 0,
+                "color": "#ffffff"
+              },
+              {
+                "at": 0.5,
+                "color": "#91db69"
+              },
+              {
+                "at": 1,
+                "color": "#1ebc73"
+              }
+            ]
+          }
         }
       }
     },
@@ -73270,6 +73361,91 @@
       "reward": {
         "actionName": "Open",
         "claimedTileId": "quest-chest-claimed"
+      }
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": -2,
+              "y": 14,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 200,
+          "light": {
+            "radius": 3,
+            "intensity": 0.5,
+            "color": "#ffdd00"
+          }
+        }
+      ]
+    },
+    "particles": {
+      "ratePerSecond": 3,
+      "ttlFromMs": 1200,
+      "ttlToMs": 2000,
+      "spawnRadiusCells": 0.4,
+      "spawnElevFrom": 1,
+      "spawnElevTo": 1.5,
+      "riseFrom": 0.8,
+      "riseTo": 1.2,
+      "driftCellsPerSecond": 0.03,
+      "lit": false,
+      "ownDepth": false,
+      "gravity": 0,
+      "offsetX": "",
+      "offsetY": "",
+      "offsetElev": "",
+      "shape": null,
+      "sizeFromPx": 3,
+      "sizeToPx": null,
+      "radiusFromPx": 1,
+      "radiusToPx": 1,
+      "alphaFrom": 1,
+      "alphaTo": 0,
+      "ramp": [
+        {
+          "at": 0,
+          "color": "#fff6c0"
+        },
+        {
+          "at": 0.5,
+          "color": "#ffdd00"
+        },
+        {
+          "at": 1,
+          "color": "#c08a00"
+        }
+      ]
+    }
+  },
+  {
+    "id": "relic-chest",
+    "name": "Relic Chest",
+    "height": 2,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "tiny-ranch-tiles",
+      "x": 18,
+      "y": 12
+    },
+    "lightPassing": true,
+    "affectedByGravity": true,
+    "interactions": {
+      "reward": {
+        "actionName": "Open",
+        "claimedTileId": "quest-chest-claimed",
+        "sound": "CREEEAK",
+        "soundStyle": "loud"
       }
     },
     "sprite": {
@@ -200066,7 +200242,7 @@
       "decay": {
         "tileId": "",
         "fromMs": 20000,
-        "toMs": 30000
+        "toMs": 20000
       }
     },
     "transitions": {
@@ -211621,10 +211797,19 @@
                 "rabbit",
                 "raccoon"
               ],
-              "within": 2,
+              "within": 7,
               "calm": 9,
               "leash": 8,
               "target": "prey",
+              "pace": 540
+            }
+          },
+          {
+            "trait": "investigates-noises",
+            "with": {
+              "within": 24,
+              "lose": 30,
+              "patience": 12000,
               "pace": 540
             }
           }
@@ -213399,6 +213584,15 @@
               }
             ],
             "do": [
+              {
+                "action": "step_toward",
+                "of": {
+                  "type": "slot",
+                  "data": {
+                    "name": "quarry"
+                  }
+                }
+              },
               {
                 "action": "hold"
               }

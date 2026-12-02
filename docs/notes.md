@@ -8565,6 +8565,30 @@ facing, and each is a way the server's idea of the caster lagged the browser's:
   server. `faceActor` now writes the turn onto the walk too — in place, since a
   new walk object is announced as a new step.
 
+#### A dash is a knockback its caster gives itself, in one move
+
+`dash` is the third stone effect beside `bolt` and `conjure`: `{ kind: "dash",
+cells }` moves the caster up to `cells` the way they face. It is drawn by the
+`knockback` strike and written with `moveThrough`, as a knockback is, so a
+client sees a `teleported` body slide back into its new cell. The Raido rune is
+the one stone with it.
+
+**It is one move, not one per cell.** `knockBack` walks a body a cell at a time
+and starts its fall in the first cell that does not hold it up, which is right
+for a blow and wrong for a leap. `dashLanding` (`app/game/dash.ts`) asks for
+room for the body at the height of its feet in every cell it passes over, then
+judges the landing as a step from the last of them at that height. A hole is
+air at that height, so it is passed over; a wall or a cube is not, so it cuts
+the dash short. With no landing at the full distance it tries one cell fewer,
+down to an ordinary step, and with none at all the cast is refused as
+`blocked` and costs nothing, as a conjure into a wall is. A landing that is
+itself open air drops the caster from there.
+
+**A step under way lands first.** The cast is judged from the cell the caster
+is arriving in, so `dash` commits the walk before it moves. Otherwise a dash
+pressed while running started from the cell being left and landed a cell short
+of where the button said.
+
 ### The cooldown is per stone, durable, and locks the square
 
 `ItemInstance.cooldownMs`, so two identical stones in two hands cool
@@ -17444,6 +17468,25 @@ refused, so a tree never holds a cave nobody can walk into.
   could not be climbed out of. On the level above, floor beside the shaft has
   to be floor anyway or rock: a flight already there leaves a cell between
   the two that only the shaft reaches.
+
+### A hill can be drawn cell by cell
+
+A hill's `plan` is a list of rows of digits, one character per cell of its
+frame from the top-left, each the level that cell is raised to; `.`, `0` and a
+cell past the end of a row are left as they are. With a plan the hill skips
+its ellipse, terraces, masks, pit filling and knob lowering, and keeps only the
+check that a cell is dry ground on the hill's base level. It exists for
+designed climbs, Raido Hollow first, where a one-cell gap is the puzzle:
+`fillPits` would raise a gap closed at both ends, and `lowerKnobs` would flatten
+a stepping stone smaller than sixteen cells. The walls, brinks and tops are
+laid exactly as for any other hill, and two levels side by side in one plan
+meet in a sheer cliff, which separate hill nodes cannot do: a hill raises no
+cell beside higher ground.
+
+A hill's `wall` may be shorter than a level, such as `marble-block`, which is
+half of one: each level of the column is then that many walls stacked, two
+half blocks a level, as a temple's podium is. The way out of Raido Hollow
+is built that way, of temple stone rather than rock.
 
 ### A dungeon is caves stacked one level apart
 

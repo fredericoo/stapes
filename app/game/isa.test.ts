@@ -58,10 +58,13 @@ function stepEast(session: GameSession): Coord {
   return where(session);
 }
 
+const cubesAt = (session: GameSession, at: Coord) =>
+  getStack(session.getMap(), at.x, at.y, at.z).filter((p) => p.tileId === "ice-cube").length;
+
 const cubeAt = (session: GameSession, at: Coord) =>
   getStack(session.getMap(), at.x, at.y, at.z).some((p) => p.tileId === "ice-cube");
 
-describe("the Glacier rune", () => {
+describe("the Isa rune", () => {
   it("is needed: a wall one full level high cannot be climbed from the floor", () => {
     const session = climber(null);
     expect(stepEast(session)).toEqual({ x: 3, y: ROW, z: 0 });
@@ -80,14 +83,17 @@ describe("the Glacier rune", () => {
     expect(stepEast(session)).toEqual({ x: WALL_X + 1, y: ROW, z: 0 });
   });
 
-  it("melts the cube within half a minute", () => {
+  it("melts the cube before the rune can raise another, so one caster never stacks two", () => {
     const session = climber("rune-glacier");
-    session.cast(squareSlot("rune1"), "climber");
-    runMs(session, 5_000);
     const front = { x: 3, y: ROW, z: 0 };
-    expect(cubeAt(session, front)).toBe(true);
-
-    runMs(session, 31_000);
-    expect(cubeAt(session, front)).toBe(false);
+    let casts = 0;
+    let most = 0;
+    for (let elapsed = 0; elapsed < 45_000; elapsed += TICK_MS) {
+      if (session.cast(squareSlot("rune1"), "climber")) casts++;
+      session.tick(TICK_MS);
+      most = Math.max(most, cubesAt(session, front));
+    }
+    expect(casts).toBe(3);
+    expect(most).toBe(1);
   });
 });
