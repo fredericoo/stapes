@@ -59,7 +59,7 @@ const SKELETON = [
   "          OTTO  ",
   "         OTOtO  ",
   "        OTOOO   ",
-  "       OTtTTO   ",
+  "       OTtOTO   ",
   "      OTOTTTO   ",
   "     OTTOOOO    ",
   "    OTtTO       ",
