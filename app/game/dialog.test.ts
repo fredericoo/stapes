@@ -502,11 +502,11 @@ describe("Noor Halabi's apothecary, as authored", () => {
     session.pickUp({ x: 1, y: 1, z: 0, stackIndex: 1 });
 
     talkTo(session, "noor-halabi");
-    expect(lastLine(session)).toContain("Potions to buy");
+    expect(lastLine(session)).toContain("I sell potions");
     press(session, 0);
     expect(lastLine(session)).toContain("How many");
     trade(session, 2);
-    expect(lastLine(session)).toContain("Drink them somewhere dark");
+    expect(lastLine(session)).toContain("Don't waste one in daylight");
     expect(bagOf(session)).toEqual(["empty-bottlex3", "luminous-potionx2"]);
 
     press(session, 1);
@@ -519,7 +519,7 @@ describe("Noor Halabi's apothecary, as authored", () => {
     expect(lastLine(session)).toBe(TRADE_REFUSED);
     session.talk({ kind: "cancel" });
     expect(press(session, 4)).toBeNull();
-    expect(session.drainSpeech().at(-1)?.text).toContain("Write down what you learn");
+    expect(session.drainSpeech().at(-1)?.text).toContain("Write things down");
     expect(session.talk({ kind: "choose", index: 0 })).toBe(false);
   });
 });
@@ -563,14 +563,14 @@ describe("Brannoc Hale's smithy, as authored", () => {
     expect(lastLine(session)).toContain("Don't touch the hot ones");
 
     press(session, 0);
-    expect(lastLine(session)).toContain("Blades.");
+    expect(lastLine(session)).toContain("Swords.");
     press(session, 0);
     trade(session, 1);
     expect(bagOf(session)).toEqual(["goldx95", "iron-sword"]);
 
     press(session, 3);
     press(session, 2);
-    expect(lastLine(session)).toContain("Blunt work");
+    expect(lastLine(session)).toContain("Maces.");
     press(session, 2);
     trade(session, 1);
     expect(bagOf(session)).toEqual(["iron-sword", "war-maul"]);
@@ -581,7 +581,7 @@ describe("Brannoc Hale's smithy, as authored", () => {
     session.talk({ kind: "cancel" });
     press(session, 3);
     expect(press(session, 6)).toBeNull();
-    expect(session.drainSpeech().at(-1)?.text).toContain("something to spend");
+    expect(session.drainSpeech().at(-1)?.text).toContain("got gold");
     expect(session.talk({ kind: "choose", index: 0 })).toBe(false);
   });
 
@@ -593,7 +593,7 @@ describe("Brannoc Hale's smithy, as authored", () => {
 
     talkTo(session, "brannoc-hale");
     press(session, 3);
-    expect(lastLine(session)).toContain("it costs you a hand");
+    expect(lastLine(session)).toContain("You lose a hand");
     press(session, 0);
     trade(session, 1);
     expect(bagOf(session)).toEqual(["buckler"]);
@@ -639,7 +639,7 @@ describe("Amaru Quispe's wolfskin, as authored", () => {
 
     talkTo(session, "amaru-quispe");
     press(session, 2);
-    expect(lastLine(session)).toContain("the wolves give us coats");
+    expect(lastLine(session)).toContain("somebody brings me a skin");
     press(session, 1);
     trade(session, 1);
     expect(bagOf(session)).toEqual(["wolf-skinx2", "goldx5", "wolfskin-coat"]);
@@ -651,10 +651,10 @@ describe("Tove's welcome, as authored", () => {
     const session = new GameSession(fieldWith("tove-arnesdatter"), tiles, { statuses: catalogue });
 
     talkTo(session, "tove-arnesdatter");
-    expect(lastLine(session)).toContain("Fed, you heal.");
+    expect(lastLine(session)).toContain("the cuts close up.");
     trade(session, 1);
     expect(bagOf(session)).toEqual(["cooked-meatx2"]);
-    expect(lastLine(session)).toContain("you wake.");
+    expect(lastLine(session)).toContain("But you'll wake");
 
     session.talk({ kind: "close" });
     talkTo(session, "tove-arnesdatter");
