@@ -1680,7 +1680,7 @@
   {
     "id": "flees-when-hurt",
     "name": "Flees when hurt",
-    "hint": "Breaks off and backs away once it is down to this share of its health with the threat still near. Healed, it goes back to what it was doing; clear, it rests.",
+    "hint": "Breaks off and backs away once it is down to this share of its health with the threat near. It runs until the threat is further than it began running at, then lies low; it runs again only if the threat comes back that near. Healed, it goes back to what it was doing; left alone for a while, it rests.",
     "params": {
       "threat": {
         "kind": "slot",
@@ -1694,6 +1694,11 @@
       "near": {
         "kind": "cells",
         "label": "while within"
+      },
+      "clear": {
+        "kind": "cells",
+        "default": 12,
+        "label": "runs until"
       },
       "back": {
         "kind": "state",
@@ -1709,6 +1714,11 @@
         "kind": "ms",
         "optional": true,
         "label": "steps every"
+      },
+      "lie": {
+        "kind": "ms",
+        "default": 10000,
+        "label": "lies low for"
       }
     },
     "states": {
@@ -1736,6 +1746,14 @@
             },
             "allowDrops": true
           },
+          {
+            "action": "hold"
+          }
+        ]
+      },
+      "lying-low": {
+        "band": "danger",
+        "do": [
           {
             "action": "hold"
           }
@@ -1782,13 +1800,13 @@
             }
           },
           "cells": {
-            "arg": "near"
+            "arg": "clear"
           }
         },
-        "to": "rest"
+        "to": "lying-low"
       },
       {
-        "from": "slinking",
+        "from": ["slinking", "lying-low"],
         "if": {
           "combinator": "and",
           "not": true,
@@ -1802,6 +1820,32 @@
           ]
         },
         "to": "back"
+      },
+      {
+        "from": "lying-low",
+        "if": {
+          "cond": "in_range",
+          "of": {
+            "type": "slot",
+            "data": {
+              "name": "threat"
+            }
+          },
+          "cells": {
+            "arg": "near"
+          }
+        },
+        "to": "slinking"
+      },
+      {
+        "from": "lying-low",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "lie"
+          }
+        },
+        "to": "rest"
       }
     ]
   },

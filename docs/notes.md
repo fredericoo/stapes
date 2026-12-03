@@ -13063,6 +13063,16 @@ on the table: a troll and a river troll on open ground, hurt, struck once by a
 player who stays beside them, must not make one noise twice within 5 seconds
 for a minute.
 
+### Flees-when-hurt runs past where it began, then lies low
+
+`flees-when-hurt` starts running at `near` and runs until the threat is past
+`clear` (12 by default), so a step either way cannot start and stop it. It then
+`lying-low` holds in place: it runs again only if the threat comes back within
+`near`, goes back to what it was doing once healed, and rests after `lie`. The
+lying-low state keeps a creature whose rest walks it home from walking straight
+back to the player who hurt it; the troll now cries out about every 15 seconds
+when a player stands at its den, rather than every 1.8.
+
 ## A creature can ask the time, and the session is handed a clock to answer
 
 `time_of_day` is the condition that makes a nocturnal creature authorable: a bat

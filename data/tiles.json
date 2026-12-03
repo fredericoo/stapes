@@ -212325,18 +212325,6 @@
         },
         "transitions": [
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "bind": {
-              "prey": {
-                "type": "attacker"
-              }
-            },
-            "to": "hunting"
-          },
-          {
             "from": [
               "lurking",
               "hunting",
@@ -212503,6 +212491,20 @@
               "near": 8,
               "cry": "WAAAH"
             }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "if": {
+              "cond": "attacked"
+            },
+            "bind": {
+              "prey": {
+                "type": "attacker"
+              }
+            },
+            "to": "hunting"
           }
         ]
       },
@@ -213305,6 +213307,10 @@
                       "id": "crystallised"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -214113,6 +214119,10 @@
                       "id": "blossoming"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
