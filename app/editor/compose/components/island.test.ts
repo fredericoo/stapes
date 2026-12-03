@@ -3,7 +3,37 @@ import { wadesIn } from "../../../game/pathfinding";
 import { getStack } from "../../../lib/mapData";
 import { buildTree, frame, node, reach, sketch, tilesById, walks } from "../testTree";
 
-const SIZE = { w: 48, h: 24 };
+const SIZE = { w: 48, h: 32 };
+/** Every pool of `deep-water` tops, joined along rows and columns, with no more than `most` cells. */
+function smallDeepPools(built: ReturnType<typeof buildTree>, most: number): string[][] {
+  const deep = (x: number, y: number) =>
+    getStack(built.map, x, y, 0).at(-1)?.tileId === "deep-water";
+  const seen = new Set<string>();
+  const small: string[][] = [];
+  for (let y = 0; y < SIZE.h; y++) {
+    for (let x = 0; x < SIZE.w; x++) {
+      if (seen.has(`${x},${y}`) || !deep(x, y)) continue;
+      seen.add(`${x},${y}`);
+      const pool: Array<[number, number]> = [[x, y]];
+      for (let head = 0; head < pool.length; head++) {
+        const [px, py] = pool[head]!;
+        for (const [nx, ny] of [
+          [px + 1, py],
+          [px - 1, py],
+          [px, py + 1],
+          [px, py - 1],
+        ] as const) {
+          if (seen.has(`${nx},${ny}`) || !deep(nx, ny)) continue;
+          seen.add(`${nx},${ny}`);
+          pool.push([nx, ny]);
+        }
+      }
+      if (pool.length <= most) small.push(pool.map(([px, py]) => `${px},${py}`));
+    }
+  }
+  return small;
+}
+
 const sea = (children: ReturnType<typeof node>[]) =>
   node("sea", {}, { frame: frame(0, 0, SIZE.w, SIZE.h), children });
 
@@ -25,6 +55,16 @@ describe("island", () => {
       }
     }
     expect(stranded, sketch(built)).toEqual([]);
+  });
+
+  it("leaves no pool of one or two deep cells between two islands' shallows", () => {
+    const built = buildTree(
+      sea([
+        node("island", { roughness: 0, shore: 2 }, { frame: frame(2, 2, 20, 16) }),
+        node("island", { roughness: 0, shore: 2 }, { frame: frame(16, 8, 20, 16) }),
+      ]),
+    );
+    expect(smallDeepPools(built, 2)).toEqual([]);
   });
 
   it("is left only through deep water, which nobody wades", () => {
