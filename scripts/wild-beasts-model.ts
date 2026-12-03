@@ -309,11 +309,10 @@ function mothWings(pose: Pose): Sheet<MothPart>[] {
 }
 
 /** Feathered antennae swept back off the head. */
-function mothAntennae(pose: Pose): Stroke[] {
-  const drop = MOTH_DROP_PX[mothQuarter(pose)]!;
+function mothAntennae(): Stroke[] {
   return SIDES.map((side) => ({
-    from: [1.4, 0.25 * side, MOTH_HOVER + 1.0 - drop],
-    to: [2.2, 0.9 * side, MOTH_HOVER + 1.9 - drop],
+    from: [1.4, 0.25 * side, MOTH_HOVER + 1.0],
+    to: [2.2, 0.9 * side, MOTH_HOVER + 1.9],
     index: 27,
   }));
 }
@@ -329,16 +328,13 @@ export const FROST_MOTH: Beast<MothPart> = {
   name: "Frost Moth",
   size: 1.5,
   topPx: 14,
-  trunk: (pose) => {
-    const drop = MOTH_DROP_PX[mothQuarter(pose)]!;
-    return [
-      { part: "fur", at: [-1.0, 0, MOTH_HOVER + 0.3 - drop], radii: [1.1, 0.55, 0.55] },
-      { part: "fur", at: [0.4, 0, MOTH_HOVER + 0.6 - drop], radii: [0.7, 0.6, 0.6] },
-      { part: "fur", at: [1.2, 0, MOTH_HOVER + 0.7 - drop], radii: [0.45, 0.45, 0.45] },
-    ];
-  },
+  trunk: [
+    { part: "fur", at: [-1.0, 0, MOTH_HOVER + 0.3], radii: [1.1, 0.55, 0.55] },
+    { part: "fur", at: [0.4, 0, MOTH_HOVER + 0.6], radii: [0.7, 0.6, 0.6] },
+    { part: "fur", at: [1.2, 0, MOTH_HOVER + 0.7], radii: [0.45, 0.45, 0.45] },
+  ],
   sheets: (pose) => mothWings(pose),
-  strokes: (pose) => mothAntennae(pose),
+  strokes: mothAntennae,
   ...NO_LEGS,
   fur: "fur",
   footPart: "fur",
