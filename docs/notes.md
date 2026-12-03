@@ -15575,6 +15575,21 @@ alight in play. A reach of three still let one player clear a forest with a
 handful of casts, so the reach is one: the flame's cell and its four
 neighbours.
 
+**A fire also goes up and down a column** (`acrossLevels`). Each beat, a
+kindled placement with reach left lights the nearest thing that burns on the
+level above and on the level below, at its own reach rather than one less:
+reach counts cells across the ground, not levels. So a fire climbs a tree
+whose trunk and crown stand on the levels above its base, one piece a beat,
+and each piece spreads to its own level's neighbours. A placement lit from
+the cell beside the flame has no reach left and does not climb.
+
+- **Anything between them that does not burn stops it.** Bodies, items and
+  intangible tiles (a flame among them) let it past. So a dirt or plank floor
+  keeps a fire on it from whatever is under it, and a stone slab keeps a
+  fire under it from whatever stands on it.
+- **Inside one cell everything that burns catches at once**, as it always
+  has. The rule above is only about crossing into the next level.
+
 `spreadFire` runs every tick on its own, not from inside `tickAfflictions`.
 That sweep returns early when no flame is left on the map. Called from inside
 it, the spread would stop as a side effect of that, and the `flameLives` check
@@ -15802,9 +15817,9 @@ disappearing mid-rise.
 - **No editor UI.** Both blocks round-trip through `interactionsForSave`
   untouched, so nothing is dropped, but they are authored in `tiles.json` by
   hand.
-- **Orthogonal, same-level spread only.** Diagonals would let a fire cross a
-  one-cell firebreak, which is the one thing a player building one is entitled to
-  rely on. Climbing a storey is a second question about volume.
+- **Orthogonal spread only.** Diagonals would let a fire cross a one-cell
+  firebreak, which is the one thing a player building one is entitled to rely
+  on.
 - **Only `tree`, `apple-tree`, `old-tree`, `small-bush` and `bush-3` grow
   back.** Every other plant has no `respawn`, so one that burns stays gone
   until the next deploy rebuilds the map.

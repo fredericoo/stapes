@@ -606,6 +606,44 @@ describe("a flame in a world", () => {
     expect(stackIds(play.getMap(), 1, 0)).toEqual(["dirt"]);
   });
 
+  describe("up and down a column", () => {
+    const ABOVE: Coord = { x: 0, y: 0, z: 1 };
+    const BELOW_FLAME = { at: ORIGIN, stack: ["dirt", "tree", "fading-flame"] };
+    const burnFor = (cells: { at: Coord; stack: string[] }[]) => {
+      const play = session(world(cells));
+      run(play, Math.ceil(FLAME_LIFETIME_MS / TICK_MS));
+      return play;
+    };
+
+    it("climbs into what burns on the level above", () => {
+      const play = burnFor([BELOW_FLAME, { at: ABOVE, stack: ["tree"] }]);
+      expect(stackIds(play.getMap(), 0, 0, 1)).toEqual([]);
+    });
+
+    it("is stopped going up by something between them that does not burn", () => {
+      const play = burnFor([BELOW_FLAME, { at: ABOVE, stack: ["stone", "tree"] }]);
+      expect(stackIds(play.getMap(), 0, 0, 1)).toEqual(["stone", "tree"]);
+    });
+
+    it("is stopped going down by the floor it burns on", () => {
+      const play = burnFor([
+        { at: ORIGIN, stack: ["dirt", "tree"] },
+        { at: ABOVE, stack: ["dirt", "grass", "fading-flame"] },
+      ]);
+      expect(stackIds(play.getMap(), 0, 0, 0)).toEqual(["dirt", "tree"]);
+    });
+
+    it("climbs only from a placement with reach left, so the cell beside a flame burns but does not climb", () => {
+      const play = burnFor([
+        { at: ORIGIN, stack: ["grass", "fading-flame"] },
+        { at: { x: 1, y: 0, z: 0 }, stack: ["dirt", "tree"] },
+        { at: { x: 1, y: 0, z: 1 }, stack: ["tree"] },
+      ]);
+      expect(stackIds(play.getMap(), 1, 0, 0)).toEqual(["dirt"]);
+      expect(stackIds(play.getMap(), 1, 0, 1)).toEqual(["tree"]);
+    });
+  });
+
   it("does not rest while anything is burning", () => {
     const play = session(world([{ at: ORIGIN, stack: ["grass", "flame"] }]));
     play.tick(TICK_MS);
