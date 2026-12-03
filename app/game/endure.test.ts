@@ -10,6 +10,7 @@ import { tilesByIdFromList } from "../lib/validation";
 import { TICK_MS } from "./constants";
 import { EndureIndex, FIRE_REACH_CELLS, applyConsumed, neighboursOf } from "./endure";
 import { GameSession } from "./GameSession";
+import { findSpawnPoints } from "./respawn";
 import { Rng } from "./rng";
 
 const frame = {
@@ -606,6 +607,44 @@ describe("a flame in a world", () => {
     expect(stackIds(play.getMap(), 1, 0)).toEqual(["dirt"]);
   });
 
+  describe("up and down a column", () => {
+    const ABOVE: Coord = { x: 0, y: 0, z: 1 };
+    const BELOW_FLAME = { at: ORIGIN, stack: ["dirt", "tree", "fading-flame"] };
+    const burnFor = (cells: { at: Coord; stack: string[] }[]) => {
+      const play = session(world(cells));
+      run(play, Math.ceil(FLAME_LIFETIME_MS / TICK_MS));
+      return play;
+    };
+
+    it("climbs into what burns on the level above", () => {
+      const play = burnFor([BELOW_FLAME, { at: ABOVE, stack: ["tree"] }]);
+      expect(stackIds(play.getMap(), 0, 0, 1)).toEqual([]);
+    });
+
+    it("is stopped going up by something between them that does not burn", () => {
+      const play = burnFor([BELOW_FLAME, { at: ABOVE, stack: ["stone", "tree"] }]);
+      expect(stackIds(play.getMap(), 0, 0, 1)).toEqual(["stone", "tree"]);
+    });
+
+    it("is stopped going down by the floor it burns on", () => {
+      const play = burnFor([
+        { at: ORIGIN, stack: ["dirt", "tree"] },
+        { at: ABOVE, stack: ["dirt", "grass", "fading-flame"] },
+      ]);
+      expect(stackIds(play.getMap(), 0, 0, 0)).toEqual(["dirt", "tree"]);
+    });
+
+    it("climbs only from a placement with reach left, so the cell beside a flame burns but does not climb", () => {
+      const play = burnFor([
+        { at: ORIGIN, stack: ["grass", "fading-flame"] },
+        { at: { x: 1, y: 0, z: 0 }, stack: ["dirt", "tree"] },
+        { at: { x: 1, y: 0, z: 1 }, stack: ["tree"] },
+      ]);
+      expect(stackIds(play.getMap(), 1, 0, 0)).toEqual(["dirt"]);
+      expect(stackIds(play.getMap(), 1, 0, 1)).toEqual(["tree"]);
+    });
+  });
+
   it("does not rest while anything is burning", () => {
     const play = session(world([{ at: ORIGIN, stack: ["grass", "flame"] }]));
     play.tick(TICK_MS);
@@ -677,6 +716,59 @@ describe("the content in data/", () => {
   it("takes a tree down, given a flame that does not go out", () => {
     const play = burn([{ at: ORIGIN, stack: ["dirt", "tree", "flame"] }], 60_000);
     expect(stackIds(play.getMap(), 0, 0)).toEqual(["dirt", "flame"]);
+  });
+
+  describe("an old tree, standing over three levels", () => {
+    const column = [
+      { at: ORIGIN, stack: ["dirt", "arcane-flame", "old-tree"] },
+      { at: { x: 0, y: 0, z: 1 }, stack: ["old-tree-trunk", "old-tree-trunk"] },
+      { at: { x: 0, y: 0, z: 2 }, stack: ["old-tree-trunk", "old-tree-crown"] },
+    ];
+    const has = (play: GameSession, z: number, tileId: string) =>
+      stackIds(play.getMap(), 0, 0, z).includes(tileId);
+
+    it("catches at the base and burns from the crown down, never leaving a piece in the air", () => {
+      const play = new GameSession(board(column), authoredTiles, { statuses: authoredStatuses });
+      const goneAt: Record<string, number> = {};
+      for (let ms = 0; ms < 30_000; ms += TICK_MS) {
+        play.tick(TICK_MS);
+        const standing = {
+          base: has(play, 0, "old-tree"),
+          lowTrunks: has(play, 1, "old-tree-trunk"),
+          highTrunk: has(play, 2, "old-tree-trunk"),
+          crown: has(play, 2, "old-tree-crown"),
+        };
+        if (!standing.base) {
+          expect(standing.lowTrunks || standing.highTrunk || standing.crown).toBe(false);
+        }
+        if (!standing.lowTrunks) expect(standing.highTrunk || standing.crown).toBe(false);
+        for (const alight of play.afflictedPlacements()) {
+          expect(stackIds(play.getMap(), alight.x, alight.y, alight.z)).toContain(alight.tileId);
+        }
+        for (const [piece, up] of Object.entries(standing)) {
+          if (!up) goneAt[piece] ??= ms;
+        }
+      }
+      expect(goneAt.crown).toBeLessThan(goneAt.base!);
+      expect(goneAt.lowTrunks).toBeLessThan(goneAt.base!);
+      expect(stackIds(play.getMap(), 0, 0, 1)).toEqual([]);
+      expect(stackIds(play.getMap(), 0, 0, 2)).toEqual([]);
+    });
+
+    it("grows back with the trunks and crown it stood with", () => {
+      const authored = board([{ at: ORIGIN, stack: ["dirt", "old-tree"] }, ...column.slice(1)]);
+      const point = findSpawnPoints(authored, tilesByIdFromList(authoredTiles)).find(
+        (one) => one.placed.tileId === "old-tree",
+      )!;
+      const play = new GameSession(board([{ at: ORIGIN, stack: ["dirt"] }]), authoredTiles, {
+        statuses: authoredStatuses,
+      });
+
+      expect(play.respawnAt(point).kind).toBe("done");
+      expect(stackIds(play.getMap(), 0, 0, 0)).toEqual(["dirt", "old-tree"]);
+      expect(stackIds(play.getMap(), 0, 0, 1)).toEqual(["old-tree-trunk", "old-tree-trunk"]);
+      expect(stackIds(play.getMap(), 0, 0, 2)).toEqual(["old-tree-trunk", "old-tree-crown"]);
+    });
   });
 
   it("leaves cobblestone alone, because nothing in it burns", () => {

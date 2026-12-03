@@ -368,6 +368,19 @@ describe("settleDeal", () => {
     expect(outcome).toMatchObject({ ok: false, refusal: "soulbound" });
   });
 
+  it("refuses to take goods or cash for nothing in return", () => {
+    const sold = pile("cap");
+    const gift = deal({ items: [{ itemId: sold.id, count: 1 }] });
+    expect(settleDeal(goods, merchant, state, wearing([sold]), gift, mint)).toMatchObject({
+      ok: false,
+      refusal: "nothing-back",
+    });
+    const tip = deal({ cash: 5 });
+    expect(settleDeal(goods, merchant, state, wearing([pile("gold", 5)]), tip, mint)).toMatchObject(
+      { ok: false, refusal: "nothing-back" },
+    );
+  });
+
   it("refuses an item the merchant does not buy", () => {
     const sold = pile("shard", 3);
     const outcome = settleDeal(

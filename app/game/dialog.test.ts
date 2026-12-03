@@ -251,6 +251,8 @@ const tiles: TileDef[] = [
       "amaru-quispe",
       "tove-arnesdatter",
       "cooked-meat",
+      "raw-meat",
+      "flame",
       "skin",
       "leather-cap",
       "iron-helm",
@@ -492,6 +494,30 @@ describe("trading through the panel", () => {
   });
 });
 
+function carried(session: GameSession, tileId: string) {
+  return session.getSnapshot().equipment.bag!.contents!.find((item) => item.tileId === tileId)!;
+}
+
+function deal(
+  session: GameSession,
+  mine: { items?: { tileId: string; count: number }[]; cash?: number },
+  theirs: { items?: { tileId: string; count: number }[]; cash?: number },
+) {
+  session.talk({
+    kind: "deal",
+    deal: {
+      mine: {
+        items: (mine.items ?? []).map(({ tileId, count }) => ({
+          itemId: carried(session, tileId).id,
+          count,
+        })),
+        cash: mine.cash ?? 0,
+      },
+      theirs: { items: theirs.items ?? [], cash: theirs.cash ?? 0 },
+    },
+  });
+}
+
 describe("Noor Halabi's apothecary, as authored", () => {
   it("sells two potions, buys three bottles, and refuses when short", () => {
     let map = fieldWith("noor-halabi");
@@ -502,25 +528,20 @@ describe("Noor Halabi's apothecary, as authored", () => {
     session.pickUp({ x: 1, y: 1, z: 0, stackIndex: 1 });
 
     talkTo(session, "noor-halabi");
-    expect(lastLine(session)).toContain("Potions to buy");
+    expect(lastLine(session)).toContain("I sell potions");
     press(session, 0);
-    expect(lastLine(session)).toContain("How many");
-    trade(session, 2);
-    expect(lastLine(session)).toContain("Drink them somewhere dark");
+    deal(session, { cash: 28 }, { items: [{ tileId: "luminous-potion", count: 2 }] });
     expect(bagOf(session)).toEqual(["empty-bottlex3", "luminous-potionx2"]);
 
-    press(session, 1);
-    trade(session, 3);
+    press(session, 0);
+    deal(session, { items: [{ tileId: "empty-bottle", count: 3 }] }, { cash: 6 });
     expect(lastLine(session)).toContain("Thank you.");
     expect(bagOf(session)).toEqual(["luminous-potionx2", "goldx6"]);
 
     press(session, 0);
-    trade(session, 1);
-    expect(lastLine(session)).toBe(TRADE_REFUSED);
-    session.talk({ kind: "cancel" });
-    expect(press(session, 4)).toBeNull();
-    expect(session.drainSpeech().at(-1)?.text).toContain("Write down what you learn");
-    expect(session.talk({ kind: "choose", index: 0 })).toBe(false);
+    deal(session, { cash: 6 }, { items: [{ tileId: "luminous-potion", count: 1 }] });
+    expect(lastLine(session)).toBe(REFUSAL_NOTES["not-worth-it"]);
+    expect(bagOf(session)).toEqual(["luminous-potionx2", "goldx6"]);
   });
 });
 
@@ -533,7 +554,7 @@ describe("paying an authored shop in cash", () => {
 
     talkTo(session, "noor-halabi");
     press(session, 0);
-    trade(session, 1);
+    deal(session, { cash: 14 }, { items: [{ tileId: "luminous-potion", count: 1 }] });
     expect(bagOf(session)).toEqual(["goldx86", "luminous-potion"]);
   });
 
@@ -544,17 +565,17 @@ describe("paying an authored shop in cash", () => {
     session.pickUp({ x: 0, y: 1, z: 0, stackIndex: 1 });
 
     talkTo(session, "brannoc-hale");
-    press(session, 4);
-    trade(session, 12);
+    press(session, 0);
+    deal(session, { items: [{ tileId: "bone", count: 12 }] }, { cash: 12 });
     expect(bagOf(session)).toEqual(["goldx12"]);
   });
 });
 
 describe("Brannoc Hale's smithy, as authored", () => {
-  it("sells off one rack, comes back to it, and refuses when short", () => {
+  it("sells a sword and a maul, and refuses when short", () => {
     let map = fieldWith("brannoc-hale");
-    map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 95 }]);
-    map = replaceStack(map, 1, 1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 20 }]);
+    map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 99 }]);
+    map = replaceStack(map, 1, 1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 41 }]);
     const session = new GameSession(map, tiles, { statuses: catalogue });
     session.pickUp({ x: 0, y: 1, z: 0, stackIndex: 1 });
     session.pickUp({ x: 1, y: 1, z: 0, stackIndex: 1 });
@@ -563,40 +584,17 @@ describe("Brannoc Hale's smithy, as authored", () => {
     expect(lastLine(session)).toContain("Don't touch the hot ones");
 
     press(session, 0);
-    expect(lastLine(session)).toContain("Blades.");
+    expect(lastLine(session)).toContain("Swords on that wall");
+    deal(session, { cash: 30 }, { items: [{ tileId: "iron-sword", count: 1 }] });
     press(session, 0);
-    trade(session, 1);
-    expect(bagOf(session)).toEqual(["goldx95", "iron-sword"]);
-
-    press(session, 3);
-    press(session, 2);
-    expect(lastLine(session)).toContain("Blunt work");
-    press(session, 2);
-    trade(session, 1);
+    deal(session, { cash: 110 }, { items: [{ tileId: "war-maul", count: 1 }] });
     expect(bagOf(session)).toEqual(["iron-sword", "war-maul"]);
 
     press(session, 0);
-    trade(session, 1);
-    expect(lastLine(session)).toBe(TRADE_REFUSED);
+    deal(session, {}, { items: [{ tileId: "buckler", count: 1 }] });
+    expect(lastLine(session)).toBe(REFUSAL_NOTES["not-worth-it"]);
     session.talk({ kind: "cancel" });
-    press(session, 3);
-    expect(press(session, 6)).toBeNull();
-    expect(session.drainSpeech().at(-1)?.text).toContain("something to spend");
-    expect(session.talk({ kind: "choose", index: 0 })).toBe(false);
-  });
-
-  it("sells a shield off the fourth rack", () => {
-    let map = fieldWith("brannoc-hale");
-    map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 20 }]);
-    const session = new GameSession(map, tiles, { statuses: catalogue });
-    session.pickUp({ x: 0, y: 1, z: 0, stackIndex: 1 });
-
-    talkTo(session, "brannoc-hale");
-    press(session, 3);
-    expect(lastLine(session)).toContain("it costs you a hand");
-    press(session, 0);
-    trade(session, 1);
-    expect(bagOf(session)).toEqual(["buckler"]);
+    expect(lastLine(session)).toBe("Right. What else?");
   });
 });
 
@@ -629,7 +627,7 @@ describe("Idris Kaya's leather, as authored", () => {
 });
 
 describe("Amaru Quispe's wolfskin, as authored", () => {
-  it("sells the wolfskin coat for wolf skins and gold off the wolfskin rack", () => {
+  it("sells the wolfskin coat for wolf skins and gold, and keeps none of the skins", () => {
     let map = fieldWith("amaru-quispe");
     map = replaceStack(map, 0, 1, 0, [{ tileId: "grass" }, { tileId: "wolf-skin", count: 7 }]);
     map = replaceStack(map, 0, -1, 0, [{ tileId: "grass" }, { tileId: "gold", count: 45 }]);
@@ -638,31 +636,63 @@ describe("Amaru Quispe's wolfskin, as authored", () => {
     session.pickUp({ x: 0, y: -1, z: 0, stackIndex: 1 });
 
     talkTo(session, "amaru-quispe");
-    press(session, 2);
-    expect(lastLine(session)).toContain("the wolves give us coats");
-    press(session, 1);
-    trade(session, 1);
-    expect(bagOf(session)).toEqual(["wolf-skinx2", "goldx5", "wolfskin-coat"]);
+    press(session, 0);
+    expect(lastLine(session)).toContain("the wolfskin over there");
+    deal(
+      session,
+      { items: [{ tileId: "wolf-skin", count: 5 }], cash: 45 },
+      { items: [{ tileId: "wolfskin-coat", count: 1 }] },
+    );
+    expect(bagOf(session)).toEqual(["wolf-skinx2", "wolfskin-coat"]);
+
+    press(session, 0);
+    const merchant = session.getSnapshot().conversation?.merchant;
+    expect(merchant?.stock.some((entry) => entry.tileId === "wolf-skin")).toBe(false);
   });
 });
 
-describe("Tove's welcome, as authored", () => {
-  it("offers the first meal as soon as you talk, then sends you north, and feeds you once", () => {
-    const session = new GameSession(fieldWith("tove-arnesdatter"), tiles, { statuses: catalogue });
+describe("Tove's cooking lesson, as authored", () => {
+  const FLAME: ObjectRef = { x: 0, y: 1, z: 0, stackIndex: 1 };
+
+  function beach(): GameSession {
+    const map = replaceStack(fieldWith("tove-arnesdatter"), 0, 1, 0, [
+      { tileId: "grass" },
+      { tileId: "flame" },
+    ]);
+    return new GameSession(map, tiles, { statuses: catalogue });
+  }
+
+  it("gives raw meat and sends you to the fire until you come back with it cooked", () => {
+    const session = beach();
 
     talkTo(session, "tove-arnesdatter");
-    expect(lastLine(session)).toContain("Fed, you heal.");
     trade(session, 1);
-    expect(bagOf(session)).toEqual(["cooked-meatx2"]);
-    expect(lastLine(session)).toContain("you wake.");
+    expect(bagOf(session)).toEqual(["raw-meatx2"]);
+    expect(session.conversationOf(LOCAL_ACTOR_ID)).toBeNull();
+
+    talkTo(session, "tove-arnesdatter");
+    expect(session.conversationOf(LOCAL_ACTOR_ID)).toBeNull();
+    expect(bagOf(session)).toEqual(["raw-meatx2"]);
+
+    expect(session.craft(FLAME, 0)).toBe(true);
+    talkTo(session, "tove-arnesdatter");
+    expect(lastLine(session)).toContain("But you'll wake");
+    press(session, 0);
+    expect(lastLine(session)).toContain("Rune Isle.");
 
     session.talk({ kind: "close" });
     talkTo(session, "tove-arnesdatter");
-    expect(bagOf(session)).toEqual(["cooked-meatx2"]);
-    press(session, 0);
-    expect(lastLine(session)).toContain("Rune Isle.");
-    press(session, 0);
-    expect(session.conversationOf(LOCAL_ACTOR_ID)).toBeNull();
+    expect(session.getSnapshot().conversation?.transcript[0]?.text).toContain("Still here?");
+  });
+
+  it("lets a player who has no meat left on them go on", () => {
+    const session = beach();
+
+    talkTo(session, "tove-arnesdatter");
+    trade(session, 1);
+    expect(session.drop({ kind: "contents", index: 0 }, { x: 1, y: 1, z: 0 })).toBe(true);
+    talkTo(session, "tove-arnesdatter");
+    expect(lastLine(session)).toContain("But you'll wake");
   });
 });
 

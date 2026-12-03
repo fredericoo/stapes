@@ -17,7 +17,7 @@ import { tilesByIdFromList } from "../../lib/validation";
 import { buildMap, type BuildResult, type ComponentRegistry } from "./build";
 import { COMPONENTS } from "./components";
 import { MAP_DOC_VERSION, type Frame, type MapNode } from "./doc";
-import { TALL_TREES } from "./tallTrees";
+import { isPiece, pieceOf } from "../../lib/pieces";
 
 export const tilesById = tilesByIdFromList(normalizeTiles(tilesRaw as unknown[]));
 
@@ -237,49 +237,47 @@ export function cutFootprints(built: BuildResult): Stood[] {
 }
 
 /**
- * Every piece of a tall tree (`TALL_TREES`) that is not part of a whole one:
- * a base without its trunks and crown over it, a trunk or a crown with no
- * base under it, and a tree with more or fewer trunks than it may have.
+ * Every part of a tile with `pieces` that is not part of a whole one: a base
+ * whose pieces over it are not each between their least and most, and a
+ * piece with no base under it.
  */
 export function brokenTallTrees(built: BuildResult): Stood[] {
   const out: Stood[] = [];
-  const has = (x: number, y: number, z: number, id: string) =>
-    getStack(built.map, x, y, z).some((p) => p.tileId === id);
   eachPlaced(built, (at, p) => {
-    const tree = TALL_TREES[p.tileId];
-    if (tree) {
-      const shape = tallTreeAt(built, at);
-      if (!shape || shape.trunks < tree.trunks.min || shape.trunks > tree.trunks.max) out.push(at);
+    const part = pieceOf(p.tileId, tilesById);
+    if (!part) return;
+    if (part.rank < 0) {
+      const counts = tallTreeAt(built, at)?.counts;
+      const pieces = tilesById[p.tileId]!.pieces!;
+      if (!counts || pieces.some((piece, i) => counts[i]! < piece.min || counts[i]! > piece.max)) {
+        out.push(at);
+      }
       return;
     }
-    const base = Object.entries(TALL_TREES).find(
-      ([, t]) => t.trunk === p.tileId || t.crown === p.tileId,
-    )?.[0];
-    if (!base) return;
-    const pieces = new Set([TALL_TREES[base]!.trunk, TALL_TREES[base]!.crown]);
     let z = at.z - 1;
-    while (getStack(built.map, at.x, at.y, z).some((q) => pieces.has(q.tileId))) z--;
-    if (!has(at.x, at.y, z, base)) out.push(at);
+    while (getStack(built.map, at.x, at.y, z).some((q) => isPiece(q.tileId, tilesById))) z--;
+    if (!getStack(built.map, at.x, at.y, z).some((q) => q.tileId === part.base)) out.push(at);
   });
   return out;
 }
 
-/** How many trunks the tall tree whose base is at `at` has, and the level of its crown; null where it has no crown. */
+/** How many of each of its `pieces` stand on the base at `at`, in their order, and the level of the topmost; null where none do. */
 export function tallTreeAt(
   built: BuildResult,
   at: Stood,
-): { trunks: number; crownZ: number } | null {
-  const tree = TALL_TREES[at.tileId];
-  if (!tree) return null;
-  let trunks = 0;
+): { counts: number[]; topZ: number } | null {
+  const pieces = tilesById[at.tileId]?.pieces;
+  if (!pieces?.length) return null;
+  const counts = pieces.map(() => 0);
+  let topZ: number | null = null;
   for (let z = at.z + 1; ; z++) {
-    const stack = getStack(built.map, at.x, at.y, z);
-    const mine = stack.filter((p) => p.tileId === tree.trunk || p.tileId === tree.crown);
-    if (mine.length === 0) return null;
-    for (const p of mine) {
-      if (p.tileId === tree.crown) return { trunks, crownZ: z };
-      trunks++;
-    }
+    const mine = getStack(built.map, at.x, at.y, z).flatMap((p) => {
+      const part = pieceOf(p.tileId, tilesById);
+      return part?.base === at.tileId && part.rank >= 0 ? [part.rank] : [];
+    });
+    if (mine.length === 0) return topZ === null ? null : { counts, topZ };
+    for (const rank of mine) counts[rank]!++;
+    topZ = z;
   }
 }
 

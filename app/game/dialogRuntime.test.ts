@@ -62,6 +62,7 @@ function partner(
   tags: readonly string[] = [],
   channels: readonly string[] = [],
   rating = MIN_RATING,
+  carried: Readonly<Record<string, number>> = {},
 ) {
   const attempts: DialogEffectDef[][] = [];
   const view: PartnerView & { attempts: DialogEffectDef[][] } = {
@@ -69,6 +70,7 @@ function partner(
     hasTag: (tag) => tags.includes(tag),
     channelOn: (channel) => channels.includes(channel),
     rating: () => rating,
+    carrying: (tileId) => carried[tileId] ?? 0,
     attempt: (effects) => (attempts.push([...effects]), attempt(effects)),
     deal: () => null,
     attempts,
@@ -310,6 +312,23 @@ describe("an if", () => {
     const at = (rating: number) => partner(undefined, [], [], rating);
     expect(lines(openConversation(warden, npc, at(14)))).toEqual(["npc: Not yet."]);
     expect(lines(openConversation(warden, npc, at(15)))).toEqual(["npc: Go on."]);
+  });
+
+  it("asks whether the player carries at least so many of a tile", () => {
+    const cook: DialogDef = {
+      script: [
+        {
+          kind: "if",
+          when: { cond: "carrying", tileId: "cooked-meat", count: 2 },
+          then: [say("Both done.")],
+          else: [say("Keep at it.")],
+        },
+      ],
+    };
+    const holding = (count: number) =>
+      partner(undefined, [], [], MIN_RATING, { "cooked-meat": count });
+    expect(lines(openConversation(cook, npc, holding(1)))).toEqual(["npc: Keep at it."]);
+    expect(lines(openConversation(cook, npc, holding(2)))).toEqual(["npc: Both done."]);
   });
 
   it("reads a negated group the other way round", () => {

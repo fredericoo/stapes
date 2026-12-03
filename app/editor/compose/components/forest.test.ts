@@ -56,7 +56,7 @@ describe("forest", () => {
       expect(stands(built, "old-tree").length, sketch(built)).toBeGreaterThan(0);
       expect(cutFootprints(built), sketch(built)).toEqual([]);
       expect(brokenTallTrees(built), sketch(built)).toEqual([]);
-      const trunks = new Set(stands(built, "old-tree").map((b) => tallTreeAt(built, b)?.trunks));
+      const trunks = new Set(stands(built, "old-tree").map((b) => tallTreeAt(built, b)?.counts[0]));
       expect(trunks.size, sketch(built)).toBeGreaterThan(1);
       const bases = stands(built, "old-tree");
       const close = bases.filter((a) =>

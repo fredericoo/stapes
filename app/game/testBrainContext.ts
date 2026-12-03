@@ -72,6 +72,7 @@ export function brainContext(overrides: Partial<BrainContext> = {}) {
     report: vi.fn(() => false),
     attack: vi.fn(() => false),
     cast: vi.fn((): "cast" | "casting" | "no" => "no"),
+    spellReady: vi.fn(() => false),
     extract: vi.fn(() => false),
     switchThing: vi.fn(() => false),
     consume: vi.fn(() => false),

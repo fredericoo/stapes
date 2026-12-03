@@ -331,8 +331,8 @@
     "id": "cats",
     "name": "Cats",
     "file": "cats.png",
-    "width": 48,
-    "height": 448
+    "width": 96,
+    "height": 1024
   },
   {
     "id": "grass",
@@ -508,6 +508,13 @@
     "name": "Corpse",
     "file": "corpse.png",
     "width": 48,
+    "height": 16
+  },
+  {
+    "id": "smithy-forge",
+    "name": "Smithy Forge",
+    "file": "smithy-forge.png",
+    "width": 64,
     "height": 16
   }
 ]

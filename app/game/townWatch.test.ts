@@ -70,7 +70,7 @@ describe("the town", () => {
 
     expect(said).toContain("Guards! Guards!");
     expect(said).toContain(`It was ${PLAYER}! Stop them!`);
-    expect(said).toContain(`Halt, ${PLAYER}!`);
+    expect(said).toContain(`Stop there, ${PLAYER}!`);
     const deaths = session.drainDeaths();
     expect(deaths.map((death) => death.id)).toEqual([LOCAL_ACTOR_ID]);
     const guard = session.actorSnapshots().find((a) => a.tileId === "gideon-okafor")!;
@@ -92,7 +92,7 @@ describe("the town", () => {
     said.push(...run(session, 5_000));
 
     expect(said).not.toContain("Guards! Guards!");
-    expect(said).not.toContain(`Halt, ${PLAYER}!`);
+    expect(said).not.toContain(`Stop there, ${PLAYER}!`);
     expect(session.isWanted(LOCAL_ACTOR_ID)).toBe(false);
   });
 });

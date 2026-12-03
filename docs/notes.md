@@ -1743,8 +1743,8 @@ reasoning behind each value is in their profile in `docs/npcs.md`.
   `nearest` selector carries `untagged`, which skips a body that holds that
   dialog tag, and the body's dialog sets the tag on first talk. Speech is a
   bubble everyone nearby sees, so a player who has the tag still hears the
-  line while a newcomer stands beside them. A death clears tags, so a player is
-  greeted again after dying.
+  line while a newcomer stands beside them. Tags survive death, so a player
+  who has talked to the body is not greeted again after dying.
 - **`tends-lights` lights the lanterns and candles near a body for the hours it
   is given and puts them out outside them**, one at a time, nearest first,
   within 6 cells unless told otherwise. It is the lamplighter's routine as a
@@ -1931,20 +1931,34 @@ everything it sells would do nothing except roll a kit nothing reads. A
 to a `merchant` block and the `open_trade` command; see `docs/trade.md`. The
 kit is not read there either.
 
-### The camp's shops are merchants
+### The shops are merchants
 
-Idris Kaya, Ifeoma Nwachukwu, Jory Thistlewood, Peregrine Voss and Wenna
-Pascoe trade through `open_trade` and a `merchant` block (`docs/trade.md`),
-and their racks of `request_trade` are gone. Runa Hask's bow stays a scripted
-trade, because it is her one spare and the tag that says so is the point.
-Idris takes only `skin`, at its full price, keeps none of it (`buyback:
-false`) and starts with no cash, so a cap or boots cost skins and gold makes
-up the rest; the gold he is paid is what he could later pay out. Jory buys
-exactly the spoils he bought before, at half their authored price, which is
-what he paid. `rusty-sword` is priced at 1 so that no merchant pays anything
-for the sword Fen hands out free.
+Every NPC that both buys and sells, and every one that buys or sells a long
+list, trades through `open_trade` and a `merchant` block (`docs/trade.md`).
+Its racks of `request_trade` are gone, and the Trade button is the first
+option on its menu. What stays a scripted trade is a deal that sells only or
+buys only, and only a few things: Tove's first meal, Iolanthe's wolf bounty,
+Runa's one spare bow, Fen's old kit and the free sword, Anselm's bread, and
+the short lists of Selin, Rukmini, Margit and Hamid.
 
-The shops below are still menus.
+- **`buys` names the tiles each one bought before.** A category would pull
+  in items nobody meant it to take.
+- **`buyback` is true only where the person resells.** Wenna salvages and
+  Mateo trades in used weapons, so what they buy goes on their shelf. Every
+  other merchant uses what it buys (bones in Brannoc's quench, apples in
+  Pell's pies) or sends it on, and keeps none of it.
+- **`buyRate` is 0.5, which pays what the menus paid for spoils.** Gear sells
+  for half its price, a little more than the menus' 40%. Idris takes skins at
+  1, as *Paying in skins* in `docs/trade.md` describes. `buyPrice` rounds
+  down, so an item priced 1 would be bought for nothing: `apple`, `berry` and
+  `blue-mushroom` carry an authored price of twice what the menus paid, like
+  the spoils.
+- **Idris takes only `skin`** and starts with no cash, so a cap or boots cost
+  skins and gold makes up the rest; the gold he is paid is what he could
+  later pay out. `rusty-sword` is priced at 1 so that no merchant pays
+  anything for the sword Fen hands out free.
+
+The menu sections below describe how those shops were built before.
 
 ### A shop with a catalogue is a menu of menus, and two limits shape it
 
@@ -2126,8 +2140,15 @@ hands it over for, with what that shop takes priced the same way, or the
 most a shop pays for a tile no shop hands over. `shopArbitrage.test.ts` fails
 when any dialog trade gives a player more worth than it takes, which covers
 a shop that pays more for an item than another charges, a barter that turns
-cheap items into dear ones, and a loop of barters. It counts a trade behind a
-one-time tag as repeatable, and it does not read craft recipes.
+cheap items into dear ones, and a loop of barters. It does not read craft
+recipes. It leaves out a one-off: a trade whose `traded` branch writes a tag,
+and that no path through the script reaches once the player has that tag
+(`isOneOff`, which walks the script taking every other condition both ways).
+Tags survive death, so a one-off goes through once per character and is no
+way to make money; counted, a free one prices what it gives at 0, so every
+shop that buys it reads as a profit: Tove's two `raw-meat`, which four
+merchants buy at 1 gold. A trade that tags but is still reachable, such as one
+behind a choice that does not check the tag, is counted.
 
 **Every creature with an element also drops that element's essence**, rarely,
 as the first thing in the same bag, so a crowded bag never crowds it out. A
@@ -2159,10 +2180,10 @@ hour.
 
 - **`if` holds a condition tree** (`app/lib/conditions`, the brain's own
   `and`/`or`/`not` groups) over dialog leaves, and runs `then` (branch 0) or
-  `else` (branch 1) without waiting for a press. There are three leaves.
+  `else` (branch 1) without waiting for a press. There are four leaves.
   `{ cond: "tagged", tag }` asks whether the player carries a tag, which is
   how a script remembers that something already happened: the `tag` command
-  writes it, and a death clears it with every other tag.
+  writes it, and it survives death.
   `{ cond: "switched", channel }` asks whether the channel is on, read the
   way a receiver in `any` mode reads it: `readChannels` over the wired cells
   plus the brain-state emitters, so it agrees with what the doors on that
@@ -2171,6 +2192,12 @@ hour.
   `{ cond: "rated_below", rating }` asks whether the player's rating (the ⭐
   on their stats panel, `rating` in `app/lib/mastery.ts`) is under the number,
   read through `PartnerView.rating`. Try it has a pretend rating field.
+  `{ cond: "carrying", tileId, count }` asks whether the player carries at
+  least `count` of the tile, counted by `carriedCount` in `app/game/trade.ts`
+  exactly as a trade counts what it may take: hands, worn bag and bags held,
+  never the rune belt. It is how a script checks that the player did what it
+  asked, as Tove does when she sends a player to cook her raw meat. Try it
+  answers it from the pretend kit.
 - **`switch` does not hold any state of its own.** It throws every placed tile
   on its `channel` that has a `switch` interaction, exactly as if somebody had
   used each one, so the lever's own `emit` drives whatever is wired to the
@@ -8635,7 +8662,7 @@ plainly see something in a square and plainly cannot empty it.
 
 `ArcaneStoneItem.castTimeMs` is what a stone costs *in front*, where the cooldown
 is what it costs afterwards. Absent is instant, which is what every stone was
-before this. Every shipped stone now carries one: Flame three seconds, Verdance
+before this. Every shipped stone now carries one: Kenaz three seconds, Verdance
 a second and a half, and the attack ladders one, one and a half and two seconds
 by rung, each paid for with two more cells of reach. @see "What is authored, so
 far" below
@@ -8664,7 +8691,7 @@ far" below
   half, so a caster ten levels past on Arcane and short on Fire is still slower,
   not faster: the surplus speeds up a stone you can fully cast and does nothing
   for one you cannot.
-- **That is what keeps a starter spell worth carrying.** Flame asks Arcane 10 and
+- **That is what keeps a cheap spell worth carrying.** Kenaz asks Arcane 10 and
   Fire 1, so it is three seconds the day you can first hold one and 0.6 of one by
   Arcane 19. The spell does not get stronger, it gets quick. The stones at the
   top of the ladder ask thirty-odd points and stay slow for a long time, which is
@@ -9116,7 +9143,7 @@ applied, and the traits are the section below.
 
 **Every stone has a cast time, and every one that reaches somebody else was
 given two cells of reach for it.** The rungs were 3.5, 4.5 and 5.5 and instant,
-and Flame went from 3.5 to 5.5 with the three seconds it already had. Verdance
+and Kenaz went from 3.5 to 5.5 with the three seconds it already had. Verdance
 lands on its caster, so it has no reach to raise and pays its second and a half
 with nothing back. An instant stone
 with a cast-time twin is strictly the better stone, and a cast a blow breaks is
@@ -9252,8 +9279,8 @@ of the time and cuts it short; rung three lands it three times in four and lets
 it run the length the status def itself authors, so the top rung reads as the
 same spell landing properly rather than as a different spell.
 
-**Flame is beside the ladder rather than on it.** It asks what rung one asks, so
-it is the first stone anybody presses, and it costs forty-five seconds — many
+**Kenaz (`rune-flame`) is beside the ladder rather than on it.** It asks what
+rung one asks, and it costs forty-five seconds — many
 times the whole ladder — because what it leaves behind is a light source that
 cooks, burns whoever steps in it, and outlives every attack stone's cooldown. It
 is fire's utility, not fire's rung one; Cinder is that, so an arcanist has
@@ -9264,13 +9291,13 @@ something to practise Fire *with*.
 the caster at Spark's cooldown and cast time. Pressing it pays only the flat
 practice fee, half a point. That is enough for the first step and no more:
 Arcane 3 is thirty-six points, seventy-two presses, about seven minutes, and
-Arcane 10 would be eight hundred presses. The stone forge makes it from a blank
-stone, at Spark's weight.
+Arcane 10 would be eight hundred presses. Hesper Vaun carves it from a bone
+blank, at Spark's weight.
 
 **The tutorial gives Spark.** The quest chest just past the tutorial's portal
-holds it, with `rewardTag` `tutorial-spark-stone`; a death clears tags, so each
-life takes it once. Every life starts at the player tile's authored Arcane 1,
-two short of Spark, so the stone waits on the Light presses above. After that a
+holds it, with `rewardTag` `tutorial-spark-stone`; tags survive death, so each
+character takes it once. A new character starts at the player tile's authored
+Arcane 1, two short of Spark, so the stone waits on the Light presses above. After that a
 damage spell pays a point per point of damage, doubled against anything rated
 at or above the caster's Arcane (`experienceMultiplier`).
 
@@ -11639,25 +11666,24 @@ swap is in what is drawn, not in the map.
 
 ## A craft spends what you carry and rolls for what comes back
 
-`interactions.craft` turns carried things into others — a forge that turns two
-cinders into an ember, a flame that cooks `raw-meat` into `cooked-meat`. It
-replaced `transmute` (one input, fixed outputs, one row per recipe), which could
-not express either half of the stone forge: two inputs, or a result left to
-luck.
+`interactions.craft` turns carried things into others — a carver who turns a
+blank and an essence into a rune, a flame that cooks `raw-meat` into
+`cooked-meat`. It replaced `transmute` (one input, fixed outputs, one row per
+recipe), which could express neither two inputs nor a result left to luck.
 
-- **Wholly on the tile, with no placement half.** What a forge does to two
-  cinders is a fact about forges, so `resolveCraft` is the only resolver and
-  there is no join.
+- **Wholly on the tile, with no placement half.** What a rune forge does to
+  three bones is a fact about rune forges, so `resolveCraft` is the only
+  resolver and there is no join.
 - **The board is not touched.** No cell patch, no swap — the forge is still a
   forge for the next person. What changes is one kit, which travels as an
-  `equipment` message, plus a notice ("You forge at Stone Forge and make 1
-  Ember" / "… and it comes to nothing").
+  `equipment` message, plus a notice ("You shape at Rune Forge and make 1
+  Bone Blank" / "… and it comes to nothing").
 - **No tag.** A reward is once per player; a fire cooks the second steak too.
   What limits a craft is having something to spend.
 - **A recipe is `{ name, inputs: {tileId, count}[], output }`.** Inputs are
   counted and peeled across piles, on a trade's terms. The output is a
   discriminated union: `all` rolls each item's `chance` (1–100) on its own and
-  may come back empty — `2× Ember → Pyre at 75%` takes the embers either way —
+  may come back empty — a recipe at 75% takes its inputs either way —
   and `one` picks exactly one item by relative `weight`. The union is there so
   that a weight on an `all` item cannot be left behind by the editor;
   `craftForSave` rebuilds the output by its arm.
@@ -11704,31 +11730,6 @@ luck.
   `reachableCraftAt` in `./affordances` is the board's half (reach, cover, the
   def); `craft.ts` joins it to the kit. Both ends read it.
 
-### The stone forge
-
-One `stone-forge` in the centre of town (L0, 1,1) replaced the five
-single-element forges (`stone-forge-cinder`, `-flame`, `-spark`, `-bolt`,
-`-lance`), which turned a blank stone into one fixed stone each. Its recipes:
-
-| spends                  | gives                                                         |
-| ----------------------- | ------------------------------------------------------------- |
-| 1 blank stone           | one of: Spark 3, Light 3, Cinder 2, Sleet 2, Barbs 2, Flame 1 (weights) |
-| 2 Cinder / Sleet / Barbs / Spark | Ember / Frost / Thorns / Bolt, 100%                  |
-| 2 Ember / Frost / Thorns / Bolt  | Pyre / Rime / Bramble / Lance, 75%                   |
-| 1 Frost + 1 Thorns      | Verdance, 100%                                                |
-| 2 Verdance              | Bloom, 75%                                                    |
-| 2 Pyre / Rime / Bramble | Inferno / Shatter / Overgrowth, 75%                           |
-| 2 Lance                 | Stomp, 75%                                                    |
-| Pyre / Rime + Lance     | Berserk / Crystallise, 75%                                    |
-| Bramble + Bloom         | Blossom, 75%                                                  |
-
-The forge holds 18 recipes, which is why `MAX_CRAFT_RECIPES` is 24.
-
-Blank stones come from the cave troll's kit at 10% (it was 100%), and once per
-player from a quest chest (`troll-stone`) where the troll's own forge used to
-stand. A first-timer who kills the troll with friends still gets a stone; more
-trolls still yield more, just rarely.
-
 ### The rune forge shapes blanks
 
 The rune temple has one `rune-forge`, a `craft` with the verb Shape and one
@@ -11769,7 +11770,7 @@ the player can hold whichever rune comes out.
 
 | blank    | fee     | plain        | fire             | water                | nature                           |
 | -------- | ------- | ------------ | ---------------- | -------------------- | -------------------------------- |
-| bone     | 10 gold | Light, Spark | Flame, Cinder    | Sleet                | Barbs                            |
+| bone     | 10 gold | Light, Spark | Cinder           | Sleet                | Barbs                            |
 | crystal  | 30 gold | Bolt, Lance  | Ember, Pyre      | Frost, Rime          | Thorns, Bramble, Verdance, Bloom |
 | obsidian | 60 gold | Stomp        | Inferno, Berserk | Shatter, Crystallise | Overgrowth, Blossom              |
 
@@ -11785,8 +11786,17 @@ the player can hold whichever rune comes out.
   an element (Bloom 15); obsidian runes are the area runes at 45 Arcane and
   15 of an element, and the Toughness 40 runes. Verdance and Bloom need
   water and nature; they are under nature.
-- **A pool of one is not random.** Bone with water essence is always Sleet,
-  bone with nature essence always Barbs, and plain obsidian always Stomp.
+- **A pool of one is not random.** Bone with fire essence is always Cinder,
+  bone with water essence always Sleet, bone with nature essence always Barbs,
+  and plain obsidian always Stomp.
+- **A legendary rune is in no pool.** `LEGENDARY_RUNES` holds Isa
+  (`rune-glacier`), Raido (`rune-raido`) and Kenaz (`rune-flame`). Each is
+  meant to be found once, in one place, and to open a way that nothing else
+  opens: Isa's ice cube climbs half a storey, Raido's dash crosses a gap, and
+  Kenaz's flame burns down the tree in front of you. Nobody carves or forges
+  one and no creature drops one, which `runeCrafting.test.ts` checks.
+  `generate:runes` draws each as a stone of its element's colour in a gold rim
+  (`LEGENDS`), in a cell of its essence's row. No chest holds Kenaz yet.
 - **The fee follows the tier**: 10, 30 and 60 gold. Dagny Rook sells a
   ready-carved Light for 25 and Spark for 40, so carving your own bone blank
   (3 bone and 10 gold) is cheaper and a gamble; the material makes most of
@@ -12600,24 +12610,23 @@ It is **first** in `striking`, unlike the troll's: the hold is the special move
 and the bite is the filler, so the snake takes it whenever it is off cooldown
 and goes back to biting for the twelve seconds in between.
 
-**A wounded wolf breaks off.** Three rows and a state:
+**A wounded wolf breaks off.** It runs `flees-when-hurt` below 35% health,
+starting at 12 cells and running until its prey is 16 away, then lying low (see
+"Flees-when-hurt runs past where it began, then lies low").
 
-- The row that sends it to `slinking` is **first in the table** and `from: any`.
-  That position is the whole of what makes it work — the row above it used to be
-  "whoever hit you is your prey", so a wolf that had decided to leave was dragged
-  back into the fight by the next blow.
-- It re-fires every round while it holds, and that is free: a transition into the
-  state you are already in is a no-op — no `onEnter`, no reset — and it keeps
-  every row below it quiet until the wolf is clear. It is also why there is no
-  `stuck` row for a cornered wolf: nothing below the slink row gets a turn, so a
-  wolf with a wall behind it backs into it and holds. That is what the rabbit's
-  `cornered` amounts to anyway.
-- Two ways out, and it takes whichever comes first: out of range, or healed. The
-  second is what makes the loop worth having, because the wolf already had a
-  `feeding` state — hurt, break off, find a carcass, `fed` puts the health back,
-  come back. Feeding is deliberately **not** gated on being unhurt, for exactly
-  that reason; the two hunt-entry rows are, so a hurt wolf does not pick a new
-  fight on the way.
+- Its `from: any` rows (a blow, a player in sight, a deer in sight, meat in
+  sight) are `fight` triggers, and its authored states have bands. A trigger
+  leaves only the states below its band, so none of them leave the trait's
+  `danger` states. When `slinking` was authored and `from: any`, it had to be
+  the first row in the table, or a blow pulled the wolf back into the fight.
+  Even first, it was left on the next turn, because it stopped at the same
+  distance it started.
+- Feeding is deliberately **not** gated on being unhurt: hurt, break off, find
+  a carcass, `fed` puts the health back, come back. The hunt-entry triggers are
+  gated, so a hurt wolf does not pick a new fight on the way.
+- A hunt ends past 14 cells only once nothing has struck the wolf for 5
+  seconds. Otherwise a player shooting from 15 cells starts and stops the hunt
+  with every arrow.
 
 **`paralysed` is the strongest thing a status may say about a pair of legs, and
 it is deliberately not a stun.** `-90` is the floor `../lib/walkSpeed` clamps to,
@@ -12628,9 +12637,9 @@ adding to it, and it leaves `spd` alone — a held body still swings at whatever
 is holding it.
 
 **These are driven in a test rather than read.** `battle.test.ts` builds a board
-by hand and runs the real bodies on it, because what makes the wolf work is the
-*order* of its transition rows, and a table read for its contents would pass
-with the rows either way round.
+by hand and runs the real bodies on it, because what makes the wolf work is
+which rows may leave which states, and a table read for its contents would pass
+with the bands either way round.
 
 ## A body can have spells as well as hold them
 
@@ -12989,6 +12998,123 @@ wearing off, and a body on more than a full bar is not more than unwounded.
 A brain is not owed a battler block — `health` on a signpost answers no, and its
 `not` answers yes, which is the reading that leaves a signpost standing still.
 
+## A brain is checked for loops it can be driven round
+
+Two creatures were found doing the same thing in two ways. A troll below a
+quarter of its health that was struck left `slinking` for `hunting` on the
+blow, and went back to `slinking` on the next turn because it was still hurt
+and the player was still near: "Mmm. Food." and "WAAAH" on every blow. Struck
+once and left alone, it ran until it was more than 8 cells away, which is where
+it starts running, so the leash on its home walked it back to 7 cells and it
+ran again every 1.8 seconds. A river troll below 40% entered `icing` to cast
+Ice over, which lasts 12 seconds and cools for 45; for the 33 seconds between,
+the cast failed, `after 0` sent it back to `hunting`, and `hunting` sent it
+back to `icing`, a noise each way every 200ms.
+
+`brainOscillations` in `app/game/brainOscillation.ts` finds that kind of loop
+in any brain, after traits are expanded, and knows nothing about creatures. It
+walks every loop of up to four states and searches for one world in which each
+step of the loop is the row the brain would take first: every row above it from
+the same state fails and its own row holds. It reports two kinds:
+
+- **`every_turn`**: one world drives the whole loop, so the brain changes state
+  every turn while nothing around it changes. A blow counts as part of the
+  world, so a loop that needs one is a loop on every blow.
+- **`threshold`**: the loop needs a distance to another body to differ by one
+  cell between its steps. That is a flee or a chase that starts and stops at
+  the same distance, and a body stepping is enough to drive it.
+
+A condition is read as a fact about something with a value: a distance to a
+selector, health, the hour, the sky and whether the body is under it, how long
+a status has left, how long ago the last blow was, or a plain yes-or-no. That
+is what keeps rows that cannot both hold from being read as independent:
+`weather: rain` needs open sky and rain overhead, `status fed` with 4 minutes
+left implies `status fed`. Slots are joined with whatever is bound into them,
+so `prey` is the same body as the attacker or nearest player that filled it.
+
+What it assumes, each of which a real brain could break:
+
+- A timer (`after`) longer than a turn is a deliberate dwell and stops a loop.
+- `stuck` holds only in a state that has no `hold` in its list, because `hold`
+  cannot fail.
+- A loop through a state that casts a spell cannot need that spell ready on
+  another of its turns; the cooldown outlasts a turn. This is why
+  `spell_ready` is a condition at all: a state entered to cast is entered only
+  when the cast can happen, and the check can see that it is gated.
+- Distances to a home, a spot, a thing or a shelter do not wobble: they do not
+  move, and the state walking to them closes the distance.
+- It cannot see what an action changes. A pounce that leaves the cat `winded`
+  is read as a loop if `winded` were not on the way in.
+
+`app/game/brainOscillation.shipped.test.ts` runs it over every shipped brain
+and fails on any loop it finds, so a brain that can be driven round a loop
+does not ship. Its message names the tile, the loop and the world that drives
+it. `bun run test:unit` runs it in CI.
+
+The whole catalogue checks in about two seconds. That depends on the search
+keeping a set of values per variable and splitting it by whether one condition
+holds; giving each variable one value at a time took ten seconds for one cat.
+
+`app/game/woundedNoise.test.ts` is the same claim made in the game rather than
+on the table: a troll and a river troll on open ground, hurt, struck once by a
+player who stays beside them, must not make one noise twice within 5 seconds
+for a minute.
+
+### Flees-when-hurt runs past where it began, then lies low
+
+`flees-when-hurt` starts running at `near` and runs until the threat is past
+`clear` (12 by default), so a step either way cannot start and stop it. It then
+`lying-low` holds in place: it runs again only if the threat comes back within
+`near`, goes back to what it was doing once healed, and rests after `lie`. The
+lying-low state keeps a creature whose rest walks it home from walking straight
+back to the player who hurt it; the troll now cries out about every 15 seconds
+when a player stands at its den, rather than every 1.8.
+
+### How the shipped loops were taken out
+
+When the check was first run, it found 332 loops across about 60 brains. Each
+was removed in one of a few ways, and a new loop is likely to need one of the
+same:
+
+- **An `any` row became a banded trigger.** An authored `from: "any"` row
+  also leaves the states a trait marks `danger`, so a blow or a sight pulled a
+  fleeing creature out of its flight on every turn. Moved to `triggers` with a
+  band, it leaves only states below that band. The authored states it should
+  not leave are given a band at least as high. This applies to the wolves' hunts and
+  feeding, the guards' `attacked`, and Hamid's panic, night, leash and
+  listening rows.
+- **A state entered to cast waits for the spell.** `icing`, `rooting`, the
+  slimes' `splitting`, the charges of the bear, boar and ridge goat, the bear's
+  `enraging`, the cats' `pouncing`, and every `snacking` row are gated on
+  `spell_ready`. Without it, the state was entered on every turn the spell was
+  cooling, and left on the next.
+- **Two radii instead of one.** A behaviour that starts and stops at the same
+  distance is started and stopped by one step. Examples:
+  - `keeps-the-peace` starts a hunt within `start` (30) and gives up past
+    `leash` (40).
+  - The bog imp hunts within 30 of home and leashes at 36, and feeds within 16
+    and leashes at 18.
+  - Iolanthe takes on an attacker within 10 and gives up at 12.
+  - Runa practises on a dummy within 7 and stops at 9.
+  - `defends-its-own` turns only on an attacker within `calm`.
+- **Giving up waits for the blows to stop.** A hunt that ends past a distance
+  also needs `not attacked withinMs 5000` (trolls, wolves, the cyclops), or a
+  ranged attacker starts and stops it with every shot. `townsfolk-fight`'s
+  flight ends the same way.
+- **A dwell.** A strike seen elsewhere (`witnessed`) is true only on the turn
+  of the strike, so nothing it starts can wait for it to stop.
+  `townsfolk-fight` and `defends-its-own` therefore keep at it for at least
+  `settle` (3 seconds). A cat `answering` a call holds for 3 seconds before it
+  follows. Before, it held for one turn, and the call still in the air sent it
+  back.
+- **A cornered animal waits before it bolts again.** `skittish` and the deer
+  hold `cornered` for a pause, 2 seconds by default, then try to flee. Before,
+  a threat in sight sent them back to `flee`, which was stuck at once.
+- **The hunt was taken out of the feeding row.** The yeti, cyclops and bog imp
+  had `from: "any"` rows to `feeding`, so meat in sight pulled them out of a
+  hunt that the next turn resumed. The rows now list every state except the
+  hunt.
+
 ## A creature can ask the time, and the session is handed a clock to answer
 
 `time_of_day` is the condition that makes a nocturnal creature authorable: a bat
@@ -13103,8 +13229,7 @@ through dawn, and a wolf that went to bed at four would be asleep in the dark.
   bolt `on: "caster"` that applies the `sleep` status, so the wolf heals, cannot
   act, and its brain stops until the status runs out or it takes damage. Then
   the brain runs again. If anybody attacked it in its sleep — a blow, a bolt, a
-  conjure under it — `attacked` fires first, below, unless the `slinking` row
-  above it holds; otherwise by day it is still
+  conjure under it — the `attacked` trigger fires first; otherwise by day it is still
   `denned` and casts again, and at night the row out of `denned` fires first.
   The line names no `of`, which is how a `cast` says "no target" — see the next
   section. The spell has no `castTimeMs`, because the minimum is 200ms and an
@@ -13121,8 +13246,8 @@ through dawn, and a wolf that went to bed at four would be asleep in the dark.
   and going for meat it can see. A sleeping wolf with somebody standing in front
   of it does nothing.
 - **Being attacked is not gated.** `attacked → hunting` fires at any hour, so a
-  wolf hit by day fights back. That is why `hunting` and `slinking` are left off
-  the list above: a `from: hunting` row to the den would pull it out of the
+  wolf hit by day fights back. That is why `hunting` and the flight states are
+  left off the list above: a `from: hunting` row to the den would pull it out of the
   fight on the next turn. A hunt that ends by day goes to `prowling`, and from
   there to the den, where it stays — it does not walk home first.
 
@@ -15601,6 +15726,21 @@ alight in play. A reach of three still let one player clear a forest with a
 handful of casts, so the reach is one: the flame's cell and its four
 neighbours.
 
+**A fire also goes up and down a column** (`acrossLevels`). Each beat, a
+kindled placement with reach left lights the nearest thing that burns on the
+level above and on the level below, at its own reach rather than one less:
+reach counts cells across the ground, not levels. So a fire climbs a tree
+whose trunk and crown stand on the levels above its base, one piece a beat,
+and each piece spreads to its own level's neighbours. A placement lit from
+the cell beside the flame has no reach left and does not climb.
+
+- **Anything between them that does not burn stops it.** Bodies, items and
+  intangible tiles (a flame among them) let it past. So a dirt or plank floor
+  keeps a fire on it from whatever is under it, and a stone slab keeps a
+  fire under it from whatever stands on it.
+- **Inside one cell everything that burns catches at once**, as it always
+  has. The rule above is only about crossing into the next level.
+
 `spreadFire` runs every tick on its own, not from inside `tickAfflictions`.
 That sweep returns early when no flame is left on the map. Called from inside
 it, the spread would stop as a side effect of that, and the `flameLives` check
@@ -15623,6 +15763,32 @@ Durability reads directly as seconds of fire, which is the only reason the
 authored numbers are legible: `burned` takes `ceil(MAX_HP / 100)` every 250 ms,
 so anything under a hundred durability loses exactly four a second. Grass at 12
 is three seconds; a tree at 28 is seven.
+
+Every plant and every piece of dead wood on the map burns away to nothing, except
+`grass-2` and `tuft`, which leave dirt. The rate follows how dry and how big the
+thing is:
+
+| durability | seconds | tiles                                                                                   |
+| ---------- | ------- | --------------------------------------------------------------------------------------- |
+| 8          | 2       | flowers, fern, reeds, cattails (and their trodden forms), vines, ivy, `moss-top`, `wreck-planks` |
+| 12         | 3       | grass, tufts, `undergrowth`, `tree-roots`                                               |
+| 16         | 4       | bushes, `driftwood`                                                                     |
+| 20         | 5       | `dead-tree`, `prickly-pear`, `tree-stump`                                               |
+| 24         | 6       | `fallen-log`, `wreck-mast`, `barrel-cactus`, `old-tree-crown`                           |
+| 28         | 7       | `tree`, `apple-tree`                                                                    |
+| 32 to 48   | 8 to 12 | `old-tree-trunk` 32, `saguaro` 36, `snowy-pine` 40, `old-tree` 48                       |
+
+- **The wreck's `wreck-hull` and `wreck-ribs` do not burn.** The ribs at the
+  foot of the west hill are what stop a player wading west along the shore
+  from the guided start (see `docs/world-design.md`), and the hull is the
+  wreck itself.
+- **Reeds and cattails in a swamp or in water never catch**, because `swamp`
+  and `water` remove `burned` from their cell. Duckweed and swamp lilies grow
+  only on water, so they carry no `endure`.
+- **Nothing that burns stands beside a source on the shipped map.** The two
+  `flame`s stand on sand and dirt and the lava cells hold only lava, so no
+  world starts with a fire. A `flame` placed on a plant, or a `campfire`
+  beside one, burns it at start.
 
 ### What a creature drops is gone after ten minutes
 
@@ -15802,9 +15968,12 @@ disappearing mid-rise.
 - **No editor UI.** Both blocks round-trip through `interactionsForSave`
   untouched, so nothing is dropped, but they are authored in `tiles.json` by
   hand.
-- **Orthogonal, same-level spread only.** Diagonals would let a fire cross a
-  one-cell firebreak, which is the one thing a player building one is entitled to
-  rely on. Climbing a storey is a second question about volume.
+- **Orthogonal spread only.** Diagonals would let a fire cross a one-cell
+  firebreak, which is the one thing a player building one is entitled to rely
+  on.
+- **Only `tree`, `apple-tree`, `old-tree`, `small-bush` and `bush-3` grow
+  back.** Every other plant has no `respawn`, so one that burns stays gone
+  until the next deploy rebuilds the map.
 - **A burnt berry bush does not come back.** `tree` and `small-bush` carry a
   `respawn` and an empty cell is what a spawn point refills, but `bush` cannot
   have one: it already turns into `picked-bush` when picked, and a spawn point
@@ -17212,9 +17381,12 @@ the commonest one-cell piece of `dead`.
 `old-tree` used to be one 2×2 prop a level tall with a crown drawn three
 levels high, so it was drawn over anybody behind it and nothing could lift
 it: the roof-cut only takes cells on levels above the viewer. It is now
-three tiles (`app/editor/compose/tallTrees.ts`): `old-tree`, one cell and a
-whole level tall, then 0 to 3 `old-tree-trunk`s of half a level each, then an
-`old-tree-crown`, a scatter tile with four crowns. The trunks and crown start
+three tiles: `old-tree`, one cell and a whole level tall, then 0 to 3
+`old-tree-trunk`s of half a level each, then an `old-tree-crown`, a scatter
+tile with four crowns. `old-tree` declares the other two as its `pieces` in
+`data/tiles.json`, each with its least and most count. Nothing in the editor
+or the game names a tree: they read `pieces` (`app/lib/pieces.ts`,
+`app/editor/compose/pieces.ts`), so any tile can be made of parts this way. The trunks and crown start
 on the level above the base and go on to the next level whenever one fills,
 so the crown always has a level of its own. The crown is two units tall in
 the catalogue, so a crown on a trunk fills a level and never overflows into
@@ -17243,8 +17415,19 @@ the next; its art rises well past that.
   wood, or every storey once the fill ran past `MAX_CUT_CELLS`.
 - **The trunks and crown pass light.** A crown that did not would shade the
   ground under it as a roof does. The base blocks light, as the old tree did.
-- **What is not handled:** burning the base leaves the trunks and crown
-  standing until the base respawns, since only the map build fells them.
+- **In the game, a tile and its `pieces` stand and fall together**
+  (`app/game/pieces.ts`). A base or piece that wears away, or turns into a
+  tile of another base, takes every piece of its base above it, and the
+  `EndureIndex` forgets their burns so no plume is left in the air
+  (`GameSession.fellPiecesOver`). `findSpawnPoints` records the pieces over a
+  base that respawns as `SpawnPoint.pieces`, and `respawnAt` grows them back
+  on each level still empty. A point stored before that field existed grows
+  back the base alone. Nothing else removes a base in play yet: a decay or an
+  extraction that did would leave its pieces standing.
+- **An old tree burns crown first.** Fire climbs it one piece a beat (see *A
+  fire also goes up and down a column*). With the base at 48 durability, a
+  trunk at 32 and the crown at 24, under an `arcane-flame` the crown goes at
+  about 9.3 seconds, the trunks at 9.5 and the base at 12.8.
 
 ### A hill and a river declare; a road builds
 
@@ -20514,20 +20697,13 @@ order:
 Nothing is cast while talking, gathering, crafting or cooking: a cast cancels
 an extraction.
 
-**Stones come from chests and the forge, never a shop.** A bot keeps every
-stone and every forge input (`Economy.forges`), and picks them up.
-`forgeRecipes` finds every recipe whose outputs are all stones, so nothing in
-the bots names the stone forge. `forgeOrders` decides which are worth making:
-
-- Anything that is not yet a stone, such as a blank, is always forged.
-- A pair is merged only when the result can be cast now and is worth more,
-  on average over its chance, than the better stone going in.
-
-The second rule rarely passes, and that is the catalogue rather than the
-rule. Every cast adds a flat amount from mastery (`spellPower`), so the fast
-first-rung stones gain most from it: at Arcane 20 and Fire 5 a Cinder does
-about 1.9 a second and an Ember 1.8. `stoneWorth` counts damage only, not a
-bolt's statuses or reach.
+**Stones come from chests and the carver, never a shop.** A bot keeps every
+stone and every input of a recipe that makes one (`Economy.forges`), and picks
+them up. `forgeRecipes` finds every recipe whose outputs are all stones, so
+nothing in the bots names Hesper Vaun. `forgeOrders` keeps those that spend
+something not yet a stone, such as a blank, and that the bot can pay for.
+No recipe makes a stone from stones, so a bot never trades runes it has for
+one it might roll.
 
 The planner sends the bot to forge when it carries something worth forging
 and has seen a forge or remembers one (`canForge`). A `craft` act walks to a

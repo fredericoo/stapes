@@ -189,6 +189,8 @@ export type TileFalls = { south: string[]; east: string[] };
  */
 export type ItemBinding = "keptOnDeath" | "soulbound";
 
+export type TilePiece = { tileId: string; min: number; max: number };
+
 export type TileDef = StateSprites & {
   id: string;
   name: string;
@@ -243,6 +245,12 @@ export type TileDef = StateSprites & {
    * made of these, so walking behind one lifts that tree and not the wood.
    */
   cutAlone?: boolean;
+  /**
+   * Tiles that stand on this one as parts of one thing, bottom up from the
+   * level above it, each between `min` and `max` times. This tile must fill
+   * its level. The pieces go when it goes and grow back with it.
+   */
+  pieces?: readonly TilePiece[];
   intangible?: boolean;
   affectedByGravity?: boolean;
   walkable?: boolean;

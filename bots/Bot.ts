@@ -2347,7 +2347,7 @@ export class Bot {
   ): boolean {
     const waiting = awaitsBelting(equipment, this.tilesById, body, this.economy.taste);
     const orders = [
-      ...forgeOrders(this.tilesById, this.statusDefs, equipment, body),
+      ...forgeOrders(this.tilesById, equipment),
       ...beltOrders(this.tilesById, waiting),
     ];
     if (orders.length === 0) return false;

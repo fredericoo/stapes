@@ -1,5 +1,22 @@
 # rune-isle
 
+## 0.27.0
+
+### Minor Changes
+
+- When you die you now leave a corpse where you fell, with your name and how you died on it, holding everything that was in your bag. Loot it before it rots into a skeleton: what is left on it is lost, and the skeleton crumbles away in time. You come back with your bag empty instead of losing it, and a skull no longer lies on top of your things where nobody can reach them.
+- The Isa ice cube can now be pushed over any ground, and it melts at once if it is pushed onto a flame or caught in fire.
+- In the deep woods north-west of the druids' town, an old stair with no steps left climbs to Raido Hollow, ringed by cliffs, and only Isa gets you up it. Drop in, get past the moss trolls and anacondas, and a chest in the ruined temple holds the Raido, a legendary nature rune that carries you two cells forward, clear over a gap you would otherwise fall into. It is the only way back out across the stepping stones over the mere.
+- Water now puts out fire at once: nothing standing in water can catch fire, a fire cannot spread into it, a flame that lands on it goes out, and you cannot be set alight while you are in it.
+
+### Patch Changes
+
+- Isa's block of ice now melts just as the rune is ready to cast again, so one caster can no longer stand a second block on the first. Several casters together still can.
+- The Glacier rune is now called Isa, the old rune for ice. It still raises the same block of ice, and the one you already have is renamed too.
+- The chests that hold Isa and Raido now creak loudly when you open them, and whatever lives nearby comes to look. Anacondas spot you from further away, moss trolls walk towards noises they hear, and the Raido chest gives you just the rune, so it needs one free slot in your bag. The stepping stones out of Raido Hollow are now carved from the same white stone as the temples.
+- Hovering a rune on your rune belt now shows its item card straight away, the same card you see for it in your bag.
+- You no longer walk into the fire on your first steps off the shipwreck beach, and Tove now waits right beside it.
+
 ## 0.26.0
 
 ### Minor Changes

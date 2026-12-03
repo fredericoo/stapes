@@ -334,6 +334,7 @@ export type DealRefusal =
   | "out-of-stock"
   | "merchant-cash"
   | "your-cash"
+  | "nothing-back"
   | "not-worth-it"
   | "no-room";
 
@@ -376,6 +377,7 @@ export function settleDeal(
   if (!left) return refuse("out-of-stock");
   if (deal.theirs.cash > state.cash) return refuse("merchant-cash");
   if (deal.mine.cash > carriedCash(tilesById, kit)) return refuse("your-cash");
+  if (deal.theirs.items.length === 0 && deal.theirs.cash === 0) return refuse("nothing-back");
   if (!agrees(appraisal)) return refuse("not-worth-it");
 
   if (deal.mine.cash > 0) kit = payCash(tilesById, kit, deal.mine.cash, mintId);

@@ -1,7 +1,7 @@
 # Trade
 
 The design for buying and selling with an NPC in one trade window, after the
-trade screen in Gothic 1 and 2. Prices, categories, the `merchant` block, the server side of a deal and the trade window are built, and the camp's shops trade through it; the other shops are still menus of `request_trade`. It replaces the
+trade screen in Gothic 1 and 2. Prices, categories, the `merchant` block, the server side of a deal and the trade window are built, and every shop that both buys and sells, or trades a long list, trades through it; the few that stay menus of `request_trade` are listed in `docs/notes.md` under *The shops are merchants*. It replaces the
 shop menus of `request_trade` commands described in `docs/notes.md` under
 *A shop with a catalogue is a menu of menus*.
 
@@ -105,7 +105,9 @@ quest that hands over a reward, and stops being how a shop is built.
 
 The merchant values what it receives at `price × buyRate` and what it gives
 at `price`, with cash at face value on both sides. It agrees when what it
-receives is worth at least what it gives.
+receives is worth at least what it gives, and it gives something: a deal
+with nothing on the merchant's side is refused, so a player cannot sell an
+item or hand over cash for nothing by forgetting to ask.
 
 - **A merchant always sells at `price`.** There is no sell rate. Two
   merchants charging different amounts for one item would only send players
@@ -137,6 +139,12 @@ from its stock, and the skins it takes are gone rather than offered for sale.
 - **Kept in memory and never checkpointed.** Each server start builds every
   merchant's stock and cash from its `merchant` block. A daily restart at
   06:00 refills them. Until then a merchant can run out of an item or of cash.
+- **Sized for one day.** The world restarts at least daily, on a deploy if not
+  at 06:00, so a `merchant` block holds one day's trade for about fifty new
+  players and the regulars: 60 of a first-tier item, 30 of a middle one, 15 of
+  the top rung, 100 to 150 of each food. A buyer that sells nothing, such as
+  Abel Strand or Magda Fenwick, carries the cash for a day of buying, because
+  nothing it sells ever refills it.
 - **Keyed by the NPC's spawn point** (`SpawnPoint.key`), not its body. A
   merchant who is killed and respawns at the same placement keeps the stock and
   cash it had, so killing one does not refill the shop.

@@ -5,6 +5,7 @@ import { resolveRespawn, type RespawnInteraction } from "../lib/interactions";
 import { getStack, listCoords, presentLevels } from "../lib/mapData";
 import { findActorAnywhere } from "./actors";
 import { cellKey } from "./pressurePlates";
+import { piecesOver } from "./pieces";
 
 export type SpawnPoint = {
   key: string;
@@ -14,6 +15,8 @@ export type SpawnPoint = {
   ownerId?: string;
   count?: number;
   itemIds?: string[];
+  /** The `pieces` that stood on a base, one stack per level from the level above, so it grows back whole. */
+  pieces?: PlacedTile[][];
 };
 
 export type RespawnOutcome = { kind: "done"; itemId?: string } | { kind: "blocked" };
@@ -72,6 +75,7 @@ export function findSpawnPoints(map: MapFile, tilesById: Record<string, TileDef>
             existing.itemIds = [...(existing.itemIds ?? []), placed.itemId];
           }
         } else {
+          const pieces = def.pieces?.length ? piecesOver(map, cell, def.id, tilesById) : [];
           points.set(key, {
             key,
             cell,
@@ -79,6 +83,7 @@ export function findSpawnPoints(map: MapFile, tilesById: Record<string, TileDef>
             placed: authoredPlacement(placed),
             count: 1,
             ...(placed.itemId ? { itemIds: [placed.itemId] } : {}),
+            ...(pieces.length > 0 ? { pieces } : {}),
           });
         }
       });
