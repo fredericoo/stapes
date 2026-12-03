@@ -15598,6 +15598,32 @@ authored numbers are legible: `burned` takes `ceil(MAX_HP / 100)` every 250 ms,
 so anything under a hundred durability loses exactly four a second. Grass at 12
 is three seconds; a tree at 28 is seven.
 
+Every plant and every piece of dead wood on the map burns away to nothing, except
+`grass-2` and `tuft`, which leave dirt. The rate follows how dry and how big the
+thing is:
+
+| durability | seconds | tiles                                                                                   |
+| ---------- | ------- | --------------------------------------------------------------------------------------- |
+| 8          | 2       | flowers, fern, reeds, cattails (and their trodden forms), vines, ivy, `moss-top`, `wreck-planks` |
+| 12         | 3       | grass, tufts, `undergrowth`, `tree-roots`                                               |
+| 16         | 4       | bushes, `driftwood`                                                                     |
+| 20         | 5       | `dead-tree`, `prickly-pear`, `tree-stump`                                               |
+| 24         | 6       | `fallen-log`, `wreck-mast`, `barrel-cactus`, `old-tree-crown`                           |
+| 28         | 7       | `tree`, `apple-tree`                                                                    |
+| 32 to 48   | 8 to 12 | `old-tree-trunk` 32, `saguaro` 36, `snowy-pine` 40, `old-tree` 48                       |
+
+- **The wreck's `wreck-hull` and `wreck-ribs` do not burn.** The ribs at the
+  foot of the west hill are what stop a player wading west along the shore
+  from the guided start (see `docs/world-design.md`), and the hull is the
+  wreck itself.
+- **Reeds and cattails in a swamp or in water never catch**, because `swamp`
+  and `water` remove `burned` from their cell. Duckweed and swamp lilies grow
+  only on water, so they carry no `endure`.
+- **Nothing that burns stands beside a source on the shipped map.** The two
+  `flame`s stand on sand and dirt and the lava cells hold only lava, so no
+  world starts with a fire. A `flame` placed on a plant, or a `campfire`
+  beside one, burns it at start.
+
 ### What a creature drops is gone after ten minutes
 
 A resident's death drops its kit and its remains (`dropKit`, `dropRemains`),
@@ -15779,6 +15805,9 @@ disappearing mid-rise.
 - **Orthogonal, same-level spread only.** Diagonals would let a fire cross a
   one-cell firebreak, which is the one thing a player building one is entitled to
   rely on. Climbing a storey is a second question about volume.
+- **Only `tree`, `apple-tree`, `old-tree`, `small-bush` and `bush-3` grow
+  back.** Every other plant has no `respawn`, so one that burns stays gone
+  until the next deploy rebuilds the map.
 - **A burnt berry bush does not come back.** `tree` and `small-bush` carry a
   `respawn` and an empty cell is what a spawn point refills, but `bush` cannot
   have one: it already turns into `picked-bush` when picked, and a spawn point

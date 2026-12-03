@@ -101087,7 +101087,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 20,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "waterfall-top",
@@ -101729,6 +101740,17 @@
         "from": 7,
         "to": 18
       }
+    },
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
     }
   },
   {
@@ -101941,6 +101963,17 @@
       "hours": {
         "from": 7,
         "to": 18
+      }
+    },
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
       }
     }
   },
@@ -106013,6 +106046,15 @@
         "tileId": "reeds-trodden",
         "type": "gte",
         "height": 1
+      },
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
       }
     },
     "particles": {
@@ -106170,6 +106212,15 @@
         "tileId": "cattails-trodden",
         "type": "gte",
         "height": 1
+      },
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
       }
     },
     "particles": {
@@ -106414,6 +106465,15 @@
         "tileId": "reeds",
         "type": "lte",
         "height": 0
+      },
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
       }
     }
   },
@@ -106477,6 +106537,15 @@
         "tileId": "cattails",
         "type": "lte",
         "height": 0
+      },
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
       }
     }
   },
@@ -107696,6 +107765,17 @@
           "durationMs": 200
         }
       ]
+    },
+    "interactions": {
+      "endure": {
+        "durability": 36,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
     }
   },
   {
@@ -107730,6 +107810,17 @@
           "durationMs": 200
         }
       ]
+    },
+    "interactions": {
+      "endure": {
+        "durability": 24,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
     }
   },
   {
@@ -107764,6 +107855,17 @@
           "durationMs": 200
         }
       ]
+    },
+    "interactions": {
+      "endure": {
+        "durability": 20,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
     }
   },
   {
@@ -114964,7 +115066,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 40,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "snowy-rock",
@@ -130328,7 +130441,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "driftwood",
@@ -130362,6 +130486,17 @@
           "durationMs": 200
         }
       ]
+    },
+    "interactions": {
+      "endure": {
+        "durability": 16,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
     }
   },
   {
@@ -130509,6 +130644,17 @@
           "durationMs": 200
         }
       ]
+    },
+    "interactions": {
+      "endure": {
+        "durability": 24,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
     }
   },
   {
@@ -132426,7 +132572,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "vines-east",
@@ -132519,7 +132676,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "vines-corner",
@@ -132612,7 +132780,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "moss-top",
@@ -132705,7 +132884,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ivy-north",
@@ -132798,7 +132988,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ivy-west",
@@ -132891,7 +133092,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ivy-tall-north",
@@ -132984,7 +133196,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ivy-tall-west",
@@ -133077,7 +133300,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "rubble",
@@ -190149,6 +190383,15 @@
         "tileId": "fern-trodden",
         "type": "gte",
         "height": 1
+      },
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
       }
     }
   },
@@ -190211,6 +190454,15 @@
         "tileId": "fern",
         "type": "lte",
         "height": 0
+      },
+      "endure": {
+        "durability": 8,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
       }
     },
     "scatterSeed": 1817726001
@@ -190269,7 +190521,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 12,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "tree-roots",
@@ -190325,7 +190588,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 12,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "gold",
@@ -209496,7 +209770,18 @@
           }
         ]
       }
-    ]
+    ],
+    "interactions": {
+      "endure": {
+        "durability": 24,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
+    }
   },
   {
     "id": "old-tree-trunk",
@@ -209531,6 +209816,17 @@
           "durationMs": 200
         }
       ]
+    },
+    "interactions": {
+      "endure": {
+        "durability": 32,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": ""
+          }
+        ]
+      }
     }
   },
   {
