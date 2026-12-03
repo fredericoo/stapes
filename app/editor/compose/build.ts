@@ -23,7 +23,7 @@ import {
 } from "./components/mask";
 import { isWet } from "./components/line";
 import { TILES, wrongTile } from "./field";
-import { fellAbove } from "./tallTrees";
+import { fellAbove } from "./pieces";
 import { layOut, pointFrame, pointIn, type Layout, type Placement } from "./layout";
 import type { StackPool } from "../../lib/stackPool";
 
@@ -603,6 +603,7 @@ export function buildMap(
             kept,
             (x, y, z) => getStack(map, x, y, z),
             (x, y, z) => getStack(made, x, y, z),
+            tilesById,
           );
           map = settleSpans(current, setStacks(made, share(felled)), tilesById);
           const within = <T extends { x: number; y: number }>(cells: readonly T[]) =>

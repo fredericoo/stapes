@@ -5,7 +5,7 @@ import { fbm, gridIndex, gridX, gridY, hashCell, inGrid, newGrid, randomAt } fro
 import type { Component } from "../build";
 import { TILES, field } from "../field";
 import { anchorFrom, atCliffFoot, placer } from "../placing";
-import { TALL_TREES } from "../tallTrees";
+import { piecesOf } from "../../../lib/pieces";
 import { OPEN, OUTSIDE, TREE, growWoodland } from "../woodland";
 
 const ForestSchema = v.object({
@@ -103,7 +103,7 @@ export function forestMix(density: number): ForestMix {
 const STAND_SCALE = 13;
 
 /**
- * How many cells clear of each other two tall trees (`TALL_TREES`) stand. A
+ * How many cells clear of each other two tall trees (tiles with `pieces`) stand. A
  * tall tree takes one cell and its crown spreads over the cells round it, so
  * a stand of them packed cell to cell draws as one dark mass; the commonest
  * one-cell tree grows in between instead.
@@ -187,7 +187,11 @@ export const forest: Component<ForestProps> = {
       inGrid(grid, x, y) ? wood.cells[gridIndex(grid, x, y)]! : OUTSIDE;
     const singleOf = (entries: Weighted) =>
       [...entries]
-        .filter((t) => !coversCells(footprintOf(ctx.tilesById[t.tile])) && !TALL_TREES[t.tile])
+        .filter(
+          (t) =>
+            !coversCells(footprintOf(ctx.tilesById[t.tile])) &&
+            piecesOf(ctx.tilesById[t.tile]).length === 0,
+        )
         .sort((a, b) => b.weight - a.weight)[0]?.tile;
     const placing = placer(ctx);
     /** What blocks a way grows only on the wood's tree cells, which `growWoodland` has kept from shutting anywhere in. */
@@ -250,7 +254,7 @@ export const forest: Component<ForestProps> = {
           if (tallHere) {
             const pick = pickWeighted(props.tall, hashCell(x, y, ctx.seed ^ PICK_SALT));
             const grew = grow(pick, props.tall, x, y);
-            if (grew && TALL_TREES[grew]) tall.add(`${x},${y}`);
+            if (grew && piecesOf(ctx.tilesById[grew]).length > 0) tall.add(`${x},${y}`);
             if (grew) continue;
           }
           const pick = pickWeighted(props.trees, hashCell(x, y, ctx.seed ^ PICK_SALT), stand(x, y));

@@ -17215,9 +17215,12 @@ the commonest one-cell piece of `dead`.
 `old-tree` used to be one 2×2 prop a level tall with a crown drawn three
 levels high, so it was drawn over anybody behind it and nothing could lift
 it: the roof-cut only takes cells on levels above the viewer. It is now
-three tiles (`app/editor/compose/tallTrees.ts`): `old-tree`, one cell and a
-whole level tall, then 0 to 3 `old-tree-trunk`s of half a level each, then an
-`old-tree-crown`, a scatter tile with four crowns. The trunks and crown start
+three tiles: `old-tree`, one cell and a whole level tall, then 0 to 3
+`old-tree-trunk`s of half a level each, then an `old-tree-crown`, a scatter
+tile with four crowns. `old-tree` declares the other two as its `pieces` in
+`data/tiles.json`, each with its least and most count. Nothing in the editor
+or the game names a tree: they read `pieces` (`app/lib/pieces.ts`,
+`app/editor/compose/pieces.ts`), so any tile can be made of parts this way. The trunks and crown start
 on the level above the base and go on to the next level whenever one fills,
 so the crown always has a level of its own. The crown is two units tall in
 the catalogue, so a crown on a trunk fills a level and never overflows into
