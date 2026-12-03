@@ -2126,8 +2126,15 @@ hands it over for, with what that shop takes priced the same way, or the
 most a shop pays for a tile no shop hands over. `shopArbitrage.test.ts` fails
 when any dialog trade gives a player more worth than it takes, which covers
 a shop that pays more for an item than another charges, a barter that turns
-cheap items into dear ones, and a loop of barters. It counts a trade behind a
-one-time tag as repeatable, and it does not read craft recipes.
+cheap items into dear ones, and a loop of barters. It does not read craft
+recipes. It leaves out a one-off: a trade whose `traded` branch writes a tag,
+and that no path through the script reaches once the player has that tag
+(`isOneOff`, which walks the script taking every other condition both ways).
+Tags survive death, so a one-off goes through once per character and is no
+way to make money; counted, a free one prices what it gives at 0, so every
+shop that buys it reads as a profit: Tove's two `raw-meat`, which four
+merchants buy at 1 gold. A trade that tags but is still reachable, such as one
+behind a choice that does not check the tag, is counted.
 
 **Every creature with an element also drops that element's essence**, rarely,
 as the first thing in the same bag, so a crowded bag never crowds it out. A
@@ -2171,6 +2178,12 @@ hour.
   `{ cond: "rated_below", rating }` asks whether the player's rating (the ⭐
   on their stats panel, `rating` in `app/lib/mastery.ts`) is under the number,
   read through `PartnerView.rating`. Try it has a pretend rating field.
+  `{ cond: "carrying", tileId, count }` asks whether the player carries at
+  least `count` of the tile, counted by `carriedCount` in `app/game/trade.ts`
+  exactly as a trade counts what it may take: hands, worn bag and bags held,
+  never the rune belt. It is how a script checks that the player did what it
+  asked, as Tove does when she sends a player to cook her raw meat. Try it
+  answers it from the pretend kit.
 - **`switch` does not hold any state of its own.** It throws every placed tile
   on its `channel` that has a `switch` interaction, exactly as if somebody had
   used each one, so the lever's own `emit` drives whatever is wired to the
@@ -2178,12 +2191,6 @@ hour.
   `"off"` skips a lever already emitting that value; a lever with no `emit`
   counts as off. A channel with no lever on it is an effect that does
   nothing, like a status nobody authored. The lever can stand anywhere,
-  `{ cond: "carrying", tileId, count }` asks whether the player carries at
-  least `count` of the tile, counted by `carriedCount` in `app/game/trade.ts`
-  exactly as a trade counts what it may take: hands, worn bag and bags held,
-  never the rune belt. It is how a script checks that the player did what it
-  asked, as Tove does when she sends a player to cook her raw meat. Try it
-  answers it from the pretend kit.
   including somewhere nobody can reach, which is how a conversation becomes
   the only way to work it.
 - **`teleport` is the teleport tile's move with the destination in the
