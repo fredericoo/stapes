@@ -12609,24 +12609,23 @@ It is **first** in `striking`, unlike the troll's: the hold is the special move
 and the bite is the filler, so the snake takes it whenever it is off cooldown
 and goes back to biting for the twelve seconds in between.
 
-**A wounded wolf breaks off.** Three rows and a state:
+**A wounded wolf breaks off.** It runs `flees-when-hurt` below 35% health,
+starting at 12 cells and running until its prey is 16 away, then lying low (see
+"Flees-when-hurt runs past where it began, then lies low").
 
-- The row that sends it to `slinking` is **first in the table** and `from: any`.
-  That position is the whole of what makes it work — the row above it used to be
-  "whoever hit you is your prey", so a wolf that had decided to leave was dragged
-  back into the fight by the next blow.
-- It re-fires every round while it holds, and that is free: a transition into the
-  state you are already in is a no-op — no `onEnter`, no reset — and it keeps
-  every row below it quiet until the wolf is clear. It is also why there is no
-  `stuck` row for a cornered wolf: nothing below the slink row gets a turn, so a
-  wolf with a wall behind it backs into it and holds. That is what the rabbit's
-  `cornered` amounts to anyway.
-- Two ways out, and it takes whichever comes first: out of range, or healed. The
-  second is what makes the loop worth having, because the wolf already had a
-  `feeding` state — hurt, break off, find a carcass, `fed` puts the health back,
-  come back. Feeding is deliberately **not** gated on being unhurt, for exactly
-  that reason; the two hunt-entry rows are, so a hurt wolf does not pick a new
-  fight on the way.
+- Its `from: any` rows (a blow, a player in sight, a deer in sight, meat in
+  sight) are `fight` triggers, and its authored states have bands. A trigger
+  leaves only the states below its band, so none of them leave the trait's
+  `danger` states. When `slinking` was authored and `from: any`, it had to be
+  the first row in the table, or a blow pulled the wolf back into the fight.
+  Even first, it was left on the next turn, because it stopped at the same
+  distance it started.
+- Feeding is deliberately **not** gated on being unhurt: hurt, break off, find
+  a carcass, `fed` puts the health back, come back. The hunt-entry triggers are
+  gated, so a hurt wolf does not pick a new fight on the way.
+- A hunt ends past 14 cells only once nothing has struck the wolf for 5
+  seconds. Otherwise a player shooting from 15 cells starts and stops the hunt
+  with every arrow.
 
 **`paralysed` is the strongest thing a status may say about a pair of legs, and
 it is deliberately not a stun.** `-90` is the floor `../lib/walkSpeed` clamps to,
@@ -12637,9 +12636,9 @@ adding to it, and it leaves `spd` alone — a held body still swings at whatever
 is holding it.
 
 **These are driven in a test rather than read.** `battle.test.ts` builds a board
-by hand and runs the real bodies on it, because what makes the wolf work is the
-*order* of its transition rows, and a table read for its contents would pass
-with the rows either way round.
+by hand and runs the real bodies on it, because what makes the wolf work is
+which rows may leave which states, and a table read for its contents would pass
+with the bands either way round.
 
 ## A body can have spells as well as hold them
 
@@ -13046,13 +13045,10 @@ What it assumes, each of which a real brain could break:
 - It cannot see what an action changes. A pounce that leaves the cat `winded`
   is read as a loop if `winded` were not on the way in.
 
-`app/game/brainOscillation.shipped.test.ts` runs it over every shipped brain.
-`brainOscillation.known.json` lists the loops already shipped when it was
-written, keyed by tile and path; a brain may lose one and must take it off the
-list, and must not gain one. Most of the list is the town's traits, the cats'
-`answering`, `skittish` and the wolves' authored `slinking`. The troll's
-`lurking → hunting → lurking` is left on it: shot from 13 cells it hunts and
-gives up on the same turn, because it gives up beyond 12.
+`app/game/brainOscillation.shipped.test.ts` runs it over every shipped brain
+and fails on any loop it finds, so a brain that can be driven round a loop
+does not ship. Its message names the tile, the loop and the world that drives
+it. `bun run test:unit` runs it in CI.
 
 The whole catalogue checks in about two seconds. That depends on the search
 keeping a set of values per variable and splitting it by whether one condition
@@ -13072,6 +13068,51 @@ for a minute.
 lying-low state keeps a creature whose rest walks it home from walking straight
 back to the player who hurt it; the troll now cries out about every 15 seconds
 when a player stands at its den, rather than every 1.8.
+
+### How the shipped loops were taken out
+
+When the check was first run, it found 332 loops across about 60 brains. Each
+was removed in one of a few ways, and a new loop is likely to need one of the
+same:
+
+- **An `any` row became a banded trigger.** An authored `from: "any"` row
+  also leaves the states a trait marks `danger`, so a blow or a sight pulled a
+  fleeing creature out of its flight on every turn. Moved to `triggers` with a
+  band, it leaves only states below that band. The authored states it should
+  not leave are given a band at least as high. This applies to the wolves' hunts and
+  feeding, the guards' `attacked`, and Hamid's panic, night, leash and
+  listening rows.
+- **A state entered to cast waits for the spell.** `icing`, `rooting`, the
+  slimes' `splitting`, the charges of the bear, boar and ridge goat, the bear's
+  `enraging`, the cats' `pouncing`, and every `snacking` row are gated on
+  `spell_ready`. Without it, the state was entered on every turn the spell was
+  cooling, and left on the next.
+- **Two radii instead of one.** A behaviour that starts and stops at the same
+  distance is started and stopped by one step. Examples:
+  - `keeps-the-peace` starts a hunt within `start` (30) and gives up past
+    `leash` (40).
+  - The bog imp hunts within 30 of home and leashes at 36, and feeds within 16
+    and leashes at 18.
+  - Iolanthe takes on an attacker within 10 and gives up at 12.
+  - Runa practises on a dummy within 7 and stops at 9.
+  - `defends-its-own` turns only on an attacker within `calm`.
+- **Giving up waits for the blows to stop.** A hunt that ends past a distance
+  also needs `not attacked withinMs 5000` (trolls, wolves, the cyclops), or a
+  ranged attacker starts and stops it with every shot. `townsfolk-fight`'s
+  flight ends the same way.
+- **A dwell.** A strike seen elsewhere (`witnessed`) is true only on the turn
+  of the strike, so nothing it starts can wait for it to stop.
+  `townsfolk-fight` and `defends-its-own` therefore keep at it for at least
+  `settle` (3 seconds). A cat `answering` a call holds for 3 seconds before it
+  follows. Before, it held for one turn, and the call still in the air sent it
+  back.
+- **A cornered animal waits before it bolts again.** `skittish` and the deer
+  hold `cornered` for a pause, 2 seconds by default, then try to flee. Before,
+  a threat in sight sent them back to `flee`, which was stuck at once.
+- **The hunt was taken out of the feeding row.** The yeti, cyclops and bog imp
+  had `from: "any"` rows to `feeding`, so meat in sight pulled them out of a
+  hunt that the next turn resumed. The rows now list every state except the
+  hunt.
 
 ## A creature can ask the time, and the session is handed a clock to answer
 
@@ -13187,8 +13228,7 @@ through dawn, and a wolf that went to bed at four would be asleep in the dark.
   bolt `on: "caster"` that applies the `sleep` status, so the wolf heals, cannot
   act, and its brain stops until the status runs out or it takes damage. Then
   the brain runs again. If anybody attacked it in its sleep — a blow, a bolt, a
-  conjure under it — `attacked` fires first, below, unless the `slinking` row
-  above it holds; otherwise by day it is still
+  conjure under it — the `attacked` trigger fires first; otherwise by day it is still
   `denned` and casts again, and at night the row out of `denned` fires first.
   The line names no `of`, which is how a `cast` says "no target" — see the next
   section. The spell has no `castTimeMs`, because the minimum is 200ms and an
@@ -13205,8 +13245,8 @@ through dawn, and a wolf that went to bed at four would be asleep in the dark.
   and going for meat it can see. A sleeping wolf with somebody standing in front
   of it does nothing.
 - **Being attacked is not gated.** `attacked → hunting` fires at any hour, so a
-  wolf hit by day fights back. That is why `hunting` and `slinking` are left off
-  the list above: a `from: hunting` row to the den would pull it out of the
+  wolf hit by day fights back. That is why `hunting` and the flight states are
+  left off the list above: a `from: hunting` row to the den would pull it out of the
   fight on the next turn. A hunt that ends by day goes to `prowling`, and from
   there to the den, where it stays — it does not walk home first.
 
