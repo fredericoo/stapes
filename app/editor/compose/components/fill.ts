@@ -5,6 +5,7 @@ import { placed } from "../../generator";
 import type { BuildContext, Component } from "../build";
 import { TILES, field } from "../field";
 import { brinkOf, groundOf, isBrink, isFlat } from "../brinks";
+import { STRAY_POOL_CELLS } from "./island";
 import { isWet } from "./line";
 
 const FillSchema = v.object({
@@ -16,6 +17,8 @@ const FillSchema = v.object({
 });
 
 export type FillProps = v.InferOutput<typeof FillSchema>;
+
+const DEEP_WATER = "deep-water";
 
 const N8 = [
   [1, 0],
@@ -34,6 +37,33 @@ const N4 = [
   [0, 1],
   [0, -1],
 ] as const;
+
+/**
+ * Marks as rim every pool of the middle of at most `STRAY_POOL_CELLS` cells,
+ * so a lake whose deep middle is pinched by its shallow rim has no lone deep
+ * cell or pair left in it.
+ */
+function rimStrayPools(depth: Int32Array, width: number, edgeWidth: number) {
+  const seen = new Uint8Array(depth.length);
+  for (let start = 0; start < depth.length; start++) {
+    if (seen[start] || depth[start]! <= edgeWidth) continue;
+    seen[start] = 1;
+    const pool = [start];
+    for (let head = 0; head < pool.length; head++) {
+      const i = pool[head]!;
+      const x = i % width;
+      for (const [dx, dy] of N4) {
+        const nx = x + dx;
+        const j = i + dy * width + dx;
+        if (nx < 0 || nx >= width || j < 0 || j >= depth.length) continue;
+        if (seen[j] || depth[j]! <= edgeWidth) continue;
+        seen[j] = 1;
+        pool.push(j);
+      }
+    }
+    if (pool.length <= STRAY_POOL_CELLS) for (const i of pool) depth[i] = edgeWidth;
+  }
+}
 
 /**
  * The ground at the foot of a cliff is in the column of the raised cell, under
@@ -85,7 +115,8 @@ function feet(
  * it is cut from, and in those two modes takes the brink of what is laid on
  * it instead of being covered, where that ground has a brink. Cells within
  * `edgeWidth` steps of the area's edge get the `edge` stack instead, so a
- * lake can be shallow round a deep middle.
+ * lake can be shallow round a deep middle; a deep-water middle pinched to a pool
+ * of one or two cells gets the `edge` too.
  */
 export const fill: Component<FillProps> = {
   type: "fill",
@@ -148,6 +179,9 @@ export const fill: Component<FillProps> = {
       if (!brink) return laid;
       return [placed(brink, ctx.tilesById), ...laid.filter((p) => !isFlat(p, ctx.tilesById))];
     };
+    if (props.tiles.includes(DEEP_WATER) && props.edge.length) {
+      rimStrayPools(depth, width, props.edgeWidth);
+    }
     const inner = stackOf(props.tiles);
     const rim = props.edge.length ? stackOf(props.edge) : inner;
     const edits: StackEdit[] = [];

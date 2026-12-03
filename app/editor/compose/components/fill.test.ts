@@ -20,6 +20,12 @@ describe("fill", () => {
     ).toEqual([]);
   });
 
+  it("lays no deep middle of one or two cells where the rim pinches it", () => {
+    const built = buildTree(land(SIZE, [node("fill", {}, { frame: frame(10, 3, 6, 5) })]));
+    const waded = reach(built, WEST, { wading: true });
+    expect([waded.has("0:12,5"), waded.has("0:13,5")], sketch(built)).toEqual([true, true]);
+  });
+
   it("is waded from side to side when it is shallows throughout", () => {
     const built = lake({ tiles: ["water"], edge: [] });
     expect(walks(built, WEST, EAST), sketch(built)).toBe(false);

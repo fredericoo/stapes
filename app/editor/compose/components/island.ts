@@ -35,6 +35,8 @@ const MIN_COAST_SCALE = 6;
 const COAST_SCALE_SHARE = 0.25;
 const MAX_WOBBLE = 0.6;
 const LAND_ABOVE = 0.15;
+export const STRAY_POOL_CELLS = 2;
+const DEEP_WATER = "deep-water";
 
 const N4 = [
   [0, -1],
@@ -134,6 +136,40 @@ function distanceFrom(g: CellGrid, land: Uint8Array, limit: number): Int32Array 
 }
 
 /**
+ * Cells of deep water left in pools of at most `STRAY_POOL_CELLS` once the
+ * shallows are laid. Shallows reach a number of steps along rows and columns,
+ * so on a diagonal coast or between two coasts the sea past them can be a
+ * thread one cell wide. A pool that reaches past the frame is left alone,
+ * since this island cannot write there.
+ */
+function strayPools(
+  g: CellGrid,
+  frontier: readonly number[],
+  deepAt: (x: number, y: number) => boolean,
+): number[] {
+  const seen = new Set<string>();
+  const stray: number[] = [];
+  for (const start of frontier) {
+    const key = `${gridX(g, start)},${gridY(g, start)}`;
+    if (seen.has(key) || !deepAt(gridX(g, start), gridY(g, start))) continue;
+    seen.add(key);
+    const pool: Array<[number, number]> = [[gridX(g, start), gridY(g, start)]];
+    for (let head = 0; head < pool.length && pool.length <= STRAY_POOL_CELLS; head++) {
+      const [x, y] = pool[head]!;
+      for (const [dx, dy] of N4) {
+        const next = `${x + dx},${y + dy}`;
+        if (seen.has(next) || !deepAt(x + dx, y + dy)) continue;
+        seen.add(next);
+        pool.push([x + dx, y + dy]);
+      }
+    }
+    if (pool.length > STRAY_POOL_CELLS || !pool.every(([x, y]) => inGrid(g, x, y))) continue;
+    for (const [x, y] of pool) stray.push(gridIndex(g, x, y));
+  }
+  return stray;
+}
+
+/**
  * Writes its land and the shallows round it, and nothing further out, so the
  * sea it stands in shows past them. Islands merge: shallows are never laid
  * over land that is already there, and where its land meets an earlier
@@ -141,7 +177,8 @@ function distanceFrom(g: CellGrid, land: Uint8Array, limit: number): Int32Array 
  * land touches are one coast rather than two separated by a channel.
  * Shallows are `water` on a bed of the fill, as Rune Isle's are. Masks cut
  * the land, not the finished island, so a hole a mask makes has shallows and
- * foam round it like any other coast. The land within `beach` cells of the
+ * foam round it like any other coast. A pool of one or two cells of deep
+water left between shallows becomes shallows too. The land within `beach` cells of the
  * coast is declared `bare`, and the build lays none of the ground this
  * island's descendants add there.
  */
@@ -166,6 +203,22 @@ export const island: Component<IslandProps> = {
     const dry = (stack: readonly PlacedTile[]) => stack.length > 0 && !isWet(stack);
     const landNow = Uint8Array.from(land, (l, i) => (l || dry(before(i)) ? 1 : 0));
 
+    const shallow = new Uint8Array(land.length);
+    const frontier: number[] = [];
+    for (let i = 0; i < land.length; i++) {
+      if (land[i]) continue;
+      if (distance[i]! >= 1 && distance[i]! <= props.shore && !dry(before(i))) shallow[i] = 1;
+      else if (distance[i] === props.shore + 1) frontier.push(i);
+    }
+    const deepAt = (x: number, y: number) => {
+      if (inGrid(g, x, y)) {
+        const i = gridIndex(g, x, y);
+        if (land[i] || shallow[i]) return false;
+      }
+      return ctx.stackAt(x, y).at(-1)?.tileId === DEEP_WATER;
+    };
+    for (const i of strayPools(g, frontier, deepAt)) shallow[i] = 1;
+
     const edits: StackEdit[] = [];
     for (let i = 0; i < land.length; i++) {
       const x = gridX(g, i);
@@ -173,7 +226,7 @@ export const island: Component<IslandProps> = {
       const stack = before(i);
       if (land[i]) {
         edits.push({ x, y, z: ctx.z, stack: [tile(props.fill)] });
-      } else if (distance[i]! >= 1 && distance[i]! <= props.shore && !dry(stack)) {
+      } else if (shallow[i]) {
         const shallows = [tile(props.fill), tile("water")];
         if (touches(g, i, landNow, N4)) shallows.push(tile("shore-foam"));
         edits.push({ x, y, z: ctx.z, stack: shallows });
