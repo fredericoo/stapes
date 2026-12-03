@@ -12998,6 +12998,71 @@ wearing off, and a body on more than a full bar is not more than unwounded.
 A brain is not owed a battler block — `health` on a signpost answers no, and its
 `not` answers yes, which is the reading that leaves a signpost standing still.
 
+## A brain is checked for loops it can be driven round
+
+Two creatures were found doing the same thing in two ways. A troll below a
+quarter of its health that was struck left `slinking` for `hunting` on the
+blow, and went back to `slinking` on the next turn because it was still hurt
+and the player was still near: "Mmm. Food." and "WAAAH" on every blow. Struck
+once and left alone, it ran until it was more than 8 cells away, which is where
+it starts running, so the leash on its home walked it back to 7 cells and it
+ran again every 1.8 seconds. A river troll below 40% entered `icing` to cast
+Ice over, which lasts 12 seconds and cools for 45; for the 33 seconds between,
+the cast failed, `after 0` sent it back to `hunting`, and `hunting` sent it
+back to `icing`, a noise each way every 200ms.
+
+`brainOscillations` in `app/game/brainOscillation.ts` finds that kind of loop
+in any brain, after traits are expanded, and knows nothing about creatures. It
+walks every loop of up to four states and searches for one world in which each
+step of the loop is the row the brain would take first: every row above it from
+the same state fails and its own row holds. It reports two kinds:
+
+- **`every_turn`**: one world drives the whole loop, so the brain changes state
+  every turn while nothing around it changes. A blow counts as part of the
+  world, so a loop that needs one is a loop on every blow.
+- **`threshold`**: the loop needs a distance to another body to differ by one
+  cell between its steps. That is a flee or a chase that starts and stops at
+  the same distance, and a body stepping is enough to drive it.
+
+A condition is read as a fact about something with a value: a distance to a
+selector, health, the hour, the sky and whether the body is under it, how long
+a status has left, how long ago the last blow was, or a plain yes-or-no. That
+is what keeps rows that cannot both hold from being read as independent:
+`weather: rain` needs open sky and rain overhead, `status fed` with 4 minutes
+left implies `status fed`. Slots are joined with whatever is bound into them,
+so `prey` is the same body as the attacker or nearest player that filled it.
+
+What it assumes, each of which a real brain could break:
+
+- A timer (`after`) longer than a turn is a deliberate dwell and stops a loop.
+- `stuck` holds only in a state that has no `hold` in its list, because `hold`
+  cannot fail.
+- A loop through a state that casts a spell cannot need that spell ready on
+  another of its turns; the cooldown outlasts a turn. This is why
+  `spell_ready` is a condition at all: a state entered to cast is entered only
+  when the cast can happen, and the check can see that it is gated.
+- Distances to a home, a spot, a thing or a shelter do not wobble: they do not
+  move, and the state walking to them closes the distance.
+- It cannot see what an action changes. A pounce that leaves the cat `winded`
+  is read as a loop if `winded` were not on the way in.
+
+`app/game/brainOscillation.shipped.test.ts` runs it over every shipped brain.
+`brainOscillation.known.json` lists the loops already shipped when it was
+written, keyed by tile and path; a brain may lose one and must take it off the
+list, and must not gain one. Most of the list is the town's traits, the cats'
+`answering`, `skittish` and the wolves' authored `slinking`. The troll's
+`lurking → hunting → lurking` is left on it: shot from 13 cells it hunts and
+gives up on the same turn, because it gives up beyond 12.
+
+The whole catalogue checks in about two seconds. That depends on the search
+keeping a set of values per variable and splitting it by whether one condition
+holds; giving each variable one value at a time took ten seconds for one cat.
+
+`app/game/woundedNoise.test.ts` is the same claim made in the game rather than
+on the table: a troll and a river troll on open ground, hurt, struck once by a
+player who stays beside them, must not make one noise twice within 5 seconds
+for a minute.
+
 ## A creature can ask the time, and the session is handed a clock to answer
 
 `time_of_day` is the condition that makes a nocturnal creature authorable: a bat
