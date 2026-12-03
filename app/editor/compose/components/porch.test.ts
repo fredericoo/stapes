@@ -56,7 +56,7 @@ describe("a porch on a house", () => {
     "stands a forge and an anvil on a smithy porch on the %s side and keeps the door reachable",
     (side) => {
       const built = buildTree(land(SIZE, [withPorch({ side, use: "smithy" })]));
-      const forge = cellsHolding(built, "stone-forge");
+      const forge = cellsHolding(built, "smithy-forge");
       const anvil = cellsHolding(built, "anvil");
       expect([forge.length, anvil.length], sketch(built)).toEqual([1, 1]);
       expect(walks(built, STREET, INDOORS), sketch(built)).toBe(true);

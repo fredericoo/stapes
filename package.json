@@ -44,6 +44,7 @@
     "generate:traps": "bun scripts/generate-traps.ts",
     "generate:lanterns": "bun scripts/generate-lanterns.ts",
     "generate:cauldron": "bun scripts/generate-cauldron.ts",
+    "generate:smithy-forge": "bun scripts/generate-smithy-forge.ts",
     "generate:bookshelves": "bun scripts/generate-bookshelves.ts",
     "generate:runes": "bun scripts/generate-runes.ts",
     "generate:spoils": "bun scripts/generate-spoils.ts",

@@ -119,7 +119,7 @@ function droppedBagWorld(): FlatMapFile {
   return { version: MAP_FILE_VERSION, levels: { "0": cells } };
 }
 
-/** A field with the bot, a chest of `rewards` beside it, and the stone forge a few cells east. */
+/** A field with the bot, a chest of `rewards` beside it, and a rune forge beside that. */
 function forgeWorld(rewards: string[]): FlatMapFile {
   const cells: Record<string, PlacedTile[]> = {};
   for (let x = 0; x < 12; x++) {
@@ -128,7 +128,6 @@ function forgeWorld(rewards: string[]): FlatMapFile {
   cells["1,3"]!.push({ tileId: PLAYER_TILE_ID, direction: "e" });
   cells["1,4"]!.push({ tileId: "quest-chest", rewardTag: "stones", rewardTileIds: rewards });
   cells["2,4"]!.push({ tileId: "rune-forge" });
-  cells["9,3"]!.push({ tileId: "stone-forge" });
   return { version: MAP_FILE_VERSION, levels: { "0": cells } };
 }
 
@@ -608,27 +607,6 @@ it("takes its savings out of the depot once they complete a price, and spends th
   expect(remote.getSnapshot().equipment.weapon?.tileId).toBe("simple-hammer");
   expect(stashed(remote)).toEqual([]);
   expect(carried(remote)).not.toContain("apple-pie");
-});
-
-it("forges the blank stone from the chest at the stone forge", async () => {
-  await harness.blobs.put("map.json", JSON.stringify(forgeWorld(["arcane-stone"])), JSON_TYPE);
-  const { remote, clock } = await joinBot();
-  const bot = new Bot(
-    remote,
-    new ProgressPlanner([{ goal: "open_rewards" }]),
-    tilesById,
-    statuses,
-    {
-      random: () => 0.5,
-      temperament: { ...DEFAULT_TEMPERAMENT, style: "arcane", wanderChance: 0 },
-    },
-  );
-  const forged = () => carried(remote).some((tileId) => tileId.startsWith("rune-"));
-
-  await play(bot, remote, forged, clock);
-
-  expect(carried(remote)).not.toContain("arcane-stone");
-  expect(forged()).toBe(true);
 });
 
 it("belts a spark rune at a rune forge and casts it at a creature, training Arcane", async () => {

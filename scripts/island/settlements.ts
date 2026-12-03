@@ -169,7 +169,7 @@ export function buildDruids(b: Builder, site: Site) {
   b.furnish(wardens, ["wooden-box"]);
   b.furnish(weaving, ["table", "bookshelf", "sack", "sack"]);
   b.stairsUp(weaving);
-  b.furnish(bakehouse, ["stone-forge", "table", "sack", "sack", "barrel"]);
+  b.furnish(bakehouse, ["table", "sack", "sack", "barrel"]);
   b.furnish(apothecary, ["counter-top", "bookshelf", "bookshelf", "barrel"]);
   b.stairsUp(apothecary);
   b.furnish(ledger, ["table", "bookshelf", "bookshelf", "chair"]);
@@ -426,24 +426,14 @@ export function buildWarriors(b: Builder, site: Site) {
     1,
   );
 
-  b.furnish(longhall, [
-    "table",
-    "table",
-    "stool",
-    "stool",
-    "stool",
-    "stool",
-    "stone-forge",
-    "barrel",
-    "barrel",
-  ]);
-  b.furnish(smithy, ["anvil", "stone-forge", "barrel", "bookshelf"]);
+  b.furnish(longhall, ["table", "table", "stool", "stool", "stool", "stool", "barrel", "barrel"]);
+  b.furnish(smithy, ["anvil", "smithy-forge", "barrel", "bookshelf"]);
   b.stairsUp(smithy);
   b.furnish(armoury, ["bookshelf", "bookshelf", "bookshelf", "counter-top"]);
   b.furnish(bowyer, ["table", "bookshelf"]);
   b.furnish(spear, ["bookshelf", "table"]);
   b.furnish(store, ["sack", "sack", "barrel", "barrel", "wooden-box", "counter-top"]);
-  b.furnish(smokehouse, ["stone-forge", "barrel", "sack"]);
+  b.furnish(smokehouse, ["barrel", "sack"]);
   b.furnish(cooperage, ["barrel", "barrel", "barrel", "table"]);
   b.furnish(trophy, ["bookshelf", "bookshelf"]);
 
@@ -681,7 +671,7 @@ export function buildInn(b: Builder, site: Site) {
   );
   const bar = inn.rect.x0 + 2;
   for (let y = inn.rect.y0 + 2; y <= inn.rect.y0 + 4; y++) b.put(bar, y, z, "counter-top");
-  b.furnish(inn, ["barrel", "barrel", "stone-forge", "bookshelf"]);
+  b.furnish(inn, ["barrel", "barrel", "bookshelf"]);
   for (const [dx, dy] of [
     [6, 3],
     [9, 3],
@@ -763,7 +753,7 @@ export function buildWitch(b: Builder, site: Site) {
     { roof: "blue" },
     1,
   );
-  b.furnish(house, ["stone-forge", "bookshelf", "bookshelf", "barrel"]);
+  b.furnish(house, ["bookshelf", "bookshelf", "barrel"]);
   settle(b, house, P("Morwen Teague", "Her house and the bog by night"), house);
   b.put(c.x + 3, c.y + 4, z, "campfire");
 }

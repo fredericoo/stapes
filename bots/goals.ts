@@ -192,7 +192,7 @@ export function nextErrand(
     }
     case "forge": {
       if (!holdings.body) return "done";
-      const { tilesById, statusDefs } = market.economy;
+      const { tilesById } = market.economy;
       const waiting = awaitsBelting(
         holdings.equipment,
         tilesById,
@@ -200,7 +200,7 @@ export function nextErrand(
         market.economy.taste,
       );
       const orders = [
-        ...forgeOrders(tilesById, statusDefs, holdings.equipment, holdings.body),
+        ...forgeOrders(tilesById, holdings.equipment),
         ...beltOrders(tilesById, waiting),
       ];
       if (orders.length === 0) return "done";

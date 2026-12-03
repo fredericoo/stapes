@@ -8,18 +8,12 @@ import {
   fleeFrom,
   spellPower,
   stoneHitChance,
-  type BattlerDef,
   type FightingStats,
 } from "../app/lib/battler";
 import { affectsBody } from "../app/lib/area";
 import { effectiveness, type Element } from "../app/lib/element";
-import type { CraftOutput, CraftRecipe } from "../app/lib/interactions";
-import {
-  MAX_CRAFT_CHANCE,
-  resolveAddStatus,
-  resolveCraft,
-  resolveRuneBelt,
-} from "../app/lib/interactions";
+import type { CraftRecipe } from "../app/lib/interactions";
+import { resolveAddStatus, resolveCraft, resolveRuneBelt } from "../app/lib/interactions";
 import {
   reachOf,
   resolveStone,
@@ -336,10 +330,7 @@ export function beltOrders(tilesById: Record<string, TileDef>, waiting: boolean)
     .map((def) => ({ crafter: def.id, belt: true }));
 }
 
-/**
- * Every recipe whose outputs are all stones, by the tile that crafts it. The
- * stone forge is the only one authored, and nothing here names it.
- */
+/** Every recipe whose outputs are all stones, by the tile that crafts it. */
 export function forgeRecipes(tilesById: Record<string, TileDef>): ForgeOrder[] {
   const out: ForgeOrder[] = [];
   for (const def of Object.values(tilesById)) {
@@ -363,46 +354,23 @@ export function forgeInputs(tilesById: Record<string, TileDef>): Set<string> {
   return out;
 }
 
-/** What a forge recipe makes, on average, in the worth of one stone. */
-function expectedWorth(output: CraftOutput, worth: (tileId: string) => number): number {
-  if (output.kind === "all") {
-    return output.items.reduce(
-      (sum, item) => sum + (item.chance / MAX_CRAFT_CHANCE) * worth(item.tileId),
-      0,
-    );
-  }
-  const total = output.items.reduce((sum, item) => sum + item.weight, 0);
-  return output.items.reduce((sum, item) => sum + (item.weight / total) * worth(item.tileId), 0);
-}
-
 /**
- * The forge recipes worth making now, with what the bot carries. Anything
- * that is not yet a stone is always worth forging into one, since a blank
- * does nothing. Stones are merged only when what comes out could be cast now
- * and is worth more, on average, than the best stone going in: two cinders in
- * two hands throw twice as often as one ember, and a stone that waits for a
- * mastery the bot has not got does nothing until then.
+ * The forge recipes worth making now, with what the bot carries: any that
+ * spends something not yet a stone, since a blank does nothing until it is
+ * carved.
  */
 export function forgeOrders(
   tilesById: Record<string, TileDef>,
-  statusDefs: Record<string, StatusDef>,
   equipment: Equipment,
-  body: BattlerDef,
 ): ForgeOrder[] {
-  const worth = (tileId: string) => {
-    const def = tilesById[tileId];
-    return def ? stoneWorth(def, body.masteries, statusDefs) : 0;
-  };
-  return forgeRecipes(tilesById).filter(({ recipe }) => {
-    if (!affordsRecipe(tilesById, equipment, recipe)) return false;
-    const stones = recipe.inputs.filter((input) => {
-      const def = tilesById[input.tileId];
-      return def !== undefined && resolveStone(def) !== null;
-    });
-    if (stones.length < recipe.inputs.length) return true;
-    const gives = expectedWorth(recipe.output, worth);
-    return gives > 0 && gives > Math.max(...stones.map((input) => worth(input.tileId)));
-  });
+  return forgeRecipes(tilesById).filter(
+    ({ recipe }) =>
+      affordsRecipe(tilesById, equipment, recipe) &&
+      recipe.inputs.some((input) => {
+        const def = tilesById[input.tileId];
+        return def === undefined || resolveStone(def) === null;
+      }),
+  );
 }
 
 /** Whether the bot carries a stone it cannot cast yet, which casting anything trains it towards. */

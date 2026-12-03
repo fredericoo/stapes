@@ -1,16 +1,13 @@
 import { describe, expect, it } from "bun:test";
 import tilesJson from "../data/tiles.json";
-import statusesJson from "../data/statuses.json";
 import { squareSlot, type CastSquare } from "../app/game/casting";
 import { emptyEquipment, type Equipment } from "../app/game/equipment";
-import { statusesById } from "../app/lib/status";
 import { normalizeTileDef, type TileDef } from "../app/lib/types";
 import { tilesByIdFromList } from "../app/lib/validation";
 import { bestBolt, forgeOrders } from "./arcane";
 import { bodyOf } from "./gear";
 
 const tilesById = tilesByIdFromList((tilesJson as TileDef[]).map(normalizeTileDef));
-const statuses = statusesById(statusesJson as unknown[]);
 const READY = { ok: true } as const;
 
 function trained(levels: Record<string, number>) {
@@ -82,18 +79,19 @@ describe("bestBolt", () => {
 });
 
 describe("forgeOrders", () => {
-  const recipes = (bag: string[], levels: Record<string, number>) =>
-    forgeOrders(tilesById, statuses, holding(bag), trained(levels)).map((o) => o.recipe.name);
+  const recipes = (bag: string[]) => forgeOrders(tilesById, holding(bag)).map((o) => o.recipe.name);
 
-  it("always forges a blank, even when nothing it can become is castable yet", () => {
-    expect(recipes(["arcane-stone"], { arcane: 1 })).toEqual(["Forge a Blank Stone"]);
+  it("carves a blank it carries once it has the carver's fee", () => {
+    const withFee = holding(["rune-blank-bone"]);
+    withFee.bag!.contents!.push({ id: "fee", tileId: "gold", count: 10 });
+
+    expect(recipes(["rune-blank-bone"])).toEqual([]);
+    expect(forgeOrders(tilesById, withFee).map((o) => o.recipe.name)).toEqual([
+      "Neutral Bone Rune",
+    ]);
   });
 
-  it("merges a pair only once what it makes can be cast and outworths either stone", () => {
-    const cinders = ["rune-cinder", "rune-cinder"];
-
-    expect(recipes(cinders, { arcane: 10 })).toEqual([]);
-    expect(recipes(cinders, { arcane: 20, fire: 5 })).toEqual([]);
-    expect(recipes(cinders, { arcane: 40, fire: 20 })).toEqual(["Forge Ember"]);
+  it("orders nothing for runes that are already carved", () => {
+    expect(recipes(["rune-cinder", "rune-cinder"])).toEqual([]);
   });
 });
