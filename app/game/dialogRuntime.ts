@@ -80,6 +80,7 @@ export const REFUSAL_NOTES: Record<DealRefusal, string> = {
   "out-of-stock": "They have no more of that.",
   "merchant-cash": "They don't have that much cash.",
   "your-cash": "You don't have that much cash.",
+  "nothing-back": "Ask for something in return.",
   "not-worth-it": "They want more for that.",
   "no-room": "You have no room for that.",
 };

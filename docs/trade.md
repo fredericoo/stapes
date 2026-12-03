@@ -105,7 +105,9 @@ quest that hands over a reward, and stops being how a shop is built.
 
 The merchant values what it receives at `price × buyRate` and what it gives
 at `price`, with cash at face value on both sides. It agrees when what it
-receives is worth at least what it gives.
+receives is worth at least what it gives, and it gives something: a deal
+with nothing on the merchant's side is refused, so a player cannot sell an
+item or hand over cash for nothing by forgetting to ask.
 
 - **A merchant always sells at `price`.** There is no sell rate. Two
   merchants charging different amounts for one item would only send players
