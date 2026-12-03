@@ -17744,9 +17744,12 @@ level's opening is the pool `bottom` fills, lava unless set otherwise.
   flight's top step is a lower floor stepped onto in place of its landing, and
   walling an empty cell next to the hollow closed the shaft over a flight.
 - **A ledge is the only way down and the stairs the only way up.** Walking off
-  a ledge drops a body to the next one (no fall damage). A fall that would land
-  in lava is refused like one into water, so the pool is seen from every ledge
-  and reached by nobody keeping their feet dry.
+  a ledge drops a body to the next one (no fall damage). Nothing refuses a
+  fall into lava: `lava` is `wade` like shallow `water`, so a step or a dash
+  off the lowest ledge lands in the pool, and the body wades out, burning, onto
+  the basalt of the bottom level's cave round it. Only a planned route keeps
+  out of it (`avoidWade`), and "out of reach" in `chasm.test.ts` means out of
+  reach of a walk that keeps its feet dry.
 - **Cascades flow only south and east**, because a fall can only be drawn on
   those faces. Each runs two cells wide from the rim nearest its point, across
   each ledge and down a `lavafall` as tall as the drop. The lavafall tiles are
@@ -18281,6 +18284,18 @@ into from any side.
   ferns and flowers grow with `ruin`. Every roll is per cell against the
   node's seed, so raising `ruin` only ever takes more away, and two ruins with
   different keys fall differently.
+
+## A pillar's top can be stood on, and nothing else of it can
+
+`marble-pillar-top` and `marble-pillar-top-cracked` are walkable. The bottom,
+the middles and `marble-pillar-broken` are not. A temple's roof sits on the
+level above its pillars, so a walkable top changes nothing under a roof; it
+matters in an open ruin, and in the `pillars` component
+(`app/editor/compose/components/pillars.ts`), which stands pillars drawn
+cell by cell over lava or ground. Its `whole` plan gives the level a pillar's
+top reaches, and its `broken` plan the level a broken one reaches. The
+`tile` component cannot build a pillar, because it refuses to place
+anything on a tile that is not walkable.
 
 ## Wooden stairs are the stone flight's shape in the floor's timber
 

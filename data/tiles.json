@@ -89526,7 +89526,6 @@
       "x": 4,
       "y": 0
     },
-    "walkable": false,
     "sprite": {
       "frames": [
         {
@@ -93305,7 +93304,6 @@
       "x": 12,
       "y": 0
     },
-    "walkable": false,
     "sprite": {
       "frames": [
         {
@@ -182969,6 +182967,167 @@
     }
   },
   {
+    "id": "kenaz-roots",
+    "name": "Old roots",
+    "height": 0,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "deep-woods",
+      "x": 12,
+      "y": 10
+    },
+    "lightPassing": true,
+    "walkable": true,
+    "walkSpeedPercent": -20,
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 180
+        }
+      ]
+    },
+    "interactions": {
+      "endure": {
+        "durability": 4,
+        "suffers": [
+          {
+            "statusId": "burned",
+            "tileId": "kenaz-roots-burning"
+          }
+        ]
+      },
+      "emit": {
+        "value": "off"
+      }
+    }
+  },
+  {
+    "id": "kenaz-roots-burning",
+    "name": "Burning roots",
+    "height": 0,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "anchor": {
+      "tilesetId": "deep-woods",
+      "x": 12,
+      "y": 10
+    },
+    "lightPassing": true,
+    "walkable": true,
+    "walkSpeedPercent": -20,
+    "particles": {
+      "ratePerSecond": 10,
+      "ttlFromMs": 900,
+      "ttlToMs": 1800,
+      "spawnRadiusCells": 0.75,
+      "spawnElevFrom": 0,
+      "spawnElevTo": 1,
+      "riseFrom": 3,
+      "riseTo": 6,
+      "driftCellsPerSecond": 0.18,
+      "lit": false,
+      "ownDepth": false,
+      "gravity": -0.4,
+      "offsetX": "0.175 * AGE_SEC * AGE_SEC",
+      "offsetY": "-0.1 * AGE_SEC * AGE_SEC",
+      "offsetElev": "",
+      "shape": null,
+      "sizeFromPx": 5,
+      "sizeToPx": null,
+      "radiusFromPx": 1,
+      "radiusToPx": 2,
+      "alphaFrom": 1,
+      "alphaTo": 0,
+      "ramp": [
+        {
+          "at": 0,
+          "color": "#ffe0a0"
+        },
+        {
+          "at": 0.18,
+          "color": "#fb6b1d"
+        },
+        {
+          "at": 0.45,
+          "color": "#7b3b2a"
+        },
+        {
+          "at": 1,
+          "color": "#4b4158"
+        }
+      ]
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 180,
+          "light": {
+            "radius": 6,
+            "intensity": 0.85,
+            "color": "#ff8e52"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 180,
+          "light": {
+            "radius": 6,
+            "intensity": 0.75,
+            "color": "#ff8e52"
+          }
+        }
+      ]
+    },
+    "interactions": {
+      "emit": {
+        "value": "on"
+      },
+      "decay": {
+        "tileId": "kenaz-roots",
+        "fromMs": 60000,
+        "toMs": 60000
+      }
+    }
+  },
+  {
     "id": "gold",
     "name": "Gold",
     "height": 0,
@@ -217418,12 +217577,21 @@
               "prey": [
                 "player"
               ],
-              "within": 3,
+              "within": 6,
               "fight": "biting",
               "target": "prey",
               "calm": 8
             }
           },
+            {
+              "trait": "investigates-noises",
+              "with": {
+                "within": 14,
+                "lose": 18,
+                "patience": 12000,
+                "pace": 360
+              }
+            },
           {
             "trait": "returns-home",
             "with": {

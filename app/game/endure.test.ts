@@ -9,6 +9,7 @@ import { normalizeTileDef } from "../lib/types";
 import { tilesByIdFromList } from "../lib/validation";
 import { TICK_MS } from "./constants";
 import { EndureIndex, FIRE_REACH_CELLS, applyConsumed, neighboursOf } from "./endure";
+import { squareSlot } from "./casting";
 import { GameSession } from "./GameSession";
 import { findSpawnPoints } from "./respawn";
 import { Rng } from "./rng";
@@ -768,6 +769,55 @@ describe("the content in data/", () => {
       expect(stackIds(play.getMap(), 0, 0, 0)).toEqual(["dirt", "old-tree"]);
       expect(stackIds(play.getMap(), 0, 0, 1)).toEqual(["old-tree-trunk", "old-tree-trunk"]);
       expect(stackIds(play.getMap(), 0, 0, 2)).toEqual(["old-tree-trunk", "old-tree-crown"]);
+    });
+  });
+
+  describe("the roots that open the Kenaz shrine", () => {
+    const ROOTS = { x: 0, y: 0, z: 0 };
+    const DOOR = { x: 3, y: 0, z: 0 };
+    const CASTER = { x: 0, y: 1, z: 0 };
+
+    /** The shipped player, carrying Kenaz with the arcane it asks for. */
+    const kenazCaster = (): TileDef => {
+      const player = structuredClone(authoredTiles.find((t) => t.id === "player")!);
+      const battler = player.interactions!.battler!;
+      battler.masteries = { ...battler.masteries, arcane: 10 };
+      battler.kit = [...(battler.kit ?? []), { slot: "rune1", tileId: "rune-flame", chance: 100 }];
+      return player;
+    };
+
+    function shrine(): GameSession {
+      let map = emptyMap();
+      map = replaceStack(map, ROOTS.x, ROOTS.y, ROOTS.z, [
+        { tileId: "basalt" },
+        { tileId: "kenaz-roots", channel: "kenaz-door" },
+      ]);
+      map = replaceStack(map, DOOR.x, DOOR.y, DOOR.z, [
+        { tileId: "basalt" },
+        { tileId: "metal-door-closed", direction: "s", channel: "kenaz-door" },
+      ]);
+      map = replaceStack(map, CASTER.x, CASTER.y, CASTER.z, [
+        { tileId: "basalt" },
+        { tileId: "player", direction: "n" },
+      ]);
+      const tiles = authoredTiles.map((t) => (t.id === "player" ? kenazCaster() : t));
+      return new GameSession(map, tiles, { statuses: authoredStatuses });
+    }
+
+    it("open the door while Kenaz burns them and shut it when they grow back", () => {
+      const play = shrine();
+      play.tick(TICK_MS);
+      expect(stackIds(play.getMap(), DOOR.x, DOOR.y)).toEqual(["basalt", "metal-door-closed"]);
+
+      expect(play.cast(squareSlot("rune1"))).toBe(true);
+      run(play, Math.ceil(5_000 / TICK_MS));
+      expect(stackIds(play.getMap(), ROOTS.x, ROOTS.y)).toContain("kenaz-roots-burning");
+      expect(stackIds(play.getMap(), DOOR.x, DOOR.y)).toEqual(["basalt", "metal-door-open"]);
+
+      /** The flame lasts up to a minute, and roots that grow back under it catch again. */
+      run(play, Math.ceil(130_000 / TICK_MS));
+      expect(stackIds(play.getMap(), ROOTS.x, ROOTS.y)).toEqual(["basalt", "kenaz-roots"]);
+      expect(stackIds(play.getMap(), DOOR.x, DOOR.y)).toEqual(["basalt", "metal-door-closed"]);
     });
   });
 

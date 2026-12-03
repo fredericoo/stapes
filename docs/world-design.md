@@ -188,6 +188,72 @@ each part of the climb depends on heights that are easy to change by accident:
 `bun run verify stranded` does not list the hollow: nobody can reach it
 without a spell, so nobody is stranded there.
 
+## The Kenaz shrine
+
+`kenaz-shrine` is a group on the basalt rim of the lava gorge, west of the
+chasm of `obsidian-deeps`, and it is the only place the Kenaz rune
+(`rune-flame`) is found. Its `kenaz-terrain` is a hill drawn with a `plan`
+in `marble-block` under flagstone, the way Raido Hollow's stones are. The
+group sits in the tree after `obsidian-deeps`, whose chasm it ends at, and
+before the desert's creature scatters, which place only on sand and so leave
+its stone and basalt empty. Heights below are levels above the rim, which is
+level 0.
+
+- **The way in starts with Raido.** Ramps climb from the sand to a ledge on
+  level 4 on the west side of a hall of lava on level 0. Temple pillars stand
+  in the lava on a lattice two cells apart, so every pillar is one cell of
+  open air from the next. Exactly one pillar stands one cell from the
+  ledge's edge. The pillars are a `pillars` node of marble pillar
+  segments, not part of the hill. Whole pillars end in a `marble-pillar-top`
+  on level 4, which can be stood on, and lead through a maze with three dead
+  ends. Broken pillars end in `marble-pillar-broken` on level 3, a storey
+  down, which cannot be stood on, so a dash at one falls short into the lava.
+- **The pillars stand four storeys above the lava**, so no cube raised on
+  the floor reaches one, and a cube raised over a gap falls into the lava
+  and melts.
+- **The hall is open to the desert.** Lava can be fallen into (`wade`). It
+  fills the hall up to a row of basalt on its north and south edges, with
+  sand beyond, and no wall stands round it: the pillars are four storeys above
+  the sand, so nothing outside the hall reaches them. A player who misses a
+  dash wades out, burning, and climbs the ramps again.
+- **One slab needs Isa.** The first maze ends on two whole pillars side by
+  side on level 4. The second maze stands on level 5, one storey up: a step or a
+  dash landing climbs half a storey (`MAX_CLIMB_HEIGHT`), so Raido alone
+  cannot get there, and a player on an Isa cube at the slab's edge stands half
+  a storey up and can. No other dry ground on level 4 is within two cells of
+  a level-5 pillar.
+- **The shrine is reached only by dropping into it.** The last pillar on
+  level 5 stands in the shrine's west wall, and the shrine floor is on level
+  2, three storeys under it, so even three casters stacking cubes cannot climb
+  back to the pillars. The shrine's walls are on level 5, three storeys
+  above its floor, and its west wall, a cell of air from the level-5
+  pillars, is on level 6 so nobody steps from a pillar onto it. The walls
+  are no higher than that so the shrine stays in view. The shrine holds a
+  `relic-chest` with Kenaz and nothing else, a `rune-forge` and three
+  salamander matriarchs, in a ruined `temple`. The chest creaks when it is
+  opened, and the matriarchs hear it (`investigates-noises`) and see a player
+  six cells off.
+- **The way out needs Kenaz.** The east wall holds a `metal-door-closed` on
+  the channel `kenaz-door`, which no hand opens. Three `kenaz-roots` on the
+  same channel grow in a recess in the north wall. A player's Kenaz with
+  nobody targeted lands in the cell they face, so the player faces the roots
+  and casts. A tile cannot be targeted, and a fire spreads only one cell, so
+  the roots cannot be lit from further off. Burning roots
+  (`kenaz-roots-burning`) emit `on` and turn back into roots after a minute,
+  so the door shuts again for the next player. The closed door is not
+  `walkable`, so a cube in front of it does not get anybody over it.
+- **Only Kenaz burns the roots.** No player stone but Kenaz changes a tile,
+  since none of the others has `groundMs` (see "A bolt can put its statuses
+  on the ground where it lands" in `docs/notes.md`).
+- **The door leads out over the chasm.** A passage on level 2 runs east from
+  the door to the rim, and stepping off its end drops onto the chasm's first
+  ledge on level −1, three storeys down, from where the deeps lead back up.
+  Nothing climbs three storeys, so nobody gets back in that way. Raising the
+  shrine, the passage or the chasm's west ledges changes that count.
+
+`bun run verify stranded` walks the lava floor and the ramps; it cannot see
+the pillars or the shrine, which nobody reaches without a spell.
+
 ## Rating zones
 
 A player's journey runs through five zones, each sized for what the player
@@ -204,7 +270,7 @@ twice its even level, so do not place by the star.
 | 1 | 5–15 | the roads between the camp, the inn and both towns, and the land beside them: `camp-heath`, `meadow-pests`, `lake-shore`, `south-shore`, `south-downs`, `west-shore`, `woodland-wilds` | bow, hammer or axe, cap and boots (requirement 5) | rats, raccoons 4, wreck crabs 4 on the south beaches (`bay-crabs`, `south-shore-crabs`), reed herons 10 in the shallow ring round the lake (`lake-herons`), kept to the water, snakes 8, boars 11, nature, water and fire slimes 5, and moss and tide wisps by night |
 | 2 | 15–50 | the deep woods off the roads (`wood-wolves`), `north-wilds`, `west-wilds`, the bog, the desert, `sunken-crypt`, `spider-hollow`, `bat-cave`, `bear-den` | the towns' second tier (requirement 10–15), then the third (22–33) | wolf 15, bog imp 14, skeleton 24, snow wolf 28, cobra 33 in the desert, bear 35, anaconda 34 in the bog and a few in the deep woods, troll 33 in `north-wilds-trolls` and `west-wilds-trolls`, moss troll 35 in `deep-woods-moss-trolls`, river troll 35 on the banks of `westwater`, spider 15 on every floor of `spider-hollow`, most of them in its nest at L-3, and the giant spider 45 there, cinder toad 10 and dune vulture 14 in the desert (`desert-scavengers`), glass scorpion 16 in the desert too (`desert-scorpions`), frost moths 6 in swarms over the snow below the peak (`snow-moths`), peat men 15 in the bog (`bog-peat-men`), cave olms 12 in the cavern under the sunken crypt at L-3 (`crypt-olms`), ridge goat 14 in herds on the peak's shoulders (`peak-goats`), and round the Wyrd lighthouse the drowned sailor 15 on its beach, the surf eel 22 in its shallows (`bay-eels`) and the crate mimic 15 among the landing's cargo, with one more in the desert ruin, with zone-1 kinds among them |
 | 3 | 50+ | the peak, `ice-caves` | third tier | snow wolf 28 on the way, the yeti 65 for a party |
-| 4 | 65+ | `obsidian-deeps`, the lava gorge | — | cave troll 35, and on the gorge floor two salamander matriarchs 33, each with two hatchlings 3 and an egg; the zone has no creature at 65 yet |
+| 4 | 65+ | `obsidian-deeps`, the lava gorge, the Kenaz shrine | — | cave troll 35, and on the gorge floor two salamander matriarchs 33, each with two hatchlings 3 and an egg, and three more in the Kenaz shrine; the zone has no creature at 65 yet |
 
 Rules that follow from the table:
 
