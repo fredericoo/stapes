@@ -224542,12 +224542,21 @@
               "prey": [
                 "player"
               ],
-              "within": 3,
+              "within": 6,
               "fight": "biting",
               "target": "prey",
               "calm": 8
             }
           },
+            {
+              "trait": "investigates-noises",
+              "with": {
+                "within": 14,
+                "lose": 18,
+                "patience": 12000,
+                "pace": 360
+              }
+            },
           {
             "trait": "returns-home",
             "with": {
