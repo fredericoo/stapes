@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest";
 import tilesJson from "../../data/tiles.json";
 import { resolveDialog, walkCommands, type DialogTrade } from "../lib/dialog";
+import { buyPrice, resolveMerchant } from "../lib/merchant";
 import { normalizeTiles, type TileDef } from "../lib/types";
 
 const COLLECTOR_ID = "abel-strand";
 
 const tiles = normalizeTiles(tilesJson as unknown[]);
 
-/** Every tile a body takes for gold alone. */
+/** Every tile a body takes for gold alone, in its trade window or a scripted trade. */
 function boughtBy(def: TileDef): Set<string> {
+  const merchant = resolveMerchant(def);
+  const traded = merchant ? tiles.filter((item) => buyPrice(merchant, item) > 0) : [];
   const dialog = resolveDialog(def);
-  if (!dialog) return new Set();
-  const sales = walkCommands(dialog).flatMap(({ command }) => (isSale(command) ? [command] : []));
-  return new Set(sales.map((sale) => sale.take[0]!.tileId));
+  const sales = dialog
+    ? walkCommands(dialog).flatMap(({ command }) => (isSale(command) ? [command] : []))
+    : [];
+  return new Set([...traded.map((item) => item.id), ...sales.map((sale) => sale.take[0]!.tileId)]);
 }
 
 function isSale(command: { kind: string }): command is DialogTrade {
