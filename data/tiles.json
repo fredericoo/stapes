@@ -15065,16 +15065,28 @@
               "listening"
             ],
             "if": {
-              "cond": "other_attacked",
-              "of": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "rosalind-peake"
-                  ]
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "other_attacked",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "rosalind-peake"
+                      ]
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "cells": 10
                 }
-              },
-              "cells": 12
+              ]
             },
             "bind": {
               "threat": {
@@ -15148,22 +15160,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 6
                 }
               ]
             },
@@ -26969,18 +26990,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -27138,22 +27147,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -27266,6 +27284,21 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -28316,18 +28349,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -28420,22 +28441,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -28558,6 +28588,21 @@
               "leash": 6,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -45674,18 +45719,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -45843,22 +45876,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -45971,6 +46013,21 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -48392,18 +48449,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -48496,22 +48541,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -48634,6 +48688,21 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -49333,7 +49402,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           },
           "off_duty": {
             "do": [
@@ -49614,18 +49684,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -49718,22 +49776,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -49746,13 +49813,6 @@
               "id": "fed"
             },
             "to": "off_duty"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "talking"
-            },
-            "to": "listening"
           },
           {
             "from": "listening",
@@ -50193,6 +50253,28 @@
               "seen": 8,
               "leash": 10
             }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
+            }
+          },
+          {
+            "band": "rest",
+            "if": {
+              "cond": "talking"
+            },
+            "to": "listening"
           }
         ]
       },
@@ -55148,7 +55230,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           },
           "homing": {
             "do": [
@@ -55165,7 +55248,8 @@
                 "action": "hold"
               }
             ],
-            "walkDurationMs": 650
+            "walkDurationMs": 650,
+            "band": "errand"
           },
           "walk0": {
             "do": [
@@ -55267,7 +55351,8 @@
                 "action": "hold"
               }
             ],
-            "walkDurationMs": 650
+            "walkDurationMs": 650,
+            "band": "rest"
           },
           "panicking": {
             "onEnter": [
@@ -55289,7 +55374,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "danger"
           },
           "recovering": {
             "do": [
@@ -55318,18 +55404,6 @@
           }
         },
         "transitions": [
-          {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "panicking",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
           {
             "from": "panicking",
             "if": {
@@ -55405,22 +55479,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -55433,13 +55516,6 @@
               "id": "fed"
             },
             "to": "walk0"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "talking"
-            },
-            "to": "listening"
           },
           {
             "from": "listening",
@@ -55455,15 +55531,6 @@
             "to": "walk0"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "time_of_day",
-              "fromHour": 18,
-              "toHour": 6
-            },
-            "to": "resting"
-          },
-          {
             "from": "resting",
             "if": {
               "combinator": "and",
@@ -55477,17 +55544,6 @@
               ]
             },
             "to": "walk0"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "home"
-              },
-              "cells": 8
-            },
-            "to": "homing"
           },
           {
             "from": "homing",
@@ -55665,6 +55721,48 @@
                 "runa-hask"
               ]
             }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "danger",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "panicking",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
+            }
+          },
+          {
+            "band": "rest",
+            "if": {
+              "cond": "time_of_day",
+              "fromHour": 18,
+              "toHour": 6
+            },
+            "to": "resting"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 8
+            },
+            "to": "homing"
+          },
+          {
+            "band": "rest",
+            "if": {
+              "cond": "talking"
+            },
+            "to": "listening"
           }
         ]
       },
@@ -208657,18 +208755,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -208797,7 +208883,7 @@
                   "of": {
                     "type": "home"
                   },
-                  "cells": 10
+                  "cells": 8
                 },
                 {
                   "cond": "in_los",
@@ -208809,7 +208895,7 @@
                       ]
                     }
                   },
-                  "cells": 9
+                  "cells": 7
                 }
               ]
             },
@@ -208832,22 +208918,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -208963,6 +209058,21 @@
             "trait": "shelters-at",
             "with": {
               "pace": 450
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
