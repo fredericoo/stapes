@@ -1296,7 +1296,7 @@
   {
     "id": "skittish",
     "name": "Skittish",
-    "hint": "Bolts from whoever hits it, and from any threat it can see, until they are safe cells away. Backed into a corner, it holds still, and bolts again the moment it has something to bolt from.",
+    "hint": "Bolts from whoever hits it, and from any threat it can see, until they are safe cells away. Backed into a corner, it holds still for a pause, then tries to bolt again.",
     "params": {
       "threats": {
         "kind": "bodies",
@@ -1310,6 +1310,11 @@
         "kind": "cells",
         "default": 8,
         "label": "safe at"
+      },
+      "pause": {
+        "kind": "ms",
+        "default": 2000,
+        "label": "holds still for"
       },
       "cry": {
         "kind": "text",
@@ -1357,7 +1362,7 @@
         ]
       },
       "cornered": {
-        "band": "fight",
+        "band": "danger",
         "do": [
           {
             "action": "hold"
@@ -1446,6 +1451,16 @@
           }
         },
         "to": "rest"
+      },
+      {
+        "from": "cornered",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "pause"
+          }
+        },
+        "to": "flee"
       }
     ]
   },
