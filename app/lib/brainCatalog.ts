@@ -236,6 +236,12 @@ export const CONDITIONS: Record<BrainConditionDef["cond"], CatalogEntry<BrainCon
     ],
     make: () => ({ cond: "health", atMostPercent: 33 }),
   },
+  spell_ready: {
+    label: "spell ready",
+    hint: "This body has the spell and it is not cooling down. Put it on the way into a state that is there to cast, or the state is entered again every turn the spell cannot be cast.",
+    params: [{ key: "spell", kind: "spell", label: "spell" }],
+    make: () => ({ cond: "spell_ready", spell: 1 }),
+  },
   time_of_day: {
     label: "time of day",
     hint: "The world's clock is at or past the first hour and before the second. A window whose start is later than its end runs through midnight, so 19 to 5 is the night. Equal hours never hold, and their not always does.",
