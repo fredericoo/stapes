@@ -10,7 +10,7 @@ import { tilesByIdFromList } from "../../lib/validation";
 import { standingFootAbs } from "../../render/fallAnchor";
 import { flightShadowFor } from "../../render/flightShadows";
 import { wadingFor } from "../../render/wadeDepth";
-import { WorldRenderer } from "../../render/WorldRenderer";
+import { tileInstanceKey, WorldRenderer } from "../../render/WorldRenderer";
 
 export async function clientLoader() {
   await requireAdmin();
@@ -59,6 +59,11 @@ export default function ScenePage() {
           weatherAreas: built.weatherAreas,
           viewerCell: built.look,
           viewerZ: built.look.z,
+          spriteStates: new Map(
+            built.bodies
+              .filter((body) => body.moving)
+              .map((body) => [tileInstanceKey(body), "moving" as const]),
+          ),
           wading: wadingFor(
             built.map,
             built.bodies.map((body) => ({
