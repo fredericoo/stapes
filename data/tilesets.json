@@ -509,5 +509,12 @@
     "file": "corpse.png",
     "width": 48,
     "height": 16
+  },
+  {
+    "id": "smithy-forge",
+    "name": "Smithy Forge",
+    "file": "smithy-forge.png",
+    "width": 64,
+    "height": 16
   }
 ]

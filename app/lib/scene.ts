@@ -13,7 +13,15 @@ import {
 
 export type ScenePlacement =
   | string
-  | { tile: string; facing?: Direction; variant?: string; count?: number; foot?: number };
+  | {
+      tile: string;
+      facing?: Direction;
+      variant?: string;
+      count?: number;
+      foot?: number;
+      /** Draws a battler or actor in its walk instead of standing still. */
+      moving?: boolean;
+    };
 
 export type SceneCells =
   | { at: [number, number] | [number, number, number]; tiles: ScenePlacement[] }
@@ -54,7 +62,14 @@ export type BuiltScene = {
   bodies: SceneBody[];
 };
 
-type SceneBody = { x: number; y: number; z: number; stackIndex: number; tileId: string };
+type SceneBody = {
+  x: number;
+  y: number;
+  z: number;
+  stackIndex: number;
+  tileId: string;
+  moving: boolean;
+};
 
 export const DEFAULT_SCENE_ZOOM = 6;
 const NOON = 12 * 60;
@@ -73,6 +88,9 @@ export function buildScene(scene: Scene, tilesById: Record<string, TileDef>): Bu
 
   for (const entry of scene.cells) {
     const stack = entry.tiles.map((placement) => placed(placement, tilesById));
+    const moving = entry.tiles.map(
+      (placement) => typeof placement !== "string" && placement.moving === true,
+    );
     const bodyIndices = stack.flatMap((tile, stackIndex) => {
       const def = tilesById[tile.tileId]!;
       return def.kind === "battler" || resolveActor(def) ? [stackIndex] : [];
@@ -90,6 +108,7 @@ export function buildScene(scene: Scene, tilesById: Record<string, TileDef>): Bu
           z,
           stackIndex,
           tileId: stack[stackIndex]!.tileId,
+          moving: moving[stackIndex]!,
         })),
       );
     }

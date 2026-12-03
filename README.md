@@ -565,6 +565,12 @@ an agent drives", lists every call.
   the Ultima VI sheet (`ultima-vi.png`, 240,336), recoloured to our palette,
   with bubbles rising and popping on the stew over four frames. Its steam is a
   particle emitter authored on the tile
+- `bun run generate:smithy-forge` — draw `data/tilesets/smithy-forge.png` and
+  write `smithy-forge`, the blacksmith's forge a smithy stands beside its
+  anvil: a squat stone hearth with coals sunk into its top and an arched mouth
+  on its south face, after the Ultima VI forge, glowing over four frames. It is
+  cast by `scripts/model-caster.ts`; `PREVIEW=<dir>` also writes each frame
+  cast four times larger
 - `bun run generate:lanterns` — draw `data/tilesets/lanterns.png` and write
   `lantern` and `candle`, each with its unlit tile and a `switch` between the
   two. A lantern is an iron-framed glass box lit from inside, short enough to
@@ -580,7 +586,7 @@ an agent drives", lists every call.
   game's projection by `scripts/model-caster.ts`, edged as `table` and
   `chair` are; `PREVIEW=<dir>` also writes each facing cast four times larger
 - `bun run generate:runes` — draw `data/tilesets/runes.png` and point every
-  `arcane-stone-*` item at it, write the three blank runes, and draw the three
+  `rune-*` item at it, write the three blank runes, and draw the three
   essences into `data/tilesets/essences.png`. A rune is a slab in its material
   (bone, crystal or obsidian) with a 5×6 mark carved into it, coloured by its
   element; an essence is a twinkling, floating star in its element's colours,
@@ -593,8 +599,8 @@ an agent drives", lists every call.
   palette index per letter, with a dark edge under every pixel that has
   nothing below it. Their drop chances and prices are authored, not generated
 - `bun run generate:rune-temple` — draw `data/tilesets/rune-temple.png` and
-  write the rune temple's props: `rune-forge`, which is `stone-forge`
-  recoloured, with its basin filled flat and a shimmer sweeping across it; two
+  write the rune temple's props: `rune-forge`, which is a basin from
+  `tiny-ranch-tiles.png` recoloured, with its basin filled flat and a shimmer sweeping across it; two
   mineable `obsidian-vein` faces; and the `obsidian-shard` item they drop. The veins
   and the item are cast by `scripts/model-caster.ts`; `PREVIEW=<dir>` also
   writes each cast four times larger

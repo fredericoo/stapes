@@ -9264,8 +9264,8 @@ something to practise Fire *with*.
 the caster at Spark's cooldown and cast time. Pressing it pays only the flat
 practice fee, half a point. That is enough for the first step and no more:
 Arcane 3 is thirty-six points, seventy-two presses, about seven minutes, and
-Arcane 10 would be eight hundred presses. The stone forge makes it from a blank
-stone, at Spark's weight.
+Arcane 10 would be eight hundred presses. Hesper Vaun carves it from a bone
+blank, at Spark's weight.
 
 **The tutorial gives Spark.** The quest chest just past the tutorial's portal
 holds it, with `rewardTag` `tutorial-spark-stone`; a death clears tags, so each
@@ -11639,25 +11639,24 @@ swap is in what is drawn, not in the map.
 
 ## A craft spends what you carry and rolls for what comes back
 
-`interactions.craft` turns carried things into others — a forge that turns two
-cinders into an ember, a flame that cooks `raw-meat` into `cooked-meat`. It
-replaced `transmute` (one input, fixed outputs, one row per recipe), which could
-not express either half of the stone forge: two inputs, or a result left to
-luck.
+`interactions.craft` turns carried things into others — a carver who turns a
+blank and an essence into a rune, a flame that cooks `raw-meat` into
+`cooked-meat`. It replaced `transmute` (one input, fixed outputs, one row per
+recipe), which could express neither two inputs nor a result left to luck.
 
-- **Wholly on the tile, with no placement half.** What a forge does to two
-  cinders is a fact about forges, so `resolveCraft` is the only resolver and
-  there is no join.
+- **Wholly on the tile, with no placement half.** What a rune forge does to
+  three bones is a fact about rune forges, so `resolveCraft` is the only
+  resolver and there is no join.
 - **The board is not touched.** No cell patch, no swap — the forge is still a
   forge for the next person. What changes is one kit, which travels as an
-  `equipment` message, plus a notice ("You forge at Stone Forge and make 1
-  Ember" / "… and it comes to nothing").
+  `equipment` message, plus a notice ("You shape at Rune Forge and make 1
+  Bone Blank" / "… and it comes to nothing").
 - **No tag.** A reward is once per player; a fire cooks the second steak too.
   What limits a craft is having something to spend.
 - **A recipe is `{ name, inputs: {tileId, count}[], output }`.** Inputs are
   counted and peeled across piles, on a trade's terms. The output is a
   discriminated union: `all` rolls each item's `chance` (1–100) on its own and
-  may come back empty — `2× Ember → Pyre at 75%` takes the embers either way —
+  may come back empty — a recipe at 75% takes its inputs either way —
   and `one` picks exactly one item by relative `weight`. The union is there so
   that a weight on an `all` item cannot be left behind by the editor;
   `craftForSave` rebuilds the output by its arm.
@@ -11703,31 +11702,6 @@ luck.
 - **`app/game/craft.ts` holds the rules and never returns a map.**
   `reachableCraftAt` in `./affordances` is the board's half (reach, cover, the
   def); `craft.ts` joins it to the kit. Both ends read it.
-
-### The stone forge
-
-One `stone-forge` in the centre of town (L0, 1,1) replaced the five
-single-element forges (`stone-forge-cinder`, `-flame`, `-spark`, `-bolt`,
-`-lance`), which turned a blank stone into one fixed stone each. Its recipes:
-
-| spends                  | gives                                                         |
-| ----------------------- | ------------------------------------------------------------- |
-| 1 blank stone           | one of: Spark 3, Light 3, Cinder 2, Sleet 2, Barbs 2 (weights) |
-| 2 Cinder / Sleet / Barbs / Spark | Ember / Frost / Thorns / Bolt, 100%                  |
-| 2 Ember / Frost / Thorns / Bolt  | Pyre / Rime / Bramble / Lance, 75%                   |
-| 1 Frost + 1 Thorns      | Verdance, 100%                                                |
-| 2 Verdance              | Bloom, 75%                                                    |
-| 2 Pyre / Rime / Bramble | Inferno / Shatter / Overgrowth, 75%                           |
-| 2 Lance                 | Stomp, 75%                                                    |
-| Pyre / Rime + Lance     | Berserk / Crystallise, 75%                                    |
-| Bramble + Bloom         | Blossom, 75%                                                  |
-
-The forge holds 18 recipes, which is why `MAX_CRAFT_RECIPES` is 24.
-
-Blank stones come from the cave troll's kit at 10% (it was 100%), and once per
-player from a quest chest (`troll-stone`) where the troll's own forge used to
-stand. A first-timer who kills the troll with friends still gets a stone; more
-trolls still yield more, just rarely.
 
 ### The rune forge shapes blanks
 
@@ -20661,20 +20635,13 @@ order:
 Nothing is cast while talking, gathering, crafting or cooking: a cast cancels
 an extraction.
 
-**Stones come from chests and the forge, never a shop.** A bot keeps every
-stone and every forge input (`Economy.forges`), and picks them up.
-`forgeRecipes` finds every recipe whose outputs are all stones, so nothing in
-the bots names the stone forge. `forgeOrders` decides which are worth making:
-
-- Anything that is not yet a stone, such as a blank, is always forged.
-- A pair is merged only when the result can be cast now and is worth more,
-  on average over its chance, than the better stone going in.
-
-The second rule rarely passes, and that is the catalogue rather than the
-rule. Every cast adds a flat amount from mastery (`spellPower`), so the fast
-first-rung stones gain most from it: at Arcane 20 and Fire 5 a Cinder does
-about 1.9 a second and an Ember 1.8. `stoneWorth` counts damage only, not a
-bolt's statuses or reach.
+**Stones come from chests and the carver, never a shop.** A bot keeps every
+stone and every input of a recipe that makes one (`Economy.forges`), and picks
+them up. `forgeRecipes` finds every recipe whose outputs are all stones, so
+nothing in the bots names Hesper Vaun. `forgeOrders` keeps those that spend
+something not yet a stone, such as a blank, and that the bot can pay for.
+No recipe makes a stone from stones, so a bot never trades runes it has for
+one it might roll.
 
 The planner sends the bot to forge when it carries something worth forging
 and has seen a forge or remembers one (`canForge`). A `craft` act walks to a

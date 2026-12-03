@@ -55,7 +55,7 @@ an oblique cabinet projection with Three.js.
   auditing existing ones. Its value bar and junk patterns apply here. Its
   validation and landing steps name OpenClaw's own scripts (`run-vitest.mjs`,
   `check-changed.mjs`, `$crabbox`, `scripts/pr`); here, use `bun run test`,
-  `bun run format` and `bun run lint` from `README.md`, and open a draft PR as
+  `bun run format` and `bun run lint` from `README.md`, and open a PR as
   below.
 - **`README.md`** — every script, and what it is for.
 - **`docs/<subject>.md`** — `combat`, `terrain`, `ui`, `server`, `deploy`,
@@ -155,18 +155,11 @@ Every PR here is squash-merged, so the PR title *is* the commit message on
 `git log`, or writing release notes will ever read. Branch commits are for the
 reviewer; the PR title is for everybody who comes after.
 
-### A task is finished when there is a draft PR
+### A task is finished when there is a PR
 
 Green tests on a local branch are not a delivered change. **Every task ends in
-a pull request, and every pull request opens as a draft** — `gh pr create
---draft`, no exceptions, however small or however certain the change. Then hand
-back the URL and stop. Marking a PR ready asks a reviewer to spend time on it,
-and only the author should decide when to ask.
-
-Pushing agent work to a branch whose PR is already marked ready leaves
-unreviewed changes under that label, so convert it back: `gh pr ready --undo`.
-There is no `--draft` flag on `gh pr edit`; it fails after the push has landed,
-and the PR stays marked ready.
+a pull request**, opened ready for review with `gh pr create` — not as a draft.
+Then hand back the URL and stop.
 
 The description is a different document with its own rules — see the
 `pull-request-standards` skill in `.claude/skills/`.

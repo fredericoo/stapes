@@ -372,21 +372,6 @@ const ESSENCES: { id: string; name: string; ramp: readonly string[] }[] = [
   },
 ];
 
-/** The stone the current forge takes: an uncut field stone, so it does not pass for one of the three blanks. */
-const FIELD_STONE = {
-  pixels: [
-    "........",
-    "..aaa...",
-    ".abbba..",
-    ".bbbbbc.",
-    ".bbbbcc.",
-    "..bccc..",
-    "........",
-    "........",
-  ],
-  key: { a: 27, b: 25, c: 22 },
-};
-
 const ROWS = RUNES.length + 1;
 const sheet = new PNG({ width: COLUMNS * CELL, height: ROWS * CELL });
 
@@ -425,20 +410,6 @@ function drawRune(
   mark.glyph.forEach((row, y) =>
     [...row].forEach((c, x) => {
       if (c === "#") paint(sheet, x0 + 1 + x, y0 + 1 + y, mark.colour);
-    }),
-  );
-}
-
-function drawPixels(
-  cx: number,
-  cy: number,
-  pixels: readonly string[],
-  key: Record<string, number>,
-) {
-  pixels.forEach((row, y) =>
-    [...row].forEach((c, x) => {
-      const colour = key[c];
-      if (colour !== undefined) paint(sheet, cx * CELL + x, cy * CELL + y, colour);
     }),
   );
 }
@@ -503,8 +474,6 @@ BLANKS.forEach((blank, cx) => {
   drawRune(cx, blankRow, blank.material, "neutral");
   tiles.push(newItem(blank.id, blank.name, cx, blankRow));
 });
-drawPixels(BLANKS.length, blankRow, FIELD_STONE.pixels, FIELD_STONE.key);
-tiles.push({ id: "arcane-stone", ...cellSprite(BLANKS.length, blankRow) } as TileDef);
 
 const essences = new PNG({ width: ESSENCE_FRAMES * CELL, height: ESSENCES.length * CELL });
 
