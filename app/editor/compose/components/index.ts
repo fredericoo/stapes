@@ -13,6 +13,7 @@ import { cellar, floor, house, porch, roof } from "./house";
 import { island } from "./island";
 import { lighthouse, tier } from "./lighthouse";
 import { mask } from "./mask";
+import { pillars } from "./pillars";
 import { river } from "./river";
 import { road } from "./road";
 import { scatter } from "./scatter";
@@ -42,6 +43,7 @@ const all: ReadonlyArray<Component<never>> = [
   lighthouse,
   tier,
   temple,
+  pillars,
   deck,
   road,
   wall,

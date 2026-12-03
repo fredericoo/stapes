@@ -18143,6 +18143,18 @@ into from any side.
   node's seed, so raising `ruin` only ever takes more away, and two ruins with
   different keys fall differently.
 
+## A pillar's top can be stood on, and nothing else of it can
+
+`marble-pillar-top` and `marble-pillar-top-cracked` are walkable. The bottom,
+the middles and `marble-pillar-broken` are not. A temple's roof sits on the
+level above its pillars, so a walkable top changes nothing under a roof; it
+matters in an open ruin, and in the `pillars` component
+(`app/editor/compose/components/pillars.ts`), which stands pillars drawn
+cell by cell over lava or ground. Its `whole` plan gives the level a pillar's
+top reaches, and its `broken` plan the level a broken one reaches. The
+`tile` component cannot build a pillar, because it refuses to place
+anything on a tile that is not walkable.
+
 ## Wooden stairs are the stone flight's shape in the floor's timber
 
 `bun run generate:ramps` draws `wooden-stairs` with the same four-step

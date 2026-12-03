@@ -96596,7 +96596,6 @@
       "x": 4,
       "y": 0
     },
-    "walkable": false,
     "sprite": {
       "frames": [
         {
@@ -100375,7 +100374,6 @@
       "x": 12,
       "y": 0
     },
-    "walkable": false,
     "sprite": {
       "frames": [
         {
