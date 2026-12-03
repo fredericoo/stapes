@@ -1743,8 +1743,8 @@ reasoning behind each value is in their profile in `docs/npcs.md`.
   `nearest` selector carries `untagged`, which skips a body that holds that
   dialog tag, and the body's dialog sets the tag on first talk. Speech is a
   bubble everyone nearby sees, so a player who has the tag still hears the
-  line while a newcomer stands beside them. A death clears tags, so a player is
-  greeted again after dying.
+  line while a newcomer stands beside them. Tags survive death, so a player
+  who has talked to the body is not greeted again after dying.
 - **`tends-lights` lights the lanterns and candles near a body for the hours it
   is given and puts them out outside them**, one at a time, nearest first,
   within 6 cells unless told otherwise. It is the lamplighter's routine as a
@@ -2126,8 +2126,15 @@ hands it over for, with what that shop takes priced the same way, or the
 most a shop pays for a tile no shop hands over. `shopArbitrage.test.ts` fails
 when any dialog trade gives a player more worth than it takes, which covers
 a shop that pays more for an item than another charges, a barter that turns
-cheap items into dear ones, and a loop of barters. It counts a trade behind a
-one-time tag as repeatable, and it does not read craft recipes.
+cheap items into dear ones, and a loop of barters. It does not read craft
+recipes. It leaves out a one-off: a trade whose `traded` branch writes a tag,
+and that no path through the script reaches once the player has that tag
+(`isOneOff`, which walks the script taking every other condition both ways).
+Tags survive death, so a one-off goes through once per character and is no
+way to make money; counted, a free one prices what it gives at 0, so every
+shop that buys it reads as a profit: Tove's two `raw-meat`, which four
+merchants buy at 1 gold. A trade that tags but is still reachable, such as one
+behind a choice that does not check the tag, is counted.
 
 **Every creature with an element also drops that element's essence**, rarely,
 as the first thing in the same bag, so a crowded bag never crowds it out. A
@@ -2159,10 +2166,10 @@ hour.
 
 - **`if` holds a condition tree** (`app/lib/conditions`, the brain's own
   `and`/`or`/`not` groups) over dialog leaves, and runs `then` (branch 0) or
-  `else` (branch 1) without waiting for a press. There are three leaves.
+  `else` (branch 1) without waiting for a press. There are four leaves.
   `{ cond: "tagged", tag }` asks whether the player carries a tag, which is
   how a script remembers that something already happened: the `tag` command
-  writes it, and a death clears it with every other tag.
+  writes it, and it survives death.
   `{ cond: "switched", channel }` asks whether the channel is on, read the
   way a receiver in `any` mode reads it: `readChannels` over the wired cells
   plus the brain-state emitters, so it agrees with what the doors on that
@@ -2171,6 +2178,12 @@ hour.
   `{ cond: "rated_below", rating }` asks whether the player's rating (the ⭐
   on their stats panel, `rating` in `app/lib/mastery.ts`) is under the number,
   read through `PartnerView.rating`. Try it has a pretend rating field.
+  `{ cond: "carrying", tileId, count }` asks whether the player carries at
+  least `count` of the tile, counted by `carriedCount` in `app/game/trade.ts`
+  exactly as a trade counts what it may take: hands, worn bag and bags held,
+  never the rune belt. It is how a script checks that the player did what it
+  asked, as Tove does when she sends a player to cook her raw meat. Try it
+  answers it from the pretend kit.
 - **`switch` does not hold any state of its own.** It throws every placed tile
   on its `channel` that has a `switch` interaction, exactly as if somebody had
   used each one, so the lever's own `emit` drives whatever is wired to the
@@ -9268,9 +9281,9 @@ Arcane 10 would be eight hundred presses. Hesper Vaun carves it from a bone
 blank, at Spark's weight.
 
 **The tutorial gives Spark.** The quest chest just past the tutorial's portal
-holds it, with `rewardTag` `tutorial-spark-stone`; a death clears tags, so each
-life takes it once. Every life starts at the player tile's authored Arcane 1,
-two short of Spark, so the stone waits on the Light presses above. After that a
+holds it, with `rewardTag` `tutorial-spark-stone`; tags survive death, so each
+character takes it once. A new character starts at the player tile's authored
+Arcane 1, two short of Spark, so the stone waits on the Light presses above. After that a
 damage spell pays a point per point of damage, doubled against anything rated
 at or above the caster's Arcane (`experienceMultiplier`).
 

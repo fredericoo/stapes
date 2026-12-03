@@ -40,7 +40,8 @@ export type DialogChoice = { label: string; then: DialogCommand[] };
 export type DialogCondition =
   | { cond: "tagged"; tag: string }
   | { cond: "switched"; channel: string }
-  | { cond: "rated_below"; rating: number };
+  | { cond: "rated_below"; rating: number }
+  | { cond: "carrying"; tileId: string; count: number };
 
 export type DialogIf = {
   kind: "if";
@@ -101,6 +102,7 @@ const whenSchema = conditionSchema<DialogCondition>(
       cond: v.literal("rated_below"),
       rating: v.pipe(v.number(), v.integer(), v.minValue(0)),
     }),
+    v.object({ cond: v.literal("carrying"), tileId, count }),
   ]),
 );
 
@@ -341,6 +343,9 @@ function checkCommand(
       if (leaf.cond === "tagged" && leaf.tag.trim() === "") error(`${where} asks for no tag`);
       if (leaf.cond === "switched" && leaf.channel.trim() === "") {
         error(`${where} asks about no channel`);
+      }
+      if (leaf.cond === "carrying" && catalogue && !catalogue.tilesById[leaf.tileId]) {
+        error(`${where} asks after a tile "${leaf.tileId}" the catalogue does not hold`);
       }
     }
   }

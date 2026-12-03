@@ -251,6 +251,8 @@ const tiles: TileDef[] = [
       "amaru-quispe",
       "tove-arnesdatter",
       "cooked-meat",
+      "raw-meat",
+      "flame",
       "skin",
       "leather-cap",
       "iron-helm",
@@ -646,23 +648,48 @@ describe("Amaru Quispe's wolfskin, as authored", () => {
   });
 });
 
-describe("Tove's welcome, as authored", () => {
-  it("offers the first meal as soon as you talk, then sends you north, and feeds you once", () => {
-    const session = new GameSession(fieldWith("tove-arnesdatter"), tiles, { statuses: catalogue });
+describe("Tove's cooking lesson, as authored", () => {
+  const FLAME: ObjectRef = { x: 0, y: 1, z: 0, stackIndex: 1 };
+
+  function beach(): GameSession {
+    const map = replaceStack(fieldWith("tove-arnesdatter"), 0, 1, 0, [
+      { tileId: "grass" },
+      { tileId: "flame" },
+    ]);
+    return new GameSession(map, tiles, { statuses: catalogue });
+  }
+
+  it("gives raw meat and sends you to the fire until you come back with it cooked", () => {
+    const session = beach();
 
     talkTo(session, "tove-arnesdatter");
-    expect(lastLine(session)).toContain("Fed, you heal.");
     trade(session, 1);
-    expect(bagOf(session)).toEqual(["cooked-meatx2"]);
+    expect(bagOf(session)).toEqual(["raw-meatx2"]);
+    expect(session.conversationOf(LOCAL_ACTOR_ID)).toBeNull();
+
+    talkTo(session, "tove-arnesdatter");
+    expect(session.conversationOf(LOCAL_ACTOR_ID)).toBeNull();
+    expect(bagOf(session)).toEqual(["raw-meatx2"]);
+
+    expect(session.craft(FLAME, 0)).toBe(true);
+    talkTo(session, "tove-arnesdatter");
     expect(lastLine(session)).toContain("you wake.");
+    press(session, 0);
+    expect(lastLine(session)).toContain("Rune Isle.");
 
     session.talk({ kind: "close" });
     talkTo(session, "tove-arnesdatter");
-    expect(bagOf(session)).toEqual(["cooked-meatx2"]);
-    press(session, 0);
-    expect(lastLine(session)).toContain("Rune Isle.");
-    press(session, 0);
-    expect(session.conversationOf(LOCAL_ACTOR_ID)).toBeNull();
+    expect(session.getSnapshot().conversation?.transcript[0]?.text).toContain("Still here?");
+  });
+
+  it("lets a player who has no meat left on them go on", () => {
+    const session = beach();
+
+    talkTo(session, "tove-arnesdatter");
+    trade(session, 1);
+    expect(session.drop({ kind: "contents", index: 0 }, { x: 1, y: 1, z: 0 })).toBe(true);
+    talkTo(session, "tove-arnesdatter");
+    expect(lastLine(session)).toContain("you wake.");
   });
 });
 

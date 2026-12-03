@@ -517,13 +517,19 @@ const CONDITIONS: Record<DialogCondition["cond"], { label: string; make: () => D
       label: "the player is rated below",
       make: () => ({ cond: "rated_below", rating: DEFAULT_RATED_BELOW }),
     },
+    carrying: {
+      label: "the player carries",
+      make: () => ({ cond: "carrying", tileId: "", count: 1 }),
+    },
   };
 
 function ConditionFields({
   leaf,
+  items,
   onChange,
 }: {
   leaf: DialogCondition;
+  items: Array<{ value: string; label: string }>;
   onChange: (next: DialogCondition) => void;
 }) {
   return (
@@ -565,6 +571,27 @@ function ConditionFields({
           aria-label="Rating"
         />
       ) : null}
+      {leaf.cond === "carrying" ? (
+        <>
+          <NumberInput
+            min={1}
+            max={MAX_DIALOG_AMOUNT}
+            step={1}
+            value={leaf.count}
+            onChange={(count) => onChange({ ...leaf, count })}
+            className="w-16"
+            aria-label="Count"
+          />
+          <Select
+            value={leaf.tileId || null}
+            onValueChange={(tileId) => tileId && onChange({ ...leaf, tileId })}
+            options={items}
+            placeholder="Tile…"
+            className="min-w-[9rem]"
+            ariaLabel="Tile"
+          />
+        </>
+      ) : null}
     </>
   );
 }
@@ -588,7 +615,9 @@ function IfBlocks({
           root={command.when}
           onChange={(when) => onChange({ ...command, when })}
           leaf={{
-            render: (leaf, set) => <ConditionFields leaf={leaf} onChange={set} />,
+            render: (leaf, set) => (
+              <ConditionFields leaf={leaf} items={ctx.itemOptions} onChange={set} />
+            ),
             fresh: () => ({ cond: "tagged", tag: "" }),
           }}
         />

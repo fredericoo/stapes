@@ -1,4 +1,15 @@
-import { resolveDialog, walkCommands, type DialogTrade, type TradeSide } from "./dialog";
+import { isConditionGroup, type ConditionNode } from "./conditions";
+import {
+  anchorPath,
+  commandAt,
+  resolveDialog,
+  walkCommands,
+  type CommandPath,
+  type DialogCondition,
+  type DialogDef,
+  type DialogTrade,
+  type TradeSide,
+} from "./dialog";
 import { buyPrice, resolveMerchant, type MerchantDef } from "./merchant";
 import { itemPrice } from "./price";
 import type { TileDef } from "./types";
@@ -17,13 +28,18 @@ export type Arbitrage = {
   profit: number;
 };
 
-/** Every scripted trade, and one sale and one purchase for each thing a merchant sells or buys. */
+/**
+ * Every scripted trade but a one-off, and one sale and one purchase for each
+ * thing a merchant sells or buys.
+ */
 export function shopTrades(tiles: readonly TileDef[]): ShopTrade[] {
   return tiles.flatMap((def) => {
     const dialog = resolveDialog(def);
     const scripted = dialog
-      ? walkCommands(dialog).flatMap(({ command }) =>
-          command.kind === "request_trade" ? [toShopTrade(def.id, command)] : [],
+      ? walkCommands(dialog).flatMap(({ path, command }) =>
+          command.kind === "request_trade" && !isOneOff(dialog, path, command)
+            ? [toShopTrade(def.id, command)]
+            : [],
         )
       : [];
     const merchant = resolveMerchant(def);
@@ -50,6 +66,72 @@ function merchantTrades(
     return [{ sellerId, take, give: [], takeCash: 0, giveCash: paid }];
   });
   return [...sells, ...buys];
+}
+
+/**
+ * A trade that tags the player when it goes through, and that no
+ * conversation can reach again once the player has that tag. Any other
+ * condition on the way is taken to go either way.
+ */
+function isOneOff(dialog: DialogDef, at: CommandPath, trade: DialogTrade): boolean {
+  const tags = trade.traded.flatMap((command) => (command.kind === "tag" ? [command.tag] : []));
+  return tags.some((tag) => !reachableWith(dialog, at, tag));
+}
+
+function reachableWith(dialog: DialogDef, target: CommandPath, tag: string): boolean {
+  const wanted = target.join(".");
+  const seen = new Set<string>();
+  const queue: CommandPath[] = [[0]];
+  while (queue.length > 0) {
+    const pc = queue.pop()!;
+    const key = pc.join(".");
+    if (key === wanted) return true;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const command = commandAt(dialog, pc);
+    if (!command) {
+      if (pc.length >= 3) queue.push(advance(pc.slice(0, -2)));
+      continue;
+    }
+    if (command.kind === "exit") continue;
+    if (command.kind === "goto") {
+      const anchor = anchorPath(dialog, command.name);
+      if (anchor) queue.push(anchor);
+      continue;
+    }
+    if (command.kind === "if") {
+      const held = holdsWithTag(command.when, tag);
+      if (held !== false) queue.push([...pc, 0, 0]);
+      if (held !== true) queue.push([...pc, 1, 0]);
+      continue;
+    }
+    if (command.kind === "choices") {
+      command.options.forEach((_, i) => queue.push([...pc, i, 0]));
+      continue;
+    }
+    if (command.kind === "request_trade" || command.kind === "open_trade") {
+      queue.push([...pc, 0, 0], [...pc, 1, 0]);
+      continue;
+    }
+    queue.push(advance(pc));
+  }
+  return false;
+}
+
+function advance(pc: CommandPath): number[] {
+  return [...pc.slice(0, -1), pc.at(-1)! + 1];
+}
+
+/** True or false when the tag alone settles the condition, null when it does not. */
+function holdsWithTag(node: ConditionNode<DialogCondition>, tag: string): boolean | null {
+  if (!isConditionGroup(node)) {
+    return node.cond === "tagged" && node.tag === tag ? true : null;
+  }
+  const held = node.rules.map((rule) => holdsWithTag(rule, tag));
+  const decisive = node.combinator === "and" ? false : true;
+  let settled: boolean | null = held.includes(decisive) ? decisive : null;
+  if (settled === null && held.every((h) => h === !decisive)) settled = !decisive;
+  return settled === null || !node.not ? settled : !settled;
 }
 
 function toShopTrade(sellerId: string, trade: DialogTrade): ShopTrade {

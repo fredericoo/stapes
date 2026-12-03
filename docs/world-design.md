@@ -34,9 +34,14 @@ In `data/world.json`:
   one off the wreck! Over here, by the fire." to
   any player who has not talked to her yet, and tells the player to follow
   the road. Nobody in the cast keeps hours, so she is awake at every hour:
-  a player who joins at night still gets the guided start. She gives one
-  free meal and does not trade, so a new player's first conversation is about
-  the island and the only reason to stay on the beach is to listen. She shoots any
+  a player who joins at night still gets the guided start. Her first lesson
+  is cooking: she gives two `raw-meat` and ends the conversation, sending the
+  player to the flame beside her to Cook it, and only goes on to the road
+  north once they come back carrying `cooked-meat` (or carrying no meat at
+  all, so a player who ate it raw or dropped it is not stuck). That is why
+  she must stay next to the flame. She does not trade, so a new player's
+  first conversation is about the island and the only reason to stay on the
+  beach is to listen. She shoots any
   hostile creature she sees within seven cells while she is near her spot, so
   the waking spot is safe.
 - **The valley.** `wreck-west-hill` and `wreck-east-hill` are hills with no
