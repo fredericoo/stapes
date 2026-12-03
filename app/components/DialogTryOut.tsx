@@ -9,7 +9,7 @@ import {
   type TalkAction,
 } from "../game/dialogRuntime";
 import { emptyEquipment, type Equipment } from "../game/equipment";
-import { planDeal, planTrade, settleDeal } from "../game/trade";
+import { carriedCount, planDeal, planTrade, settleDeal } from "../game/trade";
 import { openingState, type MerchantDef, type MerchantState } from "../lib/merchant";
 import type { DialogDef } from "../lib/dialog";
 import { resolveContainer, resolveItem } from "../lib/item";
@@ -64,6 +64,7 @@ function pretendPartner(
     hasTag: (tag) => pretend.tags.has(tag),
     channelOn: (channel) => pretend.channels.has(channel),
     rating: () => pretend.rating,
+    carrying: (tileId) => carriedCount(tilesById, pretend.equipment, tileId),
     attempt: (effects) => {
       const next = {
         equipment: pretend.equipment,

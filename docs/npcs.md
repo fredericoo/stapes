@@ -176,7 +176,8 @@ placement.
 - **Where**: the camp. Her lean-to is at the beach end of the camp.
 - **What she does**: the hunter. At dawn she walks the wreck beach looking for
   castaways, and she is the first person a player meets. She teaches that
-  eating heals, gives a first meal, and points to the camp. By day she hunts
+  eating heals, gives raw meat and has them cook it at the fire, and points to
+  the camp. By day she hunts
   deer and rabbits around the camp; at dusk she cooks at Ifeoma's fire. She
   never sleeps: she is the island's tutorial, and a player who wakes on the
   wreck in the night needs her as much as one who wakes at noon. She does not

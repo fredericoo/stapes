@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import tilesJson from "../../data/tiles.json";
-import type { DialogTrade, TradeSide } from "./dialog";
+import type { DialogCommand, DialogTrade, TradeSide } from "./dialog";
 import { findArbitrage, shopTrades, shopWorth } from "./shopArbitrage";
 import { normalizeTileDef, normalizeTiles } from "./types";
 import { FRAME } from "./testTile";
@@ -32,6 +32,22 @@ function shop(id: string, ...terms: Terms[]) {
 }
 
 const one = (tileId: string, count = 1): TradeSide[] => [{ tileId, count }];
+
+function gift(tag: string): DialogTrade {
+  return {
+    kind: "request_trade",
+    take: [],
+    give: one("meat"),
+    min: 1,
+    max: 1,
+    traded: [{ kind: "tag", tag }],
+    cancel: [],
+  };
+}
+
+function rewarding(id: string, script: DialogCommand[]) {
+  return { ...shop(id), interactions: { dialog: { script } } };
+}
 
 describe("findArbitrage", () => {
   it("flags a shop that pays more for an item than another charges", () => {
@@ -65,6 +81,25 @@ describe("findArbitrage", () => {
       shop("dealer", { take: one("cap"), giveCash: 6 }),
     ]);
     expect(found.map((a) => a.trade.sellerId)).toEqual(["dealer"]);
+  });
+
+  it("leaves out a reward the script cannot reach again once it has tagged you", () => {
+    const reward = rewarding("hunter", [
+      {
+        kind: "if",
+        when: { cond: "tagged", tag: "fed" },
+        then: [{ kind: "exit" }],
+        else: [],
+      },
+      gift("fed"),
+    ]);
+    expect(findArbitrage([reward, shop("cook", { take: one("meat"), giveCash: 1 })])).toEqual([]);
+  });
+
+  it("counts a reward that tags you but is offered again anyway", () => {
+    const reward = rewarding("hunter", [gift("fed")]);
+    const found = findArbitrage([reward, shop("cook", { take: one("meat"), giveCash: 1 })]);
+    expect(found.map((a) => a.trade.sellerId)).toEqual(["cook"]);
   });
 
   it("flags a loop of barters that ends with more than it began", () => {
