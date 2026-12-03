@@ -9713,59 +9713,126 @@
             "kind": "if",
             "when": {
               "cond": "tagged",
-              "tag": "tove-first-meal"
+              "tag": "tove-cooked"
             },
             "then": [
               {
                 "kind": "say",
-                "text": "Still here? Eat what I gave you, then go."
+                "text": "Still here? Eat, then go."
+              },
+              {
+                "kind": "goto",
+                "name": "onward"
               }
             ],
-            "else": [
+            "else": []
+          },
+          {
+            "kind": "if",
+            "when": {
+              "cond": "tagged",
+              "tag": "tove-raw-meat"
+            },
+            "then": [
               {
-                "kind": "say",
-                "text": "You're awake. Good. Eat this first, talk after."
-              },
-              {
-                "kind": "say",
-                "text": "Food is what mends you here. Hungry, you stay hurt. Fed, you heal."
-              },
-              {
-                "kind": "request_trade",
-                "take": [],
-                "give": [
+                "kind": "if",
+                "when": {
+                  "cond": "carrying",
+                  "tileId": "cooked-meat",
+                  "count": 1
+                },
+                "then": [
                   {
-                    "tileId": "cooked-meat",
-                    "count": 2
-                  }
-                ],
-                "min": 1,
-                "max": 1,
-                "default": 1,
-                "traded": [
+                    "kind": "say",
+                    "text": "That's it. Browned through."
+                  },
+                  {
+                    "kind": "say",
+                    "text": "Food is what mends you here. Hungry, you stay hurt. Fed, you heal. Eat it now, not later."
+                  },
                   {
                     "kind": "tag",
-                    "tag": "tove-first-meal"
-                  },
-                  {
-                    "kind": "say",
-                    "text": "Eat it now, not later. You'll feel it close you up."
+                    "tag": "tove-cooked"
                   },
                   {
                     "kind": "goto",
                     "name": "onward"
                   }
                 ],
-                "cancel": [
+                "else": [
                   {
-                    "kind": "say",
-                    "text": "Suit yourself. Don't go far hungry."
-                  },
-                  {
-                    "kind": "goto",
-                    "name": "onward"
+                    "kind": "if",
+                    "when": {
+                      "cond": "carrying",
+                      "tileId": "raw-meat",
+                      "count": 1
+                    },
+                    "then": [
+                      {
+                        "kind": "say",
+                        "text": "Still raw. Stand by the fire, choose Cook, then show me."
+                      },
+                      {
+                        "kind": "exit"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "kind": "say",
+                        "text": "No meat on you? Then remember it: raw goes on the fire, cooked goes in you."
+                      },
+                      {
+                        "kind": "tag",
+                        "tag": "tove-cooked"
+                      },
+                      {
+                        "kind": "goto",
+                        "name": "onward"
+                      }
+                    ]
                   }
                 ]
+              }
+            ],
+            "else": []
+          },
+          {
+            "kind": "say",
+            "text": "You're awake. Good. You'll need to eat, and nobody here cooks for you."
+          },
+          {
+            "kind": "request_trade",
+            "take": [],
+            "give": [
+              {
+                "tileId": "raw-meat",
+                "count": 2
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "default": 1,
+            "traded": [
+              {
+                "kind": "tag",
+                "tag": "tove-raw-meat"
+              },
+              {
+                "kind": "say",
+                "text": "Raw. Eat it like that and your gut turns. Stand by the fire, choose Cook, then show me."
+              },
+              {
+                "kind": "exit"
+              }
+            ],
+            "cancel": [
+              {
+                "kind": "say",
+                "text": "Suit yourself. Don't go far hungry."
+              },
+              {
+                "kind": "goto",
+                "name": "onward"
               }
             ]
           },
