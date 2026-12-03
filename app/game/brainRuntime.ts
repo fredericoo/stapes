@@ -96,6 +96,7 @@ export type BrainContext = {
   report(culpritId: string, cells: number): boolean;
   attack(actorId: string): boolean;
   cast(spell: number, targetId?: string | null): "cast" | "casting" | "no";
+  spellReady(spell: number): boolean;
   extract(at: Coord, tileId: string): boolean;
   switchThing(at: Coord, tileId: string): boolean;
   consume(tileId: string | undefined): boolean;
@@ -413,6 +414,8 @@ function leafHolds(condition: BrainConditionDef, memory: BrainMemory, ctx: Brain
       if (share === null) return false;
       return share * MAX_HEALTH_PERCENT <= condition.atMostPercent;
     }
+    case "spell_ready":
+      return ctx.spellReady(condition.spell);
     case "time_of_day":
       return withinHours(ctx.minutesOfDay, condition.fromHour, condition.toHour);
     case "below_level":

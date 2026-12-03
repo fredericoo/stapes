@@ -2055,6 +2055,7 @@ describe("a deer that yelps", () => {
       report: () => false,
       attack: () => false,
       cast: (): "cast" | "casting" | "no" => "no",
+      spellReady: () => false,
       extract: () => false,
       switchThing: vi.fn(() => false),
       consume: () => false,

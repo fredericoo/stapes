@@ -102,6 +102,7 @@ export type BrainConditionDef =
   | { cond: "carrying"; tileId?: string }
   | { cond: "status"; id: string; atLeastMs?: number }
   | { cond: "health"; atMostPercent: number }
+  | { cond: "spell_ready"; spell: number }
   | { cond: "time_of_day"; fromHour: number; toHour: number }
   | { cond: "below_level"; level: number }
   | { cond: "rated_below"; of: Selector; rating: number }
@@ -276,6 +277,10 @@ const leafSchema = v.variant("cond", [
   v.object({
     cond: v.literal("health"),
     atMostPercent: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_HEALTH_PERCENT)),
+  }),
+  v.object({
+    cond: v.literal("spell_ready"),
+    spell: v.pipe(v.number(), v.integer(), v.minValue(1)),
   }),
   v.object({ cond: v.literal("time_of_day"), fromHour: hourOfDay, toHour: hourOfDay }),
   v.object({ cond: v.literal("below_level"), level: v.pipe(v.number(), v.integer()) }),

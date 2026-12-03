@@ -8523,7 +8523,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -8552,7 +8552,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -8601,6 +8601,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -15061,16 +15065,28 @@
               "listening"
             ],
             "if": {
-              "cond": "other_attacked",
-              "of": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "rosalind-peake"
-                  ]
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "other_attacked",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "rosalind-peake"
+                      ]
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "attacker"
+                  },
+                  "cells": 10
                 }
-              },
-              "cells": 12
+              ]
             },
             "bind": {
               "threat": {
@@ -15144,22 +15160,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 6
                 }
               ]
             },
@@ -26965,18 +26990,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -27134,22 +27147,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -27262,6 +27284,21 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -28312,18 +28349,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -28416,22 +28441,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -28554,6 +28588,21 @@
               "leash": 6,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -45670,18 +45719,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -45839,22 +45876,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -45967,6 +46013,21 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -48388,18 +48449,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -48492,22 +48541,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -48630,6 +48688,21 @@
               "leash": 2,
               "near": 1,
               "pace": 600
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -49329,7 +49402,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           },
           "off_duty": {
             "do": [
@@ -49610,18 +49684,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -49714,22 +49776,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -49742,13 +49813,6 @@
               "id": "fed"
             },
             "to": "off_duty"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "talking"
-            },
-            "to": "listening"
           },
           {
             "from": "listening",
@@ -50189,6 +50253,28 @@
               "seen": 8,
               "leash": 10
             }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
+            }
+          },
+          {
+            "band": "rest",
+            "if": {
+              "cond": "talking"
+            },
+            "to": "listening"
           }
         ]
       },
@@ -55144,7 +55230,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           },
           "homing": {
             "do": [
@@ -55161,7 +55248,8 @@
                 "action": "hold"
               }
             ],
-            "walkDurationMs": 650
+            "walkDurationMs": 650,
+            "band": "errand"
           },
           "walk0": {
             "do": [
@@ -55263,7 +55351,8 @@
                 "action": "hold"
               }
             ],
-            "walkDurationMs": 650
+            "walkDurationMs": 650,
+            "band": "rest"
           },
           "panicking": {
             "onEnter": [
@@ -55285,7 +55374,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "danger"
           },
           "recovering": {
             "do": [
@@ -55314,18 +55404,6 @@
           }
         },
         "transitions": [
-          {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "panicking",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
           {
             "from": "panicking",
             "if": {
@@ -55401,22 +55479,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -55429,13 +55516,6 @@
               "id": "fed"
             },
             "to": "walk0"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "talking"
-            },
-            "to": "listening"
           },
           {
             "from": "listening",
@@ -55451,15 +55531,6 @@
             "to": "walk0"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "time_of_day",
-              "fromHour": 18,
-              "toHour": 6
-            },
-            "to": "resting"
-          },
-          {
             "from": "resting",
             "if": {
               "combinator": "and",
@@ -55473,17 +55544,6 @@
               ]
             },
             "to": "walk0"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "home"
-              },
-              "cells": 8
-            },
-            "to": "homing"
           },
           {
             "from": "homing",
@@ -55661,6 +55721,48 @@
                 "runa-hask"
               ]
             }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "danger",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "panicking",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
+            }
+          },
+          {
+            "band": "rest",
+            "if": {
+              "cond": "time_of_day",
+              "fromHour": 18,
+              "toHour": 6
+            },
+            "to": "resting"
+          },
+          {
+            "band": "errand",
+            "if": {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": 8
+            },
+            "to": "homing"
+          },
+          {
+            "band": "rest",
+            "if": {
+              "cond": "talking"
+            },
+            "to": "listening"
           }
         ]
       },
@@ -57231,7 +57333,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -57260,7 +57362,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -57309,6 +57411,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -57953,7 +58059,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -57982,7 +58088,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -58031,6 +58137,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -58675,7 +58785,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -58704,7 +58814,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -58753,6 +58863,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -59397,7 +59511,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -59426,7 +59540,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -59475,6 +59589,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -60119,7 +60237,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -60148,7 +60266,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -60197,6 +60315,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -67189,7 +67311,13 @@
             "to": "flee"
           },
           {
-            "from": "any",
+            "from": [
+              "graze",
+              "looking",
+              "browsing",
+              "chewing",
+              "flee"
+            ],
             "if": {
               "cond": "in_los",
               "of": {
@@ -67248,6 +67376,14 @@
               "cells": 8
             },
             "to": "graze"
+          },
+          {
+            "from": "cornered",
+            "if": {
+              "cond": "after",
+              "ms": 2000
+            },
+            "to": "flee"
           },
           {
             "from": "browsing",
@@ -73762,7 +73898,8 @@
                 "action": "walk_n_steps",
                 "steps": 2
               }
-            ]
+            ],
+            "band": "roam"
           },
           "hunting": {
             "onEnter": [
@@ -73794,31 +73931,8 @@
               {
                 "action": "hold"
               }
-            ]
-          },
-          "slinking": {
-            "onEnter": [
-              {
-                "effect": "noise",
-                "text": "hnnn"
-              }
             ],
-            "walkDurationMs": 180,
-            "do": [
-              {
-                "action": "step_away_from",
-                "of": {
-                  "type": "slot",
-                  "data": {
-                    "name": "prey"
-                  }
-                },
-                "allowDrops": true
-              },
-              {
-                "action": "hold"
-              }
-            ]
+            "band": "fight"
           },
           "casting": {
             "walkDurationMs": 260,
@@ -73827,7 +73941,8 @@
                 "action": "walk_n_steps",
                 "steps": 1
               }
-            ]
+            ],
+            "band": "roam"
           },
           "homing": {
             "walkDurationMs": 260,
@@ -73844,7 +73959,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "roam"
           },
           "investigating": {
             "onEnter": [
@@ -73868,7 +73984,8 @@
                 "action": "walk_n_steps",
                 "steps": 2
               }
-            ]
+            ],
+            "band": "roam"
           },
           "feeding": {
             "onEnter": [
@@ -73900,7 +74017,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "need"
           },
           "seeking_den": {
             "walkDurationMs": 220,
@@ -73913,7 +74031,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           },
           "denned": {
             "do": [
@@ -73924,237 +74043,11 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           }
         },
         "transitions": [
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "health",
-                  "atMostPercent": 35
-                },
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 12
-                }
-              ]
-            },
-            "to": "slinking"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "bind": {
-              "prey": {
-                "type": "attacker"
-              }
-            },
-            "to": "hunting"
-          },
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "thing",
-                    "data": {
-                      "tileIds": [
-                        "raw-meat",
-                        "cooked-meat"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 120000
-                    }
-                  ]
-                },
-                {
-                  "combinator": "or",
-                  "rules": [
-                    {
-                      "cond": "below_level",
-                      "level": 0
-                    },
-                    {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                }
-              ]
-            },
-            "bind": {
-              "meat": {
-                "type": "thing",
-                "data": {
-                  "tileIds": [
-                    "raw-meat",
-                    "cooked-meat"
-                  ]
-                }
-              }
-            },
-            "to": "feeding"
-          },
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "player"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 120000
-                    }
-                  ]
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "health",
-                      "atMostPercent": 35
-                    }
-                  ]
-                },
-                {
-                  "combinator": "or",
-                  "rules": [
-                    {
-                      "cond": "below_level",
-                      "level": 0
-                    },
-                    {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                }
-              ]
-            },
-            "bind": {
-              "prey": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "player"
-                  ]
-                }
-              }
-            },
-            "to": "hunting"
-          },
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "deer",
-                        "rabbit"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 120000
-                    }
-                  ]
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "health",
-                      "atMostPercent": 35
-                    }
-                  ]
-                },
-                {
-                  "combinator": "or",
-                  "rules": [
-                    {
-                      "cond": "below_level",
-                      "level": 0
-                    },
-                    {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                }
-              ]
-            },
-            "bind": {
-              "prey": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "deer",
-                    "rabbit"
-                  ]
-                }
-              }
-            },
-            "to": "hunting"
-          },
           {
             "from": "prowling",
             "if": {
@@ -74364,14 +74257,29 @@
           {
             "from": "hunting",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 14
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 14
+              ]
             },
             "to": "prowling"
           },
@@ -74522,34 +74430,6 @@
               "cond": "stuck"
             },
             "to": "casting"
-          },
-          {
-            "from": "slinking",
-            "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
-                }
-              },
-              "cells": 12
-            },
-            "to": "prowling"
-          },
-          {
-            "from": "slinking",
-            "if": {
-              "combinator": "and",
-              "not": true,
-              "rules": [
-                {
-                  "cond": "health",
-                  "atMostPercent": 35
-                }
-              ]
-            },
-            "to": "hunting"
           }
         ],
         "traits": [
@@ -74558,6 +74438,228 @@
             "with": {
               "drops": true
             }
+          },
+          {
+            "trait": "flees-when-hurt",
+            "with": {
+              "threat": "prey",
+              "below": 35,
+              "near": 12,
+              "clear": 16,
+              "back": "hunting",
+              "cry": "hnnn",
+              "pace": 180
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "if": {
+              "cond": "attacked"
+            },
+            "bind": {
+              "prey": {
+                "type": "attacker"
+              }
+            },
+            "to": "hunting",
+            "retarget": true
+          },
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "thing",
+                    "data": {
+                      "tileIds": [
+                        "raw-meat",
+                        "cooked-meat"
+                      ]
+                    }
+                  },
+                  "cells": 9
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed",
+                      "atLeastMs": 120000
+                    }
+                  ]
+                },
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "below_level",
+                      "level": 0
+                    },
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 19,
+                      "toHour": 6
+                    }
+                  ]
+                }
+              ]
+            },
+            "bind": {
+              "meat": {
+                "type": "thing",
+                "data": {
+                  "tileIds": [
+                    "raw-meat",
+                    "cooked-meat"
+                  ]
+                }
+              }
+            },
+            "to": "feeding"
+          },
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "player"
+                      ]
+                    }
+                  },
+                  "cells": 9
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed",
+                      "atLeastMs": 120000
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "health",
+                      "atMostPercent": 35
+                    }
+                  ]
+                },
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "below_level",
+                      "level": 0
+                    },
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 19,
+                      "toHour": 6
+                    }
+                  ]
+                }
+              ]
+            },
+            "bind": {
+              "prey": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player"
+                  ]
+                }
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "deer",
+                        "rabbit"
+                      ]
+                    }
+                  },
+                  "cells": 9
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed",
+                      "atLeastMs": 120000
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "health",
+                      "atMostPercent": 35
+                    }
+                  ]
+                },
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "below_level",
+                      "level": 0
+                    },
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 19,
+                      "toHour": 6
+                    }
+                  ]
+                }
+              ]
+            },
+            "bind": {
+              "prey": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "deer",
+                    "rabbit"
+                  ]
+                }
+              }
+            },
+            "to": "hunting"
           }
         ]
       },
@@ -75910,14 +76012,29 @@
           {
             "from": "hunting",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 12
+              ]
             },
             "to": "lurking"
           },
@@ -85534,26 +85651,38 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 19,
+                          "toHour": 6
+                        }
+                      ]
+                    },
+                    {
+                      "cond": "in_los",
+                      "of": {
+                        "type": "nearest",
+                        "data": {
+                          "tileIds": [
+                            "player"
+                          ]
+                        }
+                      },
+                      "cells": 8
                     }
                   ]
                 },
                 {
-                  "cond": "in_los",
+                  "cond": "in_range",
                   "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "player"
-                      ]
-                    }
+                    "type": "home"
                   },
-                  "cells": 8
+                  "cells": 30
                 }
               ]
             },
@@ -85570,46 +85699,69 @@
             "to": "hunting"
           },
           {
-            "from": "any",
+            "from": [
+              "roaming",
+              "browsing",
+              "chewing",
+              "homing",
+              "casting",
+              "to_fire",
+              "making_fire",
+              "sleeping",
+              "gathering",
+              "escaping"
+            ],
             "if": {
               "combinator": "and",
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 60000
-                    }
-                  ]
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "thing",
-                    "data": {
-                      "tileIds": [
-                        "raw-meat",
-                        "berry",
-                        "apple",
-                        "rotten-apple"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 19,
+                          "toHour": 6
+                        }
                       ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed",
+                          "atLeastMs": 60000
+                        }
+                      ]
+                    },
+                    {
+                      "cond": "in_los",
+                      "of": {
+                        "type": "thing",
+                        "data": {
+                          "tileIds": [
+                            "raw-meat",
+                            "berry",
+                            "apple",
+                            "rotten-apple"
+                          ]
+                        }
+                      },
+                      "cells": 10
                     }
+                  ]
+                },
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "home"
                   },
-                  "cells": 10
+                  "cells": 16
                 }
               ]
             },
@@ -85635,40 +85787,52 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 60000
-                    }
-                  ]
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "wolf",
-                        "rabbit",
-                        "deer",
-                        "rat"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "time_of_day",
+                          "fromHour": 19,
+                          "toHour": 6
+                        }
                       ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed",
+                          "atLeastMs": 60000
+                        }
+                      ]
+                    },
+                    {
+                      "cond": "in_los",
+                      "of": {
+                        "type": "nearest",
+                        "data": {
+                          "tileIds": [
+                            "wolf",
+                            "rabbit",
+                            "deer",
+                            "rat"
+                          ]
+                        }
+                      },
+                      "cells": 10
                     }
+                  ]
+                },
+                {
+                  "cond": "in_range",
+                  "of": {
+                    "type": "home"
                   },
-                  "cells": 10
+                  "cells": 30
                 }
               ]
             },
@@ -87219,14 +87383,29 @@
           {
             "from": "raging",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 12
+              ]
             },
             "to": "wandering"
           },
@@ -87305,7 +87484,14 @@
             "to": "hunting"
           },
           {
-            "from": "any",
+            "from": [
+              "wandering",
+              "investigating",
+              "casting",
+              "sleeping",
+              "stomping",
+              "raging"
+            ],
             "if": {
               "combinator": "and",
               "rules": [
@@ -87461,14 +87647,29 @@
           {
             "from": "hunting",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 12
+              ]
             },
             "to": "wandering"
           },
@@ -88897,6 +89098,10 @@
                     }
                   },
                   "cells": 8
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -90150,6 +90355,10 @@
                     }
                   },
                   "cells": 8
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -91361,6 +91570,10 @@
                     }
                   },
                   "cells": 8
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -113303,28 +113516,37 @@
               "combinator": "and",
               "rules": [
                 {
-                  "cond": "health",
-                  "atMostPercent": 40
-                },
-                {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "enraged"
+                      "cond": "health",
+                      "atMostPercent": 40
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "enraged"
+                        }
+                      ]
+                    },
+                    {
+                      "cond": "in_los",
+                      "of": {
+                        "type": "slot",
+                        "data": {
+                          "name": "prey"
+                        }
+                      },
+                      "cells": 12
                     }
                   ]
                 },
                 {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 12
+                  "cond": "spell_ready",
+                  "spell": 3
                 }
               ]
             },
@@ -113336,34 +113558,43 @@
               "combinator": "and",
               "rules": [
                 {
-                  "cond": "out_of_range",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 3
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 10
-                },
-                {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "winded"
+                      "cond": "out_of_range",
+                      "of": {
+                        "type": "slot",
+                        "data": {
+                          "name": "prey"
+                        }
+                      },
+                      "cells": 3
+                    },
+                    {
+                      "cond": "in_los",
+                      "of": {
+                        "type": "slot",
+                        "data": {
+                          "name": "prey"
+                        }
+                      },
+                      "cells": 10
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "winded"
+                        }
+                      ]
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -117789,7 +118020,8 @@
                 "action": "walk_n_steps",
                 "steps": 2
               }
-            ]
+            ],
+            "band": "roam"
           },
           "hunting": {
             "onEnter": [
@@ -117821,31 +118053,8 @@
               {
                 "action": "hold"
               }
-            ]
-          },
-          "slinking": {
-            "onEnter": [
-              {
-                "effect": "noise",
-                "text": "hnnn"
-              }
             ],
-            "walkDurationMs": 180,
-            "do": [
-              {
-                "action": "step_away_from",
-                "of": {
-                  "type": "slot",
-                  "data": {
-                    "name": "prey"
-                  }
-                },
-                "allowDrops": true
-              },
-              {
-                "action": "hold"
-              }
-            ]
+            "band": "fight"
           },
           "casting": {
             "walkDurationMs": 260,
@@ -117854,7 +118063,8 @@
                 "action": "walk_n_steps",
                 "steps": 1
               }
-            ]
+            ],
+            "band": "roam"
           },
           "homing": {
             "walkDurationMs": 260,
@@ -117871,7 +118081,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "roam"
           },
           "investigating": {
             "onEnter": [
@@ -117895,7 +118106,8 @@
                 "action": "walk_n_steps",
                 "steps": 2
               }
-            ]
+            ],
+            "band": "roam"
           },
           "feeding": {
             "onEnter": [
@@ -117927,7 +118139,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "need"
           },
           "seeking_den": {
             "walkDurationMs": 220,
@@ -117940,7 +118153,8 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           },
           "denned": {
             "do": [
@@ -117951,237 +118165,11 @@
               {
                 "action": "hold"
               }
-            ]
+            ],
+            "band": "rest"
           }
         },
         "transitions": [
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "health",
-                  "atMostPercent": 35
-                },
-                {
-                  "cond": "in_range",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 12
-                }
-              ]
-            },
-            "to": "slinking"
-          },
-          {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "bind": {
-              "prey": {
-                "type": "attacker"
-              }
-            },
-            "to": "hunting"
-          },
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "thing",
-                    "data": {
-                      "tileIds": [
-                        "raw-meat",
-                        "cooked-meat"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 120000
-                    }
-                  ]
-                },
-                {
-                  "combinator": "or",
-                  "rules": [
-                    {
-                      "cond": "below_level",
-                      "level": 0
-                    },
-                    {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                }
-              ]
-            },
-            "bind": {
-              "meat": {
-                "type": "thing",
-                "data": {
-                  "tileIds": [
-                    "raw-meat",
-                    "cooked-meat"
-                  ]
-                }
-              }
-            },
-            "to": "feeding"
-          },
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "player"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 120000
-                    }
-                  ]
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "health",
-                      "atMostPercent": 35
-                    }
-                  ]
-                },
-                {
-                  "combinator": "or",
-                  "rules": [
-                    {
-                      "cond": "below_level",
-                      "level": 0
-                    },
-                    {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                }
-              ]
-            },
-            "bind": {
-              "prey": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "player"
-                  ]
-                }
-              }
-            },
-            "to": "hunting"
-          },
-          {
-            "from": "any",
-            "if": {
-              "combinator": "and",
-              "rules": [
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "nearest",
-                    "data": {
-                      "tileIds": [
-                        "deer",
-                        "rabbit"
-                      ]
-                    }
-                  },
-                  "cells": 9
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "status",
-                      "id": "fed",
-                      "atLeastMs": 120000
-                    }
-                  ]
-                },
-                {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "health",
-                      "atMostPercent": 35
-                    }
-                  ]
-                },
-                {
-                  "combinator": "or",
-                  "rules": [
-                    {
-                      "cond": "below_level",
-                      "level": 0
-                    },
-                    {
-                      "cond": "time_of_day",
-                      "fromHour": 19,
-                      "toHour": 6
-                    }
-                  ]
-                }
-              ]
-            },
-            "bind": {
-              "prey": {
-                "type": "nearest",
-                "data": {
-                  "tileIds": [
-                    "deer",
-                    "rabbit"
-                  ]
-                }
-              }
-            },
-            "to": "hunting"
-          },
           {
             "from": "prowling",
             "if": {
@@ -118391,14 +118379,29 @@
           {
             "from": "hunting",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 14
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 14
+              ]
             },
             "to": "prowling"
           },
@@ -118549,34 +118552,6 @@
               "cond": "stuck"
             },
             "to": "casting"
-          },
-          {
-            "from": "slinking",
-            "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
-                }
-              },
-              "cells": 12
-            },
-            "to": "prowling"
-          },
-          {
-            "from": "slinking",
-            "if": {
-              "combinator": "and",
-              "not": true,
-              "rules": [
-                {
-                  "cond": "health",
-                  "atMostPercent": 35
-                }
-              ]
-            },
-            "to": "hunting"
           }
         ],
         "traits": [
@@ -118585,6 +118560,228 @@
             "with": {
               "drops": true
             }
+          },
+          {
+            "trait": "flees-when-hurt",
+            "with": {
+              "threat": "prey",
+              "below": 35,
+              "near": 12,
+              "clear": 16,
+              "back": "hunting",
+              "cry": "hnnn",
+              "pace": 180
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "if": {
+              "cond": "attacked"
+            },
+            "bind": {
+              "prey": {
+                "type": "attacker"
+              }
+            },
+            "to": "hunting",
+            "retarget": true
+          },
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "thing",
+                    "data": {
+                      "tileIds": [
+                        "raw-meat",
+                        "cooked-meat"
+                      ]
+                    }
+                  },
+                  "cells": 9
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed",
+                      "atLeastMs": 120000
+                    }
+                  ]
+                },
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "below_level",
+                      "level": 0
+                    },
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 19,
+                      "toHour": 6
+                    }
+                  ]
+                }
+              ]
+            },
+            "bind": {
+              "meat": {
+                "type": "thing",
+                "data": {
+                  "tileIds": [
+                    "raw-meat",
+                    "cooked-meat"
+                  ]
+                }
+              }
+            },
+            "to": "feeding"
+          },
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "player"
+                      ]
+                    }
+                  },
+                  "cells": 9
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed",
+                      "atLeastMs": 120000
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "health",
+                      "atMostPercent": 35
+                    }
+                  ]
+                },
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "below_level",
+                      "level": 0
+                    },
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 19,
+                      "toHour": 6
+                    }
+                  ]
+                }
+              ]
+            },
+            "bind": {
+              "prey": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "player"
+                  ]
+                }
+              }
+            },
+            "to": "hunting"
+          },
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "in_los",
+                  "of": {
+                    "type": "nearest",
+                    "data": {
+                      "tileIds": [
+                        "deer",
+                        "rabbit"
+                      ]
+                    }
+                  },
+                  "cells": 9
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "status",
+                      "id": "fed",
+                      "atLeastMs": 120000
+                    }
+                  ]
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "health",
+                      "atMostPercent": 35
+                    }
+                  ]
+                },
+                {
+                  "combinator": "or",
+                  "rules": [
+                    {
+                      "cond": "below_level",
+                      "level": 0
+                    },
+                    {
+                      "cond": "time_of_day",
+                      "fromHour": 19,
+                      "toHour": 6
+                    }
+                  ]
+                }
+              ]
+            },
+            "bind": {
+              "prey": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": [
+                    "deer",
+                    "rabbit"
+                  ]
+                }
+              }
+            },
+            "to": "hunting"
           }
         ]
       },
@@ -119406,7 +119603,14 @@
             "to": "hunting"
           },
           {
-            "from": "any",
+            "from": [
+              "wandering",
+              "investigating",
+              "casting",
+              "sleeping",
+              "caging",
+              "mauling"
+            ],
             "if": {
               "combinator": "and",
               "rules": [
@@ -194468,7 +194672,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -194497,7 +194701,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -194546,6 +194750,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -195189,7 +195397,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -195218,7 +195426,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -195267,6 +195475,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -195910,7 +196122,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -195939,7 +196151,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -195988,6 +196200,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -196631,7 +196847,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -196660,7 +196876,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -196709,6 +196925,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -197352,7 +197572,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -197381,7 +197601,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -197430,6 +197650,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -198073,7 +198297,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -198102,7 +198326,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -198151,6 +198375,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -198794,7 +199022,7 @@
             "from": "answering",
             "if": {
               "cond": "after",
-              "ms": 200
+              "ms": 3000
             },
             "to": "following"
           },
@@ -198823,7 +199051,7 @@
         ],
         "triggers": [
           {
-            "band": "danger",
+            "band": "fight",
             "retarget": true,
             "if": {
               "cond": "heard",
@@ -198872,6 +199100,10 @@
                       "id": "winded"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -207956,18 +208188,6 @@
             "to": "healing"
           },
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "to": "fighting",
-            "bind": {
-              "threat": {
-                "type": "attacker"
-              }
-            }
-          },
-          {
             "from": "fighting",
             "if": {
               "combinator": "and",
@@ -208096,7 +208316,7 @@
                   "of": {
                     "type": "home"
                   },
-                  "cells": 10
+                  "cells": 8
                 },
                 {
                   "cond": "in_los",
@@ -208108,7 +208328,7 @@
                       ]
                     }
                   },
-                  "cells": 9
+                  "cells": 7
                 }
               ]
             },
@@ -208131,22 +208351,31 @@
               "rules": [
                 {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "fed"
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "fed"
+                        }
+                      ]
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "talking"
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "combinator": "and",
-                  "not": true,
-                  "rules": [
-                    {
-                      "cond": "talking"
-                    }
-                  ]
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -208262,6 +208491,21 @@
             "trait": "shelters-at",
             "with": {
               "pace": 450
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "retarget": true,
+            "if": {
+              "cond": "attacked"
+            },
+            "to": "fighting",
+            "bind": {
+              "threat": {
+                "type": "attacker"
+              }
             }
           }
         ]
@@ -209795,34 +210039,43 @@
               "combinator": "and",
               "rules": [
                 {
-                  "cond": "out_of_range",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 3
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 8
-                },
-                {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "winded"
+                      "cond": "out_of_range",
+                      "of": {
+                        "type": "slot",
+                        "data": {
+                          "name": "prey"
+                        }
+                      },
+                      "cells": 3
+                    },
+                    {
+                      "cond": "in_los",
+                      "of": {
+                        "type": "slot",
+                        "data": {
+                          "name": "prey"
+                        }
+                      },
+                      "cells": 8
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "winded"
+                        }
+                      ]
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },
@@ -211758,18 +212011,6 @@
         },
         "transitions": [
           {
-            "from": "any",
-            "if": {
-              "cond": "attacked"
-            },
-            "bind": {
-              "prey": {
-                "type": "attacker"
-              }
-            },
-            "to": "hunting"
-          },
-          {
             "from": [
               "lurking",
               "hunting",
@@ -211810,14 +212051,29 @@
           {
             "from": "hunting",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 12
+              ]
             },
             "to": "lurking"
           },
@@ -211936,6 +212192,20 @@
               "near": 8,
               "cry": "WAAAH"
             }
+          }
+        ],
+        "triggers": [
+          {
+            "band": "fight",
+            "if": {
+              "cond": "attacked"
+            },
+            "bind": {
+              "prey": {
+                "type": "attacker"
+              }
+            },
+            "to": "hunting"
           }
         ]
       },
@@ -212603,14 +212873,29 @@
           {
             "from": "hunting",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 12
+              ]
             },
             "to": "lurking"
           },
@@ -212738,6 +213023,10 @@
                       "id": "crystallised"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -213440,14 +213729,29 @@
           {
             "from": "hunting",
             "if": {
-              "cond": "out_of_range",
-              "of": {
-                "type": "slot",
-                "data": {
-                  "name": "prey"
+              "combinator": "and",
+              "rules": [
+                {
+                  "cond": "out_of_range",
+                  "of": {
+                    "type": "slot",
+                    "data": {
+                      "name": "prey"
+                    }
+                  },
+                  "cells": 12
+                },
+                {
+                  "combinator": "and",
+                  "not": true,
+                  "rules": [
+                    {
+                      "cond": "attacked",
+                      "withinMs": 5000
+                    }
+                  ]
                 }
-              },
-              "cells": 12
+              ]
             },
             "to": "lurking"
           },
@@ -213542,6 +213846,10 @@
                       "id": "blossoming"
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 2
                 }
               ]
             },
@@ -222602,34 +222910,43 @@
               "combinator": "and",
               "rules": [
                 {
-                  "cond": "out_of_range",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 2
-                },
-                {
-                  "cond": "in_los",
-                  "of": {
-                    "type": "slot",
-                    "data": {
-                      "name": "prey"
-                    }
-                  },
-                  "cells": 7
-                },
-                {
                   "combinator": "and",
-                  "not": true,
                   "rules": [
                     {
-                      "cond": "status",
-                      "id": "winded"
+                      "cond": "out_of_range",
+                      "of": {
+                        "type": "slot",
+                        "data": {
+                          "name": "prey"
+                        }
+                      },
+                      "cells": 2
+                    },
+                    {
+                      "cond": "in_los",
+                      "of": {
+                        "type": "slot",
+                        "data": {
+                          "name": "prey"
+                        }
+                      },
+                      "cells": 7
+                    },
+                    {
+                      "combinator": "and",
+                      "not": true,
+                      "rules": [
+                        {
+                          "cond": "status",
+                          "id": "winded"
+                        }
+                      ]
                     }
                   ]
+                },
+                {
+                  "cond": "spell_ready",
+                  "spell": 1
                 }
               ]
             },

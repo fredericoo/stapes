@@ -1296,7 +1296,7 @@
   {
     "id": "skittish",
     "name": "Skittish",
-    "hint": "Bolts from whoever hits it, and from any threat it can see, until they are safe cells away. Backed into a corner, it holds still, and bolts again the moment it has something to bolt from.",
+    "hint": "Bolts from whoever hits it, and from any threat it can see, until they are safe cells away. Backed into a corner, it holds still for a pause, then tries to bolt again.",
     "params": {
       "threats": {
         "kind": "bodies",
@@ -1310,6 +1310,11 @@
         "kind": "cells",
         "default": 8,
         "label": "safe at"
+      },
+      "pause": {
+        "kind": "ms",
+        "default": 2000,
+        "label": "holds still for"
       },
       "cry": {
         "kind": "text",
@@ -1357,7 +1362,7 @@
         ]
       },
       "cornered": {
-        "band": "fight",
+        "band": "danger",
         "do": [
           {
             "action": "hold"
@@ -1446,6 +1451,16 @@
           }
         },
         "to": "rest"
+      },
+      {
+        "from": "cornered",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "pause"
+          }
+        },
+        "to": "flee"
       }
     ]
   },
@@ -1680,7 +1695,7 @@
   {
     "id": "flees-when-hurt",
     "name": "Flees when hurt",
-    "hint": "Breaks off and backs away once it is down to this share of its health with the threat still near. Healed, it goes back to what it was doing; clear, it rests.",
+    "hint": "Breaks off and backs away once it is down to this share of its health with the threat near. It runs until the threat is further than it began running at, then lies low; it runs again only if the threat comes back that near. Healed, it goes back to what it was doing; left alone for a while, it rests.",
     "params": {
       "threat": {
         "kind": "slot",
@@ -1694,6 +1709,11 @@
       "near": {
         "kind": "cells",
         "label": "while within"
+      },
+      "clear": {
+        "kind": "cells",
+        "default": 12,
+        "label": "runs until"
       },
       "back": {
         "kind": "state",
@@ -1709,6 +1729,11 @@
         "kind": "ms",
         "optional": true,
         "label": "steps every"
+      },
+      "lie": {
+        "kind": "ms",
+        "default": 10000,
+        "label": "lies low for"
       }
     },
     "states": {
@@ -1736,6 +1761,14 @@
             },
             "allowDrops": true
           },
+          {
+            "action": "hold"
+          }
+        ]
+      },
+      "lying-low": {
+        "band": "danger",
+        "do": [
           {
             "action": "hold"
           }
@@ -1782,13 +1815,13 @@
             }
           },
           "cells": {
-            "arg": "near"
+            "arg": "clear"
           }
         },
-        "to": "rest"
+        "to": "lying-low"
       },
       {
-        "from": "slinking",
+        "from": ["slinking", "lying-low"],
         "if": {
           "combinator": "and",
           "not": true,
@@ -1802,6 +1835,32 @@
           ]
         },
         "to": "back"
+      },
+      {
+        "from": "lying-low",
+        "if": {
+          "cond": "in_range",
+          "of": {
+            "type": "slot",
+            "data": {
+              "name": "threat"
+            }
+          },
+          "cells": {
+            "arg": "near"
+          }
+        },
+        "to": "slinking"
+      },
+      {
+        "from": "lying-low",
+        "if": {
+          "cond": "after",
+          "ms": {
+            "arg": "lie"
+          }
+        },
+        "to": "rest"
       }
     ]
   },
@@ -2332,7 +2391,7 @@
   {
     "id": "townsfolk-fight",
     "name": "Townsfolk who fight",
-    "hint": "Fights whoever hits it while they stay near and it stays within the leash of home, or for as long as the blows keep landing, heals itself with a spell of its own once it is down to a share of its health, then walks home. Snacks with another spell whenever it is not fed and nobody is talking to it. Turns on whoever it sees strike one of the town, and on anybody wanted that it can see. Runs instead from anybody rated more than over above its own who hits it or one of the town, players included, until they are safe cells away,. A wanted player is the exception: it fights one however strong. Backed into a corner, it strikes, then tries to run again.",
+    "hint": "Fights whoever hits it for at least a few seconds, and on while they stay near and it stays within the leash of home, or for as long as the blows keep landing, heals itself with a spell of its own once it is down to a share of its health, then walks home. Snacks with another spell whenever it is not fed and nobody is talking to it. Turns on whoever it sees strike one of the town, and on anybody wanted that it can see. Runs instead from anybody rated more than over above its own who hits it or one of the town, players included, until they are safe cells away and have stopped hitting it. A wanted player is the exception: it fights one however strong. Backed into a corner, it strikes, then tries to run again.",
     "params": {
       "leash": {
         "kind": "cells",
@@ -2394,6 +2453,11 @@
         "kind": "ms",
         "default": 2000,
         "label": "strikes for"
+      },
+      "settle": {
+        "kind": "ms",
+        "default": 3000,
+        "label": "keeps at it for at least"
       }
     },
     "slots": {
@@ -2712,7 +2776,18 @@
         "band": "need",
         "retarget": true,
         "if": {
-          "arg": "hungry"
+          "combinator": "and",
+          "rules": [
+            {
+              "arg": "hungry"
+            },
+            {
+              "cond": "spell_ready",
+              "spell": {
+                "arg": "snack"
+              }
+            }
+          ]
         },
         "to": "snacking"
       }
@@ -2894,6 +2969,12 @@
                   "withinMs": 8000
                 }
               ]
+            },
+            {
+              "cond": "after",
+              "ms": {
+                "arg": "settle"
+              }
             }
           ]
         },
@@ -2923,7 +3004,18 @@
       {
         "from": ["fighting", "recovering"],
         "if": {
-          "arg": "hungry"
+          "combinator": "and",
+          "rules": [
+            {
+              "arg": "hungry"
+            },
+            {
+              "cond": "spell_ready",
+              "spell": {
+                "arg": "snack"
+              }
+            }
+          ]
         },
         "to": "snacking"
       },
@@ -2945,16 +3037,37 @@
       {
         "from": ["fleeing", "cornered"],
         "if": {
-          "cond": "out_of_range",
-          "of": {
-            "type": "slot",
-            "data": {
-              "name": "spooked"
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "spooked"
+                }
+              },
+              "cells": {
+                "arg": "safe"
+              }
+            },
+            {
+              "combinator": "and",
+              "not": true,
+              "rules": [
+                {
+                  "cond": "attacked",
+                  "withinMs": 5000
+                }
+              ]
+            },
+            {
+              "cond": "after",
+              "ms": {
+                "arg": "settle"
+              }
             }
-          },
-          "cells": {
-            "arg": "safe"
-          }
+          ]
         },
         "to": "rest"
       },
@@ -3199,7 +3312,7 @@
   {
     "id": "keeps-the-peace",
     "name": "Keeps the peace",
-    "hint": "Hunts whoever it is told about, and whoever is wanted that it can see. Seeing somebody strike one of the town itself, it reports them first, so the culprit is wanted and every guard within earshot joins in. Walks back once it is past the leash from home or has lost its quarry.",
+    "hint": "Hunts whoever it is told about, and whoever is wanted that it can see. Seeing somebody strike one of the town itself, it reports them first, so the culprit is wanted and every guard within earshot joins in. Takes up a hunt only within start of home, and walks back once it is past the leash from home or has lost its quarry, so the gap between the two keeps it from turning round at the edge.",
     "params": {
       "hunt": {
         "kind": "state",
@@ -3233,6 +3346,11 @@
         "kind": "cells",
         "default": 40,
         "label": "hunts within"
+      },
+      "start": {
+        "kind": "cells",
+        "default": 30,
+        "label": "starts a hunt within"
       }
     },
     "states": {
@@ -3261,7 +3379,30 @@
       {
         "band": "fight",
         "if": {
-          "cond": "alerted"
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "alerted"
+            },
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": {
+                "arg": "start"
+              }
+            },
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "attacker"
+              },
+              "cells": {
+                "arg": "start"
+              }
+            }
+          ]
         },
         "bind": {
           "target": {
@@ -3273,18 +3414,41 @@
       {
         "band": "fight",
         "if": {
-          "cond": "witnessed",
-          "of": {
-            "type": "nearest",
-            "data": {
-              "tileIds": {
-                "arg": "town"
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "witnessed",
+              "of": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": {
+                    "arg": "town"
+                  }
+                }
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": {
+                "arg": "start"
+              }
+            },
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "attacker"
+              },
+              "cells": {
+                "arg": "start"
               }
             }
-          },
-          "cells": {
-            "arg": "seen"
-          }
+          ]
         },
         "bind": {
           "target": {
@@ -3296,13 +3460,27 @@
       {
         "band": "fight",
         "if": {
-          "cond": "in_los",
-          "of": {
-            "type": "wanted"
-          },
-          "cells": {
-            "arg": "seen"
-          }
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "in_los",
+              "of": {
+                "type": "wanted"
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": {
+                "arg": "start"
+              }
+            }
+          ]
         },
         "bind": {
           "target": {
@@ -4703,7 +4881,7 @@
   {
     "id": "defends-its-own",
     "name": "Defends its own",
-    "hint": "When it sees somebody strike one of its own, it cries out and fights them until they are further off than calm or it has strayed further than leash from home. A blow from them while it fights does not send it running.",
+    "hint": "When it sees somebody within calm strike one of its own, it cries out and fights them until they are further off than calm or it has strayed further than leash from home, and for at least settle either way. A blow from them while it fights does not send it running.",
     "params": {
       "ward": {
         "kind": "bodies",
@@ -4728,6 +4906,11 @@
         "kind": "text",
         "default": "Leave it alone!",
         "label": "cries as it turns"
+      },
+      "settle": {
+        "kind": "ms",
+        "default": 3000,
+        "label": "keeps at it for at least"
       }
     },
     "slots": {
@@ -4773,18 +4956,32 @@
       {
         "band": "danger",
         "if": {
-          "cond": "witnessed",
-          "of": {
-            "type": "nearest",
-            "data": {
-              "tileIds": {
-                "arg": "ward"
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "witnessed",
+              "of": {
+                "type": "nearest",
+                "data": {
+                  "tileIds": {
+                    "arg": "ward"
+                  }
+                }
+              },
+              "cells": {
+                "arg": "seen"
+              }
+            },
+            {
+              "cond": "in_range",
+              "of": {
+                "type": "attacker"
+              },
+              "cells": {
+                "arg": "calm"
               }
             }
-          },
-          "cells": {
-            "arg": "seen"
-          }
+          ]
         },
         "bind": {
           "threat": {
@@ -4798,29 +4995,51 @@
       {
         "from": "defending",
         "if": {
-          "cond": "out_of_range",
-          "of": {
-            "type": "slot",
-            "data": {
-              "name": "threat"
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "out_of_range",
+              "of": {
+                "type": "slot",
+                "data": {
+                  "name": "threat"
+                }
+              },
+              "cells": {
+                "arg": "calm"
+              }
+            },
+            {
+              "cond": "after",
+              "ms": {
+                "arg": "settle"
+              }
             }
-          },
-          "cells": {
-            "arg": "calm"
-          }
+          ]
         },
         "to": "rest"
       },
       {
         "from": "defending",
         "if": {
-          "cond": "out_of_range",
-          "of": {
-            "type": "home"
-          },
-          "cells": {
-            "arg": "leash"
-          }
+          "combinator": "and",
+          "rules": [
+            {
+              "cond": "out_of_range",
+              "of": {
+                "type": "home"
+              },
+              "cells": {
+                "arg": "leash"
+              }
+            },
+            {
+              "cond": "after",
+              "ms": {
+                "arg": "settle"
+              }
+            }
+          ]
         },
         "to": "rest"
       }
