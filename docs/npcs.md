@@ -60,9 +60,14 @@ strong ones stand out.
 
 A few rules keep the voices readable:
 
-- **Prices and numbers stay in the line.** A voiced line still says what a
-  trade costs and what an item does; the manner goes round the facts, not in
-  place of them.
+- **A line does not read out the price tag.** The choice label and the trade
+  window show what a thing costs, and an `{item:…}` in a line shows its card
+  with every stat on hover. A shopkeeper talks about the thing itself: who
+  made it, what it is good against, what it is like to wear. Reciting
+  "two points, four against blunt, fifty gold" is what makes a line sound
+  like a catalogue. A price stays in a line only where nothing else shows it,
+  such as Hesper's carving fees, or where saying it is how the person talks,
+  such as Kofi's "three gold a mug".
 - **The repeated lines are voiced too.** "Anything else?" after a trade is the
   line a player hears most, so each shopkeeper says it their own way.
 - **Dialect is light.** A word or two of it (Wenna's "my 'andsome", Ifeoma's

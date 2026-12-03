@@ -10559,7 +10559,7 @@
         "script": [
           {
             "kind": "say",
-            "text": "Skins, {partner}? Good, good, come in under the awning. I sell for leather, my friend. Give me the hides and I'll have them stitched before you've got your breath back."
+            "text": "Skins, {partner}? Good, good. Come in under the awning, out of the wind."
           },
           {
             "kind": "anchor",
@@ -10573,14 +10573,14 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Let's see your skins, my friend. A cap is five, the boots are five. The helm and the good boots, those want skins and a bit of gold on top. What have you got?"
+                    "text": "Put them on the bench, my friend, let me have a look. Mm. Good hides, these. What do you fancy?"
                   },
                   {
                     "kind": "open_trade",
                     "traded": [
                       {
                         "kind": "say",
-                        "text": "I counted twice, it's all there. Wear them, eh? Wolves go for your legs. What else?"
+                        "text": "I counted twice, it's all there. Wear them in before you go anywhere far, eh? What else?"
                       },
                       {
                         "kind": "goto",
@@ -18079,7 +18079,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "The {item:cloth-tunic}. One point, which is more than a shirt gives you. A plain little thing, but I took my time over it."
+                            "text": "The {item:cloth-tunic}. Plain, I know. But look at the stitching, I took my time over it."
                           },
                           {
                             "kind": "request_trade",
@@ -18122,7 +18122,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:tunic-of-flames}. The red is wisp ash, and it took more dippings than I want to count. Wear it and the wheel counts you as fire."
+                            "text": "{item:tunic-of-flames}. The red is wisp ash. It took more dippings than I want to count, and it still smells a little of smoke."
                           },
                           {
                             "kind": "request_trade",
@@ -18165,7 +18165,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:mantle-of-brambles}. That green comes out of the little white moss, if you can believe it. On the wheel it makes you nature."
+                            "text": "{item:mantle-of-brambles}. That green comes out of the little white moss, if you can believe it. The frost caves have killed me eight times for that moss."
                           },
                           {
                             "kind": "request_trade",
@@ -18239,7 +18239,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:padded-gambeson}. Two points, and four against blunt. Feel how many layers are in the quilting, that took me weeks. Fifty gold."
+                            "text": "{item:padded-gambeson}. Feel how thick the quilting is. That took me weeks, and my fingers still remember it."
                           },
                           {
                             "kind": "request_trade",
@@ -18282,7 +18282,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:leather-jerkin}. Two points, and two against blades and arrows. Fifty gold. Idris cut the leather and I stitched it, so if a seam goes, you come to me."
+                            "text": "{item:leather-jerkin}. Idris cut the leather and I stitched it, so if a seam goes, you come to me, not him."
                           },
                           {
                             "kind": "request_trade",
@@ -18325,7 +18325,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:knights-helm}. Three points, three against sharp blows. I line it with five skins, so I need those from you, and fifty gold."
+                            "text": "{item:knights-helm}. I only do the lining, the steel comes from the east. Bring me the skins for it, I've none left."
                           },
                           {
                             "kind": "request_trade",
@@ -18373,7 +18373,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:steel-sabatons}. Two points, two against sharp blows. Five skins for the soles and thirty gold. Yes, they're heavy. I didn't make the steel part."
+                            "text": "{item:steel-sabatons}. Yes, they're heavy. I only made the soles, so don't blame me for the rest."
                           },
                           {
                             "kind": "request_trade",
@@ -18421,7 +18421,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:leather-backpack}. It holds eight more things and leaves your hands free for casting. Fifteen skins for it."
+                            "text": "{item:leather-backpack}. So your hands are free when you cast. Skins only for this one, I have more gold than I can use and never enough leather."
                           },
                           {
                             "kind": "request_trade",
@@ -18499,7 +18499,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:wolfskin-hood}. One point, three against sharp blows. I'll want three wolf skins and twenty gold."
+                            "text": "{item:wolfskin-hood}. Pull it up in the woods and the wind can't find your ears."
                           },
                           {
                             "kind": "request_trade",
@@ -18547,7 +18547,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:wolfskin-coat}. Two points, five against sharp blows. I'll want five wolf skins and forty gold."
+                            "text": "{item:wolfskin-coat}. Heavy, but the druids live in them all winter. Bring me the wolf skins and I'll start on yours."
                           },
                           {
                             "kind": "request_trade",
@@ -18595,7 +18595,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:wolfskin-boots}. One point, three against sharp blows. I'll want three wolf skins and twenty gold. They're quiet in the woods, too."
+                            "text": "{item:wolfskin-boots}. Soft soles. In the woods you'll hear the wolves before they hear you."
                           },
                           {
                             "kind": "request_trade",
@@ -18674,7 +18674,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:copper-ring}. One flat point against anything at all. Only a little ring, I know, but it's there every time you're hit."
+                            "text": "{item:copper-ring}. Only a little ring, I know. But it's there every time you're hit, and it never needs mending."
                           },
                           {
                             "kind": "request_trade",
@@ -18717,7 +18717,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:amulet-of-tides}. That's the blue the bay used to be. It puts you with water on the wheel."
+                            "text": "{item:amulet-of-tides}. That's the blue the bay used to be, before. I did it from memory."
                           },
                           {
                             "kind": "request_trade",
@@ -25988,7 +25988,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:knights-sword}. Good balance, and sharp, I kept it sharp for... somebody. Fifty gold."
+                            "text": "{item:knights-sword}. Good balance, and sharp. I kept it sharp for... somebody."
                           },
                           {
                             "kind": "request_trade",
@@ -26031,7 +26031,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:broad-axe}. The weight's all in the head, so you'll want a strong back for it as well as an arm. Fifty gold."
+                            "text": "{item:broad-axe}. The weight's all in the head. Mind your back with it."
                           },
                           {
                             "kind": "request_trade",
@@ -26074,7 +26074,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:iron-mace}. That's for the skeletons. A blade goes straight through them, but this won't. Fifty gold."
+                            "text": "{item:iron-mace}. That's for the skeletons. A sword just goes through the gaps."
                           },
                           {
                             "kind": "request_trade",
@@ -26117,7 +26117,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:hunting-bow}. It's longer than Runa's, and it shoots further. Fifty gold. Fifty, yes."
+                            "text": "{item:hunting-bow}. It's longer than Runa's, and it shoots further. Or it did. I think it did."
                           },
                           {
                             "kind": "request_trade",
@@ -35775,7 +35775,7 @@
                 "then": [
                   {
                     "kind": "say",
-                    "text": "Swords. Plain one's twenty. Knight's sword is fifty, the tempered one ninety-five."
+                    "text": "Swords. Pick one up, see how it sits in your hand."
                   },
                   {
                     "kind": "anchor",
@@ -35789,7 +35789,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:iron-sword}. Straight and quick. You'll want Sharp 6 for it."
+                            "text": "{item:iron-sword}. Straight and quick. Good one to learn on."
                           },
                           {
                             "kind": "request_trade",
@@ -35832,7 +35832,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:knights-sword}. Truer than the iron one, a bit slower. Sharp 20."
+                            "text": "{item:knights-sword}. Truer than the iron one, a bit slower. Get some practice in before you buy it."
                           },
                           {
                             "kind": "request_trade",
@@ -35875,7 +35875,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Folded, and quenched twice. Needs Sharp 34. It's the best I make."
+                            "text": "Folded, and quenched twice. Best I make. Wear out a couple of the others before you come for this one."
                           },
                           {
                             "kind": "request_trade",
@@ -35949,7 +35949,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Woodsman's axe. Sharp 8. Nothing special about it, it chops."
+                            "text": "Woodsman's axe. Nothing special. It chops."
                           },
                           {
                             "kind": "request_trade",
@@ -35992,7 +35992,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:broad-axe}. Hand's width of edge on it. Sharp 20, and Toughness 8 or you won't hold it up."
+                            "text": "{item:broad-axe}. Hand's width of edge on it. Heavy. You'll need some arm on you."
                           },
                           {
                             "kind": "request_trade",
@@ -36035,7 +36035,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Double-bitted. Two hands. Sharp 34 and Toughness 16. Most things go down."
+                            "text": "Double-bitted. Two hands. Most things go down, if you can lift it."
                           },
                           {
                             "kind": "request_trade",
@@ -36109,7 +36109,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "My own pattern, that one. Blunt 5."
+                            "text": "My own pattern, that one. Plain. It'll take a beating."
                           },
                           {
                             "kind": "request_trade",
@@ -36152,7 +36152,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Flanged head. Iron all the way through. Blunt 18."
+                            "text": "Flanged head. Iron all the way through. Good for skeletons."
                           },
                           {
                             "kind": "request_trade",
@@ -36195,7 +36195,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Two hands. Blunt 32, Toughness 16. Mostly it's just heavy."
+                            "text": "Two hands, and a strong back. Nothing much gets up after it."
                           },
                           {
                             "kind": "request_trade",
@@ -36269,7 +36269,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:buckler}. One point of defence. You'll hardly feel it on your arm."
+                            "text": "{item:buckler}. Small. You'll hardly feel it on your arm."
                           },
                           {
                             "kind": "request_trade",
@@ -36312,7 +36312,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Boards and a rim, that's all it is. Two points off every blow that lands."
+                            "text": "Boards and a rim, that's all it is. Better than your arm."
                           },
                           {
                             "kind": "request_trade",
@@ -36355,7 +36355,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Three points. You can carry one in each hand if you want, they add up."
+                            "text": "Iron. Heavy. You can carry one in each hand if you want."
                           },
                           {
                             "kind": "request_trade",
@@ -37246,7 +37246,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "This one reaches from two cells out to six, if you're lucky with it. Ranged 5."
+                            "text": "That's the one everybody starts on. Doesn't reach far, but anyone can draw it."
                           },
                           {
                             "kind": "request_trade",
@@ -37289,7 +37289,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Two cells out to eight. Ranged 18. I had a deer at seven with this, straight through brush, and Mateo still doesn't believe me."
+                            "text": "I had a deer at seven cells with this one, straight through brush. Mateo still doesn't believe me."
                           },
                           {
                             "kind": "request_trade",
@@ -37332,7 +37332,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "Two out to ten, and a heavy arrow at the end of it. Ranged 32. Nobody in town can draw it clean but me. You could try, if you like."
+                            "text": "Heavy draw, heavy arrow. Nobody in town can draw it clean but me. You could try, if you like."
                           },
                           {
                             "kind": "request_trade",
@@ -39529,7 +39529,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "The {item:warded-robe}. Only one point against a blade, but six against anything arcane. I had it burned twice before I'd sell it."
+                            "text": "The {item:warded-robe}. Useless against a blade, but a druid can throw spells at you all day. I had it burned twice before I'd sell it."
                           },
                           {
                             "kind": "request_trade",
@@ -39572,7 +39572,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:padded-gambeson}. Two points, and four more against anything blunt. It's mostly old sailcloth, quilted, if you were wondering."
+                            "text": "{item:padded-gambeson}. Old sailcloth, quilted. Good against clubs, if you were wondering."
                           },
                           {
                             "kind": "request_trade",
@@ -39615,7 +39615,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:leather-jerkin}. Two points, plus two against sharp blows and two against arrows. A hammer goes straight through it, mind."
+                            "text": "{item:leather-jerkin}. Good against knives and arrows. A hammer goes straight through it, mind."
                           },
                           {
                             "kind": "request_trade",
@@ -39633,7 +39633,7 @@
                             "traded": [
                               {
                                 "kind": "say",
-                                "text": "Good against knives and arrows. Just keep away from anybody with a hammer. What else?"
+                                "text": "Wear it a week before you trust the seams. What else?"
                               },
                               {
                                 "kind": "goto",
@@ -39658,7 +39658,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:chain-mail}. Three points, and four more against sharp blows. Heavy on the shoulders until you're used to it."
+                            "text": "{item:chain-mail}. It'll turn most edges. Heavy on the shoulders until you're used to it."
                           },
                           {
                             "kind": "request_trade",
@@ -39701,7 +39701,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:steel-plate}, quenched in salt from the waste. Five points, and three each against sharp blows and arrows. I've nothing better in the shop."
+                            "text": "{item:steel-plate}, quenched in salt from the waste. Best thing in the shop, and you'll feel every pound of it."
                           },
                           {
                             "kind": "request_trade",
@@ -39775,7 +39775,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:bone-charm}. Four against a fist or a jaw, and that's all it does."
+                            "text": "{item:bone-charm}. Good against teeth and fists, and that's all it does."
                           },
                           {
                             "kind": "request_trade",
@@ -39818,7 +39818,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:jade-amulet}. Five against the arcane. Amaru calls it ugly, and he wears one under his robe."
+                            "text": "{item:jade-amulet}. For spells. Amaru calls it ugly, and he wears one under his robe."
                           },
                           {
                             "kind": "request_trade",
@@ -39892,7 +39892,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:leather-cap}? 4 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:leather-cap}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -39935,7 +39935,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:worn-boots}? 4 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:worn-boots}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -39978,7 +39978,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:hobnailed-boots}? 12 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:hobnailed-boots}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40021,7 +40021,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:wolfskin-hood}? 12 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:wolfskin-hood}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40064,7 +40064,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:wolfskin-boots}? 12 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:wolfskin-boots}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40107,7 +40107,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:iron-helm}? 16 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:iron-helm}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40150,7 +40150,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:steel-sabatons}? 16 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:steel-sabatons}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40193,7 +40193,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:knights-helm}? 24 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:knights-helm}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40236,7 +40236,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:heavy-boots}? 30 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:heavy-boots}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40310,7 +40310,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:cloth-tunic}? 6 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:cloth-tunic}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40353,7 +40353,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:warded-robe}? 18 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:warded-robe}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40396,7 +40396,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:padded-gambeson}? 20 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:padded-gambeson}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40439,7 +40439,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:leather-jerkin}? 20 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:leather-jerkin}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40482,7 +40482,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:mantle-of-brambles}? 22 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:mantle-of-brambles}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40525,7 +40525,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:tunic-of-flames}? 22 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:tunic-of-flames}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40568,7 +40568,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:wolfskin-coat}? 24 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:wolfskin-coat}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40611,7 +40611,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:chain-mail}? 26 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:chain-mail}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40654,7 +40654,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:steel-plate}? 38 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:steel-plate}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40728,7 +40728,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:buckler}? 8 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:buckler}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40771,7 +40771,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:copper-ring}? 8 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:copper-ring}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40814,7 +40814,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:bone-charm}? 10 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:bone-charm}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40857,7 +40857,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:jade-amulet}? 14 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:jade-amulet}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40900,7 +40900,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:amulet-of-tides}? 16 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:amulet-of-tides}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40943,7 +40943,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:wooden-shield}? 20 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:wooden-shield}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
@@ -40986,7 +40986,7 @@
                         "then": [
                           {
                             "kind": "say",
-                            "text": "{item:iron-shield}? 38 gold apiece is what I'll give, since it only gets stripped and sold on. How many have you got?"
+                            "text": "{item:iron-shield}? Fine, I'll have it apart for the leather and the iron. How many?"
                           },
                           {
                             "kind": "request_trade",
