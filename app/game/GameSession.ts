@@ -2995,6 +2995,7 @@ export class GameSession implements PlaySession {
       report: (culpritId, cells) => this.reportCrime(actor, loc, culpritId, cells),
       attack: (id) => this.orderAttack(actor, id),
       cast: (spell, targetId) => this.castForBrain(actor, spell, targetId),
+      spellReady: (spell) => this.spellReadyFor(actor, spell),
       extract: (at, tileId) => this.extractForBrain(actor, at, tileId),
       switchThing: (at, tileId) => this.switchForBrain(actor, at, tileId),
       consume: (tileId) => this.consumeForBrain(actor, tileId),
@@ -6232,6 +6233,11 @@ export class GameSession implements PlaySession {
       (instance) =>
         instance.defId === id && (atLeastMs === undefined || instance.remainingMs >= atLeastMs),
     );
+  }
+
+  private spellReadyFor(actor: ActorRuntime, position: number): boolean {
+    const stone = this.spellsOf(actor)[position - 1];
+    return stone !== undefined && (actor.spellCooldownMs[stone.name] ?? 0) <= 0;
   }
 
   private castForBrain(
