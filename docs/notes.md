@@ -2159,7 +2159,7 @@ hour.
 
 - **`if` holds a condition tree** (`app/lib/conditions`, the brain's own
   `and`/`or`/`not` groups) over dialog leaves, and runs `then` (branch 0) or
-  `else` (branch 1) without waiting for a press. There are three leaves.
+  `else` (branch 1) without waiting for a press. There are four leaves.
   `{ cond: "tagged", tag }` asks whether the player carries a tag, which is
   how a script remembers that something already happened: the `tag` command
   writes it, and a death clears it with every other tag.
@@ -2178,6 +2178,12 @@ hour.
   `"off"` skips a lever already emitting that value; a lever with no `emit`
   counts as off. A channel with no lever on it is an effect that does
   nothing, like a status nobody authored. The lever can stand anywhere,
+  `{ cond: "carrying", tileId, count }` asks whether the player carries at
+  least `count` of the tile, counted by `carriedCount` in `app/game/trade.ts`
+  exactly as a trade counts what it may take: hands, worn bag and bags held,
+  never the rune belt. It is how a script checks that the player did what it
+  asked, as Tove does when she sends a player to cook her raw meat. Try it
+  answers it from the pretend kit.
   including somewhere nobody can reach, which is how a conversation becomes
   the only way to work it.
 - **`teleport` is the teleport tile's move with the destination in the

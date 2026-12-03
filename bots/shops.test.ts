@@ -84,6 +84,7 @@ it("answers the open window with a deal that pays from the piles it carries", ()
       hasTag: () => false,
       channelOn: () => false,
       rating: () => 1,
+      carrying: () => 0,
       attempt: () => true,
       deal: () => null,
     },

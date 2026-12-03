@@ -56,6 +56,7 @@ export type PartnerView = {
   hasTag(tag: string): boolean;
   channelOn(channel: string): boolean;
   rating(): number;
+  carrying(tileId: string): number;
   attempt(effects: readonly DialogEffectDef[]): boolean;
   /** Runs a deal with the NPC's merchant, or says why it did not go through. */
   deal(deal: Deal): DealRefusal | null;
@@ -236,6 +237,7 @@ function holds(when: ConditionNode<DialogCondition>, view: PartnerView): boolean
   return evaluateCondition(when, (leaf) => {
     if (leaf.cond === "tagged") return view.hasTag(leaf.tag);
     if (leaf.cond === "rated_below") return view.rating() < leaf.rating;
+    if (leaf.cond === "carrying") return view.carrying(leaf.tileId) >= leaf.count;
     return view.channelOn(leaf.channel);
   });
 }

@@ -485,7 +485,7 @@ import {
   type PartnerView,
   type TalkAction,
 } from "./dialogRuntime";
-import { planDeal, settleDeal, type DealRefusal } from "./trade";
+import { carriedCount, planDeal, settleDeal, type DealRefusal } from "./trade";
 import { bodyNameFor } from "./displayName";
 import {
   enterBrainState,
@@ -2699,6 +2699,7 @@ export class GameSession implements PlaySession {
       name: () => this.bodyName(partner.id),
       hasTag: (tag) => partner.tags.includes(tag),
       rating: () => this.ratingOf(partner) ?? MIN_RATING,
+      carrying: (tileId) => carriedCount(this.tilesById, partner.equipment, tileId),
       channelOn: (channel) => this.channelOn(channel),
       attempt: (effects) => this.attemptDialogEffects(partner.id, effects),
       deal: (deal) => this.attemptDeal(partner, deal),
