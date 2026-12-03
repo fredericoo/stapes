@@ -141,11 +141,11 @@ const VEINS: { id: string; height: number; base: Mound; shards: Shard[] }[] = [
 const PIECE: Sampler = outcrop(null, [{ foot: [2.8, 5.4, 1.2], tip: [6.2, 2.8, 1.8], r: 1.5 }]);
 
 /**
- * The rune forge is `stone-forge` recoloured, so it keeps its shape and its two
- * lit frames. Its sprite has three groups of colour: the stone of the rim and
+ * The rune forge is a basin from `tiny-ranch-tiles.png` recoloured, so it keeps
+ * its shape and its two lit frames. Its sprite has three groups of colour: the stone of the rim and
  * stand, the dark basin, and the swirl in it. The forge swaps all three.
  */
-const STONE_FORGE = {
+const SOURCE_BASIN = {
   file: "tiny-ranch-tiles.png",
   frames: [
     [128, 16],
@@ -219,11 +219,11 @@ function fillBasin(pixels: (string | null)[]): (string | null)[] {
   return pixels.map((c, k) => {
     const x = k % SPRITE_PX;
     const y = Math.floor(k / SPRITE_PX);
-    const swirl = (STONE_FORGE.swirl as readonly string[]).includes(c ?? "");
+    const swirl = (SOURCE_BASIN.swirl as readonly string[]).includes(c ?? "");
     const edge = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].includes(null);
     const innerShadow =
-      (STONE_FORGE.rimShadow as readonly string[]).includes(c ?? "") && y >= 4 && x + y <= 13;
-    return swirl || innerShadow || (c === STONE_FORGE.basin && !edge) ? STONE_FORGE.stone : c;
+      (SOURCE_BASIN.rimShadow as readonly string[]).includes(c ?? "") && y >= 4 && x + y <= 13;
+    return swirl || innerShadow || (c === SOURCE_BASIN.basin && !edge) ? SOURCE_BASIN.stone : c;
   });
 }
 
@@ -240,14 +240,14 @@ function shimmer(
   return pixels.map((c, k) => {
     const x = k % SPRITE_PX;
     const y = Math.floor(k / SPRITE_PX);
-    const onTop = x <= 11 && y <= 10 && top[k] === STONE_FORGE.stone;
+    const onTop = x <= 11 && y <= 10 && top[k] === SOURCE_BASIN.stone;
     return onTop && (x + y === band || x + y === band + 1) ? SHIMMER.colour : c;
   });
 }
 
 function forgeFrames(source: PNG, forge: Forge): Frame[] {
   const swap = (pixels: (string | null)[]) => pixels.map((c) => (c ? (forge.swaps[c] ?? c) : null));
-  const frames = STONE_FORGE.frames.map(([x, y]) => readFrame(source, x, y));
+  const frames = SOURCE_BASIN.frames.map(([x, y]) => readFrame(source, x, y));
   if (!forge.flat) return frames.map((pixels) => ({ pixels: swap(pixels), durationMs: FRAME_MS }));
   const top = fillBasin(frames[0]!);
   const still = swap(top);
@@ -382,7 +382,7 @@ async function paintCast(
 
 async function main() {
   const source = PNG.sync.read(
-    await fs.readFile(path.join(import.meta.dirname, "..", "data", "tilesets", STONE_FORGE.file)),
+    await fs.readFile(path.join(import.meta.dirname, "..", "data", "tilesets", SOURCE_BASIN.file)),
   );
   const frames = FORGES.map((forge) => forgeFrames(source, forge));
   const columns = Math.max(VEINS.length + 1, ...frames.map((f) => f.length));

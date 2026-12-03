@@ -4,7 +4,6 @@ import tilesJson from "../../data/tiles.json";
 import { ARMOR_SLOTS, type ConjureEffect, resolveCharm, resolveStone } from "../lib/item";
 import type { ItemInstance } from "../lib/itemInstance";
 import { spellElements } from "../lib/mastery";
-import { resolveCraft } from "../lib/interactions";
 import { resolveProjectile } from "../lib/projectile";
 import { statusesById } from "../lib/status";
 import { type NaturalSpell, resolveBattler } from "../lib/battler";
@@ -1028,15 +1027,6 @@ describe("the stones we ship", () => {
     }
   });
 
-  it("forges Light from a blank stone, so one lost with a pack can be replaced", () => {
-    const forge = resolveCraft(shipped["stone-forge"]!)!;
-    const fromBlank = forge.recipes.filter((recipe) =>
-      recipe.inputs.some((input) => input.tileId === "arcane-stone"),
-    );
-    const outputs = fromBlank.flatMap((recipe) => recipe.output.items.map((item) => item.tileId));
-    expect(outputs).toContain(LIGHT);
-  });
-
   it("keeps Flame beside the ladder rather than on it", () => {
     const flame = resolveStone(shipped["rune-flame"]!)!;
     expect(flame.effect.kind).toBe("conjure");
@@ -1101,16 +1091,6 @@ describe("the stones we ship", () => {
     expect(stomp.effect.area?.statuses).toEqual(cyclops.effect.area?.statuses);
     expect(stomp.requirements?.toughness).toBe(HIGH_TOUGHNESS);
     expect(spellElements(stomp.requirements)).toEqual([]);
-  });
-
-  it("forges every stone beside the ladder but Light and Flame from other stones", () => {
-    const forge = resolveCraft(shipped["stone-forge"]!)!;
-    const fromStones = forge.recipes
-      .filter((recipe) => recipe.inputs.every((input) => input.tileId !== "arcane-stone"))
-      .flatMap((recipe) => recipe.output.items.map((item) => item.tileId));
-    const forged = BESIDE_THE_LADDER.filter((id) => id !== LIGHT && id !== "rune-flame");
-
-    for (const id of forged) expect(fromStones, id).toContain(id);
   });
 
   it("ships a necklace that is a charm rather than a stone that presses itself", () => {

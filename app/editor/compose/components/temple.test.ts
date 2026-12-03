@@ -102,7 +102,7 @@ describe("temple", () => {
           {
             children: [
               node("tile", {
-                tile: "stone-forge",
+                tile: "rune-forge",
                 at: { x: 0, y: 0, pinX: "center", pinY: "center" },
               }),
             ],
@@ -111,7 +111,7 @@ describe("temple", () => {
       ]),
     );
     const stack = getStack(built.map, MIDDLE.x, MIDDLE.y, 1).map((p) => p.tileId);
-    expect(stack, sketch(built)).toEqual(["flagstone-floor", "stone-forge"]);
+    expect(stack, sketch(built)).toEqual(["flagstone-floor", "rune-forge"]);
   });
 
   it("is refused on a frame too small for one bay each way", () => {

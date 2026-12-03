@@ -9401,7 +9401,7 @@
                 "type": "tile",
                 "key": "standing-stones-altar",
                 "props": {
-                  "tile": "stone-forge",
+                  "tile": "rune-forge",
                   "at": {
                     "x": 10,
                     "y": 8
@@ -11007,7 +11007,7 @@
                 "type": "tile",
                 "key": "west-stones-altar",
                 "props": {
-                  "tile": "stone-forge",
+                  "tile": "rune-forge",
                   "at": {
                     "x": 10,
                     "y": 8

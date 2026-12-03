@@ -13,7 +13,7 @@ export const PORCH_DEPTH_RANGE = { min: 1, max: 8 } as const;
  * catalogue does not hold is left out, which is how `kiln` is listed before
  * its tile is drawn.
  */
-export const SMITHY_STATIONS = ["stone-forge", "anvil", "kiln"] as const;
+export const SMITHY_STATIONS = ["smithy-forge", "anvil", "kiln"] as const;
 
 /** A deck against one side of a building, `depth` cells out from its wall and as long as that wall. */
 export type PorchSpec = {
