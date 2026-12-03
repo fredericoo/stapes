@@ -1,109 +1,115 @@
-import { promises as fs } from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
-import { CELL_SIZE, type TileDef, type TileSprite } from "../app/lib/types";
-import { paintRgba, readJson, type Rgba, writeTileset } from "./tileset-output";
+import { CELL_SIZE, type TileDef } from "../app/lib/types";
+import { beastTile } from "./beast-sheet";
+import { catCasts, type Coat } from "./cat-model";
+import { FACINGS, type Facing, frameOf, paintBeast, posesOf } from "./quadruped-caster";
+import { readJson, writeTileset } from "./tileset-output";
 
 const DATA = path.resolve(import.meta.dirname, "..", "data");
 const TILESET = "cats";
 
-/** The cat's three fur shades in `animals.png`, darkest first. Its outline, `#2e222f`, is kept on every coat. */
-const FUR: readonly string[] = ["#cd683d", "#e6904e", "#fbb954"];
-
-type Coat = { id: string; name: string; fur: readonly [string, string, string] };
-
-const COATS: Coat[] = [
-  { id: "cat-black", name: "Black Cat", fur: ["#3e3546", "#45293f", "#694f62"] },
-  { id: "cat-grey", name: "Grey Cat", fur: ["#7f708a", "#9babb2", "#c7dcd0"] },
-  { id: "cat-white", name: "White Cat", fur: ["#c7dcd0", "#ffffff", "#ffffff"] },
-  { id: "cat-brown", name: "Brown Cat", fur: ["#6e2727", "#9e4539", "#cd683d"] },
-  { id: "cat-cream", name: "Cream Cat", fur: ["#e6904e", "#fbb954", "#ffffff"] },
-  { id: "cat-tuxedo", name: "Tuxedo Cat", fur: ["#3e3546", "#45293f", "#ffffff"] },
-  { id: "cat-blue", name: "Blue Cat", fur: ["#484a77", "#7f708a", "#9babb2"] },
+/** Each coat and every tile drawn in it: the shared cat, the coat's own tile and the named cats that wear it. */
+const COATS: { coat: Coat; tiles: string[] }[] = [
+  {
+    coat: { fur: [19, 18, 13], stripe: [13, 11, 3], muzzle: [28, 19, 18] },
+    tiles: ["cat", "cat-biscuit"],
+  },
+  {
+    coat: { fur: [8, 4, 2], stripe: [2, 0, 0], muzzle: [8, 4, 2] },
+    tiles: ["cat-black", "cat-soot"],
+  },
+  {
+    coat: { fur: [27, 25, 22], stripe: [22, 8, 4], muzzle: [28, 27, 25] },
+    tiles: ["cat-grey", "cat-captain"],
+  },
+  {
+    coat: { fur: [28, 27, 25], stripe: [27, 25, 22], muzzle: [28, 28, 27] },
+    tiles: ["cat-white"],
+  },
+  {
+    coat: { fur: [13, 11, 3], stripe: [3, 2, 0], muzzle: [18, 13, 11] },
+    tiles: ["cat-brown"],
+  },
+  {
+    coat: { fur: [28, 19, 18], stripe: [18, 13, 11], muzzle: [28, 28, 19] },
+    tiles: ["cat-cream", "cat-ghee"],
+  },
+  {
+    coat: { fur: [8, 4, 2], stripe: [2, 0, 0], muzzle: [28, 28, 27], paw: 28, bib: true },
+    tiles: ["cat-tuxedo", "cat-nettle"],
+  },
+  {
+    coat: { fur: [25, 22, 7], stripe: [7, 4, 4], muzzle: [27, 25, 22] },
+    tiles: ["cat-blue"],
+  },
 ];
 
-function rgba(hex: string): Rgba {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff, 255];
-}
-
-function hexAt(png: PNG, x: number, y: number): string | null {
-  const i = (png.width * y + x) << 2;
-  if (png.data[i + 3] === 0) return null;
-  return `#${[0, 1, 2].map((c) => png.data[i + c]!.toString(16).padStart(2, "0")).join("")}`;
-}
-
-type Rect = { x: number; y: number; w: number; h: number };
-
-function spriteRectsOf(tile: TileDef): Rect[] {
-  const sets = [tile.sprites, ...Object.values(tile.states ?? {}).map((s) => s.sprites)];
-  return sets.flatMap((set) =>
-    Object.values(set ?? {}).flatMap((sprite: TileSprite) =>
-      sprite.frames.map((f) => f.sprite.rect),
-    ),
-  );
-}
-
-function uniqueRects(tile: TileDef): Rect[] {
-  const rects = spriteRectsOf(tile);
-  return [...new Map(rects.map((r) => [`${r.x},${r.y},${r.w},${r.h}`, r])).values()];
-}
-
 /**
- * Every coat keeps the cat's frames and their layout, so each coat's rows are
- * the cat's own block of `animals.png` with the fur shades swapped. Coats are
- * stacked one block below another, and each tile's anchor points at its block.
+ * One coat's rows in `FACINGS` order: south and east from the south-east
+ * cast, north from the north cast, and west as the north frames transposed
+ * about their diagonal. The frame's ground cell lies on that diagonal, so the
+ * cat still stands where its tile is.
  */
-function drawCoats(animals: PNG, cat: TileDef) {
-  const rects = uniqueRects(cat);
-  const minX = Math.min(...rects.map((r) => r.x));
-  const minY = Math.min(...rects.map((r) => r.y));
-  const block = {
-    w: Math.max(...rects.map((r) => r.x + r.w)) - minX,
-    h: Math.max(...rects.map((r) => r.y + r.h)) - minY,
+function coatSheet(coat: Coat) {
+  const { southEast, north } = catCasts("cat", coat);
+  const { px } = frameOf(southEast);
+  const poses = posesOf(southEast).length;
+  const cast = (beast: typeof southEast) => {
+    const sheet = new PNG({ width: poses * px, height: FACINGS.length * px });
+    sheet.data.fill(0);
+    paintBeast(sheet, beast, 0);
+    return sheet;
   };
-  const sheet = new PNG({
-    width: block.w * CELL_SIZE,
-    height: block.h * COATS.length * CELL_SIZE,
-  });
+  const casts = { southEast: cast(southEast), north: cast(north) };
+  const sheet = new PNG({ width: poses * px, height: FACINGS.length * px });
   sheet.data.fill(0);
-  COATS.forEach((coat, c) => {
-    const swap = new Map(FUR.map((from, i) => [from, coat.fur[i]!]));
-    for (const rect of rects) {
-      const x0 = (cat.anchor.x + rect.x) * CELL_SIZE;
-      const y0 = (cat.anchor.y + rect.y) * CELL_SIZE;
-      const dx = (rect.x - minX) * CELL_SIZE;
-      const dy = (rect.y - minY + c * block.h) * CELL_SIZE;
-      for (let y = 0; y < rect.h * CELL_SIZE; y++) {
-        for (let x = 0; x < rect.w * CELL_SIZE; x++) {
-          const hex = hexAt(animals, x0 + x, y0 + y);
-          if (hex) paintRgba(sheet, dx + x, dy + y, rgba(swap.get(hex) ?? hex));
+  const rowOf = (facing: Facing) => FACINGS.indexOf(facing);
+  const copy = (from: PNG, facing: Facing, to: Facing, transpose: boolean) => {
+    for (let pose = 0; pose < poses; pose++) {
+      for (let y = 0; y < px; y++) {
+        for (let x = 0; x < px; x++) {
+          const [u, v] = transpose ? [y, x] : [x, y];
+          const i = (from.width * (rowOf(facing) * px + v) + pose * px + u) << 2;
+          const o = (sheet.width * (rowOf(to) * px + y) + pose * px + x) << 2;
+          from.data.copy(sheet.data, o, i, i + 4);
         }
       }
     }
-  });
-  const tiles = COATS.map((coat, c): TileDef => {
-    const tile: TileDef = {
-      ...structuredClone(cat),
-      id: coat.id,
-      name: coat.name,
-      anchor: { tilesetId: TILESET, x: 0, y: c * block.h },
-    };
-    for (const rect of spriteRectsOf(tile)) {
-      rect.x -= minX;
-      rect.y -= minY;
-    }
-    return tile;
-  });
-  return { sheet, tiles };
+  };
+  copy(casts.southEast, "s", "s", false);
+  copy(casts.southEast, "e", "e", false);
+  copy(casts.north, "n", "n", false);
+  copy(casts.north, "n", "w", true);
+  return { sheet, beast: southEast };
 }
 
 async function main() {
   const catalogue = await readJson<TileDef[]>(path.join(DATA, "tiles.json"));
-  const cat = catalogue.find((t) => t.id === "cat");
-  if (!cat) throw new Error("no cat to recolour");
-  const animals = PNG.sync.read(await fs.readFile(path.join(DATA, "tilesets", "animals.png")));
-  const { sheet, tiles } = drawCoats(animals, cat);
+  const byId = new Map(catalogue.map((tile) => [tile.id, tile]));
+  const shared = byId.get("cat");
+  if (!shared) throw new Error("there is no cat tile to draw");
+  const drawn = COATS.map(({ coat }) => coatSheet(coat));
+  const block = drawn[0]!.sheet;
+  const sheet = new PNG({ width: block.width, height: block.height * drawn.length });
+  sheet.data.fill(0);
+  drawn.forEach(({ sheet: own }, i) =>
+    PNG.bitblt(own, sheet, 0, 0, own.width, own.height, 0, i * own.height),
+  );
+  const tiles = COATS.flatMap(({ tiles: ids }, i) => {
+    const topCell = (i * block.height) / CELL_SIZE;
+    return ids.map((id) => {
+      const existing = byId.get(id) ?? { ...structuredClone(shared), id };
+      const art = beastTile(TILESET, drawn[i]!.beast, topCell, {});
+      return {
+        ...existing,
+        type: art.type,
+        anchor: art.anchor,
+        sprites: art.sprites,
+        states: art.states,
+      };
+    });
+  });
   await writeTileset(TILESET, "Cats", sheet, tiles);
 }
 
