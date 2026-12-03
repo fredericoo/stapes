@@ -34,7 +34,7 @@ import {
 import { type DeathCost, deathCostSchema, NOTHING_LOST } from "../app/game/deathCost";
 import { INSERT_DEATH_SQL } from "./deaths";
 import { type Equipment, emptyEquipment, restoredEquipment } from "../app/game/equipment";
-import { DepotLedger, restoredDepots, type Depots } from "../app/game/depot";
+import { DepotLedger, restoredDepots, withoutItemsBoundTo, type Depots } from "../app/game/depot";
 import type { CastProgress, CastSlot } from "../app/game/casting";
 import type { Progress } from "../app/game/progress";
 import { destinationOf, parseCommand, type CommandReply } from "../app/game/commands";
@@ -1690,6 +1690,24 @@ export class GameServer {
       this.diedAwayKey(actorId),
       this.reviewSetupKey(actorId),
     ]);
+  }
+
+  /**
+   * A deleted character's soulbound items go with it, out of its account's
+   * stash. A stash held in memory for another of the account's characters is
+   * changed there and saved with its next checkpoint.
+   */
+  async forgetBoundItems(characterId: string, accountId: string): Promise<void> {
+    if (this.depots.holds(accountId)) {
+      this.depots.forgetBoundTo(accountId, characterId);
+      return;
+    }
+    const key = this.depotKey(accountId);
+    const saved = await this.ctx.storage.get<SavedDepots>(key);
+    if (!saved?.depots) return;
+    const kept = withoutItemsBoundTo(saved.depots, characterId);
+    if (kept === saved.depots) return;
+    await this.ctx.storage.put(key, { depots: kept, savedAt: this.now() } satisfies SavedDepots);
   }
 
   /** Replaces whatever setup was waiting, so a redeploy runs only the newest one. */

@@ -350,6 +350,24 @@ describe("settleDeal", () => {
     expect(outcome).toMatchObject({ ok: false, refusal: "not-worth-it" });
   });
 
+  it("refuses a soulbound item it would otherwise buy", () => {
+    const crown = tile({
+      id: "crown",
+      binding: "soulbound",
+      interactions: { item: { type: "armor", slot: "head", def: 1 } },
+    });
+    const sold = { ...pile("crown"), boundTo: "chr_me" };
+    const outcome = settleDeal(
+      { ...goods, crown },
+      merchant,
+      state,
+      wearing([sold]),
+      deal({ items: [{ itemId: sold.id, count: 1 }] }),
+      mint,
+    );
+    expect(outcome).toMatchObject({ ok: false, refusal: "soulbound" });
+  });
+
   it("refuses an item the merchant does not buy", () => {
     const sold = pile("shard", 3);
     const outcome = settleDeal(

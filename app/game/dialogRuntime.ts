@@ -76,6 +76,7 @@ export const REFUSAL_NOTES: Record<DealRefusal, string> = {
   "not-carried": "You no longer have that.",
   "not-bought": "They don't buy that.",
   "not-empty": "Empty it before you sell it.",
+  soulbound: "That is bound to you. It cannot be sold.",
   "out-of-stock": "They have no more of that.",
   "merchant-cash": "They don't have that much cash.",
   "your-cash": "You don't have that much cash.",

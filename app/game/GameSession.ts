@@ -406,6 +406,7 @@ import {
 import {
   applyDepotMove,
   applyPileSplit,
+  bindingRefusal,
   DepotLedger,
   type DepotMoveResult,
   type Depots,
@@ -486,6 +487,7 @@ import {
   type TalkAction,
 } from "./dialogRuntime";
 import { planDeal, settleDeal, type DealRefusal } from "./trade";
+import { bindKit, keptOnDeath, soulboundRefusal } from "./binding";
 import { bodyNameFor } from "./displayName";
 import {
   enterBrainState,
@@ -4092,15 +4094,17 @@ export class GameSession implements PlaySession {
 
   /**
    * The kit a player comes back with: everything they died with, their bags
-   * emptied into the corpse, topped up from the `player` tile's kit. The
-   * starter bag is emptied because the kit may author one with things in it,
-   * and a death must not mint those again.
+   * emptied into the corpse of all but what is `keptOnDeath`, topped up from
+   * the `player` tile's kit. The starter bag is emptied because the kit may
+   * author one with things in it, and a death must not mint those again.
    */
   private rebirthKit(died: Equipment): Equipment {
     const kept = { ...died };
     for (const slot of packSlots(died, this.tilesById)) {
       const pack = died[slot];
-      if (pack) kept[slot] = { ...pack, contents: [] };
+      if (!pack) continue;
+      const contents = (pack.contents ?? []).filter((held) => keptOnDeath(held, this.tilesById));
+      kept[slot] = { ...pack, contents };
     }
     const starter = this.rollKit(PLAYER_TILE_ID);
     const bag = starter.bag && { ...starter.bag, contents: [] };
@@ -4108,11 +4112,13 @@ export class GameSession implements PlaySession {
   }
 
   /**
-   * What a player's bags held, a bag moved into a hand included, so holding it
-   * as you die does not save what is in it.
+   * What a player's bags held that a death takes, a bag moved into a hand
+   * included, so holding it as you die does not save what is in it.
    */
   private packedOf(equipment: Equipment): ItemInstance[] {
-    return packSlots(equipment, this.tilesById).flatMap((slot) => equipment[slot]?.contents ?? []);
+    return packSlots(equipment, this.tilesById)
+      .flatMap((slot) => equipment[slot]?.contents ?? [])
+      .filter((held) => !keptOnDeath(held, this.tilesById));
   }
 
   /**
@@ -6535,7 +6541,7 @@ export class GameSession implements PlaySession {
   canMoveItem(from: SlotRef, to: SlotRef, count?: number, id: string = LOCAL_ACTOR_ID): boolean {
     return (
       this.planKitChange(id, (loc, equipment, depots) =>
-        applyDepotMove(this.map, this.tilesById, loc, equipment, depots, from, to, count),
+        applyDepotMove(this.map, this.tilesById, loc, equipment, depots, id, from, to, count),
       ) != null
     );
   }
@@ -6549,9 +6555,23 @@ export class GameSession implements PlaySession {
     if (this.noteCoolingRefusal(actor, loc, from)) return false;
     if (isBodySlot(to) && this.noteCoolingRefusal(actor, loc, to)) return false;
     if (this.noteBeltRefusal(actor, loc, from, to)) return false;
+    const refusal = bindingRefusal(
+      this.map,
+      this.tilesById,
+      loc,
+      actor.equipment,
+      this.depots.of(actor.id),
+      actor.id,
+      from,
+      to,
+    );
+    if (refusal) {
+      this.say(actor.id, refusal);
+      return false;
+    }
 
     return this.applyKitChange(id, (at, equipment, depots) =>
-      applyDepotMove(this.map, this.tilesById, at, equipment, depots, from, to, count),
+      applyDepotMove(this.map, this.tilesById, at, equipment, depots, id, from, to, count),
     );
   }
 
@@ -6641,6 +6661,7 @@ export class GameSession implements PlaySession {
     const def = this.tilesById[instance.tileId];
     if (!def) return null;
     if (stoneLocked(held, this.tilesById)) return null;
+    if (soulboundRefusal(held, this.tilesById)) return null;
     if (!beltOpenFor(from.kind, this.map, this.tilesById, loc)) return null;
     const destination = dropDestinationAt(this.map, this.tilesById, loc, to, def);
     if (!destination) return null;
@@ -6652,6 +6673,14 @@ export class GameSession implements PlaySession {
     const at = thrower ? this.tryLocate(thrower) : null;
     if (thrower && at && this.noteCoolingRefusal(thrower, at, from)) return false;
     if (thrower && at && this.noteBeltRefusal(thrower, at, from)) return false;
+    if (thrower && at) {
+      const held = itemInSlot(this.map, this.tilesById, at, thrower.equipment, from);
+      const refusal = soulboundRefusal(held, this.tilesById);
+      if (refusal) {
+        this.say(thrower.id, refusal);
+        return false;
+      }
+    }
 
     const candidate = this.dropCandidate(from, to, id, count);
     if (!candidate) return false;
@@ -6697,7 +6726,8 @@ export class GameSession implements PlaySession {
     return true;
   }
 
-  private setEquipment(actor: ActorRuntime, next: Equipment) {
+  private setEquipment(actor: ActorRuntime, changed: Equipment) {
+    const next = actor.resident ? changed : bindKit(changed, this.tilesById, actor.id);
     actor.equipment = next;
     actor.carriedLights = carriedLightTileIds(next, this.tilesById);
     actor.outfit = wornOutfit(next, this.tilesById);

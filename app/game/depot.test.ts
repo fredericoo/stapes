@@ -6,7 +6,15 @@ import type { MapFile, PlacedTile, TileDef } from "../lib/types";
 import { normalizeTileDef } from "../lib/types";
 import { tilesByIdFromList } from "../lib/validation";
 import type { ObjectRef } from "./affordances";
-import { applyDepotMove, DepotLedger, NO_DEPOTS, restoredDepots, type Depots } from "./depot";
+import {
+  applyDepotMove,
+  bindingRefusal,
+  DepotLedger,
+  NO_DEPOTS,
+  restoredDepots,
+  withoutItemsBoundTo,
+  type Depots,
+} from "./depot";
 import { emptyEquipment, type Equipment } from "./equipment";
 import type { SlotRef } from "./itemMoves";
 
@@ -31,10 +39,18 @@ const tiles = [
   tile({ id: "sword", kind: "item", interactions: { item: DEFAULT_WEAPON } }),
   tile({ id: "apple", kind: "item", interactions: { item: DEFAULT_CONSUMABLE } }),
   tile({ id: "bag", kind: "item", interactions: { item: DEFAULT_CONTAINER } }),
+  tile({
+    id: "heirloom",
+    kind: "item",
+    binding: "soulbound",
+    interactions: { item: DEFAULT_WEAPON },
+  }),
 ];
 const tilesById = tilesByIdFromList(tiles);
 
 const ME = { x: 0, y: 0, z: 0, stackIndex: 0 };
+const MY_CHARACTER = "chr_me";
+const MY_OTHER_CHARACTER = "chr_alt";
 const SAFE: ObjectRef = { x: 1, y: 0, z: 0, stackIndex: 1 };
 const OTHER_SAFE: ObjectRef = { x: -1, y: 0, z: 0, stackIndex: 1 };
 
@@ -64,7 +80,7 @@ function move(
   to: SlotRef,
   actor = ME,
 ) {
-  return applyDepotMove(map, tilesById, actor, equipment, depots, from, to);
+  return applyDepotMove(map, tilesById, actor, equipment, depots, MY_CHARACTER, from, to);
 }
 
 describe("putting something in a depot", () => {
@@ -152,6 +168,80 @@ describe("taking something out of a depot", () => {
     const from: SlotRef = { kind: "depot", ref: SAFE, index: 0 };
     const to: SlotRef = { kind: "depot", ref: OTHER_SAFE, index: 0 };
     expect(move(map, carrying(), depots, from, to)).toBeNull();
+  });
+});
+
+describe("a soulbound item in a depot", () => {
+  const CHEST: ObjectRef = { x: 0, y: 1, z: 0, stackIndex: 1 };
+  const map = replaceStack(safeAt(emptyMap(), SAFE), CHEST.x, CHEST.y, CHEST.z, [
+    { tileId: "grass" },
+    { tileId: "chest" },
+  ]);
+  const OUT_OF_SAFE: SlotRef = { kind: "depot", ref: SAFE, index: 0 };
+  const INTO_CHEST: SlotRef = { kind: "ground", ref: CHEST, index: 0 };
+  const chestTiles = tilesByIdFromList([
+    ...tiles,
+    tile({ id: "chest", height: 2, kind: "item", interactions: { item: DEFAULT_CONTAINER } }),
+  ]);
+  const heirloom = (boundTo: string): ItemInstance => ({ ...item("itm_h", "heirloom"), boundTo });
+
+  it("goes in like anything else", () => {
+    const moved = move(map, carrying(heirloom(MY_CHARACTER)), NO_DEPOTS, BAG_0, INTO_SAFE);
+    expect(moved?.depots).toEqual({ town: [heirloom(MY_CHARACTER)] });
+  });
+
+  it("comes out for the character it is bound to", () => {
+    const depots = { town: [heirloom(MY_CHARACTER)] };
+    const moved = move(map, carrying(), depots, OUT_OF_SAFE, BAG_0);
+    expect(moved?.equipment.bag?.contents).toEqual([heirloom(MY_CHARACTER)]);
+  });
+
+  it("stays in for another character of the same account, and says why", () => {
+    const depots = { town: [heirloom(MY_OTHER_CHARACTER)] };
+    const equipment = carrying();
+
+    expect(move(map, equipment, depots, OUT_OF_SAFE, BAG_0)).toBeNull();
+    expect(
+      bindingRefusal(map, tilesById, ME, equipment, depots, MY_CHARACTER, OUT_OF_SAFE, BAG_0),
+    ).toMatch(/another of your characters/);
+  });
+
+  it("cannot be taken straight out into a container on the ground", () => {
+    const depots = { town: [heirloom(MY_CHARACTER)] };
+    const args = [map, chestTiles, ME, carrying(), depots, MY_CHARACTER] as const;
+
+    expect(applyDepotMove(...args, OUT_OF_SAFE, INTO_CHEST)).toBeNull();
+    expect(bindingRefusal(...args, OUT_OF_SAFE, INTO_CHEST)).toMatch(/bound to you/);
+
+    const plain = { town: [item("itm_s")] };
+    expect(
+      applyDepotMove(map, chestTiles, ME, carrying(), plain, MY_CHARACTER, OUT_OF_SAFE, INTO_CHEST),
+    ).not.toBeNull();
+  });
+});
+
+describe("deleting a character", () => {
+  const mine = { ...item("itm_a", "heirloom"), boundTo: MY_CHARACTER };
+  const theirs = { ...item("itm_b", "heirloom"), boundTo: MY_OTHER_CHARACTER };
+
+  it("takes its bound items out of every stash and leaves the rest", () => {
+    const depots = { town: [mine, item("itm_c"), theirs], harbour: [mine] };
+    expect(withoutItemsBoundTo(depots, MY_CHARACTER)).toEqual({
+      town: [item("itm_c"), theirs],
+      harbour: [],
+    });
+  });
+
+  it("changes a stash held in memory and marks it for the next save", () => {
+    const ledger = new DepotLedger();
+    ledger.seat(MY_OTHER_CHARACTER, "account-1", { town: [mine, theirs] });
+
+    ledger.forgetBoundTo("account-1", MY_CHARACTER);
+
+    expect(ledger.of(MY_OTHER_CHARACTER)).toEqual({ town: [theirs] });
+    expect(ledger.drainUnsaved(new Set([MY_OTHER_CHARACTER]))).toEqual([
+      ["account-1", { town: [theirs] }],
+    ]);
   });
 });
 

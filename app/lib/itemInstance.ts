@@ -11,6 +11,8 @@ export type ItemInstance = {
   contents?: ItemInstance[];
   count?: number;
   cooldownMs?: number;
+  /** The character a `soulbound` item is bound to, set when one first carries it. */
+  boundTo?: string;
 };
 
 export function mintItemId(): string {

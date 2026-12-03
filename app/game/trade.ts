@@ -27,6 +27,7 @@ import {
   type Hand,
 } from "./equipment";
 import { capacityOf } from "./itemMoves";
+import { carriesSoulbound } from "./binding";
 import { isRuneSlot, RUNE_SLOTS } from "../lib/kit";
 
 type Place = { holder: keyof Equipment } | { holder: "weapon" | "offhand" | "bag"; index: number };
@@ -38,10 +39,11 @@ const WORN_HOLDERS = EQUIPMENT_SLOTS.filter(
   (slot) => slot !== "weapon" && slot !== "offhand" && !isRuneSlot(slot),
 );
 
-function tradeable(equipment: Equipment): ItemInstance[] {
+/** Nothing on the rune belt, and nothing soulbound, which never leaves its carrier. */
+function tradeable(tilesById: Record<string, TileDef>, equipment: Equipment): ItemInstance[] {
   const offBelt = { ...equipment };
   for (const slot of RUNE_SLOTS) offBelt[slot] = null;
-  return carriedInstances(offBelt);
+  return carriedInstances(offBelt).filter((held) => !carriesSoulbound(held, tilesById));
 }
 
 export function carriedCount(
@@ -50,7 +52,7 @@ export function carriedCount(
   tileId: string,
 ): number {
   let total = 0;
-  for (const instance of tradeable(equipment)) {
+  for (const instance of tradeable(tilesById, equipment)) {
     if (instance.tileId !== tileId) continue;
     if (isContainer(tilesById, instance.tileId)) continue;
     total += countOf(instance);
@@ -61,7 +63,7 @@ export function carriedCount(
 /** The worth of everything carried that has one. */
 export function carriedCash(tilesById: Record<string, TileDef>, equipment: Equipment): number {
   let total = 0;
-  for (const instance of tradeable(equipment)) {
+  for (const instance of tradeable(tilesById, equipment)) {
     const def = tilesById[instance.tileId];
     if (!def || isContainer(tilesById, instance.tileId)) continue;
     total += countOf(instance) * resolveWorth(def);
@@ -221,6 +223,7 @@ function takeUnits(
     if (remaining === 0) break;
     const held = at(kit, place);
     if (!held || held.tileId !== side.tileId) continue;
+    if (carriesSoulbound(held, tilesById)) continue;
     const taken = Math.min(countOf(held), remaining);
     const left = countOf(held) - taken;
     kit = put(kit, place, left === 0 ? null : withCount(held, left));
@@ -327,6 +330,7 @@ export type DealRefusal =
   | "not-carried"
   | "not-bought"
   | "not-empty"
+  | "soulbound"
   | "out-of-stock"
   | "merchant-cash"
   | "your-cash"
@@ -361,6 +365,7 @@ export function settleDeal(
     const held = carriedInstances(kit).find((instance) => instance.id === line.itemId);
     if (!held || countOf(held) < line.count) return refuse("not-carried");
     const def = tilesById[held.tileId];
+    if (carriesSoulbound(held, tilesById)) return refuse("soulbound");
     if (!def || buyPrice(merchant, def) === 0) return refuse("not-bought");
     if ((held.contents?.length ?? 0) > 0) return refuse("not-empty");
     kit = takeInstance(kit, line.itemId, line.count);

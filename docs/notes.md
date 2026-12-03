@@ -14906,6 +14906,41 @@ next run. It cuts two cyan runes into the front and adds a glint that runs
 down the outline every few seconds, and a faint light that is the same on
 every frame, so the glint does not cost a light bake per frame.
 
+## Some items stay with the player: `binding`
+
+A tile's `binding` (`ItemBinding` in `app/lib/types.ts`, set on the Item tab of
+the tile editor) says how an item stays with the player carrying it. The rules
+are in `app/game/binding.ts`.
+
+- **`keptOnDeath`** stays in the bag when its carrier dies instead of going
+  into the corpse. `rebirthKit` keeps it in the bag it was in, and `packedOf`
+  leaves it out of the corpse and out of the death cost's "lost something".
+  Anything worn, held or on the rune belt was already kept, so the flag only
+  changes what is carried in a bag. Isa (`rune-glacier`) and Raido
+  (`rune-raido`) carry it, and `runeCrafting.test.ts` fails for a rune in
+  `LEGENDARY_RUNES` that does not, so the next legendary rune needs it too.
+- **`soulbound`** is kept on death as well, and is bound to the first player
+  character who carries it: `setEquipment` stamps `boundTo` with the actor's
+  id on any soulbound item in the kit that has none, so every way into a kit
+  binds it. Residents are never bound, and spill their kit as before.
+  - It never leaves its character's kit except into their depot. A drop,
+    a move into a container on the ground (`keepsBinding` in
+    `itemMoves.ts`, which also covers what a swap puts back), a withdrawal
+    from a depot straight into one, and a sale (`"soulbound"` refusal in
+    `settleDeal`; `takeUnits` skips it) are all refused.
+  - A container holding a soulbound item counts as soulbound
+    (`carriesSoulbound`), so a bag cannot be used to carry one out of the
+    kit.
+  - The depot is the account's, so another character of the same account
+    sees the item but cannot take it out: `applyDepotMove` takes the moving
+    character's id for that check.
+  - Deleting a character takes its bound items out of the account's depot
+    (`GameServer.forgetBoundItems`), in memory when another of its
+    characters holds the stash, otherwise in storage. A character id is
+    never handed out twice (`Characters.nextId`), so an item a race leaves
+    behind is one nobody can take out, not one somebody else inherits.
+  - A bound item is not plain, so two never fuse into one pile.
+
 ## A sign is read to you; everything else waits to be asked
 
 A placement had one text on it, `description`, and two things read it: a look,

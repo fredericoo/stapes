@@ -6,11 +6,13 @@ import { getStack } from "../lib/mapData";
 import { countOf, stowFilling, withCount } from "../lib/piles";
 import type { MapFile, TileDef } from "../lib/types";
 import { coveredBySomething, withinReach, type Actor, type ObjectRef } from "./affordances";
+import { BOUND_ELSEWHERE_NOTICE, boundElsewhere, soulboundRefusal } from "./binding";
 import { stoneLocked, type Equipment } from "./equipment";
 import {
   applyItemMove,
   isBodySlot,
   itemInSlot,
+  keepsBinding,
   landInContainer,
   placeInSlot,
   portionOf,
@@ -50,14 +52,30 @@ export function stashIn(depots: Depots, tag: string): readonly ItemInstance[] {
   return depots[tag] ?? NOTHING_STASHED;
 }
 
+export function depotItemAt(
+  map: MapFile,
+  tilesById: Record<string, TileDef>,
+  actor: Actor,
+  depots: Depots,
+  slot: DepotSlotRef,
+): ItemInstance | null {
+  const depot = depotAt(map, tilesById, actor, slot.ref);
+  return (depot && stashIn(depots, depot.tag)[slot.index]) ?? null;
+}
+
 export type DepotMoveResult = ItemMoveResult & { depots: Depots };
 
+/**
+ * `characterId` is the character moving things: the stash is the account's,
+ * and an item bound to another of its characters stays in it.
+ */
 export function applyDepotMove(
   map: MapFile,
   tilesById: Record<string, TileDef>,
   actor: Actor,
   equipment: Equipment,
   depots: Depots,
+  characterId: string,
   from: SlotRef,
   to: SlotRef,
   count?: number,
@@ -66,7 +84,7 @@ export function applyDepotMove(
     return withinDepot(map, tilesById, actor, equipment, depots, from, to, count);
   }
   if (from.kind === "depot") {
-    return withdraw(map, tilesById, actor, equipment, depots, from, to, count);
+    return withdraw(map, tilesById, actor, equipment, depots, characterId, from, to, count);
   }
   if (to.kind === "depot") {
     return deposit(map, tilesById, actor, equipment, depots, from, to, count);
@@ -146,6 +164,7 @@ function withdraw(
   actor: Actor,
   equipment: Equipment,
   depots: Depots,
+  characterId: string,
   from: DepotSlotRef,
   to: SlotRef,
   count?: number,
@@ -155,10 +174,12 @@ function withdraw(
   const stash = stashIn(depots, depot.tag);
   const instance = stash[from.index];
   if (!instance) return null;
+  if (boundElsewhere(instance, characterId)) return null;
   const moving = portionOf(instance, count);
   if (!moving) return null;
 
   if (!slotAccepts(to.kind, moving, tilesById)) return null;
+  if (!keepsBinding(to, moving, tilesById)) return null;
   const landed = isBodySlot(to)
     ? topUpSlot(map, tilesById, actor, equipment, to, moving)
     : landInContainer(map, tilesById, actor, equipment, to, moving);
@@ -195,6 +216,45 @@ function deposit(
   if (!stowed) return null;
   const emptied = takeFromSlot(map, tilesById, actor, equipment, from, stowed.landed);
   return emptied && { ...emptied, depots: { ...depots, [depot.tag]: stowed.list } };
+}
+
+/**
+ * The notice for a move refused because of a binding: an item bound to
+ * another character taken out of a depot, or a soulbound one put into a
+ * container on the ground. Null when the move was refused for anything else.
+ */
+export function bindingRefusal(
+  map: MapFile,
+  tilesById: Record<string, TileDef>,
+  actor: Actor,
+  equipment: Equipment,
+  depots: Depots,
+  characterId: string,
+  from: SlotRef,
+  to: SlotRef,
+): string | null {
+  if (to.kind !== "ground") {
+    if (from.kind !== "depot") return null;
+    const stashed = depotItemAt(map, tilesById, actor, depots, from);
+    return stashed && boundElsewhere(stashed, characterId) ? BOUND_ELSEWHERE_NOTICE : null;
+  }
+  const moving =
+    from.kind === "depot"
+      ? depotItemAt(map, tilesById, actor, depots, from)
+      : itemInSlot(map, tilesById, actor, equipment, from);
+  return soulboundRefusal(moving, tilesById);
+}
+
+/** Every stash with the items bound to `characterId` taken out; `depots` itself when there were none. */
+export function withoutItemsBoundTo(depots: Depots, characterId: string): Depots {
+  let changed = false;
+  const out: Record<string, readonly ItemInstance[]> = {};
+  for (const [tag, stash] of Object.entries(depots)) {
+    const kept = stash.filter((instance) => instance.boundTo !== characterId);
+    if (kept.length !== stash.length) changed = true;
+    out[tag] = kept;
+  }
+  return changed ? out : depots;
 }
 
 const savedDepotsSchema = v.record(
@@ -264,6 +324,17 @@ export class DepotLedger {
     this.unsavedOwners.add(owner);
     this.changedActors.add(actorId);
     for (const other of this.actorsOf(owner)) this.changedActors.add(other);
+  }
+
+  /** Takes a deleted character's bound items out of the stash its account holds in memory. */
+  forgetBoundTo(owner: string, characterId: string) {
+    const depots = this.byOwner.get(owner);
+    if (!depots) return;
+    const kept = withoutItemsBoundTo(depots, characterId);
+    if (kept === depots) return;
+    this.byOwner.set(owner, kept);
+    this.unsavedOwners.add(owner);
+    for (const actorId of this.actorsOf(owner)) this.changedActors.add(actorId);
   }
 
   drainChangedActors(): string[] {

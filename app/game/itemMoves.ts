@@ -21,6 +21,7 @@ import {
   type Actor,
   type ObjectRef,
 } from "./affordances";
+import { carriesSoulbound } from "./binding";
 import {
   type Equipment,
   type Hand,
@@ -156,6 +157,15 @@ export function slotTakes(kind: SlotKind, def: TileDef): boolean {
     return resolveContainer(def) == null;
   }
   return wornAccepts(kind, def);
+}
+
+/** A container on the ground is the map's rather than the player's, so nothing soulbound goes in. */
+export function keepsBinding(
+  to: SlotRef,
+  instance: ItemInstance,
+  tilesById: Record<string, TileDef>,
+): boolean {
+  return to.kind !== "ground" || !carriesSoulbound(instance, tilesById);
 }
 
 function isHand(kind: SlotKind): kind is Hand {
@@ -404,6 +414,7 @@ export function applyItemMove(
   const moving = portionOf(instance, count);
   if (!moving) return null;
   if (!slotAccepts(to.kind, moving, tilesById)) return null;
+  if (!keepsBinding(to, moving, tilesById)) return null;
 
   const same = sameContainer(from, to);
   const landed =
@@ -528,6 +539,7 @@ function swapInto(
   }
   if (stoneLocked(displaced, tilesById)) return null;
   if (!slotAccepts(from.kind, displaced, tilesById)) return null;
+  if (!keepsBinding(from, displaced, tilesById)) return null;
 
   const source = clearSlot(map, tilesById, actor, equipment, from);
   if (!source) return null;

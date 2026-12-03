@@ -8,6 +8,7 @@ import type { MapFile, TileDef } from "../lib/types";
 import { damageThroughGuard, guardBand } from "./combat";
 import { PLAYER_CORPSE_TILE_ID, TICK_MS } from "./constants";
 import { GameSession, LOCAL_ACTOR_ID } from "./GameSession";
+import { soulboundNotice } from "./binding";
 import { FRAME, tile } from "../lib/testTile";
 
 const BAG_TILE_ID = "basic-bag";
@@ -244,6 +245,20 @@ const tiles: TileDef[] = [
         mastery: "blunt",
       },
     },
+  }),
+  tile({
+    id: "relic",
+    kind: "item",
+    intangible: true,
+    binding: "keptOnDeath",
+    interactions: { item: { ...DEFAULT_ARTIFACT } },
+  }),
+  tile({
+    id: "heirloom",
+    kind: "item",
+    intangible: true,
+    binding: "soulbound",
+    interactions: { item: { ...DEFAULT_ARTIFACT } },
   }),
   tile({
     id: "heavy-sword",
@@ -1307,6 +1322,21 @@ describe("dying with something on you", () => {
     expect(corpseAt(session, 0, 0)?.contents?.map((item) => item.tileId)).toEqual([SWORD]);
   });
 
+  it("keeps what is kept on death in the bag, and puts the rest in the corpse", () => {
+    const session = doomed();
+    session.pickUp(refAt(session, 0, 1));
+    session.runCommand("/give relic bag");
+    session.runCommand("/give heirloom bag");
+    const playerId = selfId(session);
+    const [cherry, relic, heirloom] = session.getSnapshot().equipment.bag!.contents!;
+
+    advance(session, LONG_ENOUGH_TO_KILL_MS);
+
+    const death = session.drainDeaths().find((one) => one.id === playerId);
+    expect(death?.equipment.bag?.contents).toEqual([relic, heirloom]);
+    expect(corpseAt(session, 0, 0)?.contents).toEqual([cherry]);
+  });
+
   it("takes a tenth of each mastery's experience, and names the levels that cost", () => {
     const session = doomed();
     const playerId = selfId(session);
@@ -1338,6 +1368,59 @@ describe("dying with something on you", () => {
     advance(session, LONG_ENOUGH_TO_KILL_MS);
 
     expect(tilesAt(session, 1, 0)).toEqual(["grass"]);
+  });
+});
+
+describe("a soulbound item", () => {
+  const BAG_0 = { kind: "contents", index: 0 } as const;
+
+  function holding(board: MapFile = field()): GameSession {
+    const map = replaceStack(board, 1, 1, 0, [{ tileId: "grass" }, { tileId: "heirloom" }]);
+    const session = new GameSession(map, tiles);
+    session.pickUp({ x: 1, y: 1, z: 0, stackIndex: 1 });
+    session.drainNotices();
+    return session;
+  }
+
+  it("is bound to the first character who picks it up", () => {
+    const session = holding();
+    const [heirloom] = session.getSnapshot().equipment.bag!.contents!;
+    expect(heirloom?.boundTo).toBe(selfId(session));
+  });
+
+  it("cannot be put down, and says so", () => {
+    const session = holding();
+
+    expect(session.canDrop(BAG_0, { x: 2, y: 0, z: 0 })).toBe(false);
+    expect(session.drop(BAG_0, { x: 2, y: 0, z: 0 })).toBe(false);
+    expect(session.drainNotices()).toEqual([soulboundNotice("heirloom")]);
+    expect(session.getSnapshot().equipment.bag?.contents).toHaveLength(1);
+  });
+
+  it("cannot go into a container on the ground", () => {
+    const chest = { x: 1, y: 0, z: 0, stackIndex: 1 };
+    const session = holding(
+      replaceStack(field(), 1, 0, 0, [{ tileId: "grass" }, { tileId: "chest", itemId: "itm_c" }]),
+    );
+
+    const intoChest = { kind: "ground", ref: chest, index: 0 } as const;
+    session.runCommand("/give cherry bag");
+    session.drainNotices();
+
+    expect(session.moveItem(BAG_0, intoChest)).toBe(false);
+    expect(session.drainNotices()).toEqual([soulboundNotice("heirloom")]);
+    expect(session.moveItem({ kind: "contents", index: 1 }, intoChest)).toBe(true);
+  });
+
+  it("keeps the bag it is in from being put down", () => {
+    const session = holding();
+    expect(session.drop({ kind: "bag" }, { x: 2, y: 0, z: 0 })).toBe(false);
+    expect(session.getSnapshot().equipment.bag?.contents).toHaveLength(1);
+  });
+
+  it("moves freely within the kit", () => {
+    const session = holding();
+    expect(session.moveItem(BAG_0, { kind: "offhand" })).toBe(true);
   });
 });
 

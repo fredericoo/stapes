@@ -620,6 +620,7 @@ export function TileEditorDialog({
       lightPassing: draft.lightPassing || lightPassingForced(draft) ? true : undefined,
       intangible: draft.intangible ? true : undefined,
       affectedByGravity: draft.affectedByGravity ? true : undefined,
+      binding: draft.kind === "item" ? draft.binding : undefined,
       walkable: draft.walkable === false ? false : undefined,
       actor: draft.actor ? true : undefined,
       walkDurationMs: isActor ? draft.walkDurationMs : undefined,
