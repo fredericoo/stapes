@@ -565,6 +565,12 @@ an agent drives", lists every call.
   the Ultima VI sheet (`ultima-vi.png`, 240,336), recoloured to our palette,
   with bubbles rising and popping on the stew over four frames. Its steam is a
   particle emitter authored on the tile
+- `bun run generate:smithy-forge` — draw `data/tilesets/smithy-forge.png` and
+  write `smithy-forge`, the blacksmith's forge a smithy stands beside its
+  anvil: a squat stone hearth with coals sunk into its top and an arched mouth
+  on its south face, after the Ultima VI forge, glowing over four frames. It is
+  cast by `scripts/model-caster.ts`; `PREVIEW=<dir>` also writes each frame
+  cast four times larger
 - `bun run generate:lanterns` — draw `data/tilesets/lanterns.png` and write
   `lantern` and `candle`, each with its unlit tile and a `switch` between the
   two. A lantern is an iron-framed glass box lit from inside, short enough to

@@ -228534,5 +228534,103 @@
         }
       ]
     }
+  },
+  {
+    "id": "smithy-forge",
+    "name": "Forge",
+    "height": 3,
+    "type": "simple",
+    "kind": "prop",
+    "attributes": {},
+    "walkable": false,
+    "anchor": {
+      "tilesetId": "smithy-forge",
+      "x": 0,
+      "y": 0
+    },
+    "sprite": {
+      "frames": [
+        {
+          "sprite": {
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 220,
+          "light": {
+            "radius": 6,
+            "intensity": 1,
+            "color": "#ff8e52"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 2,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 220,
+          "light": {
+            "radius": 6,
+            "intensity": 0.88,
+            "color": "#ff8e52"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 4,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 220,
+          "light": {
+            "radius": 6,
+            "intensity": 0.95,
+            "color": "#ff8e52"
+          }
+        },
+        {
+          "sprite": {
+            "rect": {
+              "x": 6,
+              "y": 0,
+              "w": 2,
+              "h": 2
+            },
+            "base": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "durationMs": 220,
+          "light": {
+            "radius": 6,
+            "intensity": 0.82,
+            "color": "#ff8e52"
+          }
+        }
+      ]
+    }
   }
 ]
