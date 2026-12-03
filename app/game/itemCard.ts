@@ -51,7 +51,7 @@ import {
 } from "../lib/mastery";
 import type { StatusDef } from "../lib/status";
 import { bandLabel, HEADINGS, termSpoken, type TermKey } from "../lib/terms";
-import type { AnchoredSprite } from "../lib/types";
+import type { AnchoredSprite, ItemBinding } from "../lib/types";
 import type { TileDef } from "../lib/types";
 import { damageBand, damageBandOf, swingIntervalMs, type DamageBand } from "./combat";
 
@@ -106,6 +106,7 @@ export type ItemCard = {
   count: number | null;
   elements: Element[];
   kind: string | null;
+  binding: string | null;
   inscription: string | null;
   description: string | null;
   stats: ItemCardStat[];
@@ -114,6 +115,11 @@ export type ItemCard = {
   dormant: string | null;
   effects: ItemCardEffect[];
   speech: string;
+};
+
+const BINDING_LABELS: Record<ItemBinding, string> = {
+  keptOnDeath: "Kept on death",
+  soulbound: "Soulbound",
 };
 
 function percent(fraction: number): number {
@@ -625,6 +631,7 @@ export function itemCard(
     count: count > 1 ? count : null,
     elements: elementsOf(item),
     kind: kindOf(item),
+    binding: def.binding ? BINDING_LABELS[def.binding] : null,
     inscription: instance?.inscription?.trim() || null,
     description: instance?.description?.trim() || def.description?.trim() || null,
     stats: statsFor(item, instance, masteries, statusDefs),
@@ -670,6 +677,7 @@ function sentenceCase(label: string): string {
 function speak(card: ItemCard): string {
   const lines: string[] = [card.count === null ? card.name : `${card.name}, ${card.count} of them`];
   if (card.kind) lines.push(card.kind);
+  if (card.binding) lines.push(card.binding);
   if (card.elements.length > 0) {
     lines.push(`Attuned to ${card.elements.join(" and ")}`);
   }

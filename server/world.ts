@@ -239,6 +239,7 @@ export class World {
       return { error: "That character isn't on this account." };
     }
     await this.server.forgetActor(characterId);
+    await this.server.forgetBoundItems(characterId, userId);
     return { ok: true };
   }
 

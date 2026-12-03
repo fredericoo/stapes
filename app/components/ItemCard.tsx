@@ -63,6 +63,9 @@ export function ItemCard({
           {card.kind ? (
             <span className="text-detail font-bold text-ink/70">{card.kind}</span>
           ) : null}
+          {card.binding ? (
+            <span className="text-detail font-bold text-ink/70">{card.binding}</span>
+          ) : null}
           {card.elements.length > 0 ? (
             <span className="mt-0.5 flex flex-wrap gap-1">
               {card.elements.map((element) => (

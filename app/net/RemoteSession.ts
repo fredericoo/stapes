@@ -92,7 +92,14 @@ import { masteriesFromXp, type MasteryXp } from "../lib/mastery";
 import { type NaturalSpell, resolveBattler } from "../lib/battler";
 import type { StatusDef } from "../lib/status";
 import { itemInSlot, portionOf, type SlotRef } from "../game/itemMoves";
-import { applyDepotMove, applyPileSplit, NO_DEPOTS, type Depots } from "../game/depot";
+import {
+  applyDepotMove,
+  applyPileSplit,
+  bindingRefusal,
+  NO_DEPOTS,
+  type Depots,
+} from "../game/depot";
+import { soulboundRefusal } from "../game/binding";
 import type { ConsumeSource } from "../game/itemUse";
 import { canCraftFrom } from "../game/craft";
 import { resolveConsumable } from "../lib/item";
@@ -1846,8 +1853,8 @@ export class RemoteSession implements PlaySession {
   canMoveItem(from: SlotRef, to: SlotRef, count?: number): boolean {
     const loc = this.kitLocation();
     if (!loc) return false;
-    const { map, tilesById, equipment, depots } = this;
-    return applyDepotMove(map, tilesById, loc, equipment, depots, from, to, count) != null;
+    const { map, tilesById, equipment, depots, selfId } = this;
+    return applyDepotMove(map, tilesById, loc, equipment, depots, selfId, from, to, count) != null;
   }
 
   moveItem(from: SlotRef, to: SlotRef, count?: number): boolean {
@@ -1855,6 +1862,8 @@ export class RemoteSession implements PlaySession {
       if ((isRuneSlot(from.kind) || isRuneSlot(to.kind)) && !this.beltOpen()) {
         this.pendingNotices.push({ text: BELT_CLOSED_NOTICE, heardAtMs: this.now() });
       }
+      const refusal = this.bindingRefusalFor(from, to);
+      if (refusal) this.pendingNotices.push({ text: refusal, heardAtMs: this.now() });
       return false;
     }
     this.send(
@@ -1876,16 +1885,31 @@ export class RemoteSession implements PlaySession {
     return true;
   }
 
+  private bindingRefusalFor(from: SlotRef, to: SlotRef): string | null {
+    const loc = this.kitLocation();
+    if (!loc) return null;
+    const { map, tilesById, equipment, depots, selfId } = this;
+    return bindingRefusal(map, tilesById, loc, equipment, depots, selfId, from, to);
+  }
+
   canDrop(from: SlotRef, to: Coord, count?: number): boolean {
     const loc = this.kitLocation();
     if (!loc) return false;
     const held = itemInSlot(this.map, this.tilesById, loc, this.equipment, from);
     const def = held && portionOf(held, count) && this.tilesById[held.tileId];
     if (!def) return false;
+    if (soulboundRefusal(held, this.tilesById)) return false;
     return canDropAt(this.map, this.tilesById, loc, to, def);
   }
 
   drop(from: SlotRef, to: Coord, count?: number): boolean {
+    const loc = this.kitLocation();
+    const held = loc && itemInSlot(this.map, this.tilesById, loc, this.equipment, from);
+    const refusal = soulboundRefusal(held ?? null, this.tilesById);
+    if (refusal) {
+      this.pendingNotices.push({ text: refusal, heardAtMs: this.now() });
+      return false;
+    }
     if (!this.canDrop(from, to, count)) return false;
     this.send(count === undefined ? { type: "drop", from, to } : { type: "drop", from, to, count });
     return true;

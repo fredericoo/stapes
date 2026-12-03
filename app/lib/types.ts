@@ -180,6 +180,15 @@ export type TileColorCycle = {
  */
 export type TileFalls = { south: string[]; east: string[] };
 
+/**
+ * How an item stays with the player who carries it. `keptOnDeath` stays in
+ * their bag when they die instead of going into the corpse. `soulbound` does
+ * too, and is bound to the first character who carries it: it never leaves
+ * that character's kit except into their account's depot, where no other
+ * character of the account can take it out. See `app/game/binding.ts`.
+ */
+export type ItemBinding = "keptOnDeath" | "soulbound";
+
 export type TilePiece = { tileId: string; min: number; max: number };
 
 export type TileDef = StateSprites & {
@@ -195,6 +204,7 @@ export type TileDef = StateSprites & {
    * hold parts (placements carrying `span`) kept in step by `./footprint`.
    */
   footprint?: Footprint;
+  binding?: ItemBinding;
   /**
    * What examining any one of this tile tells you. The item card shows it
    * when the placement carries no `description` of its own.

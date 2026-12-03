@@ -48,7 +48,7 @@ import {
   WEAPON_MASTERIES,
 } from "../lib/mastery";
 import type { StatusDef } from "../lib/status";
-import type { TileDef, TilesetDef } from "../lib/types";
+import type { ItemBinding, TileDef, TilesetDef } from "../lib/types";
 import { FieldLabel, Input, SectionTitle, Segmented, Select, SwitchField } from "../ui";
 import { StatField } from "./StatField";
 import { CharmFields } from "./CharmFields";
@@ -175,6 +175,17 @@ const TYPE_OPTIONS: Array<{ value: ItemType; label: string }> = [
   { value: "charm", label: "Charm" },
 ];
 
+type BindingChoice = ItemBinding | "none";
+
+const BINDING_OPTIONS: Array<{ value: BindingChoice; label: string }> = [
+  { value: "none", label: "None" },
+  { value: "keptOnDeath", label: "Kept on death" },
+  { value: "soulbound", label: "Soulbound" },
+];
+
+const BINDING_INFO =
+  "Kept on death stays in the bag when its carrier dies, instead of going into the corpse. Soulbound is kept on death too, and is bound to the first character who carries it: it cannot be dropped, sold or put in a container on the ground, and in a rune chest only that character can take it out. Deleting the character deletes it.";
+
 const TYPE_INFO: Record<ItemType, string> = {
   weapon:
     "Held. Replaces the wielder's natural weapon entirely — the same block as a creature's on the Battle tab.",
@@ -279,6 +290,21 @@ export function ItemTab({ draft, onChange, statusDefs = {}, tiles, tilesets }: P
               options={TYPE_OPTIONS}
               size="sm"
               ariaLabel="Item type"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1 text-xs">
+          <FieldLabel info={BINDING_INFO}>Binding</FieldLabel>
+          <div>
+            <Segmented<BindingChoice>
+              value={draft.binding ?? "none"}
+              onChange={(choice) =>
+                onChange({ ...draft, binding: choice === "none" ? undefined : choice })
+              }
+              options={BINDING_OPTIONS}
+              size="sm"
+              ariaLabel="Binding"
             />
           </div>
         </div>

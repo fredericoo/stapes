@@ -121,6 +121,14 @@ describe("the runemaster's carving pools", () => {
   });
 });
 
+describe("a legendary rune", () => {
+  it("stays in its carrier's bag when they die", () => {
+    for (const tileId of Object.keys(LEGENDARY_RUNES)) {
+      expect(tilesById[tileId]?.binding, tileId).toBe("keptOnDeath");
+    }
+  });
+});
+
 describe("carving at the runemaster", () => {
   const boneWithFire = carving.recipes.findIndex(
     (recipe) => kindOf(recipe).material === "bone" && kindOf(recipe).essence === "fire",

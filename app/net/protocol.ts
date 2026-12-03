@@ -180,6 +180,7 @@ const itemInstanceSchema = v.object({
   engraved: v.optional(v.string()),
   cooldownMs: v.optional(v.number()),
   count: v.optional(v.number()),
+  boundTo: v.optional(v.string()),
   contents: v.optional(
     v.array(
       v.object({
@@ -191,6 +192,7 @@ const itemInstanceSchema = v.object({
         description: v.optional(v.string()),
         engraved: v.optional(v.string()),
         count: v.optional(v.number()),
+        boundTo: v.optional(v.string()),
       }),
     ),
   ),
