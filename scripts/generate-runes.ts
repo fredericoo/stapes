@@ -112,22 +112,6 @@ type Shape = Pick<Base, "mask" | "marks">;
 const BONE_SHAPES: Shape[] = [
   {
     mask: [
-      "..#####.",
-      ".#######",
-      "########",
-      "#######.",
-      "########",
-      "########",
-      ".#######",
-      "..####..",
-    ],
-    marks: [
-      { colour: 25, at: [[6, 3]] },
-      { colour: 22, at: [[7, 4]] },
-    ],
-  },
-  {
-    mask: [
       ".######.",
       "########",
       "#######.",
@@ -208,6 +192,22 @@ const BONE_SHAPES: Shape[] = [
       "..###...",
     ],
   },
+  {
+    mask: [
+      "..#####.",
+      ".#######",
+      "########",
+      "#######.",
+      "########",
+      "########",
+      ".#######",
+      "..####..",
+    ],
+    marks: [
+      { colour: 25, at: [[6, 3]] },
+      { colour: 22, at: [[7, 4]] },
+    ],
+  },
 ];
 
 /**
@@ -232,7 +232,6 @@ const MARK: Record<Material, Record<Essence, number>> = {
 };
 
 const GLYPHS = {
-  caret: ["..#..", "..#..", ".#.#.", ".#.#.", "#...#", "#...#"],
   dots: ["..#..", "..#..", ".....", "#...#", "#...#", "....."],
   diamond: ["..#..", ".#.#.", "#...#", "#...#", ".#.#.", "..#.."],
   logs: ["..#..", ".#.#.", ".....", "#####", ".....", "#####"],
@@ -256,6 +255,7 @@ const GLYPHS = {
   impact: ["..#..", "..#..", "..#..", "#####", "#...#", "#...#"],
   isa: ["..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
   raido: ["###..", "#..#.", "#.#..", "##...", "#.#..", "#..#."],
+  kenaz: ["...#.", "..#..", ".#...", ".#...", "..#..", "...#."],
 } satisfies Record<string, Glyph>;
 
 interface Rune {
@@ -266,10 +266,11 @@ interface Rune {
 /**
  * One row per essence, bone to obsidian. The row and column are where the
  * sprite sits on the sheet; the material and essence come from `RUNE_KINDS`.
+ * A `null` is a cell a legendary rune in `LEGENDS` takes.
  */
-const RUNES: Rune[][] = [
+const RUNES: (Rune | null)[][] = [
   [
-    { id: "flame", glyph: "caret" },
+    null,
     { id: "cinder", glyph: "dots" },
     { id: "ember", glyph: "diamond" },
     { id: "pyre", glyph: "logs" },
@@ -315,6 +316,7 @@ const LEGENDS: {
   fill: number;
   mark: number;
 }[] = [
+  { id: "flame", glyph: "kenaz", cx: 0, cy: 0, fill: 10, mark: 3 },
   { id: "glacier", glyph: "isa", cx: 5, cy: 1, fill: 30, mark: 31 },
   { id: "raido", glyph: "raido", cx: 7, cy: 2, fill: 16, mark: 6 },
 ];
@@ -472,6 +474,7 @@ const tiles: TileDef[] = [];
 
 RUNES.forEach((row, cy) =>
   row.forEach((rune, cx) => {
+    if (!rune) return;
     const { material, essence } = RUNE_KINDS[`rune-${rune.id}`]!;
     drawRune(cx, cy, material, essence, {
       glyph: GLYPHS[rune.glyph],

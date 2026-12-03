@@ -12,7 +12,8 @@ import {
 } from "../../lib/types";
 import { hashCell, placed } from "../generator";
 import type { BuildContext } from "./build";
-import { TALL_TREES, growTallTree } from "./tallTrees";
+import { piecesOf } from "../../lib/pieces";
+import { growPieces } from "./pieces";
 
 type Cell = { x: number; y: number };
 
@@ -64,8 +65,8 @@ export function cellsCovered(
  * (`docs/terrain.md`). It is refused where any cell has no ground, where the
  * cells are on different levels or of different heights, where it would rise
  * into a next level that holds anything (the rule `fitsInColumn` applies in
- * the game), and where this node already put something. A tall tree's base
- * (`TALL_TREES`) brings its trunks and crown on the levels above, and is
+ * the game), and where this node already put something. A tile with `pieces`
+ * brings them on the levels above, and is
  * refused where it would not top out at its level or those levels are not
  * empty.
  */
@@ -106,21 +107,22 @@ export function placer(
       if (wide && stack.some((p) => p.span?.id === id)) return { ok: false, why: "taken", at };
       stacks.push(stack);
     }
-    const tall = wide ? undefined : TALL_TREES[tileId];
-    const above = tall
-      ? height === 0 && def && physicalHeight(def) === HEIGHT_PER_LEVEL
-        ? growTallTree(
-            tall,
-            hashCell(anchor.x, anchor.y, ctx.seed ^ TRUNK_SALT),
-            (id) => {
-              const piece = ctx.tilesById[id];
-              return piece ? physicalHeight(piece) : 0;
-            },
-            (level) => ctx.stackAt(anchor.x, anchor.y, level).length === 0,
-            z,
-          )
-        : null
-      : [];
+    const pieces = wide ? [] : piecesOf(def);
+    const above =
+      pieces.length > 0
+        ? height === 0 && def && physicalHeight(def) === HEIGHT_PER_LEVEL
+          ? growPieces(
+              pieces,
+              hashCell(anchor.x, anchor.y, ctx.seed ^ TRUNK_SALT),
+              (id) => {
+                const piece = ctx.tilesById[id];
+                return piece ? physicalHeight(piece) : 0;
+              },
+              (level) => ctx.stackAt(anchor.x, anchor.y, level).length === 0,
+              z,
+            )
+          : null
+        : [];
     if (!above) return { ok: false, why: "room", at: anchor };
     const shape = placed(tileId, ctx.tilesById, opts.facing);
     cells.forEach((at, i) => {

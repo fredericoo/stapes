@@ -39,6 +39,7 @@ export const FIRE_REACH_CELLS = 1;
 
 export type Ember = {
   cell: Coord;
+  tileId: string;
   statusId: string;
   kindledBy: Kindling;
   causedBy?: string;
@@ -193,6 +194,11 @@ export class EndureIndex {
       if (pool.statuses.length > 0) return true;
     }
     return false;
+  }
+
+  /** Drops what is burning on a placement that has been taken away by something other than its own wear. */
+  forget(cell: Coord, tileId: string) {
+    this.pools.delete(poolKey(cell, tileId));
   }
 
   statusesAt(cell: Coord, tileId: string): readonly StatusInstance[] {
@@ -374,6 +380,7 @@ function outIfCold(statuses: readonly StatusInstance[]): Partial<Endurance> {
 function emberOf(pool: Endurance, kindledBy: Kindling, instance: StatusInstance): Ember {
   return {
     cell: pool.cell,
+    tileId: pool.tileId,
     statusId: instance.defId,
     kindledBy,
     ...(instance.causedBy ? { causedBy: instance.causedBy } : {}),
@@ -430,6 +437,75 @@ export function applyConsumed(
     turned.push(...consumedHere.turned);
   }
   return { map: next, changed, turned };
+}
+
+type Reached = { hit: string } | "open" | "blocked";
+
+/**
+ * The first placement in `placements`, nearest first, that suffers
+ * `statusId`. Bodies, items and intangible tiles let a fire past; anything
+ * else that does not burn stops it.
+ */
+function firstAlight(
+  placements: readonly PlacedTile[],
+  statusId: string,
+  tilesById: Record<string, TileDef>,
+): Reached {
+  for (const placed of placements) {
+    if (burnsWith(placed, statusId, tilesById)) return { hit: placed.tileId };
+    if (placed.owner || placed.itemId || tilesById[placed.tileId]?.intangible) continue;
+    return "blocked";
+  }
+  return "open";
+}
+
+function burnsWith(
+  placed: PlacedTile,
+  statusId: string,
+  tilesById: Record<string, TileDef>,
+): boolean {
+  if (placed.owner || placed.itemId) return false;
+  const endure = endureOf(placed.tileId, tilesById);
+  return endure != null && afflictionFor(endure, statusId) != null;
+}
+
+/**
+ * What a fire in `tileId` at `cell` reaches on the level above and the level
+ * below: the nearest placement there that suffers `statusId`, provided
+ * nothing between them stops it (`firstAlight`). So a dirt floor keeps a fire
+ * on it from what stands under it, and a fire climbs a tree one piece at a
+ * time. Anything above or below it in its own cell already burns with it.
+ */
+export function acrossLevels(
+  map: MapFile,
+  cell: Coord,
+  tileId: string,
+  statusId: string,
+  tilesById: Record<string, TileDef>,
+): { cell: Coord; tileId: string }[] {
+  const stack = getStack(map, cell.x, cell.y, cell.z);
+  const mine = (placed: PlacedTile) => placed.tileId === tileId && !placed.owner && !placed.itemId;
+  const bottom = stack.findIndex(mine);
+  if (bottom < 0) return [];
+  let top = bottom;
+  stack.forEach((placed, index) => {
+    if (mine(placed)) top = index;
+  });
+  const out: { cell: Coord; tileId: string }[] = [];
+  const reach = (beside: readonly PlacedTile[], next: Coord, nextNearest: PlacedTile[]) => {
+    if (firstAlight(beside, statusId, tilesById) !== "open") return;
+    const found = firstAlight(nextNearest, statusId, tilesById);
+    if (typeof found === "object") out.push({ cell: next, tileId: found.hit });
+  };
+  const up = { ...cell, z: cell.z + 1 };
+  const down = { ...cell, z: cell.z - 1 };
+  reach(stack.slice(top + 1), up, getStack(map, up.x, up.y, up.z));
+  reach(
+    stack.slice(0, bottom).reverse(),
+    down,
+    [...getStack(map, down.x, down.y, down.z)].reverse(),
+  );
+  return out;
 }
 
 export function sufferersIn(

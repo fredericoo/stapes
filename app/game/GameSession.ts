@@ -570,6 +570,7 @@ import {
   stackAfflicts,
   findAfflictCells,
   sufferersIn,
+  acrossLevels,
   flameLives,
   neighboursOf,
   type Ember,
@@ -577,6 +578,8 @@ import {
   type Kindling,
   FIRE_REACH_CELLS,
 } from "./endure";
+import { fellOver } from "./pieces";
+import { pieceOf } from "../lib/pieces";
 import { COMBAT_STATUS, COMBAT_STATUS_ID, type StatusDef } from "../lib/status";
 import { settleAllSpans, settleSpans, spanAnchor, spanningTileIds } from "../lib/footprint";
 import { awaitsCurrent, settleFlow } from "../lib/waterFlow";
@@ -1826,12 +1829,29 @@ export class GameSession implements PlaySession {
       ...(point.ownerId ? { owner: point.ownerId } : {}),
     });
     this.noteTransition("appear", def.id, point.cell, stackIndex);
+    const grown = this.regrowPieces(point);
     if (point.ownerId && !this.actors.has(point.ownerId)) {
       this.residentHomes.set(point.ownerId, point.cell);
       this.addResident(point.ownerId, point.placed.tileId, { x, y, z, stackIndex });
     }
-    this.reindexCells([point.cell]);
+    this.reindexCells([point.cell, ...grown]);
     return { kind: "done", ...(itemId ? { itemId } : {}) };
+  }
+
+  /** A base grows back with the pieces it stood with, on each level still empty. */
+  private regrowPieces(point: SpawnPoint): Coord[] {
+    const grown: Coord[] = [];
+    const { x, y, z } = point.cell;
+    for (const [i, pieces] of (point.pieces ?? []).entries()) {
+      const level = z + i + 1;
+      if (getStack(this.map, x, y, level).length > 0) break;
+      this.map = replaceStack(this.map, x, y, level, pieces);
+      pieces.forEach((piece, stackIndex) =>
+        this.noteTransition("appear", piece.tileId, { x, y, z: level }, stackIndex),
+      );
+      grown.push({ x, y, z: level });
+    }
+    return grown;
   }
 
   actorIds(): string[] {
@@ -2357,18 +2377,33 @@ export class GameSession implements PlaySession {
     }
   }
 
+  /**
+   * Reach counts cells across the ground, not levels: a placement with reach
+   * left lights the one over or under it at its own reach, so a fire climbs a
+   * whole tree and each piece spreads to its own level's neighbours.
+   */
   private catchFrom(ember: Ember) {
     const def = this.statusDefs[ember.statusId];
     if (!def) return;
     this.kindle(ember, ember.cell, def, ember.kindledBy);
     const { flame, hopsLeft } = ember.kindledBy;
     if (hopsLeft <= 0) return;
+    for (const above of acrossLevels(
+      this.map,
+      ember.cell,
+      ember.tileId,
+      ember.statusId,
+      this.tilesById,
+    )) {
+      this.kindle(ember, above.cell, def, ember.kindledBy, above.tileId);
+    }
     const onward = { flame, hopsLeft: hopsLeft - 1 };
     for (const cell of neighboursOf(ember.cell)) this.kindle(ember, cell, def, onward);
   }
 
-  private kindle(ember: Ember, cell: Coord, def: StatusDef, kindledBy: Kindling) {
+  private kindle(ember: Ember, cell: Coord, def: StatusDef, kindledBy: Kindling, only?: string) {
     for (const sufferer of sufferersIn(this.map, cell, ember.statusId, this.tilesById)) {
+      if (only !== undefined && sufferer.tileId !== only) continue;
       this.endure.afflict(
         cell,
         sufferer.tileId,
@@ -2388,13 +2423,28 @@ export class GameSession implements PlaySession {
 
     const turned = applyConsumed(this.map, consumed, this.tilesById);
     this.map = turned.map;
+    const changed = [...turned.changed];
     for (const swap of turned.turned) {
       this.noteTransition("disappear", swap.tileId, swap.cell, swap.fromIndex);
       if (swap.into) {
         this.noteTransition("appear", swap.into.tileId, swap.cell, swap.into.stackIndex);
       }
+      changed.push(...this.fellPiecesOver(swap.cell, swap.tileId, swap.into?.tileId));
     }
-    this.reindexCells(turned.changed);
+    this.reindexCells(changed);
+  }
+
+  /** A base or piece that is gone, or has turned into a tile of another base, takes the pieces above it. */
+  private fellPiecesOver(cell: Coord, tileId: string, into: string | undefined): Coord[] {
+    const part = pieceOf(tileId, this.tilesById);
+    if (!part || (into && pieceOf(into, this.tilesById)?.base === part.base)) return [];
+    const fell = fellOver(this.map, cell, tileId, this.tilesById);
+    this.map = fell.map;
+    for (const one of fell.felled) {
+      this.noteTransition("disappear", one.tileId, one.cell, one.fromIndex);
+      this.endure.forget(one.cell, one.tileId);
+    }
+    return fell.changed;
   }
 
   private observed(): boolean {

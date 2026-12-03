@@ -8635,7 +8635,7 @@ plainly see something in a square and plainly cannot empty it.
 
 `ArcaneStoneItem.castTimeMs` is what a stone costs *in front*, where the cooldown
 is what it costs afterwards. Absent is instant, which is what every stone was
-before this. Every shipped stone now carries one: Flame three seconds, Verdance
+before this. Every shipped stone now carries one: Kenaz three seconds, Verdance
 a second and a half, and the attack ladders one, one and a half and two seconds
 by rung, each paid for with two more cells of reach. @see "What is authored, so
 far" below
@@ -8664,7 +8664,7 @@ far" below
   half, so a caster ten levels past on Arcane and short on Fire is still slower,
   not faster: the surplus speeds up a stone you can fully cast and does nothing
   for one you cannot.
-- **That is what keeps a starter spell worth carrying.** Flame asks Arcane 10 and
+- **That is what keeps a cheap spell worth carrying.** Kenaz asks Arcane 10 and
   Fire 1, so it is three seconds the day you can first hold one and 0.6 of one by
   Arcane 19. The spell does not get stronger, it gets quick. The stones at the
   top of the ladder ask thirty-odd points and stay slow for a long time, which is
@@ -9116,7 +9116,7 @@ applied, and the traits are the section below.
 
 **Every stone has a cast time, and every one that reaches somebody else was
 given two cells of reach for it.** The rungs were 3.5, 4.5 and 5.5 and instant,
-and Flame went from 3.5 to 5.5 with the three seconds it already had. Verdance
+and Kenaz went from 3.5 to 5.5 with the three seconds it already had. Verdance
 lands on its caster, so it has no reach to raise and pays its second and a half
 with nothing back. An instant stone
 with a cast-time twin is strictly the better stone, and a cast a blow breaks is
@@ -9252,8 +9252,8 @@ of the time and cuts it short; rung three lands it three times in four and lets
 it run the length the status def itself authors, so the top rung reads as the
 same spell landing properly rather than as a different spell.
 
-**Flame is beside the ladder rather than on it.** It asks what rung one asks, so
-it is the first stone anybody presses, and it costs forty-five seconds — many
+**Kenaz (`rune-flame`) is beside the ladder rather than on it.** It asks what
+rung one asks, and it costs forty-five seconds — many
 times the whole ladder — because what it leaves behind is a light source that
 cooks, burns whoever steps in it, and outlives every attack stone's cooldown. It
 is fire's utility, not fire's rung one; Cinder is that, so an arcanist has
@@ -11712,7 +11712,7 @@ single-element forges (`stone-forge-cinder`, `-flame`, `-spark`, `-bolt`,
 
 | spends                  | gives                                                         |
 | ----------------------- | ------------------------------------------------------------- |
-| 1 blank stone           | one of: Spark 3, Light 3, Cinder 2, Sleet 2, Barbs 2, Flame 1 (weights) |
+| 1 blank stone           | one of: Spark 3, Light 3, Cinder 2, Sleet 2, Barbs 2 (weights) |
 | 2 Cinder / Sleet / Barbs / Spark | Ember / Frost / Thorns / Bolt, 100%                  |
 | 2 Ember / Frost / Thorns / Bolt  | Pyre / Rime / Bramble / Lance, 75%                   |
 | 1 Frost + 1 Thorns      | Verdance, 100%                                                |
@@ -11769,7 +11769,7 @@ the player can hold whichever rune comes out.
 
 | blank    | fee     | plain        | fire             | water                | nature                           |
 | -------- | ------- | ------------ | ---------------- | -------------------- | -------------------------------- |
-| bone     | 10 gold | Light, Spark | Flame, Cinder    | Sleet                | Barbs                            |
+| bone     | 10 gold | Light, Spark | Cinder           | Sleet                | Barbs                            |
 | crystal  | 30 gold | Bolt, Lance  | Ember, Pyre      | Frost, Rime          | Thorns, Bramble, Verdance, Bloom |
 | obsidian | 60 gold | Stomp        | Inferno, Berserk | Shatter, Crystallise | Overgrowth, Blossom              |
 
@@ -11785,8 +11785,17 @@ the player can hold whichever rune comes out.
   an element (Bloom 15); obsidian runes are the area runes at 45 Arcane and
   15 of an element, and the Toughness 40 runes. Verdance and Bloom need
   water and nature; they are under nature.
-- **A pool of one is not random.** Bone with water essence is always Sleet,
-  bone with nature essence always Barbs, and plain obsidian always Stomp.
+- **A pool of one is not random.** Bone with fire essence is always Cinder,
+  bone with water essence always Sleet, bone with nature essence always Barbs,
+  and plain obsidian always Stomp.
+- **A legendary rune is in no pool.** `LEGENDARY_RUNES` holds Isa
+  (`rune-glacier`), Raido (`rune-raido`) and Kenaz (`rune-flame`). Each is
+  meant to be found once, in one place, and to open a way that nothing else
+  opens: Isa's ice cube climbs half a storey, Raido's dash crosses a gap, and
+  Kenaz's flame burns down the tree in front of you. Nobody carves or forges
+  one and no creature drops one, which `runeCrafting.test.ts` checks.
+  `generate:runes` draws each as a stone of its element's colour in a gold rim
+  (`LEGENDS`), in a cell of its essence's row. No chest holds Kenaz yet.
 - **The fee follows the tier**: 10, 30 and 60 gold. Dagny Rook sells a
   ready-carved Light for 25 and Spark for 40, so carving your own bone blank
   (3 bone and 10 gold) is cheaper and a gamble; the material makes most of
@@ -15566,6 +15575,21 @@ alight in play. A reach of three still let one player clear a forest with a
 handful of casts, so the reach is one: the flame's cell and its four
 neighbours.
 
+**A fire also goes up and down a column** (`acrossLevels`). Each beat, a
+kindled placement with reach left lights the nearest thing that burns on the
+level above and on the level below, at its own reach rather than one less:
+reach counts cells across the ground, not levels. So a fire climbs a tree
+whose trunk and crown stand on the levels above its base, one piece a beat,
+and each piece spreads to its own level's neighbours. A placement lit from
+the cell beside the flame has no reach left and does not climb.
+
+- **Anything between them that does not burn stops it.** Bodies, items and
+  intangible tiles (a flame among them) let it past. So a dirt or plank floor
+  keeps a fire on it from whatever is under it, and a stone slab keeps a
+  fire under it from whatever stands on it.
+- **Inside one cell everything that burns catches at once**, as it always
+  has. The rule above is only about crossing into the next level.
+
 `spreadFire` runs every tick on its own, not from inside `tickAfflictions`.
 That sweep returns early when no flame is left on the map. Called from inside
 it, the spread would stop as a side effect of that, and the `flameLives` check
@@ -15588,6 +15612,32 @@ Durability reads directly as seconds of fire, which is the only reason the
 authored numbers are legible: `burned` takes `ceil(MAX_HP / 100)` every 250 ms,
 so anything under a hundred durability loses exactly four a second. Grass at 12
 is three seconds; a tree at 28 is seven.
+
+Every plant and every piece of dead wood on the map burns away to nothing, except
+`grass-2` and `tuft`, which leave dirt. The rate follows how dry and how big the
+thing is:
+
+| durability | seconds | tiles                                                                                   |
+| ---------- | ------- | --------------------------------------------------------------------------------------- |
+| 8          | 2       | flowers, fern, reeds, cattails (and their trodden forms), vines, ivy, `moss-top`, `wreck-planks` |
+| 12         | 3       | grass, tufts, `undergrowth`, `tree-roots`                                               |
+| 16         | 4       | bushes, `driftwood`                                                                     |
+| 20         | 5       | `dead-tree`, `prickly-pear`, `tree-stump`                                               |
+| 24         | 6       | `fallen-log`, `wreck-mast`, `barrel-cactus`, `old-tree-crown`                           |
+| 28         | 7       | `tree`, `apple-tree`                                                                    |
+| 32 to 48   | 8 to 12 | `old-tree-trunk` 32, `saguaro` 36, `snowy-pine` 40, `old-tree` 48                       |
+
+- **The wreck's `wreck-hull` and `wreck-ribs` do not burn.** The ribs at the
+  foot of the west hill are what stop a player wading west along the shore
+  from the guided start (see `docs/world-design.md`), and the hull is the
+  wreck itself.
+- **Reeds and cattails in a swamp or in water never catch**, because `swamp`
+  and `water` remove `burned` from their cell. Duckweed and swamp lilies grow
+  only on water, so they carry no `endure`.
+- **Nothing that burns stands beside a source on the shipped map.** The two
+  `flame`s stand on sand and dirt and the lava cells hold only lava, so no
+  world starts with a fire. A `flame` placed on a plant, or a `campfire`
+  beside one, burns it at start.
 
 ### What a creature drops is gone after ten minutes
 
@@ -15767,9 +15817,12 @@ disappearing mid-rise.
 - **No editor UI.** Both blocks round-trip through `interactionsForSave`
   untouched, so nothing is dropped, but they are authored in `tiles.json` by
   hand.
-- **Orthogonal, same-level spread only.** Diagonals would let a fire cross a
-  one-cell firebreak, which is the one thing a player building one is entitled to
-  rely on. Climbing a storey is a second question about volume.
+- **Orthogonal spread only.** Diagonals would let a fire cross a one-cell
+  firebreak, which is the one thing a player building one is entitled to rely
+  on.
+- **Only `tree`, `apple-tree`, `old-tree`, `small-bush` and `bush-3` grow
+  back.** Every other plant has no `respawn`, so one that burns stays gone
+  until the next deploy rebuilds the map.
 - **A burnt berry bush does not come back.** `tree` and `small-bush` carry a
   `respawn` and an empty cell is what a spawn point refills, but `bush` cannot
   have one: it already turns into `picked-bush` when picked, and a spawn point
@@ -17177,9 +17230,12 @@ the commonest one-cell piece of `dead`.
 `old-tree` used to be one 2×2 prop a level tall with a crown drawn three
 levels high, so it was drawn over anybody behind it and nothing could lift
 it: the roof-cut only takes cells on levels above the viewer. It is now
-three tiles (`app/editor/compose/tallTrees.ts`): `old-tree`, one cell and a
-whole level tall, then 0 to 3 `old-tree-trunk`s of half a level each, then an
-`old-tree-crown`, a scatter tile with four crowns. The trunks and crown start
+three tiles: `old-tree`, one cell and a whole level tall, then 0 to 3
+`old-tree-trunk`s of half a level each, then an `old-tree-crown`, a scatter
+tile with four crowns. `old-tree` declares the other two as its `pieces` in
+`data/tiles.json`, each with its least and most count. Nothing in the editor
+or the game names a tree: they read `pieces` (`app/lib/pieces.ts`,
+`app/editor/compose/pieces.ts`), so any tile can be made of parts this way. The trunks and crown start
 on the level above the base and go on to the next level whenever one fills,
 so the crown always has a level of its own. The crown is two units tall in
 the catalogue, so a crown on a trunk fills a level and never overflows into
@@ -17208,8 +17264,19 @@ the next; its art rises well past that.
   wood, or every storey once the fill ran past `MAX_CUT_CELLS`.
 - **The trunks and crown pass light.** A crown that did not would shade the
   ground under it as a roof does. The base blocks light, as the old tree did.
-- **What is not handled:** burning the base leaves the trunks and crown
-  standing until the base respawns, since only the map build fells them.
+- **In the game, a tile and its `pieces` stand and fall together**
+  (`app/game/pieces.ts`). A base or piece that wears away, or turns into a
+  tile of another base, takes every piece of its base above it, and the
+  `EndureIndex` forgets their burns so no plume is left in the air
+  (`GameSession.fellPiecesOver`). `findSpawnPoints` records the pieces over a
+  base that respawns as `SpawnPoint.pieces`, and `respawnAt` grows them back
+  on each level still empty. A point stored before that field existed grows
+  back the base alone. Nothing else removes a base in play yet: a decay or an
+  extraction that did would leave its pieces standing.
+- **An old tree burns crown first.** Fire climbs it one piece a beat (see *A
+  fire also goes up and down a column*). With the base at 48 durability, a
+  trunk at 32 and the crown at 24, under an `arcane-flame` the crown goes at
+  about 9.3 seconds, the trunks at 9.5 and the base at 12.8.
 
 ### A hill and a river declare; a road builds
 

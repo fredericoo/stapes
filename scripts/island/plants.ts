@@ -1,4 +1,5 @@
-import { growTallTree, TALL_TREES } from "../../app/editor/compose/tallTrees";
+import { growPieces } from "../../app/editor/compose/pieces";
+import { piecesOf } from "../../app/lib/pieces";
 import { physicalHeight } from "../../app/lib/types";
 import { tile } from "./board";
 import type { Builder } from "./build";
@@ -140,8 +141,8 @@ export function plant(b: Builder, wild: Uint8Array) {
         roll < 0.012 &&
         fits(b, x, y, z, 1, 1, Ground.DeepWoods, clear)
       ) {
-        const above = growTallTree(
-          TALL_TREES["old-tree"]!,
+        const above = growPieces(
+          piecesOf(b.tilesById["old-tree"]),
           Math.floor(hash(x, y, 3) * 4294967296),
           (id) => physicalHeight(b.tilesById[id]!),
           (level) => !b.board.get(x, y, level)?.length,
