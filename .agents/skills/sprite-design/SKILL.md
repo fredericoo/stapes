@@ -164,6 +164,13 @@ Whichever you use:
   curl back over the head fill in and read as a hat. Draw them as `lines`
   with an outlined `mark` at the tip; the deer's antlers and the ridge goat's
   horns are the examples.
+- **One model may not suit every facing.** The projection carries height up
+  and to the left, so a raised tail clears the body seen from behind and
+  going west but draws as a long diagonal going south or east. Cast the beast
+  twice and take each facing's rows from the cast that suits it;
+  `scripts/generate-cats.ts` does this. The frame's ground cell lies on its
+  diagonal, so a north frame transposed about that diagonal is a west frame,
+  with the light falling on its other side.
 - **Animate in whole pixels.** A head that bobs by half a pixel snaps between
   two drawings instead of moving; keep a sway at zero or at a whole pixel
   (the surf eel's head is still for this reason).
