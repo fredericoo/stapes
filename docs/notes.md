@@ -17264,8 +17264,19 @@ the next; its art rises well past that.
   wood, or every storey once the fill ran past `MAX_CUT_CELLS`.
 - **The trunks and crown pass light.** A crown that did not would shade the
   ground under it as a roof does. The base blocks light, as the old tree did.
-- **What is not handled:** burning the base leaves the trunks and crown
-  standing until the base respawns, since only the map build fells them.
+- **In the game, a tile and its `pieces` stand and fall together**
+  (`app/game/pieces.ts`). A base or piece that wears away, or turns into a
+  tile of another base, takes every piece of its base above it, and the
+  `EndureIndex` forgets their burns so no plume is left in the air
+  (`GameSession.fellPiecesOver`). `findSpawnPoints` records the pieces over a
+  base that respawns as `SpawnPoint.pieces`, and `respawnAt` grows them back
+  on each level still empty. A point stored before that field existed grows
+  back the base alone. Nothing else removes a base in play yet: a decay or an
+  extraction that did would leave its pieces standing.
+- **An old tree burns crown first.** Fire climbs it one piece a beat (see *A
+  fire also goes up and down a column*). With the base at 48 durability, a
+  trunk at 32 and the crown at 24, under an `arcane-flame` the crown goes at
+  about 9.3 seconds, the trunks at 9.5 and the base at 12.8.
 
 ### A hill and a river declare; a road builds
 

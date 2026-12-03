@@ -196,6 +196,11 @@ export class EndureIndex {
     return false;
   }
 
+  /** Drops what is burning on a placement that has been taken away by something other than its own wear. */
+  forget(cell: Coord, tileId: string) {
+    this.pools.delete(poolKey(cell, tileId));
+  }
+
   statusesAt(cell: Coord, tileId: string): readonly StatusInstance[] {
     return this.pools.get(poolKey(cell, tileId))?.statuses ?? [];
   }
