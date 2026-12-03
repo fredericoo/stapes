@@ -62556,6 +62556,7 @@
     "lightPassing": true,
     "intangible": true,
     "affectedByGravity": true,
+    "binding": "keptOnDeath",
     "interactions": {
       "item": {
         "type": "stone",

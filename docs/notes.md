@@ -15041,9 +15041,10 @@ are in `app/game/binding.ts`.
   into the corpse. `rebirthKit` keeps it in the bag it was in, and `packedOf`
   leaves it out of the corpse and out of the death cost's "lost something".
   Anything worn, held or on the rune belt was already kept, so the flag only
-  changes what is carried in a bag. Isa (`rune-glacier`) and Raido
-  (`rune-raido`) carry it, and `runeCrafting.test.ts` fails for a rune in
-  `LEGENDARY_RUNES` that does not, so the next legendary rune needs it too.
+  changes what is carried in a bag. Isa (`rune-glacier`), Raido
+  (`rune-raido`) and Kenaz (`rune-flame`) carry it, and
+  `runeCrafting.test.ts` fails for a rune in `LEGENDARY_RUNES` that does
+  not, so the next legendary rune needs it too.
 - **`soulbound`** is kept on death as well, and is bound to the first player
   character who carries it: `setEquipment` stamps `boundTo` with the actor's
   id on any soulbound item in the kit that has none, so every way into a kit
