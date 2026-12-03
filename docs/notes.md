@@ -1743,8 +1743,8 @@ reasoning behind each value is in their profile in `docs/npcs.md`.
   `nearest` selector carries `untagged`, which skips a body that holds that
   dialog tag, and the body's dialog sets the tag on first talk. Speech is a
   bubble everyone nearby sees, so a player who has the tag still hears the
-  line while a newcomer stands beside them. A death clears tags, so a player is
-  greeted again after dying.
+  line while a newcomer stands beside them. Tags survive death, so a player
+  who has talked to the body is not greeted again after dying.
 - **`tends-lights` lights the lanterns and candles near a body for the hours it
   is given and puts them out outside them**, one at a time, nearest first,
   within 6 cells unless told otherwise. It is the lamplighter's routine as a
@@ -2169,7 +2169,7 @@ hour.
   `else` (branch 1) without waiting for a press. There are four leaves.
   `{ cond: "tagged", tag }` asks whether the player carries a tag, which is
   how a script remembers that something already happened: the `tag` command
-  writes it, and a death clears it with every other tag.
+  writes it, and it survives death.
   `{ cond: "switched", channel }` asks whether the channel is on, read the
   way a receiver in `any` mode reads it: `readChannels` over the wired cells
   plus the brain-state emitters, so it agrees with what the doors on that
@@ -9281,9 +9281,9 @@ Arcane 10 would be eight hundred presses. Hesper Vaun carves it from a bone
 blank, at Spark's weight.
 
 **The tutorial gives Spark.** The quest chest just past the tutorial's portal
-holds it, with `rewardTag` `tutorial-spark-stone`; a death clears tags, so each
-life takes it once. Every life starts at the player tile's authored Arcane 1,
-two short of Spark, so the stone waits on the Light presses above. After that a
+holds it, with `rewardTag` `tutorial-spark-stone`; tags survive death, so each
+character takes it once. A new character starts at the player tile's authored
+Arcane 1, two short of Spark, so the stone waits on the Light presses above. After that a
 damage spell pays a point per point of damage, doubled against anything rated
 at or above the caster's Arcane (`experienceMultiplier`).
 
