@@ -17602,9 +17602,12 @@ level's opening is the pool `bottom` fills, lava unless set otherwise.
   flight's top step is a lower floor stepped onto in place of its landing, and
   walling an empty cell next to the hollow closed the shaft over a flight.
 - **A ledge is the only way down and the stairs the only way up.** Walking off
-  a ledge drops a body to the next one (no fall damage). A fall that would land
-  in lava is refused like one into water, so the pool is seen from every ledge
-  and reached by nobody keeping their feet dry.
+  a ledge drops a body to the next one (no fall damage). Nothing refuses a
+  fall into lava: `lava` is `wade` like shallow `water`, so a step or a dash
+  off the lowest ledge lands in the pool, and the body wades out, burning, onto
+  the basalt of the bottom level's cave round it. Only a planned route keeps
+  out of it (`avoidWade`), and "out of reach" in `chasm.test.ts` means out of
+  reach of a walk that keeps its feet dry.
 - **Cascades flow only south and east**, because a fall can only be drawn on
   those faces. Each runs two cells wide from the rim nearest its point, across
   each ledge and down a `lavafall` as tall as the drop. The lavafall tiles are
