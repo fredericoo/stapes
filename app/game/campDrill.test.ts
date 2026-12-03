@@ -102,7 +102,7 @@ describe("the castaways' guide", () => {
       return said;
     };
 
-    expect(heard(30_000)).toContain("Another one off the wreck! Over here, by the fire.");
+    expect(heard(30_000)).toContain("Hey! You, from the wreck! Over here, by the fire.");
 
     const tove = bodyOf(session, "tove-arnesdatter")!;
     expect(
@@ -113,7 +113,7 @@ describe("the castaways' guide", () => {
     ).toBe(true);
     session.talk({ kind: "close" });
 
-    expect(heard(60_000)).not.toContain("Another one off the wreck! Over here, by the fire.");
+    expect(heard(60_000)).not.toContain("Hey! You, from the wreck! Over here, by the fire.");
   });
 
   it("leaves a rabbit alone", () => {

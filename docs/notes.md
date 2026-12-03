@@ -1931,20 +1931,34 @@ everything it sells would do nothing except roll a kit nothing reads. A
 to a `merchant` block and the `open_trade` command; see `docs/trade.md`. The
 kit is not read there either.
 
-### The camp's shops are merchants
+### The shops are merchants
 
-Idris Kaya, Ifeoma Nwachukwu, Jory Thistlewood, Peregrine Voss and Wenna
-Pascoe trade through `open_trade` and a `merchant` block (`docs/trade.md`),
-and their racks of `request_trade` are gone. Runa Hask's bow stays a scripted
-trade, because it is her one spare and the tag that says so is the point.
-Idris takes only `skin`, at its full price, keeps none of it (`buyback:
-false`) and starts with no cash, so a cap or boots cost skins and gold makes
-up the rest; the gold he is paid is what he could later pay out. Jory buys
-exactly the spoils he bought before, at half their authored price, which is
-what he paid. `rusty-sword` is priced at 1 so that no merchant pays anything
-for the sword Fen hands out free.
+Every NPC that both buys and sells, and every one that buys or sells a long
+list, trades through `open_trade` and a `merchant` block (`docs/trade.md`).
+Its racks of `request_trade` are gone, and the Trade button is the first
+option on its menu. What stays a scripted trade is a deal that sells only or
+buys only, and only a few things: Tove's first meal, Iolanthe's wolf bounty,
+Runa's one spare bow, Fen's old kit and the free sword, Anselm's bread, and
+the short lists of Selin, Rukmini, Margit and Hamid.
 
-The shops below are still menus.
+- **`buys` names the tiles each one bought before.** A category would pull
+  in items nobody meant it to take.
+- **`buyback` is true only where the person resells.** Wenna salvages and
+  Mateo trades in used weapons, so what they buy goes on their shelf. Every
+  other merchant uses what it buys (bones in Brannoc's quench, apples in
+  Pell's pies) or sends it on, and keeps none of it.
+- **`buyRate` is 0.5, which pays what the menus paid for spoils.** Gear sells
+  for half its price, a little more than the menus' 40%. Idris takes skins at
+  1, as *Paying in skins* in `docs/trade.md` describes. `buyPrice` rounds
+  down, so an item priced 1 would be bought for nothing: `apple`, `berry` and
+  `blue-mushroom` carry an authored price of twice what the menus paid, like
+  the spoils.
+- **Idris takes only `skin`** and starts with no cash, so a cap or boots cost
+  skins and gold makes up the rest; the gold he is paid is what he could
+  later pay out. `rusty-sword` is priced at 1 so that no merchant pays
+  anything for the sword Fen hands out free.
+
+The menu sections below describe how those shops were built before.
 
 ### A shop with a catalogue is a menu of menus, and two limits shape it
 

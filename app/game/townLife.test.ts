@@ -172,10 +172,10 @@ describe("a townsperson", () => {
 
   it("calls out to a player who comes near, and not to an empty street", () => {
     const quiet = world(field([[0, 0, "pell-marrow"]], [-HALF, -HALF]), { minutes: 9 * 60 });
-    expect(run(quiet, 70_000)).not.toContain("Bread off a Flame rune! Pies!");
+    expect(run(quiet, 70_000)).not.toContain("Bread! Pies! Off a Flame rune and still warm!");
 
     const busy = world(field([[0, 0, "pell-marrow"]], [3, 0]), { minutes: 9 * 60 });
-    expect(run(busy, 70_000)).toContain("Bread off a Flame rune! Pies!");
+    expect(run(busy, 70_000)).toContain("Bread! Pies! Off a Flame rune and still warm!");
   });
 });
 

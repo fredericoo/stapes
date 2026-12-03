@@ -44,13 +44,13 @@ function heard(session: GameSession, ticks = SETTLE_TICKS): string[] {
   return said;
 }
 
-const warnings = (said: string[]) => said.filter((text) => text.includes("don't stray too far"));
+const warnings = (said: string[]) => said.filter((text) => text.includes("far north"));
 
 describe("a gate guard", () => {
   it("warns a newcomer once, and again only after they have left and come back", () => {
     const session = atGate("edda-kell");
 
-    expect(warnings(heard(session))).toEqual([expect.stringContaining("too far north")]);
+    expect(warnings(heard(session))).toEqual([expect.stringContaining("far north")]);
     expect(warnings(heard(session))).toEqual([]);
 
     session.runCommand(`/goto 0 ${FAR_CELLS} 0`);
