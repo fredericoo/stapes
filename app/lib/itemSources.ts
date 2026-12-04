@@ -1,3 +1,4 @@
+import { kitOdds } from "../game/kitOdds";
 import { resolveBattler } from "./battler";
 import { resolveDialog, walkCommands } from "./dialog";
 import {
@@ -45,6 +46,7 @@ export function itemSources(
   }
 
   const tilesById = new Map(tiles.map((tile) => [tile.id, tile]));
+  const tilesRecord = Object.fromEntries(tilesById);
   const exchanges = new Map<string, Exchange>();
   for (const tile of tiles) {
     for (const exchange of exchangesAt(tile, tilesById)) {
@@ -63,7 +65,7 @@ export function itemSources(
   for (const tile of tiles) {
     const kind: FindKind =
       tile.id === playerTileId ? "start" : resolveExtract(tile) ? "gather" : "drop";
-    for (const [tileId, chance] of findsAt(tile)) {
+    for (const [tileId, chance] of findsAt(tile, tilesRecord)) {
       sources.get(tileId)?.finds.push({ kind, from: tile.id, chance });
     }
     const decay = resolveDecay(tile);
@@ -145,11 +147,10 @@ function craftGives(output: CraftOutput): ExchangeSide[] {
 }
 
 /**
- * The chance of coming away with at least one of each item, so a kit naming
- * raw meat twice at 100% and 33% reads as one certain find, and a bag's
- * contents count only as often as the bag itself is carried.
+ * The chance of coming away with at least one of each item. A kit's odds are
+ * `kitOdds`, which reads its slots as the stacks the world rolls them as.
  */
-function findsAt(tile: TileDef): Map<string, number> {
+function findsAt(tile: TileDef, tilesById: Record<string, TileDef>): Map<string, number> {
   const misses = new Map<string, number>();
   const roll = (tileId: string, percent: number) => {
     const hit = Math.min(1, Math.max(0, percent / 100));
@@ -160,11 +161,8 @@ function findsAt(tile: TileDef): Map<string, number> {
   if (extract) for (const slot of extract.slots) roll(slot.tileId, slot.chance);
 
   const battler = resolveBattler(tile);
-  for (const entry of battler?.kit ?? []) {
-    roll(entry.tileId, entry.chance);
-    for (const content of entry.contents ?? []) {
-      roll(content.tileId, (entry.chance * content.chance) / 100);
-    }
+  if (battler?.kit) {
+    for (const [tileId, chance] of kitOdds(battler.kit, tilesById)) roll(tileId, chance * 100);
   }
 
   const finds = new Map<string, number>();

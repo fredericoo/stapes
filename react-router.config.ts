@@ -3,9 +3,10 @@ import type { Config } from "@react-router/dev/config";
 export default {
   ssr: false,
   /**
-   * `/`, `/changelog` and `/items` are public pages and are written out as HTML so
-   * they are not blank before the bundle runs. Every other route hydrates from `__spa-fallback.html`,
+   * The public pages are written out as HTML so they are not blank before the
+   * bundle runs. A single creature or item is not: its page needs the tiles the
+   * world is playing, which only a tab can ask for. Every other route hydrates from `__spa-fallback.html`,
    * which `server/clientBundle.ts` falls back to.
    */
-  prerender: ["/", "/changelog", "/items"],
+  prerender: ["/", "/map", "/bestiary", "/ledger", "/items", "/changelog"],
 } satisfies Config;

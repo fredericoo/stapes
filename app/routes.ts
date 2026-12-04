@@ -3,7 +3,12 @@ import { type RouteConfig, index, layout, prefix, route } from "@react-router/de
 export default [
   index("routes/home.tsx"),
   route("changelog", "routes/changelog.tsx"),
+  route("map", "routes/map.tsx"),
+  route("bestiary", "routes/bestiary.tsx"),
+  route("bestiary/:id", "routes/creature.tsx"),
+  route("ledger", "routes/ledger.tsx"),
   route("items", "routes/items.tsx"),
+  route("items/:id", "routes/item.tsx"),
   layout("routes/player.tsx", [
     route("online", "routes/game.tsx"),
     route("sign-in", "routes/signIn.tsx"),

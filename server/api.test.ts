@@ -552,6 +552,22 @@ describe("the realm", () => {
     return (await response.json()) as RealmState;
   }
 
+  it("lists a character's death in the ledger with its cause and place, and no ids", async () => {
+    const tobin = await playing("Tobin Reed");
+    await killInWorld(tobin, { source: "Fangs", by: "Wolf", byId: "wolf-1" });
+
+    const { ledger } = await realm();
+
+    expect(ledger).toEqual([
+      {
+        at: expect.any(Number),
+        name: "Tobin Reed",
+        where: expect.objectContaining({ x: expect.any(Number) }),
+        cause: { source: "Fangs", by: "Wolf" },
+      },
+    ]);
+  });
+
   it("lists the three highest-rated characters to anybody", async () => {
     await character("Maren Ormstead", 30);
     await character("Tobin Reed", 20);

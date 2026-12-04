@@ -18244,6 +18244,362 @@
           "rain": false,
           "fog": true
         }
+      },
+      {
+        "type": "group",
+        "key": "place-names",
+        "children": [
+          {
+            "type": "place",
+            "key": "place-the-wreck",
+            "frame": {
+              "x": 478,
+              "y": 844,
+              "w": 34,
+              "h": 22
+            },
+            "props": {
+              "name": "The wreck",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-camp",
+            "frame": {
+              "x": 462,
+              "y": 749,
+              "w": 30,
+              "h": 21
+            },
+            "props": {
+              "name": "The camp",
+              "kind": "town"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-old-harbour",
+            "frame": {
+              "x": 511,
+              "y": 764,
+              "w": 46,
+              "h": 24
+            },
+            "props": {
+              "name": "The old harbour",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-lighthouse",
+            "frame": {
+              "x": 760,
+              "y": 768,
+              "w": 17,
+              "h": 17
+            },
+            "props": {
+              "name": "The lighthouse",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-wreckers-bay",
+            "frame": {
+              "x": 600,
+              "y": 800,
+              "w": 120,
+              "h": 60
+            },
+            "props": {
+              "name": "Wreckers' Bay",
+              "kind": "water"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-druids-town",
+            "frame": {
+              "x": 308,
+              "y": 424,
+              "w": 96,
+              "h": 72
+            },
+            "props": {
+              "name": "The druids' town",
+              "kind": "town"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-warriors-town",
+            "frame": {
+              "x": 800,
+              "y": 512,
+              "w": 58,
+              "h": 44
+            },
+            "props": {
+              "name": "The warriors' town",
+              "kind": "town"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-roadside-inn",
+            "frame": {
+              "x": 691,
+              "y": 554,
+              "w": 16,
+              "h": 12
+            },
+            "props": {
+              "name": "The roadside inn",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-barrow",
+            "frame": {
+              "x": 472,
+              "y": 376,
+              "w": 18,
+              "h": 12
+            },
+            "props": {
+              "name": "The barrow",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-bog",
+            "frame": {
+              "x": 104,
+              "y": 592,
+              "w": 184,
+              "h": 144
+            },
+            "props": {
+              "name": "The bog",
+              "kind": "region"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-witchs-house",
+            "frame": {
+              "x": 204,
+              "y": 644,
+              "w": 8,
+              "h": 7
+            },
+            "props": {
+              "name": "The witch's house",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-deep-woods",
+            "frame": {
+              "x": 180,
+              "y": 250,
+              "w": 120,
+              "h": 100
+            },
+            "props": {
+              "name": "The deep woods",
+              "kind": "region"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-white-peak",
+            "frame": {
+              "x": 536,
+              "y": 112,
+              "w": 200,
+              "h": 144
+            },
+            "props": {
+              "name": "The White Peak",
+              "kind": "region"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-lake",
+            "frame": {
+              "x": 576,
+              "y": 416,
+              "w": 152,
+              "h": 104
+            },
+            "props": {
+              "name": "The lake",
+              "kind": "water"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-red-waste",
+            "frame": {
+              "x": 1000,
+              "y": 600,
+              "w": 120,
+              "h": 100
+            },
+            "props": {
+              "name": "The Red Waste",
+              "kind": "region"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-lava-gorge",
+            "frame": {
+              "x": 976,
+              "y": 352,
+              "w": 144,
+              "h": 168
+            },
+            "props": {
+              "name": "The lava gorge",
+              "kind": "region"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-bat-cave",
+            "frame": {
+              "x": 512,
+              "y": 644,
+              "w": 96,
+              "h": 68
+            },
+            "props": {
+              "name": "The bat cave",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-bear-caves",
+            "frame": {
+              "x": 192,
+              "y": 476,
+              "w": 100,
+              "h": 92
+            },
+            "props": {
+              "name": "The bear caves",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-standing-stones",
+            "frame": {
+              "x": 776,
+              "y": 384,
+              "w": 20,
+              "h": 16
+            },
+            "props": {
+              "name": "The standing stones",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-farmsteads",
+            "frame": {
+              "x": 776,
+              "y": 696,
+              "w": 34,
+              "h": 18
+            },
+            "props": {
+              "name": "The farmsteads",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-west-hamlet",
+            "frame": {
+              "x": 158,
+              "y": 492,
+              "w": 40,
+              "h": 24
+            },
+            "props": {
+              "name": "The west hamlet",
+              "kind": "town"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-spider-hollow",
+            "frame": {
+              "x": 408,
+              "y": 352,
+              "w": 48,
+              "h": 40
+            },
+            "props": {
+              "name": "The spider hollow",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-sunken-crypt",
+            "frame": {
+              "x": 832,
+              "y": 280,
+              "w": 160,
+              "h": 144
+            },
+            "props": {
+              "name": "The sunken crypt",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-old-tower",
+            "frame": {
+              "x": 359,
+              "y": 256,
+              "w": 11,
+              "h": 11
+            },
+            "props": {
+              "name": "The old tower",
+              "kind": "landmark"
+            }
+          },
+          {
+            "type": "place",
+            "key": "place-the-north-watch",
+            "frame": {
+              "x": 930,
+              "y": 250,
+              "w": 11,
+              "h": 11
+            },
+            "props": {
+              "name": "The north watch",
+              "kind": "landmark"
+            }
+          }
+        ]
       }
     ]
   }

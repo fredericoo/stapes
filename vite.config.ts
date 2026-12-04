@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
+import { atlasPlugin } from "./scripts/atlasPlugin.ts";
 
 const SERVER_ORIGIN = process.env.STAPES_SERVER_ORIGIN ?? "http://localhost:3000";
 
@@ -56,5 +57,5 @@ export default defineConfig({
     },
     fs: { allow: [process.cwd(), dependencyRoot(process.cwd())] },
   },
-  plugins: [tailwindcss(), reactRouter()],
+  plugins: [tailwindcss(), atlasPlugin(), reactRouter()],
 });

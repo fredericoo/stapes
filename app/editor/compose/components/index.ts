@@ -13,6 +13,7 @@ import { cellar, floor, house, porch, roof } from "./house";
 import { island } from "./island";
 import { lighthouse, tier } from "./lighthouse";
 import { mask } from "./mask";
+import { place } from "./place";
 import { river } from "./river";
 import { road } from "./road";
 import { scatter } from "./scatter";
@@ -53,6 +54,7 @@ const all: ReadonlyArray<Component<never>> = [
   mask,
   clear,
   weather,
+  place,
 ] as never;
 
 export const COMPONENTS: ComponentRegistry = Object.fromEntries(all.map((c) => [c.type, c]));

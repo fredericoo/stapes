@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("the landing page", () => {
-  test("hydrates without an error", async ({ page }) => {
+const PUBLIC_PAGES = ["/", "/map", "/bestiary", "/ledger", "/items", "/changelog"];
+
+test.describe("the public site", () => {
+  test("hydrates every page without an error", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
@@ -15,29 +17,48 @@ test.describe("the landing page", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     errors.length = 0;
 
-    await page.goto("/", { waitUntil: "networkidle" });
-    await expect(page.locator("#features")).toHaveAttribute("style", /--home-reading-top/);
+    for (const path of PUBLIC_PAGES) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    }
 
     expect(errors).toEqual([]);
   });
 
-  test("pages through the pictures and closes onto the one it ended on", async ({ page }) => {
+  test("replaces the suggested name with the first key typed", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    const pictures = page.getByRole("region", { name: "Pictures" });
-    const lightbox = page.getByRole("dialog", { name: "Pictures" });
-    const inn = pictures.getByRole("button", { name: "Inside the Gilded Barrel at midday." });
-    const cast = pictures.getByRole("button", { name: /^Casting Pyre at a wolf/ });
+    const name = page.getByRole("textbox", { name: "Name" });
+    await expect(name).not.toHaveValue("");
+    await name.press("Q");
+    await expect(name).toHaveValue("Q");
+    await name.pressSequentially("uill");
+    await expect(name).toHaveValue("Quill");
+    await expect(page.getByRole("button", { name: "Create" })).toBeEnabled();
+    await expect(page.getByRole("link", { name: "I have an account" })).toHaveAttribute(
+      "href",
+      "/sign-in",
+    );
+  });
 
-    await inn.click();
-    await expect(lightbox).toBeVisible();
-    await expect(lightbox.getByText("Inside the Gilded Barrel at midday.")).toBeVisible();
-    await expect(lightbox.getByRole("button", { name: "Close" })).toBeFocused();
+  test("goes from the bestiary to a creature and on to what it drops", async ({ page }) => {
+    await page.goto("/bestiary", { waitUntil: "networkidle" });
+    await page.getByRole("searchbox", { name: "Search the bestiary" }).fill("wolf");
+    await page
+      .getByRole("link", { name: /^Wolf\b/ })
+      .first()
+      .click();
 
-    await page.keyboard.press("ArrowRight");
-    await expect(lightbox.getByText(/^Casting Pyre at a wolf/)).toBeVisible();
+    await expect(page).toHaveURL(/\/bestiary\/wolf$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Wolf" })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Map of the island/ })).toBeVisible();
 
-    await page.keyboard.press("Escape");
-    await expect(lightbox).toBeHidden();
-    await expect(cast).toBeFocused();
+    await page.locator(".s-drops a").first().click();
+    await expect(page).toHaveURL(/\/items\/[\w-]+$/);
+  });
+
+  test("sends an old catalogue link to the item's own page", async ({ page }) => {
+    await page.goto("/items#iron-sword", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/items\/iron-sword$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Iron Sword" })).toBeVisible();
   });
 });

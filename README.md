@@ -680,11 +680,6 @@ an agent drives", lists every call.
   about 55 minutes with eleven at once on a 12-core Mac, so the defaults take
   two hours there; each run prints its progress to stderr every ten
   game-minutes. The `bot-bench` skill says when to run it
-- `node scripts/record-hero.ts <client url>` — record the landing page's hero
-  video, a walk through town with no interface, into
-  `app/components/home/media/` as WebM, MP4 and a poster. Needs `bun dev`
-  running and `ffmpeg` installed. Runs the page at a tenth of real time so
-  software WebGL still gives a smooth video; the script says how
 - `bun scripts/dump-quads.ts <x0> <x1> <y0> <y1> <zMin> <zMax>` — print, as
   JSON, the sprite quads the renderer would build for that box of cells in
   `data/map.json`, with their depth boxes, to work out draw order without a GPU.
@@ -743,6 +738,12 @@ an agent drives", lists every call.
   `scripts/scenes/` has examples). It starts `bun dev` on free ports for the
   shot unless `--url` names one already running; `--size` and `--scale` set
   the viewport and pixel ratio. The page it drives is `/admin/scene`
+- `bun run record:spawn --url <client origin>` — record the landing page's
+  background into `app/components/site/media/spawn.{webm,mp4,jpg}`: the island
+  around the `player` tile in `data/world.json`, drawn through `/admin/scene`
+  for one loop of the waves and foam (70.4 s at 25 fps), so it repeats without
+  a seam. Creatures are left out. Needs `bun dev` running and `ffmpeg`, and
+  takes about fifteen minutes; run it again when the beach at the spawn changes
 - `bun scripts/anchor-tiles.ts` — a one-shot, already run: rewrote
   `data/tiles.json` into the anchored sprite encoding, where a tile names its
   sheet once and every rect is measured from `TileDef.anchor`. `--check` says
