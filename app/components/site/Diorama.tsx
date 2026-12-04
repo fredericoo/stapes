@@ -49,6 +49,35 @@ function frameAt(frames: readonly Frame[], elapsed: number): Frame {
   return frames[0]!;
 }
 
+/** The part of a sprite's rect that has pixels in it, in art pixels from the rect's corner. */
+function opaqueBox(
+  image: HTMLImageElement,
+  sprite: AnchoredSprite,
+): { x: number; y: number; w: number; h: number } {
+  const w = sprite.rect.w * CELL_PX;
+  const h = sprite.rect.h * CELL_PX;
+  const scratch = document.createElement("canvas");
+  scratch.width = w;
+  scratch.height = h;
+  const ctx = scratch.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return { x: 0, y: 0, w, h };
+  ctx.drawImage(image, sprite.rect.x * CELL_PX, sprite.rect.y * CELL_PX, w, h, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+  let [minX, minY, maxX, maxY] = [w, h, -1, -1];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] === 0) continue;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+  }
+  return maxX < 0
+    ? { x: 0, y: 0, w, h }
+    : { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+
 /**
  * A creature standing on a patch of the ground it is most often found on. The
  * art is drawn for the map's oblique view, and a body with nothing under it
@@ -83,54 +112,76 @@ export function Diorama({
     const creatureFrames = getFrames(tile, isDirectional(tile) ? { direction: "s" } : {}) ?? [];
     const first = creatureFrames[0];
     if (!first) return;
-    const body = anchoredSprite(tile.anchor, first.sprite);
-    const span = Math.max(cells, body.rect.w + 1, body.rect.h + 1);
-    const scale = Math.max(1, Math.floor((size * dpr) / (span * CELL_PX)));
-    const offset = Math.floor((size * dpr - span * CELL_PX * scale) / 2);
-    const centre = Math.floor(span / 2);
-    const baseY = Math.min(span - 1, centre + Math.floor((body.rect.h - 1) / 2));
     const tilesetsById = new Map(tilesets.map((tileset) => [tileset.id, tileset]));
+    const body = anchoredSprite(tile.anchor, first.sprite);
+    const bodySheet = tilesetsById.get(body.tilesetId);
+    if (!bodySheet) return;
 
     let live = true;
     let raf = 0;
-    const blit = async (sprite: AnchoredSprite, cx: number, cy: number) => {
-      const tileset = tilesetsById.get(sprite.tilesetId);
-      if (!tileset) return;
-      const image = await sheet(tileset);
+    void sheet(bodySheet).then((image) => {
       if (!live) return;
-      const { rect, base } = sprite;
-      ctx.drawImage(
-        image,
-        rect.x * CELL_PX,
-        rect.y * CELL_PX,
-        rect.w * CELL_PX,
-        rect.h * CELL_PX,
-        offset + (cx - base.x) * CELL_PX * scale,
-        offset + (cy - base.y) * CELL_PX * scale,
-        rect.w * CELL_PX * scale,
-        rect.h * CELL_PX * scale,
-      );
-    };
+      const drawn = opaqueBox(image, body);
+      const spanPx = Math.max(cells * CELL_PX, drawn.w + CELL_PX, drawn.h + CELL_PX);
+      const scale = Math.max(1, Math.floor((size * dpr) / spanPx));
+      const cellPx = CELL_PX * scale;
+      /** The body's drawn pixels are centred, and the ground's cells line up with the cell it stands on. */
+      const left =
+        Math.round((canvas.width - drawn.w * scale) / 2 / scale) * scale - drawn.x * scale;
+      const top =
+        Math.round((canvas.height - drawn.h * scale) / 2 / scale) * scale - drawn.y * scale;
+      const baseLeft = left + body.base.x * cellPx;
+      const baseTop = top + body.base.y * cellPx;
 
-    const draw = async (now: number) => {
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (ground) {
-        const sprites: { sprite: AnchoredSprite; x: number; y: number }[] = [];
-        const margin = Math.ceil(offset / (CELL_PX * scale));
-        for (let y = -margin; y < span + margin; y++) {
-          for (let x = -margin; x < span + margin; x++) {
-            const frame = groundFrames(ground, Math.abs(x * 7 + y * 13) % 5)?.[0];
-            if (frame) sprites.push({ sprite: anchoredSprite(ground.anchor, frame.sprite), x, y });
+      const blit = async (sprite: AnchoredSprite, x: number, y: number) => {
+        const tileset = tilesetsById.get(sprite.tilesetId);
+        if (!tileset) return;
+        const from = await sheet(tileset);
+        if (!live) return;
+        const { rect, base } = sprite;
+        ctx.drawImage(
+          from,
+          rect.x * CELL_PX,
+          rect.y * CELL_PX,
+          rect.w * CELL_PX,
+          rect.h * CELL_PX,
+          x - base.x * cellPx,
+          y - base.y * cellPx,
+          rect.w * cellPx,
+          rect.h * cellPx,
+        );
+      };
+
+      const draw = async (now: number) => {
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (ground) {
+          const sprites: { sprite: AnchoredSprite; x: number; y: number }[] = [];
+          const fromX = Math.ceil(baseLeft / cellPx) + 1;
+          const fromY = Math.ceil(baseTop / cellPx) + 1;
+          const across = Math.ceil(canvas.width / cellPx) + 2;
+          const down = Math.ceil(canvas.height / cellPx) + 2;
+          for (let row = 0; row < down; row++) {
+            for (let col = 0; col < across; col++) {
+              const x = col - fromX;
+              const y = row - fromY;
+              const frame = groundFrames(ground, Math.abs(x * 7 + y * 13) % 5)?.[0];
+              if (!frame) continue;
+              sprites.push({
+                sprite: anchoredSprite(ground.anchor, frame.sprite),
+                x: baseLeft + x * cellPx,
+                y: baseTop + y * cellPx,
+              });
+            }
           }
+          await Promise.all(sprites.map(({ sprite, x, y }) => blit(sprite, x, y)));
         }
-        await Promise.all(sprites.map(({ sprite, x, y }) => blit(sprite, x, y)));
-      }
-      const frame = animate ? frameAt(creatureFrames, now) : first;
-      await blit(anchoredSprite(tile.anchor, frame.sprite), centre, baseY);
-      if (live && animate && creatureFrames.length > 1) raf = requestAnimationFrame(draw);
-    };
-    void draw(0);
+        const frame = animate ? frameAt(creatureFrames, now) : first;
+        await blit(anchoredSprite(tile.anchor, frame.sprite), baseLeft, baseTop);
+        if (live && animate && creatureFrames.length > 1) raf = requestAnimationFrame(draw);
+      };
+      void draw(0);
+    });
     return () => {
       live = false;
       cancelAnimationFrame(raf);
