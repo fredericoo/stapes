@@ -21,7 +21,6 @@ export type Creature = {
   swingMs: number;
   spells: string[];
   drops: Drop[];
-  harmless: boolean;
 };
 
 /** A battler is in the bestiary when somebody has written its entry. */
@@ -50,7 +49,6 @@ export function bestiaryOf(
       swingMs: attackIntervalMs(stats.spd, stats.haste),
       spells: (body.spells ?? []).map((spell) => spell.name).filter(Boolean),
       drops: dropsOf(body.kit ?? [], tilesById),
-      harmless: tile.tags?.includes("harmless") ?? false,
     });
   }
   return creatures.sort((a, b) => a.rating - b.rating || a.name.localeCompare(b.name));

@@ -24,8 +24,7 @@ import type { Route } from "./+types/items";
 export function meta(): Route.MetaDescriptors {
   return pageMeta({
     title: "Items",
-    description:
-      "Every weapon, armour, stone and potion on Rune Isle: what it does, what it asks of you and where to get it.",
+    description: "Every item on Rune Isle with its stats, requirements, price and sources.",
     path: "/items",
   });
 }
@@ -41,7 +40,7 @@ export function shouldRevalidate() {
 }
 
 export function HydrateFallback() {
-  return <Loading what="the items" />;
+  return <Loading />;
 }
 
 const SEARCH_KEY = "/";
@@ -177,10 +176,6 @@ export default function ItemsPage() {
       <section className="s-band">
         <div className="s-wrap">
           <h1 className="s-title s-title--big">Items</h1>
-          <p className="s-lede">
-            Every item in the world, what it asks of you, and where it comes from. The figures are
-            for somebody who has just met its requirements.
-          </p>
           <div className="s-filters" role="search">
             <input
               ref={searchRef}
@@ -246,7 +241,7 @@ export default function ItemsPage() {
           </div>
           {visible.length === 0 ? (
             <div className="s-panel s-empty">
-              <p>No item matches all of that.</p>
+              <p>No item matches these filters.</p>
               <button
                 type="button"
                 className="s-btn s-btn--compact"
@@ -255,7 +250,7 @@ export default function ItemsPage() {
                   searchRef.current?.focus();
                 }}
               >
-                Clear search and filters
+                Clear filters
               </button>
             </div>
           ) : (

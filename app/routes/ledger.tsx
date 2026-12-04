@@ -9,7 +9,7 @@ export function meta(): Route.MetaDescriptors {
   return pageMeta({
     title: "Ledger",
     description:
-      "Every character who died on Rune Isle lately, where they fell and what killed them, as it happens.",
+      "The last 50 character deaths on Rune Isle, with where they happened and the cause.",
     path: "/ledger",
   });
 }
@@ -28,20 +28,15 @@ export default function LedgerPage() {
     <SiteFrame>
       <section className="s-band">
         <div className="s-wrap">
-          <h1 className="s-title s-title--big">The ledger</h1>
-          <p className="s-lede">
-            Death on Rune Isle costs something. Your bag stays on your corpse where you fell, for
-            anybody to open, and every mastery loses a tenth of its experience. These are the last
-            fifty characters to pay it.
-          </p>
+          <h1 className="s-title s-title--big">Ledger</h1>
           <div className="s-grid2">
             <div>
               {ledger === null ? (
                 <p className="s-mute" role="status">
-                  Reading the ledger…
+                  Loading…
                 </p>
               ) : ledger.length === 0 ? (
-                <p className="s-mute">Nobody has died yet. It will not last.</p>
+                <p className="s-mute">No deaths yet.</p>
               ) : (
                 <ol className="s-deaths">
                   {ledger.map((entry) => {
@@ -73,11 +68,11 @@ export default function LedgerPage() {
                 labels
                 maxScale={2}
                 className="s-map--ledger"
-                label={`Map of the island with a red cross where each of the last ${marks.length} characters died.`}
+                label={`Map of the island with a red cross for each of the last ${marks.length} deaths.`}
               />
               {killers.length > 0 ? (
                 <>
-                  <h2 className="s-h3">What does the killing</h2>
+                  <h2 className="s-h3">Deaths by cause</h2>
                   <ul className="s-bars">
                     {killers.slice(0, 8).map((killer) => (
                       <li key={killer.name}>

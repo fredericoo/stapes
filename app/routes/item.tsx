@@ -27,7 +27,7 @@ export function meta({ loaderData, params }: Route.MetaArgs): Route.MetaDescript
 export const links: Route.LinksFunction = () => [...SITE_LINKS];
 
 export function HydrateFallback() {
-  return <Loading what="the item" />;
+  return <Loading />;
 }
 
 export function ErrorBoundary() {
@@ -35,8 +35,8 @@ export function ErrorBoundary() {
     <SiteFrame>
       <section className="s-band">
         <div className="s-wrap">
-          <h1 className="s-title">Nothing by that name</h1>
-          <p className="s-lede">No item on the island goes by that name.</p>
+          <h1 className="s-title">Item not found</h1>
+          <p className="s-lede">No item has this id.</p>
           <Link to="/items" className="s-btn">
             Back to the items
           </Link>
@@ -113,7 +113,7 @@ export default function ItemPage() {
                   <IslandMap
                     marks={marks}
                     className="s-map--mini"
-                    label={`Map of the island marking where ${who.join(", ")} can be found.`}
+                    label={`Map of the island marking ${who.join(", ")}.`}
                   />
                   <p className="s-mute s-small">Marked: {who.join(", ")}.</p>
                 </>

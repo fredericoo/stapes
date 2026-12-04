@@ -33,7 +33,7 @@ export function meta({ loaderData, params }: Route.MetaArgs): Route.MetaDescript
 export const links: Route.LinksFunction = () => [...SITE_LINKS];
 
 export function HydrateFallback() {
-  return <Loading what="the bestiary" />;
+  return <Loading />;
 }
 
 export function ErrorBoundary() {
@@ -41,8 +41,8 @@ export function ErrorBoundary() {
     <SiteFrame>
       <section className="s-band">
         <div className="s-wrap">
-          <h1 className="s-title">Not in the book</h1>
-          <p className="s-lede">Nobody on the island has written about a creature by that name.</p>
+          <h1 className="s-title">Creature not found</h1>
+          <p className="s-lede">No creature has this id.</p>
           <Link to="/bestiary" className="s-btn">
             Back to the bestiary
           </Link>
@@ -81,21 +81,24 @@ export default function CreaturePage() {
                 animate
                 className="s-diorama--big"
               />
-              <h2 className="s-h3 s-entry-maptitle">Where it lives</h2>
+              <h2 className="s-h3 s-entry-maptitle">Spawn spots</h2>
               {surface.length > 0 ? (
                 <IslandMap
                   marks={marks}
                   className="s-map--mini"
-                  label={`Map of the island with ${surface.length} marks where ${creature.name.toLowerCase()} can be found.`}
+                  label={`Map of the island with ${surface.length} ${creature.name} spawn spots.`}
                 />
               ) : null}
               <p className="s-mute s-small">
                 {surface.length > 0
-                  ? `${surface.length} on the surface as the world wakes`
-                  : "Not found on the surface"}
-                {underground > 0 ? `, and ${underground} under the island.` : "."}{" "}
+                  ? `${surface.length} ${spots(surface.length)}`
+                  : "None on the surface"}
+                {underground > 0 ? `, ${underground} underground` : ""}
                 {surface.length > 0 ? (
-                  <Link to={`/map?show=${creature.id}`}>Open on the big map</Link>
+                  <>
+                    {" · "}
+                    <Link to={`/map?show=${creature.id}`}>Open in map</Link>
+                  </>
                 ) : null}
               </p>
             </div>
@@ -116,7 +119,7 @@ export default function CreaturePage() {
                   <dd className="s-px">{creature.hp}</dd>
                 </div>
                 <div>
-                  <dt>Hits for</dt>
+                  <dt>Attack damage</dt>
                   <dd className="s-px">
                     {creature.hit[0] === creature.hit[1]
                       ? creature.hit[0]
@@ -124,7 +127,7 @@ export default function CreaturePage() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Swings every</dt>
+                  <dt>Attack delay</dt>
                   <dd className="s-px">{seconds(creature.swingMs)}</dd>
                 </div>
               </dl>
@@ -137,7 +140,7 @@ export default function CreaturePage() {
               ) : null}
               {sayings.length > 0 ? (
                 <>
-                  <h2 className="s-h3">What the islanders say</h2>
+                  <h2 className="s-h3">Mentioned by</h2>
                   {sayings.map((saying) => (
                     <blockquote key={saying.speaker} className="s-quote">
                       <p>“{saying.text}”</p>
@@ -146,9 +149,9 @@ export default function CreaturePage() {
                   ))}
                 </>
               ) : null}
-              <h2 className="s-h3">What it leaves behind</h2>
+              <h2 className="s-h3">Drops</h2>
               {creature.drops.length === 0 ? (
-                <p className="s-mute">Nothing worth carrying.</p>
+                <p className="s-mute">No drops.</p>
               ) : (
                 <ul className="s-drops">
                   {creature.drops.map((drop) => {
@@ -202,4 +205,8 @@ export default function CreaturePage() {
       </section>
     </SiteFrame>
   );
+}
+
+function spots(count: number): string {
+  return count === 1 ? "spot" : "spots";
 }

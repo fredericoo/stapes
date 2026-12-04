@@ -115,13 +115,13 @@ export function SiteFrame({ children, bleed = false }: { children: ReactNode; bl
   );
 }
 
-export function Loading({ what }: { what: string }) {
+export function Loading() {
   return (
     <SiteFrame>
       <section className="s-band">
         <div className="s-wrap">
           <p className="s-mute" role="status">
-            Loading {what}…
+            Loading…
           </p>
         </div>
       </section>

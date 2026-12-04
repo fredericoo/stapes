@@ -12,7 +12,7 @@ export function meta(): Route.MetaDescriptors {
   return pageMeta({
     title: "Bestiary",
     description:
-      "Every creature on Rune Isle: where it lives, how hard it hits, what it carries, and what the islanders say about it.",
+      "Every creature on Rune Isle with its rating, health, attack, drops and spawn spots.",
     path: "/bestiary",
   });
 }
@@ -28,7 +28,7 @@ export function shouldRevalidate() {
 }
 
 export function HydrateFallback() {
-  return <Loading what="the bestiary" />;
+  return <Loading />;
 }
 
 export default function BestiaryPage() {
@@ -48,15 +48,11 @@ export default function BestiaryPage() {
       <section className="s-band">
         <div className="s-wrap">
           <h1 className="s-title s-title--big">Bestiary</h1>
-          <p className="s-lede">
-            Everything on the island that bites, stings, burns or merely watches you go by, from the
-            mildest to the worst. Ordered by rating, the same scale a character climbs.
-          </p>
           <div className="s-filters" role="search">
             <input
               type="search"
               className="s-search"
-              placeholder="Search by name or by what it does"
+              placeholder="Search creatures"
               aria-label="Search the bestiary"
               value={text}
               onChange={(event) => setText(event.target.value)}
@@ -82,7 +78,7 @@ export default function BestiaryPage() {
           </div>
           {visible.length === 0 ? (
             <div className="s-panel s-empty">
-              <p>Nothing on the island answers to all of that.</p>
+              <p>No creature matches these filters.</p>
               <button
                 type="button"
                 className="s-btn s-btn--compact"
@@ -91,7 +87,7 @@ export default function BestiaryPage() {
                   setElement(null);
                 }}
               >
-                Clear the filters
+                Clear filters
               </button>
             </div>
           ) : (

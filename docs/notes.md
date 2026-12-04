@@ -985,7 +985,9 @@ gives this" and does not claim it cannot be found.
 Every public page (`/`, `/map`, `/bestiary`, `/ledger`, `/items`) sits in
 `SiteFrame` and reads the game's own data, so nothing on it has to be kept
 up to date by hand. `/` is only the way in: one line, and the guest
-character maker with its name already filled in.
+character maker with its name already filled in. The other pages are tools
+for looking things up: labels say what a number is, and there are no
+introductory paragraphs.
 
 - **The map is built when the client is built.** `scripts/build-atlas.ts`
   builds the board from `data/world.json` the way the server does on start,
@@ -1003,8 +1005,8 @@ character maker with its name already filled in.
 - **A creature is in the bestiary when its tile has `lore`.** Stats and
   rating are read from the tile the way the game reads them, drops are
   `kitOdds`, which rolls each slot as the stack `equipmentFromKit` draws it
-  as, and "what the
-  islanders say" is every human's dialog line that names the creature.
+  as, and "Mentioned by" is every human's dialog line that names the
+  creature, read from their dialog.
 - **A creature is drawn standing on ground** (`Diorama`), the tile it is most
   often found on. Sprites are drawn for the oblique view, and on a blank square
   they read as tilted.

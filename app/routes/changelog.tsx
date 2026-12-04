@@ -19,7 +19,7 @@ export default function ChangelogPage() {
         <div className="s-wrap s-narrow">
           <h1 className="s-title s-title--big">What's new</h1>
           {RELEASES.length === 0 ? (
-            <p className="s-mute">Nothing yet. The first release will be listed here.</p>
+            <p className="s-mute">No releases yet.</p>
           ) : (
             RELEASES.map((release) => (
               <section

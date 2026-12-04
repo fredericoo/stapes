@@ -799,8 +799,7 @@
 /* Map page */
 
 .s-mapview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  position: relative;
   height: calc(100dvh - 60px);
   min-height: 480px;
 }
@@ -808,58 +807,6 @@
 .s-mapview-map {
   height: 100%;
   border: 0;
-}
-
-.s-mapview-side {
-  padding: 24px;
-  overflow-y: auto;
-  background: var(--deep);
-  border-left: 2px solid var(--line);
-}
-
-.s-mapview-side .s-h3 {
-  margin-top: 22px;
-}
-
-.s-places {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  columns: 2;
-  column-gap: 16px;
-  font-size: 13px;
-}
-
-.s-places li {
-  break-inside: avoid;
-  padding: 2px 0;
-}
-
-.s-places li[data-kind="town"] {
-  color: var(--gold);
-}
-
-.s-places li[data-kind="water"] {
-  color: #bfe3f0;
-}
-
-.s-places li[data-kind="region"] {
-  color: var(--mute);
-  text-transform: uppercase;
-  font-size: 12px;
-}
-
-@media (max-width: 820px) {
-  .s-mapview {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 70dvh auto;
-    height: auto;
-  }
-
-  .s-mapview-side {
-    border-left: 0;
-    border-top: 2px solid var(--line);
-  }
 }
 
 /* Ledger */
