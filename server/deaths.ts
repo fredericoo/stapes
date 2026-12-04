@@ -53,6 +53,12 @@ export class Deaths {
     return this.list("killer_id", characterId, limit);
   }
 
+  async recent(limit: number): Promise<DeathRecord[]> {
+    const select = await this.db.prepare(`${SELECT} ORDER BY at DESC, id DESC LIMIT ?`);
+    const rows = (await select.all([limit])) as Row[];
+    return rows.map(recordOf);
+  }
+
   async counts(): Promise<{ deaths: Map<string, number>; kills: Map<string, number> }> {
     const [deaths, kills] = await Promise.all([
       this.countBy("victim_id"),

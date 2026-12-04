@@ -29,13 +29,14 @@ import type { Config } from "./config";
 import type { Database } from "./db";
 import { Feedback } from "./feedback";
 import { Deaths, type DeathRecord } from "./deaths";
-import { leadersOf, type Contender, type RealmState } from "./realm";
+import { ledgerOf, leadersOf, type Contender, type RealmState } from "./realm";
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const DEATH_LIST_LIMIT = 500;
 
 const REALM_REFRESH_MS = 30_000;
+const LEDGER_LENGTH = 50;
 
 export type PlayerEntry = RosterEntry & {
   online: boolean;
@@ -51,7 +52,7 @@ export class World {
   private realmTimer: ReturnType<typeof setInterval> | null = null;
   private draining = false;
   private restartAtMs: number | null = null;
-  private realm: RealmState = { leaders: [] };
+  private realm: RealmState = { leaders: [], ledger: [] };
   private readonly adminSockets = new WeakSet<GameSocket>();
   private readonly characterOf = new WeakMap<GameSocket, string>();
   /** Builds run one at a time, so two saves cannot write the map out of order. */
@@ -160,7 +161,11 @@ export class World {
   }
 
   async refreshRealm(): Promise<void> {
-    const [roster, ratings] = await Promise.all([this.characters.roster(), this.server.ratings()]);
+    const [roster, ratings, recent] = await Promise.all([
+      this.characters.roster(),
+      this.server.ratings(),
+      this.deaths.recent(LEDGER_LENGTH),
+    ]);
     const contenders: Contender[] = [];
     for (const { character } of roster) {
       if (!character) continue;
@@ -173,7 +178,7 @@ export class World {
         createdAt: character.createdAt,
       });
     }
-    this.realm = { leaders: leadersOf(contenders) };
+    this.realm = { leaders: leadersOf(contenders), ledger: ledgerOf(recent) };
   }
 
   async resetWorld(): Promise<void> {
