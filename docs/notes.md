@@ -613,7 +613,7 @@ rather than add a query of its own.
   masteries back to nothing, and a death history from the old timeline beside a
   rating from the new one would describe two different characters.
 
-### The realm lists the three highest-rated characters
+### The realm lists the three highest-rated characters and the latest deaths
 
 `World.refreshRealm` ranks every character with a rating, at open and every
 `REALM_REFRESH_MS`, and keeps the first `REALM_LEADERS`. `GET /api/realm` is
@@ -959,8 +959,10 @@ visitor to the build it came from.
 
 ## `/items` is the catalogue the world is playing
 
-`/items` is public and lists every item tile. It reads `/api/bootstrap`, the
-same unauthenticated read a tab opens the game with, rather than importing
+`/items` is public and lists every item tile as a table, and `/items/:id` is
+one item's card, where it comes from and a map of who drops or sells it. Both
+read `/api/bootstrap` (once per tab, `app/components/site/world.ts`), the same
+unauthenticated read a tab opens the game with, rather than importing
 `data/tiles.json` the way `/changelog` imports `CHANGELOG.md`: the world prefers
 its own checkpoint, so authored content can differ from what is being played,
 and a page built from `data/` would describe a world nobody is in.
@@ -978,81 +980,40 @@ player's starting kit and decay. A placement on the map and a chest's reward
 are not tiles, so an item found only that way says "No shop, recipe or creature
 gives this" and does not claim it cannot be found.
 
-## The landing page is footage of a staged world
+## The public site is drawn from the world, not written about it
 
-`app/routes/home.tsx` and `app/components/home/` are the page at `/`. Everything
-moving on it is a recording of the real game, staged with the admin commands
-in a local world and filmed by an administrator with **Invisible** on, so the
-camera is never a body in the frame. `scripts/record-hero.ts` still records the
-hero; the other clips and stills were staged by hand, and this is what that
-takes.
+Every public page (`/`, `/map`, `/bestiary`, `/ledger`, `/items`) sits in
+`SiteFrame` and reads the game's own data, so nothing on it has to be kept
+up to date by hand. `/` is only the way in: one line, and the guest
+character maker with its name already filled in.
 
-### How it is filmed
-
-- **`/online` as the seeded admin, not `/admin/play`.** Only the online page
-  offers the Invisible switch. Two characters of one account can be in the
-  world at once from two tabs (see "One connection per actor"), so one hidden
-  character films while the others act.
-- **Headless Chrome on the Mac's GPU runs the game at 120 frames a second**
-  (`--use-angle=metal`), and CDP's `Page.startScreencast` delivers about 99 of
-  them, so nothing needs slowing down the way `record-hero.ts` slows
-  SwiftShader. Its frames come at CSS pixel size whatever `deviceScaleFactor`
-  says, so the canvas is laid out at six times the view (a viewport 1152px
-  tall, 1104px of canvas) and `--world-label-size` is raised to 60px to keep
-  the labels in proportion with the world.
-- **Encode with `scale=out_range=tv`.** The frames are full-range JPEGs, and a
-  full-range VP9 file failed to decode in Chromium on macOS.
-- **The invisible body is still a body.** It cannot be put where nothing
-  stands (`/goto` answers "Nothing will fit"), and it can be in a creature's
-  way. Creatures ignore it otherwise, which is the point.
-
-### How the files are served
-
-- **The media are imported, not put in `public/`.** `ClientBundle` caches
-  every file that is not a page for a year, as immutable, which is only safe
-  for a name that changes with the contents. The build gives an imported file
-  such a name, so a clip recorded again reaches everybody. A file in `public/`
-  keeps its name, and a browser that already has it never asks again.
-  `content.ts` looks every file up by name through one `import.meta.glob`.
-  The share image is the exception, in `public/share/` under a name with a
-  version in it: a link preview keeps the URL it was scraped with, and a
-  build's hashed files stop being served a few deploys after they change.
-- **Video ships at 1104px square**, six video pixels to a world pixel. WebKit
-  ignores `image-rendering: pixelated` on `<video>`, so a 184px clip scaled up
-  by the browser is soft on every iPhone. Pictures are a different case: an
-  `<img>` does scale crisply there, so the stills could be small, and ship at
-  full and half size as WebP.
-- **Only the hero loads with the page.** The tour begins at the fold, so its
-  footage waits until it is a tenth of a screen in, and then clips are fetched
-  up to the one after the step being read (`preload="auto"`), the rest showing
-  their posters. With the videos paused, which is how a visitor who asked for
-  reduced motion arrives, the posters load and no footage does until they
-  press Play.
-
-### The page asks its own layout
-
-The tour's reading line depends on which layout `home.css` chose, and it finds
-out by asking whether the screen column is `position: sticky` rather than by
-repeating its breakpoints in TypeScript. So the layouts for a phone and for a
-screen too short to stick anything (a phone on its side, a page zoomed in far)
-are CSS alone.
-
-### What the world does, and what that means for staging
-
-- **Wolves on the surface only hunt from 19:00 to 06:00.** 05:20 to 05:40 is
-  twilight light with the wolves still hunting, which is the chase on the page.
-- **One Flame burns what burns in its own cell and the four cells beside it,
-  for as long as it lasts** (see "Fire spreads only while a flame that goes out
-  is there to feed it"), so a single cast at a copse fells at most the trees
-  next to it.
-- **The cyclops's tower** (`-25, -185, 1`) opens the way in only while
-  somebody stands on the plate outside, and shuts it when they step off; the
-  plate inside opens the way out.
-- **A new character dies to a wolf.** Toughness 25 and chain mail keep one
-  standing long enough to take Sharp from 3 to 6.
-- **`/tile` reads a signed coordinate as an offset**, so a flame at a negative
-  cell is placed relative to the camera; `/goto` and `/spawn` take absolute
-  cells.
+- **The map is built when the client is built.** `scripts/build-atlas.ts`
+  builds the board from `data/world.json` the way the server does on start,
+  and writes `surface.png` (one pixel per cell, the average colour of the
+  topmost ground tile, shaded against its north-west neighbour) and
+  `atlas.json`: the place names, where each battler stands as the world
+  starts, above ground and below, and the ground each one most often stands
+  on. `scripts/atlasPlugin.ts` serves the pair as `virtual:atlas`, kept in
+  `node_modules/.cache/atlas` under a hash of the tree, the tiles, the art and
+  the script, because a build takes about a minute.
+- **Place names are nodes in the tree.** The `place` compose component builds
+  nothing; its frame's centre is where its name is written. They live in the
+  `place-names` group, so moving a town in `/admin/compose` means moving its
+  name with it, and the next build of the client shows both.
+- **A creature is in the bestiary when its tile has `lore`.** Stats and
+  rating are read from the tile the way the game reads them, drops are
+  `kitOdds`, which rolls each slot as the stack `equipmentFromKit` draws it
+  as, and "what the
+  islanders say" is every human's dialog line that names the creature.
+- **A creature is drawn standing on ground** (`Diorama`), the tile it is most
+  often found on. Sprites are drawn for the oblique view, and on a blank square
+  they read as tilted.
+- **A creature's or an item's own page is not prerendered.** It needs the tiles
+  the world is playing, which only a tab can ask for, so it hydrates from the
+  fallback like the game does.
+- **The ledger is the last `LEDGER_LENGTH` character deaths** from
+  `/api/realm`, without ids: a name, a cell, and the cause as the remains read
+  it.
 
 ## A field the phone focuses has to be 16px
 

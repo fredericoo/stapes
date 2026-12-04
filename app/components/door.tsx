@@ -1,5 +1,6 @@
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { ComponentProps, ReactNode } from "react";
+import logo from "./site/media/logo.png";
 
 export const SYSTEM_MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace';
 
@@ -17,11 +18,12 @@ export function Door({ children }: { children: ReactNode }) {
 export function DoorLogo() {
   return (
     <img
-      src="/logo.png"
+      src={logo}
       alt="Rune Isle"
-      width={263}
-      height={75}
-      className="w-[263px] max-w-full min-[574px]:w-[526px]"
+      width={276}
+      height={44}
+      className="w-[276px] max-w-full [image-rendering:pixelated] min-[574px]:w-[414px]"
+      draggable={false}
     />
   );
 }

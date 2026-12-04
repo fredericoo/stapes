@@ -1,138 +1,114 @@
-import { type CSSProperties, type ReactNode, useRef } from "react";
-import { Link } from "react-router";
-import { SYSTEM_MONO } from "../components/door";
-import { Dangers } from "../components/home/Dangers";
-import { FeatureTour } from "../components/home/FeatureTour";
-import { FinalCall } from "../components/home/FinalCall";
-import { Gallery } from "../components/home/Gallery";
-import { CANONICAL_ORIGIN, DISCORD_INVITE, media } from "../components/home/content";
-import { Hero } from "../components/home/Hero";
-import { NAV_HEIGHT_PX, NavBar } from "../components/home/NavBar";
-import { Death } from "../components/home/Death";
-import { PlaybackProvider, usePlayback } from "../components/home/playback";
-import { Realm } from "../components/home/Realm";
-import { useOnScreen } from "../components/home/useOnScreen";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { CharacterLookField, randomAppearance } from "../components/CharacterLookField";
+import { CharacterNameField } from "../components/CharacterNameField";
+import { DoorError, DoorNote } from "../components/door";
+import { pageMeta, SITE_LINKS, SiteFrame } from "../components/site/SiteFrame";
+import { characterNameProblem } from "../lib/characterName";
+import { fetchMe, startGuest } from "../lib/auth";
+import type { HumanAppearance } from "../lib/humanSprite";
+import { rememberCharacter } from "../lib/playing";
+import { randomCharacterName } from "../lib/randomCharacterName";
 import type { Route } from "./+types/home";
-import "./home.css";
-
-const TITLE = "Rune Isle";
-const DESCRIPTION =
-  "A hardcore retro MMORPG that runs in your browser, on phone or computer. No levels, no classes: you get better at what you do.";
-
-/**
- * The share image is in `public/` under a name with a version in it, not
- * imported: a card keeps pointing at the URL it was scraped with, and a build's
- * hashed files stop being served a few deploys later. A new picture gets a new
- * name.
- */
-const SHARE_IMAGE = { src: `${CANONICAL_ORIGIN}/share/landing-1.jpg`, width: 1200, height: 630 };
-const MAKER = {
-  name: "Freddie",
-  profiles: [
-    { label: "GitHub", href: "https://github.com/fredericoo" },
-    { label: "X", href: "https://x.com/frederic_ooo" },
-  ],
-};
 
 export function meta(): Route.MetaDescriptors {
-  return [
-    { title: TITLE },
-    { name: "description", content: DESCRIPTION },
-    { tagName: "link", rel: "canonical", href: `${CANONICAL_ORIGIN}/` },
-    { property: "og:type", content: "website" },
-    { property: "og:site_name", content: TITLE },
-    { property: "og:title", content: TITLE },
-    { property: "og:description", content: DESCRIPTION },
-    { property: "og:url", content: `${CANONICAL_ORIGIN}/` },
-    { property: "og:image", content: SHARE_IMAGE.src },
-    { property: "og:image:width", content: String(SHARE_IMAGE.width) },
-    { property: "og:image:height", content: String(SHARE_IMAGE.height) },
-    {
-      property: "og:image:alt",
-      content: "Rune Isle logo over the Gilded Barrel inn at midday, in pixel art.",
-    },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: TITLE },
-    { name: "twitter:description", content: DESCRIPTION },
-    { name: "twitter:image", content: SHARE_IMAGE.src },
-  ];
+  return pageMeta({
+    title: null,
+    description:
+      "A hardcore retro MMORPG that runs in your browser. Your ship washes ashore. You wake up.",
+    path: "/",
+  });
 }
 
-/**
- * NF Pixels is `font-display: block`, so the headings are invisible until it
- * arrives. Preloading it keeps that gap short on a page that is read first.
- */
-export const links: Route.LinksFunction = () => [
-  {
-    rel: "preload",
-    href: "/fonts/nf-pixels-ascii.woff2",
-    as: "font",
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  },
-  { rel: "preload", href: media("hero.jpg"), as: "image", fetchPriority: "high" },
-];
+export const links: Route.LinksFunction = () => [...SITE_LINKS];
 
 /**
- * The bar comes in once the hero's bottom edge rises above a line 12% of the
- * way down the screen: the margin takes that top band off the viewport, and
- * the hero stops being in what is left.
+ * The page is prerendered, so the suggested name and look are picked once it
+ * is in a tab: picked while prerendering, every visitor would be offered the
+ * same one, and the tab's own pick would not match the markup it hydrates.
  */
-const NAV_REVEAL_MARGIN = "-12% 0px 0px 0px";
-
-const PAGE_STYLE: CSSProperties = { fontFamily: SYSTEM_MONO, "--home-nav-h": `${NAV_HEIGHT_PX}px` };
-
 export default function HomePage() {
-  const heroRef = useRef<HTMLElement>(null);
-  const heroInBand = useOnScreen(heroRef, { rootMargin: NAV_REVEAL_MARGIN, initial: true });
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [suggested, setSuggested] = useState(true);
+  const [appearance, setAppearance] = useState<HumanAppearance | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setName(randomCharacterName());
+    setAppearance(randomAppearance());
+    void fetchMe().then((me) => setSignedIn(me.user !== null));
+  }, []);
+
+  const onName = useCallback((next: string, typed: boolean) => {
+    setName(next);
+    setSuggested(!typed);
+  }, []);
+
+  const problem = name ? characterNameProblem(name) : null;
+
+  const create = async () => {
+    if (!appearance) return;
+    setBusy(true);
+    setError(null);
+    const started = await startGuest(name, appearance);
+    setBusy(false);
+    if (!started.ok) {
+      setError(started.error);
+      return;
+    }
+    rememberCharacter(started.value);
+    void navigate("/online");
+  };
 
   return (
-    <PlaybackProvider>
-      <HomeRoot>
-        <NavBar shown={!heroInBand} />
-        <Hero heroRef={heroRef} />
-        <main>
-          <Realm />
-          <FeatureTour />
-          <Dangers />
-          <Death />
-          <Gallery />
-          <FinalCall />
-        </main>
-        <footer className="home-footer">
-          <p>
-            Rune Isle, in alpha ·{" "}
-            <a href={DISCORD_INVITE} rel="noreferrer" target="_blank">
-              Discord
-            </a>
-            {" · "}
-            <Link to="/items">Items</Link>
-            {" · "}
-            <Link to="/changelog">What's new</Link>
-          </p>
-          <p>
-            Made by {MAKER.name}
-            {MAKER.profiles.map((profile) => (
-              <span key={profile.href}>
-                {" · "}
-                <a href={profile.href} rel="me noreferrer" target="_blank">
-                  {profile.label}
-                </a>
-              </span>
-            ))}
-          </p>
-        </footer>
-      </HomeRoot>
-    </PlaybackProvider>
-  );
-}
-
-/** `data-playing` lets the page's own looping animations stop with the videos. */
-function HomeRoot({ children }: { children: ReactNode }) {
-  const { playing } = usePlayback();
-  return (
-    <div className="home" style={PAGE_STYLE} data-playing={playing}>
-      {children}
-    </div>
+    <SiteFrame>
+      <section className="s-start">
+        <h1 className="s-start-line">Your ship washes ashore. You wake up.</h1>
+        {signedIn ? (
+          <div className="s-start-actions">
+            <Link to="/characters" className="s-btn s-btn--play">
+              Play
+            </Link>
+          </div>
+        ) : (
+          <form
+            className="s-start-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void create();
+            }}
+          >
+            <CharacterNameField
+              value={name}
+              suggested={suggested}
+              disabled={busy}
+              onChange={onName}
+            />
+            {appearance ? (
+              <CharacterLookField value={appearance} disabled={busy} onChange={setAppearance} />
+            ) : (
+              <div className="s-start-look" aria-hidden />
+            )}
+            {problem ? <DoorNote>{problem}</DoorNote> : null}
+            {error ? <DoorError>{error}</DoorError> : null}
+            <div className="s-start-actions">
+              <button
+                type="submit"
+                className="s-btn s-btn--play"
+                disabled={busy || !name || problem !== null || !appearance}
+              >
+                {busy ? "Just a moment…" : "Create"}
+              </button>
+              <Link to="/sign-in" className="s-btn s-btn--ghost">
+                I have an account
+              </Link>
+            </div>
+          </form>
+        )}
+      </section>
+    </SiteFrame>
   );
 }

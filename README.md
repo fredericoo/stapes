@@ -680,11 +680,6 @@ an agent drives", lists every call.
   about 55 minutes with eleven at once on a 12-core Mac, so the defaults take
   two hours there; each run prints its progress to stderr every ten
   game-minutes. The `bot-bench` skill says when to run it
-- `node scripts/record-hero.ts <client url>` — record the landing page's hero
-  video, a walk through town with no interface, into
-  `app/components/home/media/` as WebM, MP4 and a poster. Needs `bun dev`
-  running and `ffmpeg` installed. Runs the page at a tenth of real time so
-  software WebGL still gives a smooth video; the script says how
 - `bun scripts/dump-quads.ts <x0> <x1> <y0> <y1> <zMin> <zMax>` — print, as
   JSON, the sprite quads the renderer would build for that box of cells in
   `data/map.json`, with their depth boxes, to work out draw order without a GPU.
