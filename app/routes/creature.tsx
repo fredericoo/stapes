@@ -6,6 +6,7 @@ import { Diorama } from "../components/site/Diorama";
 import { IslandMap, type MapMark } from "../components/site/IslandMap";
 import { Loading, pageMeta, SITE_LINKS, SiteFrame } from "../components/site/SiteFrame";
 import { loadWorld } from "../components/site/world";
+import { ItemCard } from "../components/ItemCard";
 import { TilePreview } from "../components/TilePreview";
 import type { Route } from "./+types/creature";
 
@@ -102,7 +103,7 @@ export default function CreaturePage() {
                 ) : null}
               </p>
             </div>
-            <div>
+            <div className="s-entry-body">
               <h1 className="s-title s-title--big">{creature.name}</h1>
               {creature.elements.map((name) => (
                 <span key={name} className={`s-tag s-tag--${name}`}>
@@ -133,10 +134,22 @@ export default function CreaturePage() {
               </dl>
               <p className="s-book">{creature.lore}</p>
               {creature.spells.length > 0 ? (
-                <p className="s-small">
-                  <span className="s-mute">Casts </span>
-                  {creature.spells.join(", ")}
-                </p>
+                <>
+                  <h2 className="s-h3">Spells</h2>
+                  <ul className="s-spells">
+                    {creature.spells.map((spell) => (
+                      <li key={spell.tile.id} className="s-paper">
+                        <p className="sr-only">{spell.card.speech}</p>
+                        <ItemCard
+                          card={spell.card}
+                          tile={spell.tile}
+                          tilesets={world.tilesets}
+                          className="w-full"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </>
               ) : null}
               {sayings.length > 0 ? (
                 <>

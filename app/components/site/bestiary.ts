@@ -1,11 +1,15 @@
 import { attackIntervalMs, damageBand } from "../../game/combat";
 import { kitWeapons, readCreatureRating } from "../../game/creatureRating";
-import { fightingStats, resolveBattler } from "../../lib/battler";
+import { catalogueCard, type ItemCard } from "../../game/itemCard";
+import { fightingStats, resolveBattler, type NaturalSpell } from "../../lib/battler";
 import type { Element } from "../../lib/element";
 import { kitOdds } from "../../game/kitOdds";
 import type { Kit } from "../../lib/kit";
 import type { StatusDef } from "../../lib/status";
 import type { TileDef } from "../../lib/types";
+
+/** A spell drawn on the same card as a stone, from a stand-in item tile built from it. */
+export type Spell = { tile: TileDef; card: ItemCard };
 
 export type Drop = { tileId: string; name: string; chance: number };
 
@@ -19,7 +23,7 @@ export type Creature = {
   hp: number;
   hit: [number, number];
   swingMs: number;
-  spells: string[];
+  spells: Spell[];
   drops: Drop[];
 };
 
@@ -47,17 +51,64 @@ export function bestiaryOf(
       hp: stats.maxHp,
       hit: [band.min, band.max],
       swingMs: attackIntervalMs(stats.spd, stats.haste),
-      spells: (body.spells ?? []).map((spell) => spell.name).filter(Boolean),
+      spells: (body.spells ?? []).flatMap((spell, index) =>
+        spellOf(tile, spell, index, statusDefs),
+      ),
       drops: dropsOf(body.kit ?? [], tilesById),
     });
   }
   return creatures.sort((a, b) => a.rating - b.rating || a.name.localeCompare(b.name));
 }
 
+/**
+ * A natural spell is a stone's item fields with a name and an icon, so it is
+ * read by the item card from an item tile that carries them. With no icon of
+ * its own, the card shows the creature casting it.
+ */
+function spellOf(
+  caster: TileDef,
+  spell: NaturalSpell,
+  index: number,
+  statusDefs: Record<string, StatusDef>,
+): Spell[] {
+  const { name, icon, ...stone } = spell;
+  if (!name.trim()) return [];
+  const tile: TileDef = {
+    ...(icon
+      ? {
+          ...caster,
+          anchor: { tilesetId: icon.tilesetId, x: icon.rect.x, y: icon.rect.y },
+          sprite: {
+            frames: [
+              {
+                sprite: { rect: { x: 0, y: 0, w: icon.rect.w, h: icon.rect.h }, base: icon.base },
+                durationMs: 200,
+              },
+            ],
+          },
+          directional: undefined,
+        }
+      : caster),
+    id: `${caster.id}#spell-${index}`,
+    name,
+    description: undefined,
+    kind: "item",
+    interactions: { item: stone },
+  };
+  const card = catalogueCard(tile, statusDefs);
+  return card
+    ? [{ tile, card: { ...card, kind: null, speech: card.speech.replace(". Rune belt", "") } }]
+    : [];
+}
+
 function dropsOf(kit: Kit, tilesById: Record<string, TileDef>): Drop[] {
   return [...kitOdds(kit, tilesById)]
     .filter(([tileId, chance]) => chance > 0 && !tileId.endsWith("-bag") && tilesById[tileId])
-    .map(([tileId, chance]) => ({ tileId, name: tilesById[tileId]!.name, chance }))
+    .map(([tileId, chance]) => ({
+      tileId,
+      name: tilesById[tileId]!.name,
+      chance,
+    }))
     .sort((a, b) => b.chance - a.chance);
 }
 
