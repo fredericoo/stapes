@@ -59884,6 +59884,7 @@
   {
     "id": "deer",
     "name": "Deer",
+    "lore": "The deer graze the meadows and the foothills, and when the rain comes on they walk into shelter like Christians. There is no harm in them. The wolves know it as well as you do, and go after them in the last dark before the morning.",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -65247,6 +65248,7 @@
   {
     "id": "rat",
     "name": "Rat",
+    "lore": "The rat is the first enemy a castaway meets, and he meets it before he has dried his shirt. Alone it is a coward and runs from anything its own size; in company it grows bold, and I never yet saw a rat that was alone for long. They keep the heath about the camp and the drowned cellars of the old harbour, and live on whatever careless people leave lying.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -65661,6 +65663,7 @@
   {
     "id": "snake",
     "name": "Snake",
+    "lore": "Snakes lie in the heath and the downs and along the desert's edge, coiled in the sun and very still, until you put your foot near one. Then it strikes, and holds, and squeezes. The fang is common enough. Now and then a snake is found with a little nature essence in it, and the druids are glad of it.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -66574,6 +66577,7 @@
   {
     "id": "wolf",
     "name": "Wolf",
+    "lore": "Wolves run the woods and the roads between the two towns, in packs, and they hunt from dusk until a little before dawn. Ask an islander how he last died and you will hear of wolves more often than of anything else, and nearly always on the road. A wolf that is hurt will run. It is only going to fetch its brothers.",
     "height": 2,
     "type": "directional",
     "kind": "battler",
@@ -67837,6 +67841,7 @@
   {
     "id": "bat",
     "name": "Bat",
+    "lore": "There is a cave in the side of the valley that every castaway walks into sooner or later, and the bats are what he finds there. They come at you out of the dark on every side at once, over water and round corners, and a single bat is nothing to the noise of forty.",
     "height": 2,
     "type": "directional",
     "kind": "battler",
@@ -68559,6 +68564,7 @@
   {
     "id": "cave-troll",
     "name": "Cave Troll",
+    "lore": "There are trolls who never come up at all, but live in the black rock far under the Red Waste, where the heat has got into their blood and they breathe it out as fire. Every troll carries a tusk. The trophy dealer at the warriors' north gate will buy it from you and not ask how you came by it.",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -75769,6 +75775,7 @@
   {
     "id": "rabbit",
     "name": "Rabbit",
+    "lore": "Rabbits sit up in the valley grass above the wreck and are gone at the first footfall, which is the whole of their defence. The camp will give you something for the skin and something for the foot, and a hungry man will give himself the rest.",
     "height": 2,
     "type": "directional",
     "kind": "battler",
@@ -78079,6 +78086,7 @@
   {
     "id": "bog-imp",
     "name": "Bog Imp",
+    "lore": "The bog west of the druids' town belongs to the imps. They throw stones, they light fires, and they keep whatever they take from the people they kill. That is why a little bog imp may turn up with a knight's sword or a good bow about it: it was somebody's once, and that somebody is very probably still annoyed.",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -79841,6 +79849,7 @@
   {
     "id": "cyclops",
     "name": "Cyclops",
+    "lore": "Under the island, at the bottom of the ruins, in the place they call the deep way, the cyclops keeps the door. It stomps, it rages, and it is a great deal too strong for any one person. The way in opens only while somebody stands on the plate outside, so that whoever goes in must trust the one who stays.",
     "height": 8,
     "type": "directional",
     "kind": "battler",
@@ -81138,6 +81147,7 @@
   {
     "id": "skeleton",
     "name": "Skeleton",
+    "lore": "The skeletons keep the barrow between the camp and the druids' town. Both towns will buy the bone they leave behind, and the druids carve it into crude runes. Whose bones they were in the first place is a question nobody on the island will answer, and most will not let you finish asking.",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -81667,6 +81677,7 @@
   {
     "id": "water-slime",
     "name": "Water Slime",
+    "lore": "Blue slimes keep the lake shore and the cold caves under the mountain. Like their green kin they split when struck, and their jelly and their water essence are both worth the walk home.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -82354,6 +82365,7 @@
   {
     "id": "small-water-slime",
     "name": "Small Water Slime",
+    "lore": "A blue slime too small to split again, which follows the larger ones about the lake shore and the meltwater caves like a child after its mother.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -82920,6 +82932,7 @@
   {
     "id": "fire-slime",
     "name": "Fire Slime",
+    "lore": "The Ember deeps under the Red Waste are full of fire slimes, from the mouth of the cave down to the forge at the bottom. They burn what they touch and split when they are struck. Every fire rune ever carved began with somebody coming down here to hunt them.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -83609,6 +83622,7 @@
   {
     "id": "small-fire-slime",
     "name": "Small Fire Slime",
+    "lore": "A small fire slime, broken off a larger one or living on the desert's edge. It is small, and it still burns.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -84177,6 +84191,7 @@
   {
     "id": "nature-slime",
     "name": "Slime",
+    "lore": "The green slimes lie in the wet ground on the west shore, in the downs and in the bog, and heave themselves after anyone who comes near. Strike one hard and there are two of it. Their jelly goes into the green potions, and of all creatures they give up nature essence most readily.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -84826,6 +84841,7 @@
   {
     "id": "small-nature-slime",
     "name": "Small Slime",
+    "lore": "A small slime is what is left when a large one has been struck in half, or else it lives quietly in the valley above the wreck. It is an easy thing to kill and a fair first lesson, which is more than can be said for most lessons on this island.",
     "height": 1,
     "type": "directional",
     "kind": "battler",
@@ -94578,6 +94594,7 @@
   {
     "id": "ember-wisp",
     "name": "Ember Wisp",
+    "lore": "On the desert's edge you may come on a ring of flowers growing where nothing else will, and that is all you will see of an ember wisp by daylight. Step inside the ring and it is there, and it throws at you the fire that it is made of.",
     "height": 2,
     "type": "simple",
     "kind": "battler",
@@ -95197,6 +95214,7 @@
   {
     "id": "tide-wisp",
     "name": "Tide Wisp",
+    "lore": "The tide wisp keeps its ring of flowers by the lake shore and up the mountain as far as the snow. Walk into the ring and you are met with sleet and frost.",
     "height": 2,
     "type": "simple",
     "kind": "battler",
@@ -95818,6 +95836,7 @@
   {
     "id": "moss-wisp",
     "name": "Moss Wisp",
+    "lore": "The moss wisp stands in its ring of flowers in the heath, the downs and the bog, and throws thorns and barbs at anyone who blunders in. When it is gone it leaves a little heap of spores, as a candle leaves its smoke.",
     "height": 2,
     "type": "simple",
     "kind": "battler",
@@ -105751,6 +105770,7 @@
   {
     "id": "bear",
     "name": "Bear",
+    "lore": "The bear has a simple life and does not care to have it interrupted. It forages, it eats, it sleeps, it goes home, and anything that comes across its path on the way is killed and, as often as not, eaten. They lodge in the caves north of the druids' town and out on the snowfields. A bear that is wounded becomes, if anything, more of a bear.",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -110358,6 +110378,7 @@
   {
     "id": "snow-wolf",
     "name": "Snow Wolf",
+    "lore": "Higher up, under the White Peak, the wolves are white, and you will not see one against the snow until it is too late to choose your ground. They go in packs like their cousins below, and some of them carry the cold inside them as water essence.",
     "height": 2,
     "type": "directional",
     "kind": "battler",
@@ -111638,6 +111659,7 @@
   {
     "id": "yeti",
     "name": "Yeti",
+    "lore": "On the top of the White Peak, which is the highest ground on the island and the coldest, the yeti lives alone. It throws shards of ice and rings itself in icicles, and it has the warmest coat on the island. Many have gone up to take it. The coat is still up there.",
     "height": 8,
     "type": "directional",
     "kind": "battler",
@@ -112826,6 +112848,7 @@
   {
     "id": "icicle",
     "name": "Icicle",
+    "lore": "The ice in the mountain's crevasses grows into points and hangs there. It does not move, and it has no need to.",
     "height": 3,
     "type": "simple",
     "kind": "battler",
@@ -202328,6 +202351,7 @@
   {
     "id": "boar",
     "name": "Boar",
+    "lore": "The boar lives in the woodland and charges whatever it sees, without inquiry. It is no great size, and I have watched it send more than one new arrival back to the beach to think again. The tusks fetch a price.",
     "type": "directional",
     "kind": "battler",
     "attributes": {},
@@ -202962,6 +202986,7 @@
   {
     "id": "raccoon",
     "name": "Raccoon",
+    "lore": "A raccoon will go through your bag with a pickpocket's fingers while you sleep, and fight you for it if you wake. Hurt it, and it makes off into the woodland with the bread, the apple, and very likely its dignity.",
     "type": "directional",
     "kind": "battler",
     "attributes": {},
@@ -203512,6 +203537,7 @@
   {
     "id": "cobra",
     "name": "Cobra",
+    "lore": "In the desert the snake grows longer and its temper shorter. The cobra does not wait for you to come within reach; it spits its venom across the sand, so that a man has paid for the fight before he has begun it.",
     "type": "directional",
     "anchor": {
       "tilesetId": "snake",
@@ -204065,6 +204091,7 @@
   {
     "id": "anaconda",
     "name": "Anaconda",
+    "lore": "The anaconda keeps to the deep woods and the bog, and to the hollow beneath them. The small snakes only look; this one listens. Drop a pan, call to a friend, and it comes through the trees to see what made the noise, and whatever made it is not seen again for a while.",
     "type": "directional",
     "anchor": {
       "tilesetId": "snake",
@@ -204622,6 +204649,7 @@
   {
     "id": "troll",
     "name": "Troll",
+    "lore": "The troll comes down out of the wilds and onto the roads, and walks there at its leisure, being in no hurry about anything. It is the leisure that the islanders speak of. They will tell you, very quietly, that there are many ways to die on this island and the troll's is the worst of them, and they will not tell you why until they have had a drink.",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -205395,6 +205423,7 @@
   {
     "id": "river-troll",
     "name": "River Troll",
+    "lore": "In the west river there are trolls that sit in the water to the shoulders like old men in a bath. They rise up out of it when you pass, spit the river in your face, and freeze the water about them so that they may stand on it and come after you.",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -206263,6 +206292,7 @@
   {
     "id": "moss-troll",
     "name": "Moss Troll",
+    "lore": "The moss troll stands so long without moving in the deep woods that the moss has grown over it, and you may walk right past one thinking it a stump. Then it breathes out spores, and puts down roots where it stands, and that piece of ground is its own.",
     "height": 4,
     "type": "directional",
     "kind": "battler",
@@ -207085,6 +207115,7 @@
   {
     "id": "green-wyvern",
     "name": "Green Wyvern",
+    "lore": "There are three wyverns on the island, each in its own den, and each comes down when it is hungry to take sheep from the flock below. The green is the least of the three, which is like saying a man was killed by the smallest cannon. It breathes fire, sleeps in its den, and wakes in a bad temper.",
     "height": 6,
     "type": "directional",
     "kind": "battler",
@@ -208256,6 +208287,7 @@
   {
     "id": "red-wyvern",
     "name": "Red Wyvern",
+    "lore": "The red wyvern breathes fire, and when it is hurt it calls a storm of fire down about itself, so that the ground around it burns. It takes its sheep from the flock below its den, and anyone standing among the sheep must take his chance with them.",
     "height": 6,
     "type": "directional",
     "kind": "battler",
@@ -209629,6 +209661,7 @@
   {
     "id": "grey-wyvern",
     "name": "Grey Wyvern",
+    "lore": "The grey is the largest of the three wyverns and the hardest to kill of anything on the island that flies. It breathes fire and brings down the firestorm as the red one does, and those who have fought it speak of it as sailors speak of a particular storm.",
     "height": 6,
     "type": "directional",
     "kind": "battler",
@@ -211261,6 +211294,7 @@
   {
     "id": "sheep",
     "name": "Sheep",
+    "lore": "The farmsteads keep their flocks close, and a sheep, being chased, will run anywhere except where you want it. Some of these flocks graze under the wyverns' dens, and the shepherds have long since stopped going up to count them.",
     "height": 3,
     "type": "directional",
     "kind": "battler",
@@ -211782,6 +211816,7 @@
   {
     "id": "spider",
     "name": "Spider",
+    "lore": "There is a hollow full of spiders, and the mouth of it is worse than you would think. They spit web to hold you where you stand, and spin it across the floor for whoever comes in after you.",
     "type": "directional",
     "anchor": {
       "tilesetId": "spiders",
@@ -212327,6 +212362,7 @@
   {
     "id": "giant-spider",
     "name": "Giant Spider",
+    "lore": "At the bottom of the spider hollow lives the one the others nest about. It spits and spins as they do, and when it fights it builds its nest around you, which is a thing I would not wish on any reader.",
     "type": "directional",
     "anchor": {
       "tilesetId": "spiders",
@@ -213019,6 +213055,7 @@
   {
     "id": "wreck-crab",
     "name": "Wreck Crab",
+    "lore": "The crabs pick over the wrecks in the bay and along the south shore, and will go for anyone who comes between a crab and its dinner. The salvagers on the beach fight them every day, and say it is the only honest work on the island.",
     "type": "directional",
     "anchor": {
       "tilesetId": "shore-beasts",
@@ -213519,6 +213556,7 @@
   {
     "id": "surf-eel",
     "name": "Surf Eel",
+    "lore": "In the broken water of Wreckers' Bay the eels hunt, and strike at anyone wading or swimming. It is one more reason, among a great many, why nobody on this island rows out.",
     "type": "directional",
     "anchor": {
       "tilesetId": "shore-beasts",
@@ -214023,6 +214061,7 @@
   {
     "id": "crate-mimic",
     "name": "Crate Mimic",
+    "lore": "A crate that has lain a long while in the wreckage, and has learned patience. Lift the lid and it bites. What is inside it is whatever it has swallowed: a heel of bread, a rusty sword, a little gold, and once, I am told, a man's whole hat.",
     "type": "directional",
     "anchor": {
       "tilesetId": "shore-beasts",
@@ -214708,6 +214747,7 @@
   {
     "id": "drowned-sailor",
     "name": "Drowned Sailor",
+    "lore": "These are the men of the ships that came in on Wyrd's light and went on the rocks. They stand in the water about the lighthouse, and come up the shingle for anyone who wades out to it. The castaways are those who walked out of the wrecks; these are those who did not.",
     "type": "directional",
     "anchor": {
       "tilesetId": "shore-beasts",
@@ -215199,6 +215239,7 @@
   {
     "id": "ridge-goat",
     "name": "Ridge Goat",
+    "lore": "The goats keep the narrow ridges below the peak, where the path is a foot wide and the drop is very much more. A goat will charge anything on its ridge, and on a ledge like that, a goat is enough.",
     "type": "directional",
     "anchor": {
       "tilesetId": "mountain-beasts",
@@ -215806,6 +215847,7 @@
   {
     "id": "dune-vulture",
     "name": "Dune Vulture",
+    "lore": "The vultures go round and round over the Red Waste, eating what is dead and helping along what is weaker than themselves. A castaway who is already hurt in the desert will very soon learn which of the two he is.",
     "type": "directional",
     "anchor": {
       "tilesetId": "fire-beasts",
@@ -216497,6 +216539,7 @@
   {
     "id": "cinder-toad",
     "name": "Cinder Toad",
+    "lore": "The cinder toad sits in the hot sand of the Red Waste, as squat and ill-humoured as a customs officer, and goes for anyone who comes near. There is fire essence in it and nothing else worth the trouble.",
     "type": "directional",
     "anchor": {
       "tilesetId": "fire-beasts",
@@ -216993,6 +217036,7 @@
   {
     "id": "salamander-matriarch",
     "name": "Salamander Matriarch",
+    "lore": "In the lava gorge the mother salamander watches over her eggs and her young, and she attacks whatever she sees there. Lay a hand on one of her hatchlings and you will answer to her, and she is not an easy creditor.",
     "type": "directional",
     "anchor": {
       "tilesetId": "fire-beasts",
@@ -217505,6 +217549,7 @@
   {
     "id": "salamander-hatchling",
     "name": "Salamander Hatchling",
+    "lore": "A young salamander in the lava gorge, which runs from anything bigger than itself. Do not chase it. Its mother is never far off.",
     "type": "directional",
     "anchor": {
       "tilesetId": "fire-beasts",
@@ -218090,6 +218135,7 @@
   {
     "id": "reed-heron",
     "name": "Reed Heron",
+    "lore": "The herons stand in the reeds at the lake's edge as still as posts and strike at anyone who walks into the shallows. A heron's beak hurts a good deal more than you would expect from such a thin and thoughtful bird.",
     "type": "directional",
     "anchor": {
       "tilesetId": "wild-beasts",
@@ -218588,6 +218634,7 @@
   {
     "id": "glass-scorpion",
     "name": "Glass Scorpion",
+    "lore": "The scorpions of the Red Waste are as clear as window glass, and you will not see one against the sand until it moves. By then it has seen you.",
     "type": "directional",
     "anchor": {
       "tilesetId": "wild-beasts",
@@ -219093,6 +219140,7 @@
   {
     "id": "frost-moth",
     "name": "Frost Moth",
+    "lore": "Pale moths go over the snow, drawn to anything with warmth in it. One moth is nothing at all. The snowfield, unhappily, does not have one moth.",
     "type": "directional",
     "anchor": {
       "tilesetId": "wild-beasts",
@@ -219921,6 +219969,7 @@
   {
     "id": "peat-man",
     "name": "Peat Man",
+    "lore": "Out in the deep mire there is something in the shape of a man, made of the bog and wearing it. It stands up out of the peat when you wade near, and comes for you slowly. It leaves bones behind it when it falls, and I would not, myself, inquire whose.",
     "type": "directional",
     "anchor": {
       "tilesetId": "wild-beasts",
@@ -220410,6 +220459,7 @@
   {
     "id": "cave-olm",
     "name": "Cave Olm",
+    "lore": "The olm is blind and pale and wet, and lives in the flooded passages of the crypts. It hears you long before you see it, and comes along the water to find out what you are.",
     "type": "directional",
     "anchor": {
       "tilesetId": "wild-beasts",

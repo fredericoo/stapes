@@ -91,6 +91,7 @@ import {
   Switch,
   TabPanel,
   Tabs,
+  Textarea,
 } from "../ui";
 
 const DEFAULT_FRAME_DURATION_MS = 200;
@@ -292,6 +293,7 @@ const TAB_BRAIN = "brain";
 const TAB_DIALOG = "dialog";
 const TAB_BATTLE = "battle";
 const TAB_HUMAN = "human";
+const TAB_LORE = "lore";
 const TAB_SPELLS = "spells";
 const TAB_ITEM = "item";
 const TAB_PROJECTILE = "projectile";
@@ -611,6 +613,7 @@ export function TileEditorDialog({
       id: draft.id,
       name: draft.name,
       description: draft.description?.trim() || undefined,
+      lore: draft.kind === "battler" ? draft.lore?.trim() || undefined : undefined,
       height: draft.height,
       type: draft.type,
       kind: draft.kind,
@@ -1425,6 +1428,7 @@ export function TileEditorDialog({
                     value: TAB_SPELLS,
                     label: draft.interactions?.battler?.spells?.length ? "Spells •" : "Spells",
                   },
+                  { value: TAB_LORE, label: draft.lore ? "Lore •" : "Lore" },
                 ]
               : []),
             ...(draft.kind === "item" ? [{ value: TAB_ITEM, label: "Item" }] : []),
@@ -1485,6 +1489,18 @@ export function TileEditorDialog({
 
           <TabPanel value={TAB_HUMAN}>
             <HumanTab draft={draft} onChange={setDraft} />
+          </TabPanel>
+
+          <TabPanel value={TAB_LORE} className="flex flex-col gap-2">
+            <FieldLabel info="Shown on this creature's page in the public bestiary. Write it for somebody who has not played: where it lives, how it behaves, and what the island says about it.">
+              Bestiary entry
+            </FieldLabel>
+            <Textarea
+              aria-label="Bestiary entry"
+              rows={6}
+              value={draft.lore ?? ""}
+              onChange={(e) => setDraft({ ...draft, lore: e.target.value })}
+            />
           </TabPanel>
 
           <TabPanel value={TAB_SPELLS}>

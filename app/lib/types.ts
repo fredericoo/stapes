@@ -210,6 +210,8 @@ export type TileDef = StateSprites & {
    * when the placement carries no `description` of its own.
    */
   description?: string;
+  /** A battler's entry in the public bestiary: where it lives and what the island knows about it. */
+  lore?: string;
   attributes: Record<string, never>;
   /** Words other bodies' brains read this tile by, such as `villager`; see `./foes`. */
   tags?: string[];
