@@ -914,12 +914,15 @@
 .s-start-line {
   margin: 0;
   text-shadow: 3px 3px 0 #000;
-  max-width: 18ch;
   text-align: center;
   font-family: "NF Pixels", monospace;
   font-weight: 400;
-  font-size: clamp(30px, 5vw, 60px);
+  font-size: clamp(24px, 7.5vw, 60px);
   line-height: 1.15;
+}
+
+.s-start-line span {
+  display: inline-block;
 }
 
 .s-start-form {

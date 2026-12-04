@@ -82,7 +82,9 @@ export default function HomePage() {
           <source src={spawnWebm} type="video/webm" />
           <source src={spawnMp4} type="video/mp4" />
         </video>
-        <h1 className="s-start-line">Your ship washes ashore. You wake up.</h1>
+        <h1 className="s-start-line">
+          <span>Your ship washes ashore.</span> <span>You wake up.</span>
+        </h1>
         {signedIn ? (
           <div className="s-start-actions">
             <Link to="/characters" className="s-btn s-btn--play">
