@@ -4,6 +4,8 @@ import type { Scene } from "../lib/scene";
 export type SceneDriver = {
   /** Draws the scene and resolves once its light has baked and a frame shows it. */
   render(scene: Scene, options?: { timeoutMs?: number }): Promise<void>;
+  /** Draws the last scene again at another animation clock, without building it again. */
+  clock(ms: number): void;
 };
 
 declare global {

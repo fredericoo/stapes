@@ -871,14 +871,49 @@
 /* The way in */
 
 .s-start {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   justify-items: center;
+  align-content: center;
   gap: 28px;
+  min-height: calc(100dvh - 60px);
   padding: clamp(40px, 8vw, 96px) var(--gutter);
+}
+
+.s-start-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.s-start::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgb(10 20 22 / 0.55), rgb(10 20 22 / 0.85));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-start-bg {
+    display: none;
+  }
+
+  .s-start {
+    background: url("./media/spawn.jpg") center / cover no-repeat fixed;
+    image-rendering: pixelated;
+  }
 }
 
 .s-start-line {
   margin: 0;
+  text-shadow: 3px 3px 0 #000;
   max-width: 18ch;
   text-align: center;
   font-family: "NF Pixels", monospace;

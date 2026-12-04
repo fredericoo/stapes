@@ -106,6 +106,10 @@ export default function ScenePage() {
         world.setAnimClock(built.clockMs);
         world.renderOnce();
       },
+      clock(ms) {
+        world.setAnimClock(ms);
+        world.renderOnce();
+      },
     };
 
     return () => {

@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router";
 import { CharacterLookField, randomAppearance } from "../components/CharacterLookField";
 import { CharacterNameField } from "../components/CharacterNameField";
 import { DoorError, DoorNote } from "../components/door";
+import spawnPoster from "../components/site/media/spawn.jpg";
+import spawnMp4 from "../components/site/media/spawn.mp4";
+import spawnWebm from "../components/site/media/spawn.webm";
 import { pageMeta, SITE_LINKS, SiteFrame } from "../components/site/SiteFrame";
 import { characterNameProblem } from "../lib/characterName";
 import { fetchMe, startGuest } from "../lib/auth";
@@ -66,6 +69,19 @@ export default function HomePage() {
   return (
     <SiteFrame>
       <section className="s-start">
+        <video
+          className="s-start-bg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster={spawnPoster}
+          aria-hidden
+          tabIndex={-1}
+        >
+          <source src={spawnWebm} type="video/webm" />
+          <source src={spawnMp4} type="video/mp4" />
+        </video>
         <h1 className="s-start-line">Your ship washes ashore. You wake up.</h1>
         {signedIn ? (
           <div className="s-start-actions">
