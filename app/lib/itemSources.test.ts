@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_WEAPON } from "./item";
+import { DEFAULT_CONTAINER, DEFAULT_WEAPON } from "./item";
 import { itemSources } from "./itemSources";
 import type { TileDef } from "./types";
 
-function item(id: string): TileDef {
-  return {
-    id,
-    name: id,
-    kind: "item",
-    interactions: { item: { type: "artifact" } },
-  } as TileDef;
+function item(id: string, def: object = { type: "artifact" }): TileDef {
+  return { id, name: id, kind: "item", interactions: { item: def } } as TileDef;
 }
 
 function tile(id: string, kind: TileDef["kind"], interactions: object): TileDef {
@@ -99,7 +94,7 @@ describe("itemSources", () => {
 
   it("counts what is in a bag only as often as the bag is carried", () => {
     const tiles = [
-      item("bag"),
+      item("bag", DEFAULT_CONTAINER),
       item("skin"),
       tile("rabbit", "battler", {
         battler: {
@@ -121,7 +116,7 @@ describe("itemSources", () => {
   it("calls the player's kit what everybody starts with, and lists it first", () => {
     const kit = [{ slot: "armor", tileId: "tunic", chance: 100 }];
     const tiles = [
-      item("tunic"),
+      item("tunic", { type: "armor", def: 1 }),
       tile("guard", "battler", { battler: { ...BATTLER, kit } }),
       tile("player", "battler", { battler: { ...BATTLER, kit } }),
     ];
