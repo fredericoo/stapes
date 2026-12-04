@@ -4,6 +4,7 @@ import { catalogueCard, type ItemCard } from "../../game/itemCard";
 import { fightingStats, resolveBattler, type NaturalSpell } from "../../lib/battler";
 import type { Element } from "../../lib/element";
 import { kitOdds } from "../../game/kitOdds";
+import { engravedName } from "../../lib/engraving";
 import type { Kit } from "../../lib/kit";
 import type { StatusDef } from "../../lib/status";
 import type { TileDef } from "../../lib/types";
@@ -54,7 +55,7 @@ export function bestiaryOf(
       spells: (body.spells ?? []).flatMap((spell, index) =>
         spellOf(tile, spell, index, statusDefs),
       ),
-      drops: dropsOf(body.kit ?? [], tilesById),
+      drops: dropsOf(body.kit ?? [], tilesById, tile.name),
     });
   }
   return creatures.sort((a, b) => a.rating - b.rating || a.name.localeCompare(b.name));
@@ -101,12 +102,13 @@ function spellOf(
     : [];
 }
 
-function dropsOf(kit: Kit, tilesById: Record<string, TileDef>): Drop[] {
+/** An engraved drop, such as a skull, is named for the creature it came off. */
+function dropsOf(kit: Kit, tilesById: Record<string, TileDef>, from: string): Drop[] {
   return [...kitOdds(kit, tilesById)]
     .filter(([tileId, chance]) => chance > 0 && !tileId.endsWith("-bag") && tilesById[tileId])
     .map(([tileId, chance]) => ({
       tileId,
-      name: tilesById[tileId]!.name,
+      name: engravedName(tilesById[tileId]!.name, from),
       chance,
     }))
     .sort((a, b) => b.chance - a.chance);
