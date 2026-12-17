@@ -110,10 +110,9 @@ hostname — so production and every preview share port 443 without conflicting.
   Cloudflare Redirect Rule (301, path and query kept). Only `PUBLIC_ORIGIN`
   may post to the account routes once a session cookie exists, so a page served
   on `www` signs in and then has its sign-out and password change refused.
-- **`thelaststones.com` and `stapes.frederic.ooo` are old public names.** They
-  are still orange and still on the production app's domains, but neither is
-  `PUBLIC_ORIGIN`, so signing in there works and signing out or changing a
-  password is refused.
+- **`stapes.frederic.ooo` is an old public name.** It is still orange and
+  still on the production app's domains, but it is not `PUBLIC_ORIGIN`, so
+  signing in there works and signing out or changing a password is refused.
 - **Everything else stays grey.** The Coolify panel gains nothing from being
   proxied, and `next.stapes` needs an unobstructed ACME renewal.
 
