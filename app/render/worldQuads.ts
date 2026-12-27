@@ -257,11 +257,14 @@ const SPLASH_STEPS = 3;
  * Bump the version suffix whenever this shader's source changes, or three.js
  * reuses the stale compiled program from its cache.
  */
-export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v24-models-lit-by-their-side";
+export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v24-models-lit-by-side-or-neighbour";
 
 function glsl(n: number): string {
   return Number.isInteger(n) ? `${n}.0` : `${n}`;
 }
+
+/** Light whose channels add up to less than this is none at all. */
+const UNLIT = 0.01;
 
 /** In place of a light gradient, for a quad whose light is read where the view meets its box. */
 const LIT_BY_SIDE = [-1, -1] as const;
@@ -762,6 +765,9 @@ float sunThrough(vec2 uv) {
   return smoothstep(span.x - ${glsl(SUN_EDGE_ARC)}, span.x + ${glsl(SUN_EDGE_ARC)}, uSunArc) *
     (1.0 - smoothstep(span.y - ${glsl(SUN_EDGE_ARC)}, span.y + ${glsl(SUN_EDGE_ARC)}, uSunArc));
 }
+bool holdsNoLight(vec2 cell) {
+  return dot(texture2D(uLightMap, (cell - uLightOrigin) / uLightSize), vec4(1.0)) < ${glsl(UNLIT)};
+}
 vec3 lightAt(vec2 cell) {
   vec2 lightUv = (cell - uLightOrigin) / uLightSize;
   vec4 lightTexel = texture2D(uLightMap, lightUv);
@@ -813,17 +819,24 @@ if (litBySide) {
   vec2 far = vBox.xy / ${glsl(CELL_SIZE)} - 1.0;
   vec2 seen = clamp((depthPx + seenElev * ${glsl(PX_PER_HEIGHT)}) / ${glsl(CELL_SIZE)} - 0.5, far - vSpan + 0.5, far + 0.5);
   lightCell = min(max(seen, far - vSpan + 1.0), far);
-  // The top is lit by its own cell, unless that is solid and covered: then the
-  // pixel is on a slope or a cut corner under what stands on it.
-  bool ownIsDark = dot(texture2D(uLightMap, (lightCell - uLightOrigin) / uLightSize), vec4(1.0)) < 0.01;
   facedCell = lightCell;
-  if (seenElev < vBox.w || ownIsDark) {
+  if (seenElev < vBox.w) {
     facedCell = sides.x < sides.y ? vec2(far.x + 1.0, seen.y) : vec2(seen.x, far.y + 1.0);
   }
 }
 if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
   vec3 light = lightAt(lightCell);
-  if (litBySide) light = max(light, lightAt(facedCell));
+  if (litBySide) {
+    light = max(light, lightAt(facedCell));
+    // The top of a solid cell with something on it has no light. It shows when
+    // the roof cut lifts what covers it, so it takes the brightest light beside it.
+    if (facedCell == lightCell && holdsNoLight(lightCell)) {
+      light = max(
+        max(lightAt(lightCell + vec2(1.0, 0.0)), lightAt(lightCell - vec2(1.0, 0.0))),
+        max(lightAt(lightCell + vec2(0.0, 1.0)), lightAt(lightCell - vec2(0.0, 1.0)))
+      );
+    }
+  }
   diffuseColor.rgb *= light;
 #ifdef WEATHER_RAIN
   float skyLight = texture2D(uLightMap, (lightCell - uLightOrigin) / uLightSize).a;
