@@ -891,7 +891,20 @@ models, and so are people; every other sprite is still oblique art.
 `bun run bake:bodies` turns the `Beast` definitions in `scripts/*-model.ts` into
 `app/render/models/bodies.json`, by tile id. Run it after changing one of those
 models, or a body's frame times in `data/tiles.json`. A creature without an
-entry there keeps its sprite.
+entry there keeps its sprite. Every creature has one now; people do not.
+
+- **The bake reads a body's loops from the columns of its tile's sheet**, so
+  the walk and its timing stay the ones in `data/tiles.json`. The rat, the
+  rabbit and the icicle have sheets that were not cast from their models. They
+  are in `REDRAWN` in the bake script and play `walk` and `stepMs` from the
+  model.
+- **A cat has two bodies.** `catCasts` draws its sprite, bent to suit the
+  oblique view, and `catBeast` is its model, with a larger head.
+- **A wisp is `bare`**, so no dark edge is drawn round it. The body shader
+  cannot draw anything translucent, so its glow is light bands, not alpha.
+- **A body that is disappearing is a copy with no tile key.** `playOutCopy`
+  adds it to `BodyPoses` under the transition's id. Without that, its quad shows
+  the whole sheet of pictures.
 
 - **The world still draws one quad per body.** `BodyPictures` draws each model
   into a slot of a 1280 px sheet before the world is drawn, and the quad shows
