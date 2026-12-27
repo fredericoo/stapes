@@ -2,13 +2,17 @@ import * as THREE from "three";
 import { depthStackBias, PX_PER_HEIGHT } from "../../lib/geometry";
 import { hexToRgb01, STAPES_PALETTE } from "../../lib/palette";
 import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../../lib/types";
-import { GROUNDS, ROCKS } from "./materials";
+import { GROUNDS, ROCK_PATTERNS, ROCKS } from "./materials";
 import type { TerrainSurface } from "./relief";
 
 const glsl = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 const ivec4 = (values: readonly number[]) => `ivec4(${values.join(", ")})`;
 const table = (type: string, name: string, rows: readonly string[]) =>
   `const ${type} ${name}[${rows.length}] = ${type}[${rows.length}](${rows.join(", ")});`;
+
+/** How long falling water takes to drop a pixel, and how many it drops before its streaks repeat. */
+const FALL_STEP_MS = 90;
+const FALL_PERIOD_PX = 24;
 
 /** The slopes below are for ground drawn two pixels up for each unit of height, so a taller level is painted the same. */
 const SLOPE_AS_PAINTED = 2 / PX_PER_HEIGHT;
@@ -27,6 +31,7 @@ varying vec3 vSlope;
 varying float vHeight;
 varying vec2 vPassage;
 flat varying ivec4 vGround;
+flat varying float vFallen;
 `;
 
 export const TERRAIN_VERTEX = `
@@ -35,6 +40,7 @@ vHeight = aHeight;
 vTerrainElev = aElev;
 vPassage = aPassage;
 vGround = ivec4(aGround);
+vFallen = floor(mod(uAnimClockMs / ${glsl(FALL_STEP_MS)}, ${glsl(FALL_PERIOD_PX)}));
 `;
 
 export const TERRAIN_FRAGMENT_COMMON = `
@@ -43,6 +49,7 @@ varying float vHeight;
 varying float vTerrainElev;
 varying vec2 vPassage;
 flat varying ivec4 vGround;
+flat varying float vFallen;
 uniform vec3 uTerrainPalette[${STAPES_PALETTE.length}];
 ${table(
   "ivec4",
@@ -75,12 +82,25 @@ float terrainNoise(vec3 p) {
 int shadeOf(ivec4 shades, float lit) {
   return lit > 0.5 ? shades.x : lit > 0.0 ? shades.y : lit > -0.42 ? shades.z : shades.w;
 }
+int fallPaint(vec3 at, vec3 normal, float slope, float height) {
+  ivec4 shades = ROCK_SHADES[vGround.x];
+  float along = floor(abs(normal.x) > abs(normal.y) ? at.y : at.x);
+  if (slope < 0.3 && height > 1.0) {
+    float ripple = terrainHash(vec3(along, floor(vFallen / 4.0), floor((at.x + at.y) / 3.0)));
+    return ripple > 0.8 ? ROCK_KIND[vGround.x].y : ROCK_KIND[vGround.x].x;
+  }
+  if (slope < 1.1 && height < 1.2) return terrainHash(vec3(at.xy, floor(vFallen / 2.0))) > 0.4 ? shades.x : shades.y;
+  float down = mod(at.z + vFallen + terrainHash(vec3(along, 1.0, 1.0)) * ${glsl(FALL_PERIOD_PX)}, ${glsl(FALL_PERIOD_PX)});
+  float streak = terrainHash(vec3(along, floor(down / 4.0), 7.0));
+  return streak > 0.82 ? shades.x : streak > 0.5 ? shades.y : streak > 0.25 ? shades.z : shades.w;
+}
 /** \`at\` is a point of the ground plane and its height, all in art pixels. */
 int terrainPaint(vec3 at, float height) {
   vec3 normal = normalize(vSlope);
   float slope = length(vSlope.xy);
   float rough = terrainNoise(at * 0.45);
   float lit = dot(normal, normalize(vec3(-0.5, 0.45, 0.75)));
+  if (ROCK_KIND[vGround.x].z == ${ROCK_PATTERNS.falls}) return fallPaint(at, normal, slope, height);
   bool away = normal.x + normal.y < 0.0;
   bool upper = height > ${HEIGHT_PER_LEVEL / 2}.0;
   int ground = height > ${HEIGHT_PER_LEVEL / 2}.0 ? vGround.y : vGround.z;

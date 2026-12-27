@@ -13,7 +13,15 @@ import {
 } from "../../lib/types";
 import { isMobileTile } from "../../lib/interactions";
 import { PX_PER_HEIGHT } from "../../lib/geometry";
-import { groundOf, halfBlockRock, isCaveMouth, NO_GROUND, rampOf, rockOf } from "./materials";
+import {
+  groundOf,
+  halfBlockRock,
+  isCaveMouth,
+  isFall,
+  NO_GROUND,
+  rampOf,
+  rockOf,
+} from "./materials";
 
 /** Art pixels between two corners of the surface. */
 const STEP = 2;
@@ -626,11 +634,23 @@ class SurfaceBuilder {
     }
   }
 
+  /** The fall whose water fills an inner corner, where a fall comes down on both sides of it. */
+  private fallsMeeting(x: number, y: number, z: number): number | undefined {
+    const fall = (cx: number, cy: number) => {
+      const { rock } = this.terrain.at(cx, cy, z);
+      return rock !== undefined && isFall(rock) ? rock : undefined;
+    };
+    if (this.terrain.fillAt(x, y, z) & ROCK) return undefined;
+    const acrossX = fall(x - 1, y) ?? fall(x + 1, y);
+    const acrossY = fall(x, y - 1) ?? fall(x, y + 1);
+    return acrossX === acrossY ? acrossX : undefined;
+  }
+
   /** The slope between this level's floor and the next, and the bare rock seen when what is above is cut away. */
   private hillside(x: number, y: number, owner: readonly [number, number]) {
     const { z } = this;
     const { ramp } = this.terrain.at(x, y, z);
-    const rock = this.terrain.at(...owner, z).rock ?? ramp?.rock ?? 0;
+    const rock = this.fallsMeeting(x, y, z) ?? this.terrain.at(...owner, z).rock ?? ramp?.rock ?? 0;
     const top = ramp ? ramp.ground : this.groundNear(x, y, z + 1, true);
     const foot = ramp ? ramp.ground : this.groundNear(x, y, z, false);
     const heights = heightsAt(this.terrain, x, y, z, tierAt(this.terrain, x, y, z));
