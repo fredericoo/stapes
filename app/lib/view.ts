@@ -1,3 +1,5 @@
+import { cellsPerLevel } from "./geometry";
+import { GAME_PROJECTION } from "./projection";
 import { MAX_LEVEL, MIN_LEVEL } from "./types";
 
 export const VIEW_CELLS = 23;
@@ -14,12 +16,14 @@ export const MESH_WINDOW_MARGIN = 6;
 
 /**
  * How many levels above and below the viewer are drawn, lit and sent. The
- * projection moves level `z` by `z` cells, so every window that unions the
- * drawn levels grows by this many cells a side; measuring it from the viewer
+ * projection moves each level along by `cellsPerLevel`, so every window that
+ * unions the drawn levels grows by {@link VIEW_LEVEL_REACH_CELLS} a side; measuring it from the viewer
  * instead of across the whole world is what keeps that cost the same however
  * deep the world goes.
  */
 export const VIEW_LEVEL_REACH = 8;
+
+export const VIEW_LEVEL_REACH_CELLS = Math.ceil(VIEW_LEVEL_REACH * cellsPerLevel(GAME_PROJECTION));
 
 export type LevelRange = { z0: number; z1: number };
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LEVEL_PX } from "../lib/geometry";
 import {
   parseTileTransitions,
   type HeldTransition,
@@ -6,7 +7,7 @@ import {
   type Transition,
 } from "../lib/tileTransition";
 import { DEFAULT_PARTICLES } from "../lib/particleVfx";
-import { CELL_SIZE, HEIGHT_PER_LEVEL, normalizeTileDef } from "../lib/types";
+import { HEIGHT_PER_LEVEL, normalizeTileDef } from "../lib/types";
 import {
   LIGHT_FADE_STEP_MS,
   MAX_LIVE_TRANSITIONS,
@@ -390,7 +391,7 @@ describe("pixelSnappedQuad", () => {
   const quad = { centreX: 100, centreY: 200, pivotX: 104, pivotY: 204, w: 16, h: 16 };
 
   it("leaves a whole quad exactly where it was", () => {
-    expect(pixelSnappedQuad(quad, { scale: 1, dropLevels: 0 })).toEqual({
+    expect(pixelSnappedQuad(quad, { scale: 1, dropLevels: 0 }, "isometric")).toEqual({
       scaleX: 1,
       scaleY: 1,
       x: 100,
@@ -402,7 +403,7 @@ describe("pixelSnappedQuad", () => {
 
   it("keeps every edge on a whole world pixel at any scale", () => {
     for (const scale of [0.1, 0.33, 0.5, 0.77, 0.9]) {
-      const at = pixelSnappedQuad(quad, { scale, dropLevels: 0.4 });
+      const at = pixelSnappedQuad(quad, { scale, dropLevels: 0.4 }, "isometric");
       const w = quad.w * at.scaleX;
       const h = quad.h * at.scaleY;
       expect(Number.isInteger(w) && Number.isInteger(h)).toBe(true);
@@ -412,7 +413,7 @@ describe("pixelSnappedQuad", () => {
   });
 
   it("shrinks towards the middle of the base cell, not the sprite's", () => {
-    const tiny = pixelSnappedQuad(quad, { scale: 0.125, dropLevels: 0 });
+    const tiny = pixelSnappedQuad(quad, { scale: 0.125, dropLevels: 0 }, "isometric");
     expect(Math.abs(tiny.x - quad.pivotX)).toBeLessThanOrEqual(1);
     expect(Math.abs(tiny.y - quad.pivotY)).toBeLessThanOrEqual(1);
   });
@@ -423,10 +424,10 @@ describe("pixelSnappedQuad's drop", () => {
 
   it("lifts by whole pixels and reports the storeys actually drawn", () => {
     for (const levels of [0.1, 0.33, 1, 1.7]) {
-      const at = pixelSnappedQuad(quad, { scale: 1, dropLevels: levels });
+      const at = pixelSnappedQuad(quad, { scale: 1, dropLevels: levels }, "isometric");
       const liftPx = quad.centreX - at.x;
       expect(Number.isInteger(liftPx)).toBe(true);
-      expect(at.dropLevels * CELL_SIZE).toBeCloseTo(liftPx, 9);
+      expect(at.dropLevels * LEVEL_PX.isometric).toBeCloseTo(liftPx, 9);
     }
   });
 });
@@ -549,7 +550,11 @@ describe("pixelSnappedQuad's travel", () => {
   const quad = { centreX: 100, centreY: 200, pivotX: 100, pivotY: 200, w: 8, h: 8 };
 
   it("moves the quad by whole pixels and reports how far it drew it", () => {
-    const at = pixelSnappedQuad(quad, { scale: 1, dropLevels: 0, travel: { x: -1.3, y: 0.6 } });
+    const at = pixelSnappedQuad(
+      quad,
+      { scale: 1, dropLevels: 0, travel: { x: -1.3, y: 0.6 } },
+      "isometric",
+    );
     expect(at.travelPx).toEqual({ x: -10, y: 5 });
     expect(at.x - quad.centreX).toBe(at.travelPx.x);
     expect(at.y - quad.centreY).toBe(at.travelPx.y);

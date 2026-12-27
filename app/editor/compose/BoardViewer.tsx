@@ -50,7 +50,7 @@ function linkedCell(search: string): LinkedCell | null {
 function startingView({ chunks, spawn }: BoardOutline, linked: LinkedCell | null): ComposeView {
   const cell = linked ?? spawn;
   if (cell) {
-    const at = baseCellWorldOrigin(cell.x + 0.5, cell.y + 0.5, linked?.z ?? 0, 0);
+    const at = baseCellWorldOrigin(cell.x + 0.5, cell.y + 0.5, linked?.z ?? 0, 0, "oblique");
     return { cx: at.x, cy: at.y, zoom: 1 };
   }
   if (chunks.length === 0) return { cx: 0, cy: 0, zoom: 1 };
@@ -139,7 +139,7 @@ export function BoardViewer({
   const goTo = useCallback(
     (next: number) => {
       const to = Math.max(lowest, Math.min(highest, next));
-      const shift = levelScreenOffset(to - level);
+      const shift = levelScreenOffset(to - level, "oblique");
       setView((v) => ({ ...v, cx: v.cx + shift.x, cy: v.cy + shift.y }));
       setLevel(to);
     },

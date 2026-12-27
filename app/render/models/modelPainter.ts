@@ -8,13 +8,15 @@ type Painted = Pick<BodyModel, "paints" | "parts" | "poses" | "innerLinePx" | "g
 
 type Built = { mesh: THREE.Mesh; points: THREE.DataTexture };
 
-/** A rectangle of the sheet, and how the model stands in it. `foot` is kept from the last picture when absent. */
+/** A rectangle of the sheet, and how the model stands in it. `foot` and `scale` are kept from the last picture when absent. */
 type Picture = {
   x: number;
   y: number;
   w: number;
   h: number;
   foot?: { x: number; y: number };
+  /** Pixels to a unit along the ground, and upwards. */
+  scale?: readonly [number, number];
   poses: readonly [number, number];
   blend: number;
   turn: number;
@@ -40,7 +42,7 @@ export class ModelPainter {
     sheet: THREE.WebGLRenderTarget,
     modelId: string,
     model: Painted,
-    { x, y, w, h, foot, poses, blend, turn }: Picture,
+    { x, y, w, h, foot, scale, poses, blend, turn }: Picture,
   ) {
     renderer.setClearColor(0x000000, 0);
     sheet.scissorTest = true;
@@ -52,6 +54,7 @@ export class ModelPainter {
     writeModel(uniforms, model, points);
     uniforms.uPicture.value.set(w, h);
     if (foot) uniforms.uFoot.value.set(foot.x, foot.y);
+    if (scale) uniforms.uScale.value.set(...scale);
     uniforms.uPoses.value.set(poses[0], poses[1]);
     uniforms.uBlend.value = blend;
     uniforms.uHeading.value.set(Math.cos(turn), Math.sin(turn));

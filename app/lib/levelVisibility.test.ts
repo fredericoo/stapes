@@ -203,7 +203,7 @@ describe("the roof-cut probe", () => {
   it("excludes a roof just outside the Euclidean radius", () => {
     const map = mapAt([
       { x: 0, y: 0, z: 0, tiles: ["floor"] },
-      { x: 2, y: 2, z: 1, tiles: ["roof"] },
+      { x: -2, y: -2, z: 1, tiles: ["roof"] },
     ]);
     expect(cuts(map, tilesById, view, VIEW_RADIUS)).toBe(false);
   });
@@ -315,10 +315,10 @@ describe("content drawn over the viewer", () => {
       { x: 1, y: 0, z: 0, tiles: ["wall"] },
       { x: 0, y: 1, z: 0, tiles: ["wall"] },
       { x: 1, y: 1, z: 0, tiles: ["wall"] },
-      { x: 2, y: 2, z: 2, tiles: ["wall"] },
+      { x: 3, y: 3, z: 2, tiles: ["wall"] },
     ]);
     const cut = roofCutFor(map, tilesById, { x: 0, y: 0, z: 0 });
-    expect(cutHides(cut, 2, 2, 2)).toBe(true);
+    expect(cutHides(cut, 3, 3, 2)).toBe(true);
   });
 
   it("does not cut content up the north-west diagonal, which is drawn behind the viewer", () => {
@@ -413,10 +413,10 @@ describe("roofCutFor picks out one structure", () => {
     const map = mapAt([
       { x: 0, y: 0, tiles: ["floor"] },
       { x: 0, y: 0, z: 1, tiles: ["roof"] },
-      { x: 2, y: 2, z: 1, tiles: ["roof"] },
+      { x: -2, y: -2, z: 1, tiles: ["roof"] },
     ]);
     const cut = roofCutFor(map, tilesById, inside);
-    expect(cutHides(cut, 2, 2, 1)).toBe(false);
+    expect(cutHides(cut, -2, -2, 1)).toBe(false);
   });
 });
 

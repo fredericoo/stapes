@@ -11,7 +11,7 @@ import {
   depthBox,
   depthOriginAt,
   depthStackBias,
-  PX_PER_HEIGHT,
+  cellsPerLevel,
   spriteWorldOrigin,
   WADE_EDGE_PX,
   WADE_SINK_PX,
@@ -386,6 +386,7 @@ function poseTransitionMesh(
   pose: TransitionPose,
   movesBox: boolean,
   motion: TileMotion | undefined,
+  projection: Projection,
 ) {
   const ox = motion?.ox ?? 0;
   const oy = motion?.oy ?? 0;
@@ -399,6 +400,7 @@ function poseTransitionMesh(
       h: held.h,
     },
     pose,
+    projection,
   );
   held.mesh.scale.set(at.scaleX, at.scaleY, 1);
   held.mesh.position.set(at.x, at.y, 0);
@@ -932,7 +934,7 @@ export class WorldRenderer {
       this.applyMap(view.map, this.meshWindow(view), false);
       this.applyRoofCut(view.roofCut);
       this.flushChunkRebuilds();
-      this.buildQueuedChunks(this.cameraWindow(view));
+      this.buildQueuedChunks(this.meshWindow(view));
     });
     if (this.lightingEnabled) {
       this.time("light", () => this.updateLighting(view));
@@ -1011,6 +1013,7 @@ export class WorldRenderer {
       textures: this.textures,
       fallbackTexture: this.magentaTex,
       frameIndices: this.frameIndices,
+      projection: this.projection,
     };
   }
 
@@ -1257,20 +1260,16 @@ export class WorldRenderer {
   /** A floor at `elevAbs` is drawn shifted up and left by its height, as cabinet projection draws everything. */
   private addAreaCells(spec: AreaCellsOverlay) {
     if (spec.cells.length === 0) return;
-    const origins = spec.cells.map((cell) => ({
-      x: cell.x * CELL_SIZE - cell.elevAbs * PX_PER_HEIGHT,
-      y: cell.y * CELL_SIZE - cell.elevAbs * PX_PER_HEIGHT,
-    }));
+    const origins = spec.cells.map((cell) =>
+      baseCellWorldOrigin(cell.x, cell.y, 0, cell.elevAbs, this.projection),
+    );
     const fill = makeCellFill(origins, CELL_SIZE, spec.color, AREA_CELL_OPACITY);
     this.pulsingFills.push(fill.material as THREE.MeshBasicMaterial);
     this.overlays.add(fill);
   }
 
   private addCellFrame(spec: CellFrameOverlay) {
-    const origin = {
-      x: spec.x * CELL_SIZE - spec.elevAbs * PX_PER_HEIGHT,
-      y: spec.y * CELL_SIZE - spec.elevAbs * PX_PER_HEIGHT,
-    };
+    const origin = baseCellWorldOrigin(spec.x, spec.y, 0, spec.elevAbs, this.projection);
     this.overlays.add(
       makeCellFrame(origin, CELL_SIZE, CELL_FRAME_WIDTH_PX, spec.color, CELL_FRAME_OPACITY),
     );
@@ -1463,7 +1462,7 @@ export class WorldRenderer {
     if (this.sheltered.has(coordKey(x, y))) return false;
     if (fogReachAt(this.view?.weatherAreas ?? NO_WEATHER_AREAS, x, y) < 1) return false;
     const sky = z >= 0 ? 1 : this.skyFactorAt(x, y, z);
-    const origin = baseCellWorldOrigin(x, y, z, 0);
+    const origin = baseCellWorldOrigin(x, y, z, 0, this.projection);
     const viewer = this.weatherUniforms.uViewerPx.value;
     const cells =
       Math.hypot(origin.x + CELL_SIZE / 2 - viewer.x, origin.y + CELL_SIZE / 2 - viewer.y) /
@@ -1809,7 +1808,7 @@ export class WorldRenderer {
     entry.mesh.visible = !cutHides(this.roofCut, view.x, view.y, view.z);
 
     const localElev = view.elevAbs - view.z * HEIGHT_PER_LEVEL;
-    const baseOrigin = baseCellWorldOrigin(view.x, view.y, view.z, localElev);
+    const baseOrigin = baseCellWorldOrigin(view.x, view.y, view.z, localElev, this.projection);
     const origin = spriteWorldOrigin(baseOrigin, entry.base);
     const centreX = origin.x + entry.w / 2;
     const centreY = origin.y + entry.h / 2;
@@ -2127,17 +2126,24 @@ export class WorldRenderer {
     const base = this.cameraWindow(view);
     const viewerZ = viewCentreZ(view);
     const drawn = viewLevels(viewerZ);
+    const perLevel = cellsPerLevel(this.projection);
+    const lowest = Math.floor(drawn.z0 * perLevel) - LIGHT_WINDOW_MARGIN;
+    const highest = Math.ceil(drawn.z1 * perLevel) + LIGHT_WINDOW_MARGIN;
     return {
-      x0: base.x0 + drawn.z0 - LIGHT_WINDOW_MARGIN,
-      y0: base.y0 + drawn.z0 - LIGHT_WINDOW_MARGIN,
-      x1: base.x1 + drawn.z1 + LIGHT_WINDOW_MARGIN,
-      y1: base.y1 + drawn.z1 + LIGHT_WINDOW_MARGIN,
+      x0: base.x0 + lowest,
+      y0: base.y0 + lowest,
+      x1: base.x1 + highest,
+      y1: base.y1 + highest,
       levels: lightLevels(viewerZ),
     };
   }
 
   private meshWindow(view: WorldView): MeshWindow {
-    return { ...this.cameraWindow(view), levels: viewLevels(viewCentreZ(view)) };
+    return {
+      ...this.cameraWindow(view),
+      levels: viewLevels(viewCentreZ(view)),
+      cellsPerLevel: cellsPerLevel(this.projection),
+    };
   }
 
   private cameraWindow(view: WorldView): WorldRect {
@@ -2295,7 +2301,7 @@ export class WorldRenderer {
     this.meshedWindow = window;
   }
 
-  private buildQueuedChunks(window: WorldRect) {
+  private buildQueuedChunks(window: MeshWindow) {
     const map = this.prevMap;
     if (this.chunksToBuild.size === 0 || !map) return;
     buildQueuedNearestFirst(this.chunksToBuild, window, (key, z, chunk) => {
@@ -2704,7 +2710,7 @@ export class WorldRenderer {
       const art = mergedAnim ? frames[0]! : live;
 
       const foot = absoluteElevation(z, elev);
-      const baseOrigin = baseCellWorldOrigin(x, y, z, elev);
+      const baseOrigin = baseCellWorldOrigin(x, y, z, elev, this.projection);
       const origin = spriteWorldOrigin(baseOrigin, art.sprite.base);
       const rect = spriteRect(def.anchor, art.sprite);
       const w = rect.w * CELL_SIZE;
@@ -3070,7 +3076,7 @@ export class WorldRenderer {
   }
 
   private poseHeld(state: TransitionState, held: TransitionMesh, pose: TransitionPose) {
-    poseTransitionMesh(held, pose, movesBox(state.live), this.motionOf(held));
+    poseTransitionMesh(held, pose, movesBox(state.live), this.motionOf(held), this.projection);
     this.placeMovable(held.mesh);
   }
 

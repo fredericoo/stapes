@@ -2,6 +2,7 @@ import {
   absoluteElevation,
   baseCellWorldOrigin,
   drawOrder,
+  PX_PER_HEIGHT,
   pointedAt,
   screenToCoord,
   spriteWorldOrigin,
@@ -14,17 +15,23 @@ import { isInteractive, isMobileTile } from "../lib/interactions";
 import { type RoofCut, cutHides } from "../lib/levelVisibility";
 import { isSpanPart, spanAnchor } from "../lib/footprint";
 import { elevationAt, getStack } from "../lib/mapData";
-import { type ViewCamera, worldToScreen } from "../lib/projection";
+import {
+  GAME_PROJECTION,
+  type Projection,
+  type ViewCamera,
+  worldToScreen,
+} from "../lib/projection";
 import { getFrames } from "../lib/tileResolve";
 import type { MapFile, PlacedTile, StateSprites, TileDef, TileSprite } from "../lib/types";
-import { CELL_SIZE, MAX_LEVEL, MIN_LEVEL } from "../lib/types";
+import { CELL_SIZE, MAX_LEVEL, MAX_STACK_HEIGHT, MIN_LEVEL } from "../lib/types";
 
 export function footRect(
   x: number,
   y: number,
   z: number,
+  projection: Projection = GAME_PROJECTION,
 ): { x: number; y: number; w: number; h: number } {
-  const origin = baseCellWorldOrigin(x, y, z, 0);
+  const origin = baseCellWorldOrigin(x, y, z, 0, projection);
   return { x: origin.x, y: origin.y, w: CELL_SIZE, h: CELL_SIZE };
 }
 
@@ -148,7 +155,13 @@ function spriteCovers(
     z: cell.z,
   })?.[0];
   if (!frame) return false;
-  const base = baseCellWorldOrigin(cell.x, cell.y, cell.z, cell.elevation);
+  const base = baseCellWorldOrigin(
+    cell.x,
+    cell.y,
+    cell.z,
+    cell.elevation,
+    ctx.camera.projection ?? "oblique",
+  );
   const origin = spriteWorldOrigin(base, frame.sprite.base);
   const at = isMobileTile(def) ? besideUpright(ctx.camera, base, world) : world;
   return (
@@ -176,11 +189,10 @@ type SpriteReach = { left: number; right: number; up: number; down: number };
 const NO_REACH: SpriteReach = { left: 0, right: 0, up: 0, down: 0 };
 
 /**
- * Elevation draws a tile up and left of its foot by one cell per
- * `HEIGHT_PER_LEVEL` of stack beneath it, so feet that far right of and below
- * the pointer are searched too; two cells covers a stack eight units tall.
+ * Elevation draws a tile up and left of its foot, so feet that far right of and
+ * below the pointer are searched too, as far as the tallest stack moves one.
  */
-const ELEVATION_REACH_CELLS = 2;
+const ELEVATION_REACH_CELLS = Math.ceil((MAX_STACK_HEIGHT * PX_PER_HEIGHT) / CELL_SIZE);
 
 const reachByCatalogue = new WeakMap<Record<string, TileDef>, SpriteReach>();
 

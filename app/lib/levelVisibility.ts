@@ -2,6 +2,7 @@ import { chunkKeyAt, chunkKeyFor, getChunk, getStack } from "./mapData";
 import { type CellOcclusion, rayTransmission, stackOcclusion } from "./lighting";
 import type { ChunkCells, LevelChunks, MapFile, PlacedTile, TileDef } from "./types";
 import { CHUNK_SIZE, HEIGHT_PER_LEVEL, MAX_LEVEL, MIN_LEVEL, coordKey, levelKey } from "./types";
+import { stepsOver } from "./geometry";
 import { viewLevels } from "./view";
 
 export const VIEW_RADIUS = 2.5;
@@ -133,8 +134,8 @@ export function cutHidesWholeLevel(cut: RoofCut | undefined, z: number): boolean
 }
 
 /**
- * Where a `cutAlone` cell `k` levels up can be drawn over the viewer: round
- * the cell `k` along the diagonal, as the diagonal seed above, but centred
+ * Where a `cutAlone` cell can be drawn over the viewer: round the nearer of
+ * the cells `stepsOver` gives, as the diagonal seed below, but centred
  * half a cell further south-east and reaching a little more than a cell,
  * because a crown spreads past its own cell and rises above it.
  */
@@ -176,20 +177,25 @@ function cutSeeds(
     }
   }
   /**
-   * The projection draws `(x+k, y+k, z+k)` over the viewer's own cell, so that
+   * The projection draws cells further south-east on higher levels over the
+   * viewer's own cell (`stepsOver`), so that
    * content hides the viewer even when nothing is straight above them and a
    * wall on their own storey stops the probe from seeing under it.
    */
   for (let z = view.z + 1; z <= MAX_LEVEL; z++) {
-    const step = z - view.z;
-    const x = view.x + step;
-    const y = view.y + step;
-    const stack = getStack(map, x, y, z);
-    if (stack.length > 0 && !standsAlone(stack, tilesById)) seeds.push({ x, y, z });
+    const steps = stepsOver(z - view.z);
+    for (const dy of steps) {
+      for (const dx of steps) {
+        const x = view.x + dx;
+        const y = view.y + dy;
+        const stack = getStack(map, x, y, z);
+        if (stack.length > 0 && !standsAlone(stack, tilesById)) seeds.push({ x, y, z });
+      }
+    }
   }
   const top = viewLevels(view.z).z1;
   for (let z = view.z + 1; z <= top; z++) {
-    const step = z - view.z;
+    const step = stepsOver(z - view.z)[0]!;
     for (const [dx, dy] of ALONE_WINDOW) {
       const x = view.x + step + dx;
       const y = view.y + step + dy;
@@ -305,7 +311,7 @@ export function cutProbeChunks(map: MapFile, view: ViewAnchor, radius = VIEW_RAD
   const out: unknown[] = [];
   const { z0, z1 } = viewLevels(view.z);
   /** The `cutAlone` window runs down the diagonal to the top drawn level. */
-  const reach = Math.max(span, z1 - view.z + 2);
+  const reach = Math.max(span, stepsOver(z1 - view.z)[0]! + 2);
   const cx0 = Math.floor((view.x - span) / CHUNK_SIZE);
   const cx1 = Math.floor((view.x + reach) / CHUNK_SIZE);
   const cy0 = Math.floor((view.y - span) / CHUNK_SIZE);

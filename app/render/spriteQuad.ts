@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Projection } from "../lib/projection";
 import { baseCellWorldOrigin, spriteWorldOrigin } from "../lib/geometry";
 import { getFrames } from "../lib/tileResolve";
 import type { MapFile, PlacedTile, SpriteState, TileDef, TilesetDef } from "../lib/types";
@@ -17,6 +18,7 @@ export type SpriteQuad = {
 };
 
 export type SpriteQuadAssets = {
+  projection: Projection;
   tilesetById: Map<string, TilesetDef>;
   textures: Map<string, THREE.Texture>;
   fallbackTexture: THREE.Texture;
@@ -66,7 +68,10 @@ export function spriteQuadFor(
   const rect = spriteRect(def.anchor, frame.sprite);
   const tw = tileset?.width ?? CELL_SIZE;
   const th = tileset?.height ?? CELL_SIZE;
-  const origin = spriteWorldOrigin(baseCellWorldOrigin(x, y, z, elevation), frame.sprite.base);
+  const origin = spriteWorldOrigin(
+    baseCellWorldOrigin(x, y, z, elevation, assets.projection),
+    frame.sprite.base,
+  );
 
   return {
     x: origin.x,

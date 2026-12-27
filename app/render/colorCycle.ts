@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { PX_PER_HEIGHT } from "../lib/geometry";
 import { CELL_SIZE, type MapFile, type TileColorCycle, type TileDef } from "../lib/types";
 import { getStack } from "../lib/mapData";
 import {
@@ -357,7 +356,7 @@ export const COLOR_CYCLE_GLSL_FRAGMENT = `
   if (dot(cycleD, cycleD) < ${KEY_TOLERANCE_SQ.toExponential()}) {
     vec2 cyclePx = floor(vWorldPx) + 0.5;
     vec2 cycleUv = clamp(
-      (cyclePx - vBox.xy + ${glsl(CELL_SIZE)} + vBox.z * ${glsl(PX_PER_HEIGHT)}) / ${glsl(CELL_SIZE)},
+      (cyclePx - vBox.xy + ${glsl(CELL_SIZE)} + vBox.z * PX_PER_HEIGHT) / ${glsl(CELL_SIZE)},
       0.0,
       1.0
     );

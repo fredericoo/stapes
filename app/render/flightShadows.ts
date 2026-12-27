@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { flies, standingSurfacesBetween } from "../game/movement";
-import { PX_PER_HEIGHT } from "../lib/geometry";
+import { elevationScreenOffset } from "../lib/geometry";
+import { GAME_PROJECTION, type Projection } from "../lib/projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL, type MapFile, type TileDef } from "../lib/types";
 
 /** More fliers than this in view and the furthest from the camera go without a shadow. */
@@ -83,11 +84,13 @@ export function flightShadowFor(
   map: MapFile,
   tilesById: Record<string, TileDef>,
   placed: FlierPlacement,
+  projection: Projection = GAME_PROJECTION,
 ): FlightShadow | null {
   const def = tilesById[placed.tileId];
   if (!def || !flies(def)) return null;
-  const groundX = placed.feet.x + placed.footAbs * PX_PER_HEIGHT;
-  const groundY = placed.feet.y + placed.footAbs * PX_PER_HEIGHT;
+  const up = elevationScreenOffset(placed.footAbs, projection);
+  const groundX = placed.feet.x - up.x;
+  const groundY = placed.feet.y - up.y;
   const cellX = Math.floor(groundX / CELL_SIZE);
   const cellY = Math.floor(groundY / CELL_SIZE);
   const surfaceAbs = surfaceUnder(map, tilesById, cellX, cellY, placed.footAbs);
@@ -148,10 +151,10 @@ uniform int uFlightShadowCount;
  */
 export const FLIGHT_SHADOW_GLSL_FRAGMENT = `
 if (uFlightShadowCount > 0) {
-  float topEast = (vBox.x - depthPx.x) / ${PX_PER_HEIGHT.toFixed(1)};
-  float topSouth = (vBox.y - depthPx.y) / ${PX_PER_HEIGHT.toFixed(1)};
+  float topEast = (vBox.x - depthPx.x) / PX_PER_HEIGHT;
+  float topSouth = (vBox.y - depthPx.y) / PX_PER_HEIGHT;
   if (min(topEast, topSouth) >= vBox.w - 0.01) {
-    vec2 shadowGround = depthPx + vBox.w * ${PX_PER_HEIGHT.toFixed(1)};
+    vec2 shadowGround = depthPx + vBox.w * PX_PER_HEIGHT;
     for (int i = 0; i < ${MAX_FLIGHT_SHADOWS}; i++) {
       if (i >= uFlightShadowCount) break;
       vec4 shadow = uFlightShadows[i];

@@ -854,10 +854,26 @@ sprite is still oblique art.
 
 - **World pixels did not change.** With `u, v` the world pixels the renderer
   has always used, the screen is `x = u - v`, `y = (u + v) / 2`
-  (`app/lib/projection.ts`). A cell is a 16x8 diamond and a level is 8 pixels
-  straight up, because a level already moves the art 8 pixels left and 8 up.
-  Both views look along the same ray, so depth order, the roof cut and sight
-  need no second version. A different level height would break that.
+  (`app/lib/projection.ts`). A cell is a 16x8 diamond.
+- **A level is 12 pixels tall in the game and 8 in the map editor**
+  (`LEVEL_PX` in `app/lib/geometry.ts`). The editor's oblique sprites are drawn
+  for 8. The game's models are built for 8 and stretched, so to change the
+  game's height change that one number; whole pixels for each of the four height
+  units keep edges crisp. Depth holds at any height, because on one screen pixel
+  only elevation decides what is nearer.
+  - Code that draws in either view has to pass its projection to
+    `baseCellWorldOrigin` and the like, which otherwise take the game's. In the
+    shaders `PX_PER_HEIGHT` is a define that follows the view.
+  - A level moves the art a cell and a half, so what is drawn over a cell from
+    an odd number of levels up is four cells, not one. `stepsOver` gives them to
+    the roof cut and to `cameraSight.ts`.
+  - The light window and `INTEREST_REACH_CELLS` grow with the height. At 12 the
+    reach is exactly the 80 cells that five chunks hold. One more cell would
+    send every player 169 chunks instead of 121.
+  - Flat sprites with height leave gaps between levels, so a new tile that stands
+    up needs a model.
+  - A shot still counts a level as one cell of travel, so nothing about play
+    depends on the height.
 - **A `ViewCamera`'s `x, y` are screen pixels**, not world ones. In the oblique
   view the two are equal, so code that mixes them works there and is wrong only
   in the isometric view. Convert with `worldToScreen` and `screenToWorld`.
@@ -933,7 +949,7 @@ by `humanSheetId`, so everybody dressed alike shares pictures.
   (`TilePreview`), so a part needs its sprite as well.
 - **Every pose has to add the same parts in the same order**, because poses are
   blended part by part. Move a part in a pose; never leave it out.
-- **A bareheaded person is at most 8 pixels tall**, the height of a level, so
+- **A bareheaded person is at most 8 units tall**, the height of a level, so
   that they fit a door.
 - **There are no lines inside a figure.** A person is about four pixels wide
   inside the outline, and an inner line hid the eyes and the hands.
@@ -950,7 +966,9 @@ without a model keeps its sprite.
   a chunk names that place, so it could not be given away as a creature's is.
   Another page is another texture, and so another draw call for each chunk.
 - **A still model is drawn at the scale of the ground**, one art pixel to a
-  world pixel, or a counter would leave a gap to the next. Creatures are drawn
+  world pixel, or a counter would leave a gap to the next. Its height is
+  stretched to `LEVEL_PX`, except for the models in `items.json`, which meet no
+  wall and hold drawings copied pixel for pixel. Creatures are drawn
   narrower and taller than that to keep their proportions.
 - **A key is a tile id, or `id#face`** for a tile whose picture depends on its
   neighbours, its place or its variant. `faceKeysOf` names the face, and has to
@@ -2759,9 +2777,9 @@ at the floor above, which `fitsHeightAtElevation` allows because standing on a
 surface is not intersecting it.
 
 **The bill is paid in pixels, and it is the constraint to remember when
-authoring.** `PX_PER_HEIGHT` is `CELL_SIZE / HEIGHT_PER_LEVEL`, so one unit is
-2px. Anything a three-high body stands on *under a roof* has to be a single
-unit — 2px of apparent lift. That is the whole indoor furniture vocabulary:
+authoring.** `PX_PER_HEIGHT` is a quarter of a level, so one unit is 3px in
+the game. Anything a three-high body stands on *under a roof* has to be a single
+unit of lift. That is the whole indoor furniture vocabulary:
 `chair` and `stool` are 1, `table` and the crates stayed at 2 (half a level),
 and `barrel` is 3. They are deliberately things you walk around indoors rather
 than onto, and two barrels stacked are six units, which overflows into the
@@ -5461,7 +5479,7 @@ seeds daylight at its own boundary — a cave with a lit edge that moves as you
 walk. The terms are all somebody else's constants:
 
 ```
-half the view + VIEW_LEVEL_REACH + LIGHT_WINDOW_MARGIN + LIGHT_CHUNK_SIZE + LIGHT_APRON
+VIEW_REACH_CELLS + VIEW_LEVEL_REACH_CELLS + LIGHT_WINDOW_MARGIN + LIGHT_CHUNK_SIZE + LIGHT_APRON
 ```
 
 so widening any of them widens this in the same edit. The prefetch ring is

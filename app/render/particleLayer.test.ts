@@ -8,7 +8,7 @@ import { depthOriginUniforms, noSunUniforms, type LevelLightUniforms } from "./w
 import { type RoofCut, cutHides } from "../lib/levelVisibility";
 import { coordKey } from "../lib/types";
 import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../lib/types";
-import { depthBox, depthStackBias, fragDepth, PX_PER_HEIGHT } from "../lib/geometry";
+import { depthBox, depthStackBias, fragDepth, LEVEL_PX, PX_PER_HEIGHT } from "../lib/geometry";
 
 function lightUniforms(): LevelLightUniforms {
   return {
@@ -158,7 +158,7 @@ describe("where a particle lands", () => {
     const localElev = 1;
     const z = 2;
     const absolute = z * HEIGHT_PER_LEVEL + localElev;
-    const viaProjection = cell * CELL_SIZE - CELL_SIZE * z - PX_PER_HEIGHT * localElev;
+    const viaProjection = cell * CELL_SIZE - LEVEL_PX.isometric * z - PX_PER_HEIGHT * localElev;
     expect(particleWorldPx(cell, absolute)).toBeCloseTo(viaProjection);
   });
 });

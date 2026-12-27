@@ -92,7 +92,7 @@ function worldDocOf(tree: string | null): MapDoc {
 
 function viewOf(doc: MapDoc): ComposeView {
   const frame = doc.root.frame ?? { x: 0, y: 0, w: 1, h: 1 };
-  const centre = baseCellWorldOrigin(frame.x + frame.w / 2, frame.y + frame.h / 2, 0, 0);
+  const centre = baseCellWorldOrigin(frame.x + frame.w / 2, frame.y + frame.h / 2, 0, 0, "oblique");
   return { cx: centre.x, cy: centre.y, zoom: 1 };
 }
 

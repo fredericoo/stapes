@@ -334,7 +334,7 @@ export class VfxPreview {
     this.clearSubjectMesh();
 
     const rect = spriteRect(this.def.anchor, frame.sprite);
-    const baseOrigin = baseCellWorldOrigin(SUBJECT_CELL.x, SUBJECT_CELL.y, 0, 0);
+    const baseOrigin = baseCellWorldOrigin(SUBJECT_CELL.x, SUBJECT_CELL.y, 0, 0, "oblique");
     const origin = spriteWorldOrigin(baseOrigin, frame.sprite.base);
     const w = rect.w * CELL_SIZE;
     const h = rect.h * CELL_SIZE;
@@ -436,7 +436,7 @@ export class VfxPreview {
     const mesh = this.subject;
     const sprite = this.subjectSprite;
     if (!mesh || !sprite) return;
-    const at = pixelSnappedQuad(sprite, pose);
+    const at = pixelSnappedQuad(sprite, pose, "oblique");
     mesh.scale.set(at.scaleX, at.scaleY, 1);
     mesh.position.set(at.x, at.y, 0);
     mesh.updateMatrix();

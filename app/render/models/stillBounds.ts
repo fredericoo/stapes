@@ -6,7 +6,7 @@ const MARGIN_PX = 2;
 export type StillBounds = { left: number; right: number; top: number; bottom: number };
 
 /** The art pixels a model covers in any of its poses, measured from its foot on the screen. */
-export function stillBounds(model: StillModel, turn: number): StillBounds {
+export function stillBounds(model: StillModel, turn: number, upScale = 1): StillBounds {
   const bounds = { left: 0, right: 0, top: 0, bottom: 0 };
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
@@ -14,14 +14,14 @@ export function stillBounds(model: StillModel, turn: number): StillBounds {
     const east = x * cos - y * sin;
     const south = x * sin + y * cos;
     const across = east - south;
-    const down = (east + south) / 2 - z;
+    const down = (east + south) / 2 - z * upScale;
     bounds.left = Math.min(bounds.left, across - dx);
     bounds.right = Math.max(bounds.right, across + dx);
     bounds.top = Math.min(bounds.top, down - dy);
     bounds.bottom = Math.max(bounds.bottom, down + dy);
   };
   const round = (x: number, y: number, z: number, r: number, tall = r) =>
-    cover(x, y, z, r * Math.SQRT2, Math.hypot(r / Math.SQRT2, tall));
+    cover(x, y, z, r * Math.SQRT2, Math.hypot(r / Math.SQRT2, tall * upScale));
 
   for (const pose of model.poses) {
     model.parts.forEach(({ shape }, part) => {

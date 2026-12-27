@@ -11,7 +11,7 @@ import { CHUNK_SIZE } from "../lib/types";
 import type { MapFile } from "../lib/types";
 import { VIEW_LEVEL_REACH, viewLevels } from "../lib/view";
 
-const WINDOW = { x0: 10, y0: 10, x1: 25, y1: 25, levels: viewLevels(0) };
+const WINDOW = { x0: 10, y0: 10, x1: 25, y1: 25, levels: viewLevels(0), cellsPerLevel: 1 };
 
 function mapAt(...cells: Array<{ x: number; y: number; z: number }>): MapFile {
   let map = emptyMap();
@@ -57,9 +57,20 @@ describe("which chunks are worth meshing", () => {
     expect(keys.has(addressOf(low.x, low.y, low.z))).toBe(true);
   });
 
+  it("moves along by as many cells as a level is drawn tall", () => {
+    const window = { ...WINDOW, x1: 38, y1: 38 };
+    const at = 38 + VIEW_LEVEL_REACH * 1.5;
+    const map = mapAt({ x: at, y: at, z: VIEW_LEVEL_REACH });
+
+    const keys = (cellsPerLevel: number) => visibleChunkKeys(map, { ...window, cellsPerLevel }, 0);
+
+    expect(keys(1.5).size).toBe(1);
+    expect(keys(1).size).toBe(0);
+  });
+
   it("reaches far enough past the camera to catch a tall sprite", () => {
     const TALLEST_SPRITE_CELLS = 4;
-    const window = { x0: 4, y0: 4, x1: 12, y1: 12, levels: viewLevels(0) };
+    const window = { x0: 4, y0: 4, x1: 12, y1: 12, levels: viewLevels(0), cellsPerLevel: 1 };
     const below = {
       x: window.x1 + TALLEST_SPRITE_CELLS,
       y: window.y1 + TALLEST_SPRITE_CELLS,
@@ -113,7 +124,7 @@ describe("naming a chunk of a level", () => {
 });
 
 describe("whether a cell is inside what is drawn", () => {
-  const window = { x0: 0, y0: 0, x1: 20, y1: 20, levels: viewLevels(0) };
+  const window = { x0: 0, y0: 0, x1: 20, y1: 20, levels: viewLevels(0), cellsPerLevel: 1 };
 
   it("takes a cell inside the rect, margin included", () => {
     expect(cellInMeshWindow(window, 10, 10, 0)).toBe(true);

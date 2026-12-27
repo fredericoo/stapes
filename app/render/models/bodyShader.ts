@@ -1,22 +1,25 @@
 import * as THREE from "three";
+import { LEVEL_PX } from "../../lib/geometry";
 import { hexToRgb01, STAPES_PALETTE } from "../../lib/palette";
+import { CELL_SIZE } from "../../lib/types";
 
 /** A picture is this many art pixels square, with the body standing at its foot point. */
 export const PICTURE_PX = 80;
 export const PICTURE_FOOT = { x: 40, y: 56 } as const;
 
+/** Models take a level to be as tall as a cell is wide; this is how much taller it is drawn. */
+export const LEVEL_STRETCH = LEVEL_PX.isometric / CELL_SIZE;
+
 /**
  * Turned to isometric, the ground is drawn wider than a height is tall, by
  * √2 × cos 30°. A model is drawn narrower and taller to keep its proportions.
+ * It takes on half of a level's stretch as well, or it looks lost in a doorway.
  */
 const GROUND_SCALE = 0.88;
 const BODY_SCALE = new THREE.Vector2(
   GROUND_SCALE,
-  GROUND_SCALE * Math.SQRT2 * Math.cos(Math.PI / 6),
+  GROUND_SCALE * Math.SQRT2 * Math.cos(Math.PI / 6) * Math.sqrt(LEVEL_STRETCH),
 );
-
-/** A still thing has to meet the cells and levels around it, so it is drawn as the ground is. */
-const STILL_SCALE = new THREE.Vector2(1, 1);
 
 /** A limb thinner than this misses the middle of every pixel it crosses. */
 const LEAST_RADIUS_PX = 0.5;
@@ -187,12 +190,6 @@ export type BodyUniforms = {
   uPicture: { value: THREE.Vector2 };
 };
 
-export function stillMaterial() {
-  const material = bodyMaterial();
-  material.uniforms.uScale.value = STILL_SCALE;
-  return material;
-}
-
 export function bodyMaterial(): THREE.RawShaderMaterial & { uniforms: BodyUniforms } {
   const uniforms: BodyUniforms & { uPalette: { value: THREE.Color[] } } = {
     uPoints: { value: null },
@@ -201,7 +198,7 @@ export function bodyMaterial(): THREE.RawShaderMaterial & { uniforms: BodyUnifor
     uHeading: { value: new THREE.Vector2(1, 0) },
     uLinePx: { value: SILHOUETTE_ONLY_PX },
     uGloss: { value: NEVER_SHINES },
-    uScale: { value: BODY_SCALE },
+    uScale: { value: BODY_SCALE.clone() },
     uFoot: { value: new THREE.Vector2(PICTURE_FOOT.x, PICTURE_FOOT.y) },
     uPicture: { value: new THREE.Vector2(PICTURE_PX, PICTURE_PX) },
     uPalette: {

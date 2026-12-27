@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CELL_SIZE, type Frame, type Octant, type TileDef } from "../../lib/types";
-import { stillMaterial } from "./bodyShader";
+import { bodyMaterial, LEVEL_STRETCH } from "./bodyShader";
 import type { StillModel, StillModels } from "./format";
 import { ModelPainter, turnBetween } from "./modelPainter";
 import { stillBounds } from "./stillBounds";
@@ -32,6 +32,9 @@ type Wanted = { modelId: string; turn: number; picture: StillPicture; page: Page
 
 const SHEET = { width: PAGE_PX, height: PAGE_PX };
 
+/** A still thing is drawn at the scale of the ground, because it has to meet the cells and levels around it. */
+const upScale = (model: StillModel) => (model.loose ? 1 : LEVEL_STRETCH);
+
 const wholeCells = (px: number) => Math.ceil(px / CELL_SIZE) * CELL_SIZE;
 
 /**
@@ -41,7 +44,7 @@ const wholeCells = (px: number) => Math.ceil(px / CELL_SIZE) * CELL_SIZE;
 export class StillPictures {
   private readonly pages: Page[] = [];
   private readonly pictures = new Map<string, StillPicture>();
-  private readonly painter = new ModelPainter(stillMaterial());
+  private readonly painter = new ModelPainter(bodyMaterial());
   private wanted: Wanted[] = [];
 
   constructor(private readonly models: StillModels) {}
@@ -64,7 +67,7 @@ export class StillPictures {
 
     const model = this.models[modelId]!;
     const turn = turnBetween("s", facing);
-    const bounds = stillBounds(model, turn);
+    const bounds = stillBounds(model, turn, upScale(model));
     const w = wholeCells(bounds.right - bounds.left);
     const h = wholeCells(bounds.bottom - bounds.top);
     const { page, x, y } = this.room(w * model.poses.length, h, modelId);
@@ -105,6 +108,7 @@ export class StillPictures {
           w: picture.w,
           h: picture.h,
           foot: picture.foot,
+          scale: [1, upScale(model)],
           poses: [pose, pose],
           blend: 0,
           turn,

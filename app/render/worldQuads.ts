@@ -9,11 +9,11 @@ import {
   type DepthBox,
   type DepthOrigin,
   GROUND_DEPTH_ORIGIN,
-  PX_PER_HEIGHT,
+  pxPerHeight,
   RAY_DEPTH_ELEV,
 } from "../lib/geometry";
 import { type Projection, screenToWorld, wholePixel, worldToScreen } from "../lib/projection";
-import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../lib/types";
+import { CELL_SIZE } from "../lib/types";
 import { SUN_EDGE_ARC } from "../lib/sunSpan";
 import {
   FOG_CLEAR_CELLS,
@@ -224,12 +224,14 @@ export function noAnimUniforms(placeholder: THREE.Texture): LevelAnimUniforms {
   };
 }
 
-/** The two functions of the same names in `projection.ts`. */
+/** The two functions of the same names in `projection.ts`, and `pxPerHeight` in `geometry.ts`. */
 const PROJECTION_GLSL = `
 #ifdef ISOMETRIC
+#define PX_PER_HEIGHT ${glsl(pxPerHeight("isometric"))}
 vec2 worldToScreen(vec2 p) { return vec2(p.x - p.y, (p.x + p.y) * 0.5); }
 vec2 screenToWorld(vec2 p) { return vec2(p.y + p.x * 0.5, p.y - p.x * 0.5); }
 #else
+#define PX_PER_HEIGHT ${glsl(pxPerHeight("oblique"))}
 vec2 worldToScreen(vec2 p) { return p; }
 vec2 screenToWorld(vec2 p) { return p; }
 #endif
@@ -263,7 +265,7 @@ const SPLASH_STEPS = 3;
  * Bump the version suffix whenever this shader's source changes, or three.js
  * reuses the stale compiled program from its cache.
  */
-export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v25-terrain-surface";
+export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v26-level-height-by-view";
 
 function glsl(n: number): string {
   return Number.isInteger(n) ? `${n}.0` : `${n}`;
@@ -832,10 +834,10 @@ vec2 lightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
 bool litBySide = vLightScale.x < 0.0;
 vec2 facedCell = lightCell;
 if (litBySide) {
-  vec2 sides = (vBox.xy - depthPx) / ${glsl(PX_PER_HEIGHT)};
+  vec2 sides = (vBox.xy - depthPx) / PX_PER_HEIGHT;
   float seenElev = max(min(min(sides.x, sides.y), vBox.w), vBox.z);
   vec2 far = vBox.xy / ${glsl(CELL_SIZE)} - 1.0;
-  vec2 seen = clamp((depthPx + seenElev * ${glsl(PX_PER_HEIGHT)}) / ${glsl(CELL_SIZE)} - 0.5, far - vSpan + 0.5, far + 0.5);
+  vec2 seen = clamp((depthPx + seenElev * PX_PER_HEIGHT) / ${glsl(CELL_SIZE)} - 0.5, far - vSpan + 0.5, far + 0.5);
   lightCell = min(max(seen, far - vSpan + 1.0), far);
   facedCell = lightCell;
   if (seenElev < vBox.w) {
@@ -930,14 +932,14 @@ if (uFog > 0.0) {
 ${TRANSITION_GLSL_EDGE}
 // A ray cast from this pixel: each visible (south/east/top) face caps how far
 // it climbs before leaving the box, so the exit point is the lowest of them.
-float eastFace = (vBox.x - depthPx.x) / ${glsl(PX_PER_HEIGHT)};
-float southFace = (vBox.y - depthPx.y) / ${glsl(PX_PER_HEIGHT)};
+float eastFace = (vBox.x - depthPx.x) / PX_PER_HEIGHT;
+float southFace = (vBox.y - depthPx.y) / PX_PER_HEIGHT;
 float exitElev = min(min(eastFace, southFace), vBox.w);
 // The far (north/west) faces, as many cells of climb behind the near ones as
 // the box is wide or deep.
 float farFaceElev = max(
-  eastFace - vSpan.x * ${glsl(HEIGHT_PER_LEVEL)},
-  southFace - vSpan.y * ${glsl(HEIGHT_PER_LEVEL)}
+  eastFace - vSpan.x * ${glsl(CELL_SIZE)} / PX_PER_HEIGHT,
+  southFace - vSpan.y * ${glsl(CELL_SIZE)} / PX_PER_HEIGHT
 );
 // A surface above the exit point means the ray left without crossing a face —
 // art drawn outside its own silhouette — so it falls back to whichever
@@ -978,7 +980,7 @@ gl_FragDepth = clamp(
 // body's slot is two cells square and the box corner is empty.
 if (vWade.y > 0.0) {
   vec2 sunkFeet =
-    vBox.xy - ${glsl(CELL_SIZE / 2)} - vBox.z * ${glsl(PX_PER_HEIGHT)} + vWade.x;
+    vBox.xy - ${glsl(CELL_SIZE / 2)} - vBox.z * PX_PER_HEIGHT + vWade.x;
   vec2 fromFeet = sunkFeet - depthPx;
   float fromLine = min(fromFeet.x, fromFeet.y);
   // Rounds the corner between the cut's bottom and right edges to a quarter

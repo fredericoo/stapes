@@ -9,6 +9,9 @@ const ivec4 = (values: readonly number[]) => `ivec4(${values.join(", ")})`;
 const table = (type: string, name: string, rows: readonly string[]) =>
   `const ${type} ${name}[${rows.length}] = ${type}[${rows.length}](${rows.join(", ")});`;
 
+/** The size a passage's mouth and the steepness of the ground are given for, so neither changes with how tall a level is drawn. */
+const UNITS_PER_HEIGHT = CELL_SIZE / HEIGHT_PER_LEVEL;
+
 /** How steep ground can be and stay covered, as pixels climbed for each one crossed. */
 const COVERED_SLOPE = "0.95";
 
@@ -74,7 +77,7 @@ int shadeOf(ivec4 shades, float lit) {
 /** \`at\` is a point of the ground plane and its height, all in art pixels. */
 int terrainPaint(vec3 at, float height) {
   vec3 normal = normalize(vSlope);
-  float slope = length(vSlope.xy);
+  float slope = length(vSlope.xy) * ${UNITS_PER_HEIGHT}.0 / PX_PER_HEIGHT;
   float rough = terrainNoise(at * 0.45);
   float lit = dot(normal, normalize(vec3(-0.5, 0.45, 0.75)));
   bool away = normal.x + normal.y < 0.0;
@@ -109,7 +112,7 @@ int terrainPaint(vec3 at, float height) {
 /** Whether a pixel is in a passage's mouth: 0 is rock, 1 its dark side and 2 open air. */
 int passagePart(float height) {
   if (vPassage.y < 0.5) return 0;
-  float up = height * ${PX_PER_HEIGHT}.0;
+  float up = height * ${UNITS_PER_HEIGHT}.0;
   float fromMiddle = abs(vPassage.x);
   if (up > (fromMiddle < 2.0 ? 6.0 : 5.0) || fromMiddle > 3.0) return 0;
   return up < 2.0 && vPassage.x - up >= -3.0 ? 2 : 1;
@@ -127,7 +130,7 @@ if (vHeight < 0.0 || vHeight > ${HEIGHT_PER_LEVEL}.001) discard;
   int passage = passagePart(vHeight);
   if (passage == 2) discard;
   if (passage == 1) terrainElev += 0.1 - vHeight;
-  vec3 at = vec3(vWorldPx + vTerrainElev * ${PX_PER_HEIGHT}.0, vTerrainElev * ${PX_PER_HEIGHT}.0);
+  vec3 at = vec3(vWorldPx + vTerrainElev * PX_PER_HEIGHT, vTerrainElev * PX_PER_HEIGHT);
   int index = passage == 1 ? 0 : terrainPaint(floor(at + 0.5), vHeight);
   diffuseColor.rgb = uTerrainPalette[index];
 }

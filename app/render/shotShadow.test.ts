@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PX_PER_HEIGHT } from "../lib/geometry";
 import { emptyMap, replaceStack } from "../lib/mapData";
 import { tile } from "../lib/testTile";
 import type { MapFile, TileDef } from "../lib/types";
@@ -28,7 +29,7 @@ function row(rockUpTo: number): MapFile {
 /** The screen point of the middle of cell (x, 0) at `abs`, as the renderer draws it. */
 function standingAt(x: number, footAbs: number): ShotEnd {
   return {
-    ground: { x: (x + 0.5) * 8 - 2 * footAbs, y: 4 - 2 * footAbs },
+    ground: { x: (x + 0.5) * 8 - PX_PER_HEIGHT * footAbs, y: 4 - PX_PER_HEIGHT * footAbs },
     footAbs,
     shotAbs: footAbs + BODY_MIDDLE,
   };
@@ -56,7 +57,7 @@ describe("shotShadow", () => {
     const map = replaceStack(row(-1), 3, 0, 0, [{ tileId: "ground" }, { tileId: "block" }]);
     const low = { ...standingAt(0, 0), shotAbs: 1 };
     const at = shotShadow(map, tilesById, low, { ...standingAt(6, 0), shotAbs: 1 });
-    expect(at(0.5)).toEqual({ x: 28 - 2, y: 4 - 2 });
+    expect(at(0.5)).toEqual({ x: 28 - PX_PER_HEIGHT, y: 4 - PX_PER_HEIGHT });
   });
 
   it("keeps the shadow on the ground under a floor on the level above", () => {
@@ -69,6 +70,6 @@ describe("shotShadow", () => {
     const map = replaceStack(row(-1), 3, 0, 0, [{ tileId: "ground" }, { tileId: "wall" }]);
     const low = { ...standingAt(0, 0), shotAbs: 1 };
     const at = shotShadow(map, tilesById, low, { ...standingAt(6, 0), shotAbs: 1 });
-    expect(at(0.5)).toEqual({ x: 28 - 2, y: 4 - 2 });
+    expect(at(0.5)).toEqual({ x: 28 - PX_PER_HEIGHT, y: 4 - PX_PER_HEIGHT });
   });
 });

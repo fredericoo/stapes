@@ -38,14 +38,15 @@ export function flightScreenDelta(from: FlightPoint, to: FlightPoint): { dx: num
   };
 }
 
+/** Counts a level as one cell of travel, so how long a shot takes does not depend on how tall a level is drawn. */
 export function flightDurationMs(
   from: FlightPoint,
   to: FlightPoint,
   projectile: ProjectileBlock,
 ): number {
-  const { dx, dy } = flightScreenDelta(from, to);
-  const pxPerMs = (projectile.cellsPerSecond * CELL_SIZE) / MS_PER_SECOND;
-  return Math.max(MIN_FLIGHT_MS, Math.hypot(dx, dy) / pxPerMs);
+  const up = (to.elevAbs - from.elevAbs) / HEIGHT_PER_LEVEL;
+  const cells = Math.hypot(to.x - from.x - up, to.y - from.y - up);
+  return Math.max(MIN_FLIGHT_MS, (cells * MS_PER_SECOND) / projectile.cellsPerSecond);
 }
 
 const MS_PER_SECOND = 1000;

@@ -346,7 +346,7 @@ export function climbFromForSave(
   return any ? out : undefined;
 }
 
-/** A level is four height units so a body can be shorter than a storey. One unit is `PX_PER_HEIGHT` = 2px. */
+/** A level is four height units so a body can be shorter than a storey. One unit is drawn `PX_PER_HEIGHT` tall. */
 export const HEIGHT_PER_LEVEL = 4;
 
 /**
