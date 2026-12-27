@@ -1,0 +1,22 @@
+{
+  "time": "12:00",
+  "zoom": 5,
+  "look": [4, 4],
+  "cells": [
+    { "from": [-10, -10], "to": [18, 18], "tiles": ["grass-2"] },
+    { "at": [0, 0], "tiles": ["grass-2", { "tile": "bear", "facing": "e" }] },
+    { "at": [4, 0], "tiles": ["grass-2", { "tile": "yeti", "facing": "s" }] },
+    { "at": [8, 2], "tiles": ["grass-2", { "tile": "training-dummy", "facing": "s" }] },
+    { "at": [8, 5], "tiles": ["grass-2", { "tile": "icicle", "facing": "s" }] },
+    { "at": [0, 3], "tiles": ["grass-2", { "tile": "cat", "facing": "s" }] },
+    { "at": [1, 5], "tiles": ["grass-2", { "tile": "cat-black", "facing": "e" }] },
+    { "at": [3, 7], "tiles": ["grass-2", { "tile": "cat-white", "facing": "s" }] },
+    { "at": [5, 9], "tiles": ["grass-2", { "tile": "cat-tuxedo", "facing": "w" }] },
+    { "at": [5, 5], "tiles": ["grass-2", { "tile": "rat", "facing": "e" }] },
+    { "at": [6, 7], "tiles": ["grass-2", { "tile": "rabbit", "facing": "s" }] },
+    { "at": [8, 8], "tiles": ["grass-2", { "tile": "rabbit", "facing": "e" }] },
+    { "at": [2, 2], "tiles": ["grass-2", { "tile": "ember-wisp", "facing": "s" }] },
+    { "at": [4, 3], "tiles": ["grass-2", { "tile": "tide-wisp", "facing": "s" }] },
+    { "at": [7, 4], "tiles": ["grass-2", { "tile": "moss-wisp", "facing": "s" }] }
+  ]
+}

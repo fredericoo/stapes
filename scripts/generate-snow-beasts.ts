@@ -11,7 +11,9 @@ import {
   walkOf,
 } from "./quadruped-caster";
 import { paint, writeTileset } from "./tileset-output";
+import type { Vec3 } from "./limb-caster";
 import { SNOW_WOLF } from "./wolf-model";
+import { type Bone, FACE, type Part, YETI_SCALE, yetiBones } from "./yeti-model";
 
 const TILESET = "snow-beasts";
 
@@ -34,72 +36,6 @@ const NEIGHBOURS = [
 ] as const;
 
 const AROUND = [...NEIGHBOURS, [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
-
-type Vec3 = [number, number, number];
-
-/** What a ray met: fur, the bare skin of the hands, feet and face, or a horn. */
-type Part = "fur" | "skin" | "horn";
-
-/**
- * A body part in the yeti's own frame: `x` to its right hand, `y` ahead of
- * it, `z` up, in pixels from the middle of the cell it stands in. A part is a
- * rounded cone from `a` to `b`, or a ball when the two are one point. `limb`
- * names the parts whose fur runs together into one shape.
- */
-type Bone = { a: Vec3; b: Vec3; ra: number; rb: number; part: Part; limb: number; squash?: Vec3 };
-
-/** `step` is -1, 0 or 1: the left leg ahead, standing, or the right leg ahead. The arms swing against the legs. */
-function yetiBones(step: number): Bone[] {
-  const stride = 1.9 * step;
-  const swing = -1.5 * step;
-  const bob = step === 0 ? 0 : -0.4;
-  const bones: Bone[] = [];
-  const add = (limb: number, part: Part, a: Vec3, b: Vec3, ra: number, rb: number, squash?: Vec3) =>
-    bones.push({ a, b, ra, rb, part, limb, squash });
-
-  add(0, "fur", [0, -0.6, 5 + bob], [0, -0.6, 5 + bob], 3.8, 3.8);
-  add(0, "fur", [0, -0.4, 6.2 + bob], [0, 1.2, 9.6 + bob], 4.6, 5);
-  add(0, "fur", [0, -1.2, 11 + bob], [0, -1.2, 11 + bob], 3.4, 3.4);
-  add(0, "fur", [-5.6, 0.8, 10 + bob], [5.6, 0.8, 10 + bob], 3.1, 3.1);
-
-  add(1, "fur", [0, 3.5, 11.3 + bob], [0, 3.5, 11.3 + bob], 2.9, 2.9);
-  add(1, "fur", [0, 4.9, 10.2 + bob], [0, 4.9, 10.2 + bob], 1.9, 1.9);
-  for (const side of [-1, 1]) {
-    add(1, "horn", [1.9 * side, 3.2, 13.2 + bob], [3.9 * side, 3.6, 15.6 + bob], 1, 0.35);
-  }
-
-  for (const side of [-1, 1]) {
-    const reach = swing * side;
-    const limb = side > 0 ? 3 : 2;
-    const elbow: Vec3 = [9.6 * side, 1 + reach * 0.5, 7 + bob];
-    const wrist: Vec3 = [8.6 * side, 4.6 + reach, 3.4];
-    add(limb, "fur", [6.2 * side, 0.8, 10 + bob], elbow, 2.7, 2.4);
-    add(limb, "fur", elbow, wrist, 2.5, 3.1);
-    add(limb, "skin", [8.4 * side, 5.6 + reach, 2.4], [8.4 * side, 5.6 + reach, 2.4], 2.5, 2.5);
-  }
-
-  for (const side of [-1, 1]) {
-    const pace = stride * side;
-    const limb = side > 0 ? 5 : 4;
-    add(limb, "fur", [3 * side, -0.4, 5 + bob], [3.8 * side, 0.3 + pace, 2.2], 2.8, 2.4);
-    add(limb, "skin", [3.9 * side, 2 + pace, 1], [3.9 * side, 2 + pace, 1], 1, 1, [2.1, 3, 1.2]);
-  }
-  return bones.map((bone) => ({
-    ...bone,
-    a: grown(bone.a),
-    b: grown(bone.b),
-    ra: bone.ra * YETI_SCALE,
-    rb: bone.rb * YETI_SCALE,
-    squash: bone.squash && grown(bone.squash),
-  }));
-}
-
-/** The bones are written at the size of a tall man and the yeti is this much bigger, which is about the cyclops's bulk. */
-const YETI_SCALE = 1.1;
-
-function grown(v: Vec3): Vec3 {
-  return [v[0] * YETI_SCALE, v[1] * YETI_SCALE, v[2] * YETI_SCALE];
-}
 
 function hash3(x: number, y: number, z: number): number {
   let h = (x * 374761393 + y * 668265263 + z * 1274126177) | 0;
@@ -215,13 +151,6 @@ function toLocal(facing: Facing, p: Vec3): Vec3 {
   const y = p[1] - MIDDLE;
   return [x * facing.side[0] + y * facing.side[1], x * facing.ahead[0] + y * facing.ahead[1], p[2]];
 }
-
-/**
- * The face is the part of the head that turns this far towards `ahead`, below
- * `top`, a height in the bones' own size. It is bare skin and nothing else:
- * at this size a dark face reads as one, and eyes drawn on it do not.
- */
-const FACE = { turn: 0.3, top: 13.1 };
 
 type Sample = { index: number; depth: number; at: Vec3 };
 
