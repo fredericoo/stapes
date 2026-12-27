@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import type { TileDef } from "../lib/types";
-import { HumanTextures } from "./humanTextures";
-
-vi.mock("../lib/humanSheets", () => ({ humanSheetCanvas: () => new Promise(() => {}) }));
+import { describe, expect, it } from "vitest";
+import type { TileDef } from "../../lib/types";
+import { HumanModels } from "./humanModels";
 
 const FRAME_CELLS = 2;
 
@@ -30,14 +28,14 @@ function walker(id: string, human?: TileDef["human"]): TileDef {
   };
 }
 
-describe("HumanTextures.dress", () => {
+describe("HumanModels.dress", () => {
   const catalogue = {
     baker: walker("baker", { skin: "default", hair: "red", head: "bald" }),
     wolf: walker("wolf"),
   };
 
   it("re-anchors human tiles in a copy and never touches the catalogue it was given", () => {
-    const dressed = new HumanTextures(() => {}).dress(catalogue);
+    const dressed = new HumanModels(() => {}).dress(catalogue);
 
     expect(dressed).not.toBe(catalogue);
     expect(dressed.baker!.anchor.tilesetId).toMatch(/^human:/);
@@ -46,7 +44,7 @@ describe("HumanTextures.dress", () => {
   });
 
   it("hands back the same copy for the same catalogue, and the catalogue itself when nobody is human", () => {
-    const humans = new HumanTextures(() => {});
+    const humans = new HumanModels(() => {});
     const plain = { wolf: walker("wolf") };
 
     expect(humans.dress(catalogue)).toBe(humans.dress(catalogue));
