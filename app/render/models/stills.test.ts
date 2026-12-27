@@ -4,7 +4,12 @@ import tiles from "../../../data/tiles.json";
 import { faceKeysOf } from "../../lib/tileResolve";
 import { CELL_SIZE, type TileDef } from "../../lib/types";
 import { setStandingPoint, standUpright } from "../projectionMatrix";
-import { buildMergedQuadGeometry, buildSingleQuadGeometry, type Quad } from "../worldQuads";
+import {
+  buildMergedQuadGeometry,
+  buildSingleQuadGeometry,
+  buildSpreadQuadGeometry,
+  type Quad,
+} from "../worldQuads";
 import { NUMBERS_PER_PART, type StillModel, type StillModels } from "./format";
 import { StillPictures } from "./stillPictures";
 import { loadStillModels } from "./stills";
@@ -83,25 +88,26 @@ describe("StillPictures", () => {
 });
 
 describe("an upright quad of a merged geometry", () => {
+  const foot = { x: 37, y: 84 };
+  const quad = {
+    x: foot.x - 11,
+    y: foot.y - 20,
+    w: 24,
+    h: 32,
+    u0: 0,
+    v0: 0,
+    u1: 1,
+    v1: 1,
+    box: { eastPx: 0, southPx: 0, foot: 0, top: 0 },
+    stackBias: 0,
+    lightX0: 0,
+    lightY0: 0,
+    lightX1: 1,
+    lightY1: 1,
+    unlit: false,
+  } satisfies Quad;
+
   it("stands where the same quad stands as a mesh of its own", () => {
-    const foot = { x: 37, y: 84 };
-    const quad = {
-      x: foot.x - 11,
-      y: foot.y - 20,
-      w: 24,
-      h: 32,
-      u0: 0,
-      v0: 0,
-      u1: 1,
-      v1: 1,
-      box: { eastPx: 0, southPx: 0, foot: 0, top: 0 },
-      stackBias: 0,
-      lightX0: 0,
-      lightY0: 0,
-      lightX1: 1,
-      lightY1: 1,
-      unlit: false,
-    } satisfies Quad;
     const merged = buildMergedQuadGeometry([{ ...quad, upright: foot }]);
     const mesh = new THREE.Mesh(buildSingleQuadGeometry(quad));
     mesh.position.set(quad.x + quad.w / 2, quad.y + quad.h / 2, 0);
@@ -114,5 +120,13 @@ describe("an upright quad of a merged geometry", () => {
       expect(corner.getX(i)).toBeCloseTo(alone.getX(i));
       expect(corner.getY(i)).toBeCloseTo(alone.getY(i));
     }
+  });
+
+  it("is left to its mesh when it is one of a pile that can fall", () => {
+    const pile = buildSpreadQuadGeometry({ ...quad, upright: foot }, [
+      { dx: 3, dy: -2, stackNudge: 0 },
+    ]);
+    const corner = pile.getAttribute("position");
+    expect([corner.getX(0), corner.getY(0)]).toEqual([3 - quad.w / 2, -2 + quad.h / 2]);
   });
 });

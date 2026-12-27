@@ -927,9 +927,16 @@ without a model keeps its sprite.
 - **Lengths start from the middle of the tile's footprint**, not of its anchor
   cell, so a bed turned round stays on its two cells.
 - **A model with several poses plays them through the frame table** that merged
-  sprites use. One that can be moved is a mesh of its own and shows one pose.
+  sprites use, or as a mesh of its own if it can be moved.
 - **Changing projection discards the geometry**, because the quads of models
   stand upright on one screen only.
+- **Small things turn their front to the viewer**, which is south-east. The
+  ground is seen at a slant, so a rune's mark or a tunic lying square to the
+  cell cannot be made out. `standing` in `scripts/still-models/flat-art.ts`
+  stands a rune on edge with one pixel of its drawing to one on the screen.
+- **Icons in the bag and on cards are still the tile's sprite**, so an item
+  keeps its drawing in `data/tilesets/`. Runes and hides are also cut from it at
+  bake time.
 - **`bare` leaves a part without an outline**, for a side that meets a
   neighbour. The outline is drawn behind the model, so a part inside another
   has none to begin with.

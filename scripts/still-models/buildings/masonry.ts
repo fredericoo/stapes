@@ -148,14 +148,6 @@ function timberBlock(): PropModel {
   return m;
 }
 
-function rubble(stones: readonly (readonly [number, number, number])[]): PropModel {
-  const m = model();
-  stones.forEach(([x, y, r], i) => {
-    m.ball([x, y, r * 0.55], [r, r * 0.85, r * 0.75], i % 3 === 1 ? [25, 22, 8] : [27, 25, 22]);
-  });
-  return m;
-}
-
 export const MASONRY: Record<string, PropModel> = {
   plaster: block(model(), 4, PLASTER),
   "marble-block": dressedBlock(4, MARBLE, [27, 25, 22]),
@@ -170,16 +162,4 @@ export const MASONRY: Record<string, PropModel> = {
   "marble-pillar-middle-cracked-2": pillar({ cracked: -75 }),
   "marble-pillar-top-cracked": pillar({ capital: true, cracked: -10 }),
   "marble-pillar-broken": brokenPillar(),
-  "rubble#0": rubble([
-    [-1.6, -0.8, 1.7],
-    [1.6, 0.4, 1.4],
-    [-0.4, 2.2, 1],
-    [2.4, -2, 0.9],
-  ]),
-  "rubble#1": rubble([
-    [1.2, -1.2, 1.8],
-    [-2, 0.6, 1.3],
-    [0.8, 2, 1.1],
-    [-0.8, -2.6, 0.8],
-  ]),
 };
