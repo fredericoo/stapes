@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { HumanTextures } from "./humanTextures";
+import { isHumanSheetId } from "../lib/humanSprite";
+import { HumanModels } from "./models/humanModels";
 import { tilesetUrl } from "../lib/api";
 import {
   absoluteElevation,
@@ -703,14 +704,7 @@ export class WorldRenderer {
   private tilesets: TilesetDef[] = [];
   private tilesetById = new Map<string, TilesetDef>();
   private tilesById: Record<string, TileDef> = {};
-  private humans = new HumanTextures((tileset, texture) => {
-    this.tilesetById.set(tileset.id, tileset);
-    this.textures.set(tileset.id, texture);
-    if (!this.assetsReady || this.disposed) return;
-    this.prevMap = null;
-    if (this.view) this.applyMap(this.view.map, this.meshWindow(this.view), true);
-    this.needsRender = true;
-  });
+  private humans = new HumanModels((tileset) => this.tilesetById.set(tileset.id, tileset));
   private levelGroups = new Map<number, THREE.Group>();
   private chunkGeometry = new Map<string, ChunkGeometry>();
   private meshedWindow: MeshWindow | null = null;
@@ -865,7 +859,7 @@ export class WorldRenderer {
   setAssets(tilesets: TilesetDef[], tilesById?: Record<string, TileDef>) {
     this.tilesets = tilesets;
     this.tilesetById = new Map(tilesets.map((t) => [t.id, t]));
-    for (const { tileset } of this.humans.ready()) this.tilesetById.set(tileset.id, tileset);
+    for (const tileset of this.humans.tilesets()) this.tilesetById.set(tileset.id, tileset);
     if (tilesById) this.tilesById = this.humans.dress(tilesById);
     this.assetsReady = false;
     void this.preloadTextures().then(() => {
@@ -1579,7 +1573,6 @@ export class WorldRenderer {
     this.renderer.dispose();
     this.lightBaker?.dispose();
     this.lightBaker = null;
-    this.humans.dispose();
     for (const tex of this.textures.values()) tex.dispose();
     for (const mat of this.materials.values()) mat.dispose();
     this.lights.dispose();
@@ -1935,7 +1928,9 @@ export class WorldRenderer {
   private async preloadTextures() {
     if (!this.bodies) {
       const { default: models } = await import("./models/bodies.json");
-      const pictures = new BodyPictures(models as unknown as BodyModels);
+      const pictures = new BodyPictures(models as unknown as BodyModels, (id) =>
+        this.humans.modelOf(id),
+      );
       this.bodies = { pictures, poses: new BodyPoses(pictures) };
     }
     await Promise.all(
@@ -2564,7 +2559,8 @@ export class WorldRenderer {
 
       const animates = frames.length > 1;
       const forming = this.formingTransitionAt(x, y, z, stackIndex, placed);
-      const modelled = this.bodies?.pictures.modelFor(def.id) !== undefined;
+      const modelId = isHumanSheetId(tileset.id) ? tileset.id : def.id;
+      const modelled = this.bodies?.pictures.modelFor(modelId) !== undefined;
       const moves = isMobileTile(def);
       const separate = moves || forming !== undefined;
       const mergedAnim =
@@ -2618,7 +2614,7 @@ export class WorldRenderer {
           : undefined;
       const body: BuildItem["body"] = modelled
         ? {
-            modelId: def.id,
+            modelId,
             identity: placementIdentity(placed) ?? instanceKey,
             facing: placed.direction ?? "s",
             spriteWidthPx: w,
