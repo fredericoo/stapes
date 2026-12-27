@@ -10,8 +10,16 @@ function recorder() {
 }
 
 describe("HeldDirections", () => {
-  it("walks the way the last press pointed", () => {
+  it("walks between two keys held together, then the newest of them", () => {
     const { input, latest } = recorder();
+    input.press("e");
+    input.press("n");
+    expect(latest()!.directions).toEqual(["e", "n", "ne"]);
+  });
+
+  it("turns to the last key pressed when asked only to face", () => {
+    const { input, latest } = recorder();
+    input.setModifiers({ faceOnly: true, preferDescend: false });
     input.press("e");
     input.press("n");
     expect(latest()!.directions).toEqual(["e", "n"]);

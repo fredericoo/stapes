@@ -1,3 +1,4 @@
+import { walkDistance } from "../app/game/distance";
 import type { ActorSnapshot } from "../app/game/GameSession";
 import { PLAYER_TILE_ID } from "../app/game/constants";
 import type { NavGoal } from "../app/game/navigation";
@@ -51,6 +52,6 @@ export function companyGoal(leader: Coord): NavGoal {
   const apart = (cell: Coord) => Math.abs(cell.x - leader.x) + Math.abs(cell.y - leader.y);
   return {
     reached: (cell) => cell.z === leader.z && apart(cell) <= COMPANY_CELLS,
-    estimate: (cell) => Math.max(0, apart(cell) - COMPANY_CELLS),
+    estimate: (cell) => Math.max(0, walkDistance(cell, leader) - COMPANY_CELLS),
   };
 }

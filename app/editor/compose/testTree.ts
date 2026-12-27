@@ -1,6 +1,6 @@
 import tilesRaw from "../../../data/tiles.json";
 import { PLAYER_TILE_ID } from "../../game/constants";
-import { navigationLegs, settleAt, type NavWorld } from "../../game/navigation";
+import { navigationLegs, plannerFor, settleAt, type NavWorld } from "../../game/navigation";
 import { wadesIn } from "../../game/pathfinding";
 import { cellKey } from "../../game/pressurePlates";
 import { getStack } from "../../lib/mapData";
@@ -162,8 +162,9 @@ export function reach(built: BuildResult, from: Spot, opts: WalkOptions = {}): M
   const dry = !opts.wading && !wadesIn(world.board, start, tilesById);
   const seen = new Map([[cellKey(start), start]]);
   const queue = [start];
+  const planner = plannerFor(world);
   for (let head = 0; head < queue.length; head++) {
-    for (const leg of navigationLegs(world, queue[head]!)) {
+    for (const leg of navigationLegs(world, queue[head]!, planner)) {
       const key = cellKey(leg.to);
       if (seen.has(key)) continue;
       if (dry && wadesIn(world.board, leg.to, tilesById)) continue;

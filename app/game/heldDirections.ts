@@ -1,22 +1,30 @@
 import type { GameInput } from "./GameSession";
-import type { Direction } from "../lib/types";
+import type { Octant } from "../lib/types";
+import { CAMERA_TURN, onScreenToWorld, steer } from "./steering";
 
+/**
+ * Keys and the touch pad press directions on the screen, which `steer` turns
+ * into directions in the world. `setAuto` takes a direction in the world.
+ */
 export class HeldDirections {
-  private readonly held: Direction[] = [];
-  private auto: Direction | null = null;
+  private readonly held: Octant[] = [];
+  private auto: Octant | null = null;
   private faceOnly = false;
   private preferDescend = false;
 
-  constructor(private readonly apply: (input: GameInput) => void) {}
+  constructor(
+    private readonly apply: (input: GameInput) => void,
+    private readonly cameraTurn: number = CAMERA_TURN,
+  ) {}
 
-  press(direction: Direction) {
+  press(direction: Octant) {
     this.auto = null;
     this.remove(direction);
     this.held.push(direction);
     this.sync();
   }
 
-  setAuto(direction: Direction | null) {
+  setAuto(direction: Octant | null) {
     if (direction === this.auto) return;
     this.auto = direction;
     this.sync();
@@ -30,7 +38,7 @@ export class HeldDirections {
     return this.held.length > 0;
   }
 
-  release(direction: Direction) {
+  release(direction: Octant) {
     if (!this.remove(direction)) return;
     this.sync();
   }
@@ -59,23 +67,28 @@ export class HeldDirections {
     this.sync();
   }
 
-  private remove(direction: Direction): boolean {
+  private remove(direction: Octant): boolean {
     const at = this.held.indexOf(direction);
     if (at < 0) return false;
     this.held.splice(at, 1);
     return true;
   }
 
+  private steered(): Octant[] {
+    if (this.faceOnly) return this.held.map((way) => onScreenToWorld(way, this.cameraTurn));
+    return steer(this.held, this.cameraTurn);
+  }
+
   private sync() {
     this.apply({
-      directions: this.auto ? [this.auto] : [...this.held],
+      directions: this.auto ? [this.auto] : this.steered(),
       faceOnly: this.faceOnly,
       preferDescend: this.preferDescend,
     });
   }
 }
 
-const KEY_TO_DIRECTION: Record<string, Direction> = {
+const KEY_TO_DIRECTION: Record<string, Octant> = {
   ArrowUp: "n",
   ArrowDown: "s",
   ArrowLeft: "w",

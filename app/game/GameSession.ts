@@ -110,6 +110,7 @@ import {
   isDirectional,
   levelKey,
   resolveActor,
+  type Octant,
 } from "../lib/types";
 import {
   canPlace,
@@ -376,7 +377,7 @@ import {
 import { mintCellItemIds, mintItemIds, stackNeedsItemIds } from "./itemIds";
 import { isPooledStack } from "../lib/stackPool";
 import { dodgeAway, knockedBack, outranksSwing, swingToward, type StrikeState } from "./strike";
-import { planDistanceSq, type ReachPoint } from "./distance";
+import { planDistanceSq, walkDistance, type ReachPoint } from "./distance";
 import { type BodyBoard, nearestOnTiles, TileColumns } from "./nearestBody";
 import {
   ageEffects,
@@ -430,6 +431,7 @@ import {
 } from "./mapMutations";
 import {
   canWalk,
+  canWalkDiagonally,
   type CanWalkOpts,
   type WalkCheck,
   DIR_DELTA,
@@ -437,7 +439,9 @@ import {
   groundWalkSpeedPercent,
   standingSurfacesBetween,
   standingAbs,
+  sidesOf,
   stepDirection,
+  stepDurationMs,
   surfacesInClimbBand,
   wadesAt,
   walkDurationMsFor,
@@ -624,7 +628,7 @@ export type FallState = {
 };
 
 export type GameInput = {
-  directions: Direction[];
+  directions: Octant[];
   faceOnly?: boolean;
   preferDescend?: boolean;
 };
@@ -791,7 +795,7 @@ const STACK_LOOSE_GRAVITY = 1 << 6;
 const STACK_AFFLICTS = 1 << 7;
 const STACK_UNOWNED_BODY = 1 << 8;
 
-const SHELTER_MAX_NODES = 256;
+const SHELTER_MAX_NODES = 384;
 
 const SHELTER_MEMORY_MS = 4000;
 
@@ -950,10 +954,10 @@ type RouteStepAsk = {
   maxNodes: number;
 };
 
-/** Arrives on any of the eight cells round `goal` on its level, a diagonal one being two steps out. */
+/** Arrives on any of the eight cells round `goal` on its level, a diagonal one being √2 out. */
 function cornerOf(goal: Coord): Reaching {
   return {
-    within: 2,
+    within: Math.SQRT2,
     accepts: (at) =>
       at.z === goal.z && Math.max(Math.abs(at.x - goal.x), Math.abs(at.y - goal.y)) === 1,
   };
@@ -1047,6 +1051,7 @@ type ActorRuntime = {
   pvp: boolean;
   hidden: boolean;
   input: GameInput;
+  strideCarryMs: number;
   walk: WalkState | null;
   fall: FallState | null;
   slide: SlideState | null;
@@ -1118,7 +1123,7 @@ type StepChecks = {
   map: MapFile;
   loc: ActorLocation;
   def: TileDef;
-  walks: Partial<Record<Direction, WalkCheck>>;
+  walks: Partial<Record<Octant, WalkCheck>>;
   leaves: Partial<Record<Direction, boolean>>;
 };
 
@@ -1504,6 +1509,7 @@ export class GameSession implements PlaySession {
       pvp: opts.pvp ?? false,
       hidden: !resident && opts.hidden === true,
       input: { directions: [] },
+      strideCarryMs: 0,
       walk: null,
       fall: null,
       slide: null,
@@ -5469,7 +5475,7 @@ export class GameSession implements PlaySession {
 
   private walkCheck(
     loc: ActorLocation,
-    direction: Direction,
+    direction: Octant,
     def: TileDef,
     opts?: CanWalkOpts,
   ): WalkCheck {
@@ -5478,7 +5484,21 @@ export class GameSession implements PlaySession {
       return canWalk(this.map, from, direction, def, this.tilesById, opts);
     }
     const checks = this.stepChecksAt(loc, def);
-    return (checks.walks[direction] ??= canWalk(this.map, from, direction, def, this.tilesById));
+    const sides = flies(def) ? null : sidesOf(direction);
+    return (checks.walks[direction] ??= sides
+      ? canWalkDiagonally(
+          this.map,
+          {
+            x: loc.x,
+            y: loc.y,
+            abs: standingAbs(this.map, loc.x, loc.y, loc.z, loc.stackIndex, this.tilesById),
+          },
+          sides,
+          (side) => this.walkCheck(loc, side, def),
+          def,
+          this.tilesById,
+        )
+      : canWalk(this.map, from, direction, def, this.tilesById));
   }
 
   private stepLeavesGround(loc: ActorLocation, direction: Direction, def: TileDef): boolean {
@@ -5936,11 +5956,7 @@ export class GameSession implements PlaySession {
     if (refuge.x === here.x && refuge.y === here.y && refuge.z === here.z) {
       return false;
     }
-    return this.stepsApart(refuge, threat) > this.stepsApart(here, threat);
-  }
-
-  private stepsApart(a: Coord, b: Coord): number {
-    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+    return walkDistance(refuge, threat) > walkDistance(here, threat);
   }
 
   private findRefugeFor(
@@ -6219,14 +6235,17 @@ export class GameSession implements PlaySession {
     return this.consume({ kind: "floor", ref: { ...at, stackIndex } }, actor.id);
   }
 
-  private walkDurationOf(actor: ActorRuntime, from: ActorLocation): number {
+  private walkDurationOf(actor: ActorRuntime, from: ActorLocation, direction: Octant): number {
     const def = this.defFor(actor);
     const speedPercent =
       walkSpeedPercentFrom(actor.statuses, this.statusDefs) +
       groundWalkSpeedPercent(this.map, from, this.tilesById);
     const stateMs = this.brainStateWalkDurationMs(actor, def);
-    if (stateMs === undefined) return walkDurationMsFor(def, speedPercent);
-    return walkDurationFrom(stateMs, speedPercent);
+    const straightMs =
+      stateMs === undefined
+        ? walkDurationMsFor(def, speedPercent)
+        : walkDurationFrom(stateMs, speedPercent);
+    return stepDurationMs(straightMs, direction);
   }
 
   private brainStateWalkDurationMs(actor: ActorRuntime, def: TileDef): number | undefined {
@@ -8052,6 +8071,7 @@ export class GameSession implements PlaySession {
 
   private tickMotion(actor: ActorRuntime, tickMs: number) {
     const from = this.locate(actor);
+    actor.strideCarryMs = 0;
     this.advanceMotion(actor, tickMs);
     if (actor.fall) return;
 
@@ -8290,6 +8310,13 @@ export class GameSession implements PlaySession {
     );
     this.forgetWalk(actor);
     actor.walk = null;
+    /**
+     * A diagonal does not last a whole number of ticks. The time it ran over is
+     * given to the step that follows in the same tick, or every diagonal would
+     * be up to a tick slower here than in the browser's prediction.
+     */
+    const diagonal = w.from.x !== w.to.x && w.from.y !== w.to.y;
+    actor.strideCarryMs = diagonal ? Math.max(0, w.elapsedMs - w.durationMs) : 0;
   }
 
   private destinationTaken(cell: Coord, except: ActorRuntime): boolean {
@@ -8357,9 +8384,9 @@ export class GameSession implements PlaySession {
     actor.walk = {
       from: { x: loc.x, y: loc.y, z: loc.z },
       to: choice.step.to,
-      direction: choice.step.direction,
-      elapsedMs: 0,
-      durationMs: this.walkDurationOf(actor, loc),
+      direction: choice.facing,
+      elapsedMs: actor.strideCarryMs,
+      durationMs: this.walkDurationOf(actor, loc, choice.step.direction),
     };
     const key = walkKey(choice.step.to);
     const walkers = this.walkingInto.get(key);
@@ -8375,7 +8402,7 @@ export class GameSession implements PlaySession {
    */
   requestStep(
     id: string,
-    toward: Direction | Coord,
+    toward: Octant | Coord,
     opts?: { preferDescend?: boolean },
   ): "started" | "later" | "refused" {
     const actor = this.actor(id);

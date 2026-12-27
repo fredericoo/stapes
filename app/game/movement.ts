@@ -15,13 +15,14 @@ import {
   walkableFloorAbove,
 } from "../lib/mapData";
 import { stackOcclusion } from "../lib/lighting";
-import type { Coord, Direction, MapFile, PlacedTile, TileDef } from "../lib/types";
+import type { Coord, Direction, MapFile, Octant, PlacedTile, TileDef } from "../lib/types";
 import {
   DIRECTIONS,
   HEIGHT_PER_LEVEL,
   MAX_LEVEL,
   MAX_STACK_HEIGHT,
   MIN_LEVEL,
+  OCTANTS,
   coordKey,
   resolveActor,
   resolveClimbFrom,
@@ -29,20 +30,44 @@ import {
 import { walkDurationFrom } from "../lib/walkSpeed";
 import type { FitOpts } from "../lib/validation";
 import { fitsAtElevation, fitsTile } from "../lib/validation";
-import { MAX_CLIMB_HEIGHT, PLAYER_TILE_ID, WALK_DURATION_MS } from "./constants";
+import { MAX_CLIMB_HEIGHT, PLAYER_TILE_ID, TICK_MS, WALK_DURATION_MS } from "./constants";
 import { normalizeStandingCell } from "./mapMutations";
+import { wholeTicksMs } from "./ticks";
 
-export const DIR_DELTA: Record<Direction, { dx: number; dy: number }> = {
+export const DIR_DELTA: Record<Octant, { dx: number; dy: number }> = {
   n: { dx: 0, dy: -1 },
+  ne: { dx: 1, dy: -1 },
   e: { dx: 1, dy: 0 },
+  se: { dx: 1, dy: 1 },
   s: { dx: 0, dy: 1 },
+  sw: { dx: -1, dy: 1 },
   w: { dx: -1, dy: 0 },
+  nw: { dx: -1, dy: -1 },
 };
 
-export function stepDirection(from: Coord, to: Coord): Direction | null {
+type DiagonalSides = readonly [across: Direction, along: Direction];
+
+const DIAGONAL_SIDES: Partial<Record<Octant, DiagonalSides>> = {
+  ne: ["e", "n"],
+  se: ["e", "s"],
+  sw: ["w", "s"],
+  nw: ["w", "n"],
+};
+
+/** The two straight directions a diagonal lies between, east or west first; null for a straight one. */
+export function sidesOf(direction: Octant): DiagonalSides | null {
+  return DIAGONAL_SIDES[direction] ?? null;
+}
+
+/** Bodies are drawn in four facings, so a diagonal step is drawn from the side. */
+export function facingFor(direction: Octant): Direction {
+  return sidesOf(direction)?.[0] ?? (direction as Direction);
+}
+
+export function stepDirection(from: Coord, to: Coord): Octant | null {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  for (const direction of DIRECTIONS) {
+  for (const direction of OCTANTS) {
     const delta = DIR_DELTA[direction];
     if (delta.dx === dx && delta.dy === dy) return direction;
   }
@@ -67,6 +92,17 @@ export function resolveWalkDurationMs(def: TileDef): number {
 
 export function walkDurationMsFor(def: TileDef, speedPercent: number): number {
   return walkDurationFrom(resolveWalkDurationMs(def), speedPercent);
+}
+
+/**
+ * How long one step takes, given how long a straight one does. A diagonal
+ * covers √2 cells and takes √2 times as long, so the pace over the ground is
+ * the same both ways. A straight step ends on a tick, so the diagonal is
+ * measured from the whole ticks it really takes.
+ */
+export function stepDurationMs(straightMs: number, direction: Octant): number {
+  if (!sidesOf(direction)) return straightMs;
+  return wholeTicksMs(straightMs, TICK_MS) * Math.SQRT2;
 }
 
 export function groundWalkSpeedPercent(
@@ -375,7 +411,7 @@ function flightInto(
 function canFly(
   map: MapFile,
   from: Coord & { stackIndex: number },
-  direction: Direction,
+  direction: Octant,
   tileDef: TileDef,
   tilesById: Record<string, TileDef>,
   toLevel: number | undefined,
@@ -389,7 +425,27 @@ export function canFlyFrom(
   map: MapFile,
   from: Coord,
   fromAbs: number,
-  direction: Direction,
+  direction: Octant,
+  tileDef: TileDef,
+  tilesById: Record<string, TileDef>,
+  toLevel: number | undefined,
+): WalkCheck {
+  const flown = flyInto(map, from, fromAbs, direction, tileDef, tilesById, toLevel);
+  const sides = sidesOf(direction);
+  if (!flown.ok || !sides) return flown;
+
+  const open = (side: Direction) =>
+    [...new Set([from.z, flown.to.z])].some(
+      (z) => flyInto(map, from, fromAbs, side, tileDef, tilesById, z).ok,
+    );
+  return sides.every(open) ? flown : CORNER_CLOSED;
+}
+
+function flyInto(
+  map: MapFile,
+  from: Coord,
+  fromAbs: number,
+  direction: Octant,
   tileDef: TileDef,
   tilesById: Record<string, TileDef>,
   toLevel: number | undefined,
@@ -431,18 +487,160 @@ function climbUpAllowed(
   return flags[direction];
 }
 
+const NOBODY_IN_THIS_STACK = -1;
+
+const CORNER_CLOSED: WalkCheck = { ok: false, reason: "No room to cut the corner" };
+
+/**
+ * A diagonal step is open only when both cells beside it can be stepped into,
+ * and one of them leads on to the cell it ends in. So it never cuts a wall's
+ * corner, and never reaches a cell that two straight steps would not.
+ */
+export function canWalkDiagonally(
+  map: MapFile,
+  from: StepOrigin,
+  sides: DiagonalSides,
+  sideCheck: (side: Direction) => WalkCheck,
+  tileDef: TileDef,
+  tilesById: Record<string, TileDef>,
+  opts?: CanWalkOpts,
+): WalkCheck {
+  const [across, along] = sides;
+  const first = sideCheck(across);
+  if (!first.ok) return CORNER_CLOSED;
+  const second = sideCheck(along);
+  if (!second.ok) return CORNER_CLOSED;
+
+  const onward = (side: Coord, direction: Direction) => {
+    const at = { ...side, stackIndex: NOBODY_IN_THIS_STACK };
+    const step = canWalk(map, at, direction, tileDef, tilesById, opts);
+    if (!step.ok) return null;
+    const { x, y, z } = step.to;
+    const abs = standingAbs(map, x, y, z, NOBODY_IN_THIS_STACK, tilesById);
+    return abs - from.abs <= MAX_CLIMB_HEIGHT ? step : null;
+  };
+  const one = onward(first.to, along);
+  const other = onward(second.to, across);
+  if (!one || !other || one.to.z === other.to.z) return one ?? other ?? CORNER_CLOSED;
+
+  /** Over uneven ground one way round can end in the air above the cell the other lands on. */
+  const { x, y } = one.to;
+  const onGround = surfacesInClimbBand(map, from, x, y, tilesById);
+  return onGround.some((surface) => surface.z === one.to.z) ? one : other;
+}
+
+const DIAGONALS = OCTANTS.filter((direction) => sidesOf(direction));
+
+export type PlannedStep = { to: Coord | null; grounded: boolean };
+
+/** A cell of a search, held so that a step from it is looked up without another key. */
+export type PlannedCell = {
+  at: Coord;
+  abs: number;
+  steps: Partial<Record<Direction, PlannedStep>>;
+};
+
+/**
+ * The steps a walker could take on one board, kept for as long as a search
+ * lasts. Two diagonals and the cell between them all ask about the same
+ * straight step, so without this a search in eight directions checks each
+ * straight step about three times.
+ */
+export class StepPlanner {
+  private readonly cells = new Map<string, PlannedCell>();
+
+  constructor(
+    private readonly map: MapFile,
+    private readonly tileDef: TileDef,
+    private readonly tilesById: Record<string, TileDef>,
+  ) {}
+
+  /** The diagonal steps from `at`. None falls, and none cuts the corner of a drop. */
+  diagonals(from: PlannedCell): { direction: Octant; to: Coord }[] {
+    const sides: Partial<Record<Direction, PlannedCell>> = {};
+    for (const direction of DIRECTIONS) {
+      const to = this.landing(from, direction);
+      if (to) sides[direction] = this.cell(to);
+    }
+
+    const out: { direction: Octant; to: Coord }[] = [];
+    for (const direction of DIAGONALS) {
+      const [across, along] = sidesOf(direction)!;
+      const first = sides[across];
+      const second = sides[along];
+      if (!first || !second) continue;
+      const to = this.throughTo(from, first, along) ?? this.throughTo(from, second, across);
+      if (to) out.push({ direction, to });
+    }
+    return out;
+  }
+
+  cell(at: Coord): PlannedCell {
+    const { x, y, z } = at;
+    const key = `${x},${y},${z}`;
+    let cell = this.cells.get(key);
+    if (cell === undefined) {
+      const abs = standingAbs(this.map, x, y, z, NOBODY_IN_THIS_STACK, this.tilesById);
+      cell = { at, abs, steps: {} };
+      this.cells.set(key, cell);
+    }
+    return cell;
+  }
+
+  step(cell: PlannedCell, direction: Direction): PlannedStep {
+    return (cell.steps[direction] ??= this.check(cell, direction));
+  }
+
+  private check({ at, abs }: PlannedCell, direction: Direction): PlannedStep {
+    const { map, tileDef, tilesById } = this;
+    const { dx, dy } = DIR_DELTA[direction];
+    const origin = { x: at.x, y: at.y, abs };
+    const band = surfacesInClimbBand(map, origin, at.x + dx, at.y + dy, tilesById);
+    const grounded = band.length > 0;
+    const from = { x: at.x, y: at.y, z: at.z, stackIndex: NOBODY_IN_THIS_STACK };
+    const walk = canWalkOnto(map, from, abs, band, direction, tileDef, tilesById);
+    return { to: walk.ok ? walk.to : null, grounded };
+  }
+
+  private landing(cell: PlannedCell, direction: Direction): Coord | null {
+    const step = this.step(cell, direction);
+    return step.grounded ? step.to : null;
+  }
+
+  private throughTo(from: PlannedCell, side: PlannedCell, onward: Direction): Coord | null {
+    const to = this.landing(side, onward);
+    /** A side as high as `from` has already held the last step to one climb. */
+    if (!to || side.abs === from.abs) return to;
+    return Math.abs(this.cell(to).abs - from.abs) <= MAX_CLIMB_HEIGHT ? to : null;
+  }
+}
+
 export function canWalk(
   map: MapFile,
   from: Coord & { stackIndex: number },
-  direction: Direction,
+  direction: Octant,
   tileDef: TileDef,
   tilesById: Record<string, TileDef>,
   opts?: CanWalkOpts,
 ): WalkCheck {
   if (flies(tileDef)) return canFly(map, from, direction, tileDef, tilesById, opts?.flyToLevel);
 
-  const { dx, dy } = DIR_DELTA[direction];
   const fromAbs = standingAbs(map, from.x, from.y, from.z, from.stackIndex, tilesById);
+  const sides = sidesOf(direction);
+  if (sides) {
+    const sideCheck = (side: Direction) => canWalk(map, from, side, tileDef, tilesById, opts);
+    return canWalkDiagonally(
+      map,
+      { x: from.x, y: from.y, abs: fromAbs },
+      sides,
+      sideCheck,
+      tileDef,
+      tilesById,
+      opts,
+    );
+  }
+
+  const { dx, dy } = DIR_DELTA[direction];
   const band = surfacesInClimbBand(
     map,
     { x: from.x, y: from.y, abs: fromAbs },
@@ -450,7 +648,16 @@ export function canWalk(
     from.y + dy,
     tilesById,
   );
-  return canWalkOnto(map, from, fromAbs, band, direction, tileDef, tilesById, opts?.preferDescend);
+  return canWalkOnto(
+    map,
+    from,
+    fromAbs,
+    band,
+    facingFor(direction),
+    tileDef,
+    tilesById,
+    opts?.preferDescend,
+  );
 }
 
 /**

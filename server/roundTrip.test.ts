@@ -274,6 +274,32 @@ describe("walking about with a creature in the world", () => {
     expect(wentBack).toEqual([]);
     expect(walked).toBeGreaterThan(CHUNK_SIZE);
   });
+
+  it("keeps up with a player who walks diagonally for a long way", async () => {
+    const width = 80;
+    const cells: Record<string, unknown[]> = {};
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < width; y++) cells[`${x},${y}`] = [{ tileId: "grass" }];
+    }
+    cells["1,1"] = [{ tileId: "grass" }, { tileId: PLAYER_TILE_ID, direction: "s" }];
+    const field = { version: MAP_FILE_VERSION, levels: { "0": cells } };
+    await harness.blobs.put("map.json", JSON.stringify(field), JSON_TYPE);
+
+    const session = await play("alice");
+    await session.advance(300);
+    const steps = 40;
+    session.remote.setInput({ directions: ["se"] });
+    await session.advance(steps * WALK_DURATION_MS * Math.SQRT2);
+
+    const world = harness.server as unknown as {
+      session: { actorPosition(id: string): ActorPosition | null };
+    };
+    const drawn = session.remote.getSnapshot().self;
+    const real = world.session.actorPosition("alice")!;
+    expect(drawn.x).toBe(drawn.y);
+    expect(drawn.x).toBeGreaterThanOrEqual(steps);
+    expect(drawn.x - real.x).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("leaving ground behind", () => {

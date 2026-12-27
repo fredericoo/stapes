@@ -116,7 +116,12 @@ import type {
   PlaySession,
   WalkState,
 } from "../game/GameSession";
-import { groundWalkSpeedPercent, standingAbs, walkDurationMsFor } from "../game/movement";
+import {
+  groundWalkSpeedPercent,
+  standingAbs,
+  stepDurationMs,
+  walkDurationMsFor,
+} from "../game/movement";
 import { STRIKE_RECOVERY_STEPS, strikeRecoveryMs } from "../game/combat";
 import { DEFAULT_PLAY_MINUTES, type MinutesOfDay } from "../lib/clock";
 import {
@@ -1202,21 +1207,24 @@ export class RemoteSession implements PlaySession {
     if (rooted(this.statuses, this.statusDefs)) return;
 
     const seq = this.nextStepSeq++;
-    const durationMs = walkDurationMsFor(
-      def,
-      this.ownWalkSpeedPercent() + groundWalkSpeedPercent(this.map, loc, this.tilesById),
+    const durationMs = stepDurationMs(
+      walkDurationMsFor(
+        def,
+        this.ownWalkSpeedPercent() + groundWalkSpeedPercent(this.map, loc, this.tilesById),
+      ),
+      choice.step.direction,
     );
     motion.walk = {
       from: { x: loc.x, y: loc.y, z: loc.z },
       to: choice.step.to,
-      direction: choice.step.direction,
+      direction: choice.facing,
       elapsedMs,
       durationMs,
     };
     this.pending.push({
       seq,
       to: choice.step.to,
-      direction: choice.step.direction,
+      direction: choice.facing,
       landed: false,
       waitedMs: 0,
       durationMs,

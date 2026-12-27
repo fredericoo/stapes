@@ -2,7 +2,7 @@ import type { ObjectRef } from "../app/game/affordances";
 import type { ActorSnapshot } from "../app/game/GameSession";
 import { opensToIntangible, type NavLeg } from "../app/game/navigation";
 import { getStack } from "../app/lib/mapData";
-import type { Coord, Direction, MapFile, TileDef } from "../app/lib/types";
+import type { Coord, MapFile, Octant, TileDef } from "../app/lib/types";
 import type { RemoteSession } from "../app/net/RemoteSession";
 
 export type PilotBody = Pick<RemoteSession, "setInput" | "interact">;
@@ -70,7 +70,7 @@ export class Pilot {
     return "underway";
   }
 
-  private chainable(): Direction[] {
+  private chainable(): Octant[] {
     const leg = this.legs[this.next];
     if (leg?.kind !== "walk" || leg.opens) return [];
     return [leg.direction];

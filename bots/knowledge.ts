@@ -6,6 +6,7 @@ import {
 } from "../app/game/affordances";
 import type { Equipment } from "../app/game/equipment";
 import type { ActorSnapshot } from "../app/game/GameSession";
+import { walkDistance } from "../app/game/distance";
 import { listStandingSurfaces } from "../app/game/movement";
 import { standingIn, type NavGoal, type NavWorld } from "../app/game/navigation";
 import {
@@ -102,7 +103,7 @@ export class Knowledge {
           equipment,
           tags,
         ),
-      estimate: (cell) => Math.max(0, Math.abs(cell.x - ref.x) + Math.abs(cell.y - ref.y) - 1),
+      estimate: (cell) => Math.max(0, walkDistance(cell, ref) - 1),
     };
   }
 
@@ -111,7 +112,7 @@ export class Knowledge {
     return {
       reached: (cell) =>
         reachableCraftAt(this.board, this.tilesById, standingIn(this.board, cell), ref) !== null,
-      estimate: (cell) => Math.max(0, Math.abs(cell.x - ref.x) + Math.abs(cell.y - ref.y) - 1),
+      estimate: (cell) => Math.max(0, walkDistance(cell, ref) - 1),
     };
   }
 
@@ -137,7 +138,7 @@ export class Knowledge {
     return {
       reached: (cell) =>
         depotAt(this.board, this.tilesById, standingIn(this.board, cell), ref) !== null,
-      estimate: (cell) => Math.max(0, Math.abs(cell.x - ref.x) + Math.abs(cell.y - ref.y) - 1),
+      estimate: (cell) => Math.max(0, walkDistance(cell, ref) - 1),
     };
   }
 
@@ -161,7 +162,7 @@ export class Knowledge {
         if (dx * dx + dy * dy > cells * cells) return false;
         return hasLineOfSight(this.board, this.tilesById, cell, at);
       },
-      estimate: (cell) => Math.max(0, Math.abs(cell.x - at.x) + Math.abs(cell.y - at.y) - cells),
+      estimate: (cell) => Math.max(0, walkDistance(cell, at) - cells),
     };
   }
 

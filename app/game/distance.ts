@@ -19,3 +19,14 @@ export function withinReach(from: ReachPoint, to: ReachPoint, reach: Reach): boo
   const min = reach.min ?? 0;
   return planSq >= min * min;
 }
+
+/**
+ * The cost of the cheapest walk between two cells on open ground, in straight
+ * steps, a diagonal costing √2. No route is cheaper, so a search can use it as
+ * its estimate.
+ */
+export function walkDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  const dx = Math.abs(a.x - b.x);
+  const dy = Math.abs(a.y - b.y);
+  return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+}

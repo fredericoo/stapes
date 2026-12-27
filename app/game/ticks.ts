@@ -15,3 +15,8 @@ export function countDown(remainingMs: number, elapsedMs: number): number {
 export function reached(elapsedMs: number, targetMs: number): boolean {
   return elapsedMs + TICK_SLACK_MS >= targetMs;
 }
+
+/** How long a duration really lasts when it is counted in ticks of `tickMs`. */
+export function wholeTicksMs(durationMs: number, tickMs: number): number {
+  return Math.ceil((durationMs - TICK_SLACK_MS) / tickMs) * tickMs;
+}
