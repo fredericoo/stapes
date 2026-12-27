@@ -96,9 +96,9 @@ Numbers and widths can change. Keep these parts of it:
 
 ## Limits that decide the layout
 
-- **Drawing.** The game draws 8 levels above and below the player
+- **Drawing.** The game draws 7 levels above and below the player
   (`VIEW_LEVEL_REACH` in `app/lib/view.ts`). Inside the tower that is the floors
-  near you. From the ground, nothing above level 8 is drawn.
+  near you. From the ground, nothing above level 7 is drawn.
 - **Network cost.** Every level of a chunk is sent to everybody standing on that
   chunk (see "The world is 129 levels deep" in `docs/notes.md`). A hollow tower
   of rooms is light. Filling whole floors solid, or stacking dozens of dense

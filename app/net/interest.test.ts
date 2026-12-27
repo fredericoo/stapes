@@ -52,7 +52,7 @@ describe("how far a client is told about", () => {
       Math.ceil(VIEW_CELLS / 2) +
         VIEW_LEVEL_REACH_CELLS +
         LIGHT_WINDOW_MARGIN +
-        LIGHT_CHUNK_SIZE +
+        (LIGHT_CHUNK_SIZE - 1) +
         LIGHT_APRON,
     );
   });

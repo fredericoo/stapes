@@ -855,7 +855,7 @@ sprite is still oblique art.
 - **World pixels did not change.** With `u, v` the world pixels the renderer
   has always used, the screen is `x = u - v`, `y = (u + v) / 2`
   (`app/lib/projection.ts`). A cell is a 16x8 diamond.
-- **A level is 12 pixels tall in the game and 8 in the map editor**
+- **A level is 16 pixels tall in the game and 8 in the map editor**
   (`LEVEL_PX` in `app/lib/geometry.ts`). The editor's oblique sprites are drawn
   for 8. The game's models are built for 8 and stretched, so to change the
   game's height change that one number; whole pixels for each of the four height
@@ -864,12 +864,20 @@ sprite is still oblique art.
   - Code that draws in either view has to pass its projection to
     `baseCellWorldOrigin` and the like, which otherwise take the game's. In the
     shaders `PX_PER_HEIGHT` is a define that follows the view.
-  - A level moves the art a cell and a half, so what is drawn over a cell from
-    an odd number of levels up is four cells, not one. `stepsOver` gives them to
-    the roof cut and to `cameraSight.ts`.
-  - The light window and `INTEREST_REACH_CELLS` grow with the height. At 12 the
+  - A level moves the art two cells. `stepsOver` gives the cells drawn over one
+    from a number of levels up, also for heights where that is not a whole
+    number of cells. A body is about a level tall, so more cells cover part of
+    it: `cellsOverBody` gives those to the roof cut.
+  - The light window and `INTEREST_REACH_CELLS` grow with the height. At 16 the
     reach is exactly the 80 cells that five chunks hold. One more cell would
-    send every player 169 chunks instead of 121.
+    send every player 169 chunks instead of 121. To stay there,
+    `VIEW_LEVEL_REACH` is 7 and `LIGHT_WINDOW_MARGIN` is 2.
+  - **A wall right in front of the player hides them whole**, and lifting the
+    roof does not help. `WorldRenderer.applyShownThrough` draws the player's own
+    body once more where something nearer covered it, on every other pixel.
+    `isBodyBehindSomething` turns it on, or grass in front of the feet would do
+    it too. Only the player's own body is drawn so, because showing the others
+    would tell where somebody hides.
   - Flat sprites with height leave gaps between levels, so a new tile that stands
     up needs a model.
   - A shot still counts a level as one cell of travel, so nothing about play
@@ -3704,7 +3712,7 @@ level as well. Measured on four light chunks of the fixture town, a bake across
 all 129 levels is 206ms against 28ms for the viewer's band.
 
 **`VIEW_LEVEL_REACH` (`app/lib/view.ts`) is the band, and it is measured from
-the viewer.** `viewLevels(z)` is the 17 levels from `z - 8` to `z + 8`: what is
+the viewer.** `viewLevels(z)` is the 15 levels from `z - 7` to `z + 7`: what is
 meshed, sight-tested, roof-cut and sent as bodies. `lightLevels(z)` is a wider
 band that moves in steps of four, so a ladder rebakes the light window once
 every few levels rather than on every rung; the light cache keys each chunk on
@@ -3726,7 +3734,7 @@ anything above the domain seals the column (so the shaft starts dark) and
 whether anything below holds it up (so it is not the void under the world).
 That makes the sky exact for a column; what it does not see is light spreading
 sideways above the band and then down, and emitters outside the band, which
-are dropped. Both only reach the band's edge levels, eight storeys from the
+are dropped. Both only reach the band's edge levels, seven storeys from the
 viewer. Because `lightLevels` pads one side by 0 to 3 levels depending on
 where in its step the viewer is, a lamp just past the drawn band lights the
 edge level from some floors and not others, so that level can change
@@ -3757,8 +3765,8 @@ taller stack.
 
 What this leaves for later:
 
-- **A pit deeper than eight levels looks bottomless from its rim**, and a tower
-  more than eight levels up is cut off. Nothing past the band is drawn.
+- **A pit deeper than seven levels looks bottomless from its rim**, and a tower
+  more than seven levels up is cut off. Nothing past the band is drawn.
 - **A subscribed chunk still carries every level it holds, and this is the
   next limit a deep dungeon hits.** The client's bake reads the levels outside
   its band to know whether a column is roofed, and having them means changing
@@ -3771,7 +3779,7 @@ What this leaves for later:
   cells for the client's light band, and for the levels outside it only the two
   per-column answers the bake needs (sealed above, held up below), which is
   what `markOutside` in `app/lib/lightingFlood.ts` computes today from cells.
-- **A body more than eight levels away is not sent at all**, and a creature
+- **A body more than seven levels away is not sent at all**, and a creature
   brain counts as unobserved by a player that far above or below it.
 - **The editor meshes the band it draws, and only around its camera** (see
   "The editor meshes the play renderer's window, and draws a level at a
@@ -5494,7 +5502,7 @@ seeds daylight at its own boundary — a cave with a lit edge that moves as you
 walk. The terms are all somebody else's constants:
 
 ```
-VIEW_REACH_CELLS + VIEW_LEVEL_REACH_CELLS + LIGHT_WINDOW_MARGIN + LIGHT_CHUNK_SIZE + LIGHT_APRON
+VIEW_REACH_CELLS + VIEW_LEVEL_REACH_CELLS + LIGHT_WINDOW_MARGIN + (LIGHT_CHUNK_SIZE - 1) + LIGHT_APRON
 ```
 
 so widening any of them widens this in the same edit. The prefetch ring is
@@ -5505,7 +5513,7 @@ telling the bake to read absence as *solid* — trades the leak for the opposite
 error, an outdoor cell shadowed by a wall that is not there.
 
 **What it is worth on the join is almost nothing, and that is expected.** The
-reach is 71 cells, five chunks, a square 176 cells across; `data/map.json` is
+reach is 80 cells, five chunks, a square 176 cells across; `data/map.json` is
 118 by 142. Measured over the map, a client holds 84% of it on average and 49%
 at best. The value is the shape rather than the number: the subscription is a
 function of where the body is, so at ten times the map it is still about 37,000

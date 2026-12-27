@@ -2,7 +2,7 @@ import { chunkKeyAt, chunkKeyFor, getChunk, getStack } from "./mapData";
 import { type CellOcclusion, rayTransmission, stackOcclusion } from "./lighting";
 import type { ChunkCells, LevelChunks, MapFile, PlacedTile, TileDef } from "./types";
 import { CHUNK_SIZE, HEIGHT_PER_LEVEL, MAX_LEVEL, MIN_LEVEL, coordKey, levelKey } from "./types";
-import { stepsOver } from "./geometry";
+import { cellsOverBody, stepsOver } from "./geometry";
 import { viewLevels } from "./view";
 
 export const VIEW_RADIUS = 2.5;
@@ -178,19 +178,16 @@ function cutSeeds(
   }
   /**
    * The projection draws cells further south-east on higher levels over the
-   * viewer's own cell (`stepsOver`), so that
+   * viewer's body (`cellsOverBody`), so that
    * content hides the viewer even when nothing is straight above them and a
    * wall on their own storey stops the probe from seeing under it.
    */
   for (let z = view.z + 1; z <= MAX_LEVEL; z++) {
-    const steps = stepsOver(z - view.z);
-    for (const dy of steps) {
-      for (const dx of steps) {
-        const x = view.x + dx;
-        const y = view.y + dy;
-        const stack = getStack(map, x, y, z);
-        if (stack.length > 0 && !standsAlone(stack, tilesById)) seeds.push({ x, y, z });
-      }
+    for (const [dx, dy] of cellsOverBody(z - view.z)) {
+      const x = view.x + dx;
+      const y = view.y + dy;
+      const stack = getStack(map, x, y, z);
+      if (stack.length > 0 && !standsAlone(stack, tilesById)) seeds.push({ x, y, z });
     }
   }
   const top = viewLevels(view.z).z1;

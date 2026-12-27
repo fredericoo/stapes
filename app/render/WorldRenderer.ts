@@ -279,6 +279,9 @@ const TRANSLUCENT_LAYER_STEP = 0.01;
  */
 const TRANSLUCENT_SEPARATE_RENDER_ORDER = 0.85;
 
+/** After everything that writes depth, or it would be compared with too little. */
+const SHOWN_THROUGH_RENDER_ORDER = 0.9;
+
 const SPRITE_ALPHA_CUTOFF = 0.5;
 
 const TRANSLUCENT_ALPHA_FLOOR = 0.02;
@@ -493,6 +496,8 @@ export type WorldView = {
   emitterOverrides?: EmitterOverride[];
   roofCut?: RoofCut;
   viewerZ?: number;
+  /** The body to show through whatever is drawn over it. */
+  shownThrough?: TileInstanceKey;
   spriteTints?: ReadonlyMap<string, StatusTint>;
   wading?: ReadonlyMap<string, Wading>;
   flightShadows?: readonly FlightShadow[];
@@ -763,6 +768,7 @@ export class WorldRenderer {
   >();
   private wadeRingUniforms = createWadeRingUniforms();
   private flightShadowUniforms = createFlightShadowUniforms();
+  private readonly shownThrough = new THREE.Mesh();
   private motionGhosts = new Map<string, THREE.Mesh>();
   private roofCut: RoofCut | undefined;
   private cutUniformsByZ = new Map<number, LevelCutUniforms>();
@@ -844,6 +850,11 @@ export class WorldRenderer {
 
     this.world = new THREE.Group();
     this.scene.add(this.world);
+    this.shownThrough.frustumCulled = false;
+    this.shownThrough.matrixAutoUpdate = false;
+    this.shownThrough.visible = false;
+    this.shownThrough.renderOrder = SHOWN_THROUGH_RENDER_ORDER;
+    this.scene.add(this.shownThrough);
 
     this.overlayScene = new THREE.Scene();
     this.overlayScene.matrixWorldAutoUpdate = false;
@@ -945,6 +956,7 @@ export class WorldRenderer {
     });
     this.time("motion", () => {
       this.applyTileMotions(view.tileMotions, view.wading);
+      this.applyShownThrough(view.shownThrough);
       this.applyFlightShadows(view.flightShadows);
       this.applyProjectiles(view.projectiles);
       this.particles.setEmitters(this.emittersFor(view));
@@ -1913,6 +1925,37 @@ export class WorldRenderer {
     ghost.updateMatrixWorld(true);
   }
 
+  /** Draws the body once more, only where something nearer has covered it. */
+  private applyShownThrough(at: TileInstanceKey | undefined) {
+    const key = at && this.tileKey(at);
+    const body = key === undefined ? undefined : this.movableMeshes.get(key);
+    const texture = (body?.material as THREE.MeshBasicMaterial | undefined)?.map;
+    if (!at || !body || !texture || !body.parent) {
+      this.shownThrough.visible = false;
+      return;
+    }
+    this.shownThrough.geometry = body.geometry;
+    this.shownThrough.material = this.shownThroughMaterial(texture, at.z);
+    this.shownThrough.matrix.copy(body.matrix);
+    this.shownThrough.updateMatrixWorld(true);
+    this.shownThrough.visible = true;
+  }
+
+  private shownThroughMaterial(texture: THREE.Texture, z: number): THREE.Material {
+    const weather = Object.keys(this.weatherDefines).join();
+    const key = `through:${texture.uuid}:${z}:${weather}`;
+    const known = this.materials.get(key);
+    if (known) return known;
+    const material = this.worldMaterial(texture, z, null);
+    material.defines = { ...material.defines, SHOWN_THROUGH: "" };
+    material.transparent = true;
+    cutOrBlend(material, texture);
+    material.depthFunc = THREE.GreaterDepth;
+    material.depthWrite = false;
+    this.materials.set(key, material);
+    return material;
+  }
+
   private disposeMotionGhost(key: string) {
     const ghost = this.motionGhosts.get(key);
     if (!ghost) return;
@@ -2075,6 +2118,38 @@ export class WorldRenderer {
     return this.lights.uniformsFor(z);
   }
 
+  private worldMaterial(
+    texture: THREE.Texture,
+    z: number,
+    tint: StatusTint | null,
+  ): THREE.MeshBasicMaterial {
+    const cycle = this.colorCycleState().uniformsFor(texture.userData.tilesetId as string);
+    const lightUniforms = this.ensureLightUniforms(z);
+    const cutUniforms = this.ensureCutUniforms(z);
+    const tintU = tint && tint.strength > 0 ? tintUniforms(tint) : noTintUniforms();
+    const mat = new THREE.MeshBasicMaterial({
+      map: texture,
+      ...SINGLE_PASS_DOUBLE_SIDE,
+    });
+    mat.onBeforeCompile = (shader) => {
+      injectWorldShader(
+        shader,
+        lightUniforms,
+        tintU,
+        cutUniforms,
+        this.ensureAnimUniforms(z),
+        this.depthUniforms,
+        undefined,
+        this.weatherUniforms,
+        cycle && { ...cycle, ...this.wadeRingUniforms },
+        this.flightShadowUniforms,
+      );
+    };
+    mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
+    mat.defines = cycle ? this.cycleDefines : this.weatherDefines;
+    return mat;
+  }
+
   private materialFor(
     texture: THREE.Texture,
     z: number,
@@ -2083,30 +2158,7 @@ export class WorldRenderer {
     const key = `${texture.uuid}:${z}:${tintCacheKey(tint)}`;
     let mat = this.materials.get(key);
     if (!mat) {
-      const cycle = this.colorCycleState().uniformsFor(texture.userData.tilesetId as string);
-      const lightUniforms = this.ensureLightUniforms(z);
-      const cutUniforms = this.ensureCutUniforms(z);
-      const tintU = tint && tint.strength > 0 ? tintUniforms(tint) : noTintUniforms();
-      mat = new THREE.MeshBasicMaterial({
-        map: texture,
-        ...SINGLE_PASS_DOUBLE_SIDE,
-      });
-      mat.onBeforeCompile = (shader) => {
-        injectWorldShader(
-          shader,
-          lightUniforms,
-          tintU,
-          cutUniforms,
-          this.ensureAnimUniforms(z),
-          this.depthUniforms,
-          undefined,
-          this.weatherUniforms,
-          cycle && { ...cycle, ...this.wadeRingUniforms },
-          this.flightShadowUniforms,
-        );
-      };
-      mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
-      mat.defines = cycle ? this.cycleDefines : this.weatherDefines;
+      mat = this.worldMaterial(texture, z, tint);
       this.materials.set(key, mat);
     }
     mat.transparent = true;

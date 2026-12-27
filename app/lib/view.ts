@@ -21,7 +21,7 @@ export const MESH_WINDOW_MARGIN = 6;
  * instead of across the whole world is what keeps that cost the same however
  * deep the world goes.
  */
-export const VIEW_LEVEL_REACH = 8;
+export const VIEW_LEVEL_REACH = 7;
 
 export const VIEW_LEVEL_REACH_CELLS = Math.ceil(VIEW_LEVEL_REACH * cellsPerLevel(GAME_PROJECTION));
 

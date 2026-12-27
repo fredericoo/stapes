@@ -265,7 +265,7 @@ const SPLASH_STEPS = 3;
  * Bump the version suffix whenever this shader's source changes, or three.js
  * reuses the stale compiled program from its cache.
  */
-export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v26-level-height-by-view";
+export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v27-hidden-viewer";
 
 function glsl(n: number): string {
   return Number.isInteger(n) ? `${n}.0` : `${n}`;
@@ -820,6 +820,11 @@ if (uCutEnabled > 0.5) {
   if (texture2D(uCutMask, cutUv).r > 0.5) discard;
 }
 ${TRANSITION_GLSL_DISCARD}
+#ifdef SHOWN_THROUGH
+// Every other art pixel, so the body reads as being behind what covers it.
+vec2 throughPx = floor(worldToScreen(vWorldPx));
+if (mod(throughPx.x + throughPx.y, 2.0) > 0.5) discard;
+#endif
 ${TINT_GLSL_FRAGMENT}
 // Sample at the art pixel's centre rather than the fragment: a fragment is
 // smaller than a texel once zoomed, so sampling per fragment would smear a

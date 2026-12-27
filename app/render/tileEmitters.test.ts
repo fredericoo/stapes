@@ -157,7 +157,7 @@ describe("a plume under the ground the viewer stands on", () => {
     for (let x = 0; x <= 12; x++) {
       for (let y = 0; y <= 12; y++) {
         map = replaceStack(map, x, y, -1, [{ tileId: "ground" }]);
-        if (hole && x === y && (x === 5 || x === 6)) continue;
+        if (hole && x === y && (x === 5 || x === 7)) continue;
         map = replaceStack(map, x, y, 0, [{ tileId: "ground" }]);
       }
     }

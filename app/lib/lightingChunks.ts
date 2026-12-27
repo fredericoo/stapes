@@ -33,7 +33,7 @@ export const LIGHT_CHUNK_SIZE = 32;
  */
 export const LIGHT_APRON = Math.max(MAX_LIGHT_LEVEL, SUN_REACH);
 
-export const LIGHT_WINDOW_MARGIN = 3;
+export const LIGHT_WINDOW_MARGIN = 2;
 
 export type WorldRect = { x0: number; y0: number; x1: number; y1: number };
 

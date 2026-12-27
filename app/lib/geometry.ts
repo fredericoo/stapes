@@ -6,7 +6,7 @@ import { CELL_SIZE, HEIGHT_PER_LEVEL, MIN_LEVEL } from "./types";
  * as tall as a cell. The isometric view's models are stretched to whatever this is;
  * the server sends more chunks once `INTEREST_REACH_CELLS` passes 80.
  */
-export const LEVEL_PX: Record<Projection, number> = { oblique: CELL_SIZE, isometric: 12 };
+export const LEVEL_PX: Record<Projection, number> = { oblique: CELL_SIZE, isometric: 16 };
 
 export function pxPerHeight(projection: Projection): number {
   return LEVEL_PX[projection] / HEIGHT_PER_LEVEL;
@@ -25,6 +25,27 @@ export function stepsOver(levels: number): readonly number[] {
   const near = Math.floor(steps);
   return near === steps ? [near] : [near, near + 1];
 }
+
+/**
+ * As {@link stepsOver}, for a body standing on the cell rather than its floor. A
+ * body is drawn about a level tall, and so is what stands on those cells, so
+ * the ones a step nearer and further cover part of it as well.
+ */
+export function cellsOverBody(levels: number): ReadonlyArray<readonly [number, number]> {
+  const near = stepsOver(levels)[0]!;
+  return AROUND_THE_DIAGONAL.map(([dx, dy]) => [near + dx, near + dy]);
+}
+
+/** A cell further to the side than these is drawn beside the body, not over it. */
+const AROUND_THE_DIAGONAL: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1],
+  [-1, 0],
+  [0, -1],
+  [0, 0],
+  [0, 1],
+  [1, 0],
+  [1, 1],
+];
 
 /** How many cells south-east the cell drawn at the same spot is, one level up. */
 export function cellsPerLevel(projection: Projection): number {

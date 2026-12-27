@@ -18,9 +18,14 @@ import {
  * The client's light window is the union of the drawn levels' rects, and
  * those levels are measured from the viewer, so the projection's shift adds
  * `VIEW_LEVEL_REACH_CELLS` a side here however deep the world goes.
+ * The window's last cell is itself in the light chunk it brings in.
  */
 export const INTEREST_REACH_CELLS =
-  VIEW_REACH_CELLS + VIEW_LEVEL_REACH_CELLS + LIGHT_WINDOW_MARGIN + LIGHT_CHUNK_SIZE + LIGHT_APRON;
+  VIEW_REACH_CELLS +
+  VIEW_LEVEL_REACH_CELLS +
+  LIGHT_WINDOW_MARGIN +
+  (LIGHT_CHUNK_SIZE - 1) +
+  LIGHT_APRON;
 
 export const INTEREST_REACH_CHUNKS = Math.ceil(INTEREST_REACH_CELLS / CHUNK_SIZE);
 

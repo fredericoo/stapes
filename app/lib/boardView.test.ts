@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BoardChunks, chunksInView, drawnLevels, topLevelShown } from "./boardView";
 import type { ChangedChunk } from "./mapData";
+import { VIEW_LEVEL_REACH } from "./view";
 
 /** A screen that shows only chunk 0,0 of the ground level. */
 const CHUNK_ZERO = { left: 0, top: 0, width: 120, height: 120 };
@@ -26,8 +27,9 @@ describe("chunksInView", () => {
 });
 
 describe("drawnLevels", () => {
-  it("keeps the board's levels within eight of the view", () => {
-    expect(drawnLevels(0, [-9, -8, 0, 8, 9])).toEqual([-8, 0, 8]);
+  it("keeps the board's levels within reach of the view", () => {
+    const reach = VIEW_LEVEL_REACH;
+    expect(drawnLevels(0, [-reach - 1, -reach, 0, reach, reach + 1])).toEqual([-reach, 0, reach]);
   });
 
   it("leaves out every level above the top one shown", () => {

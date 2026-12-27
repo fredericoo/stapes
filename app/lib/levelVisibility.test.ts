@@ -297,16 +297,16 @@ describe("occluders out at the probe radius", () => {
 });
 
 describe("content drawn over the viewer", () => {
-  it("cuts a wall one storey up and one cell south-east, behind a wall on the viewer's storey", () => {
+  it("cuts a wall one storey up and two cells south-east, behind a wall on the viewer's storey", () => {
     const map = mapAt([
       { x: 0, y: 0, z: -1, tiles: ["floor"] },
       { x: 1, y: 0, z: -1, tiles: ["floor", "wall"] },
       { x: 1, y: 1, z: -1, tiles: ["floor", "wall"] },
       { x: 0, y: 1, z: -1, tiles: ["floor", "wall"] },
-      { x: 1, y: 1, z: 0, tiles: ["floor", "wall"] },
+      { x: 2, y: 2, z: 0, tiles: ["floor", "wall"] },
     ]);
     const cut = roofCutFor(map, tilesById, { x: 0, y: 0, z: -1 });
-    expect(cutHides(cut, 1, 1, 0)).toBe(true);
+    expect(cutHides(cut, 2, 2, 0)).toBe(true);
   });
 
   it("cuts content two storeys up on the same diagonal", () => {
@@ -315,10 +315,22 @@ describe("content drawn over the viewer", () => {
       { x: 1, y: 0, z: 0, tiles: ["wall"] },
       { x: 0, y: 1, z: 0, tiles: ["wall"] },
       { x: 1, y: 1, z: 0, tiles: ["wall"] },
-      { x: 3, y: 3, z: 2, tiles: ["wall"] },
+      { x: 4, y: 4, z: 2, tiles: ["wall"] },
     ]);
     const cut = roofCutFor(map, tilesById, { x: 0, y: 0, z: 0 });
-    expect(cutHides(cut, 3, 3, 2)).toBe(true);
+    expect(cutHides(cut, 4, 4, 2)).toBe(true);
+  });
+
+  it("cuts a gable a step past the diagonal, which stands over the viewer's body", () => {
+    const map = mapAt([
+      { x: 0, y: 0, z: 0, tiles: ["floor"] },
+      { x: 1, y: 0, z: 0, tiles: ["wall"] },
+      { x: 0, y: 1, z: 0, tiles: ["wall"] },
+      { x: 1, y: 1, z: 0, tiles: ["wall"] },
+      { x: 2, y: 3, z: 1, tiles: ["wall"] },
+    ]);
+    const cut = roofCutFor(map, tilesById, { x: 0, y: 0, z: 0 });
+    expect(cutHides(cut, 2, 3, 1)).toBe(true);
   });
 
   it("does not cut content up the north-west diagonal, which is drawn behind the viewer", () => {
@@ -486,7 +498,7 @@ describe("roofCutFor and a tree standing over several levels", () => {
   });
 
   it("leaves the trees touching it standing", () => {
-    const cut = roofCutFor(forest, tilesById, { x: 3, y: 3, z: 0 });
+    const cut = roofCutFor(forest, tilesById, { x: 2, y: 2, z: 0 });
     expect(lifted(cut, 6, 6)).toEqual([1, 2, 3]);
     expect(lifted(cut, 7, 5)).toEqual([]);
     expect(lifted(cut, 5, 7)).toEqual([]);
