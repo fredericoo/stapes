@@ -1052,6 +1052,14 @@ for each chunk of each level, and `terrainShader.ts` paints it.
   level, as two half blocks do, and the fall then takes its shape from the cliff
   beside it. One piece alone keeps its sprite. The foot of a staircase of falls is
   painted as water too (`fallsMeeting`), or a wedge of cliff shows between them.
+- **A ramp is not part of the soft shape.** It is a flat plane exactly one cell
+  wide with a dark line down its edges and upright sides (`planeAt`, `sidesOf`),
+  because a slope that blends into the hill does not tell a player that they can
+  climb there. Two ramps side by side are two marked lanes. A ramp that climbs
+  towards the viewer is seen almost edge on, and at 16 pixels to a level exactly
+  edge on, so the cell it comes out on is drawn worn as well (`landing`). The
+  whole climb takes the light at its foot (`footOf`): the solid rock at its head
+  is dark inside, and that would spread over the slope.
 - **The shader takes its depth from the surface** (`TERRAIN_SURFACE` in
   `worldQuads.ts`) and not from a depth box. Light, weather, the roof cut and
   flight shadows are the same code as for every sprite.
