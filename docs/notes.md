@@ -937,6 +937,20 @@ without a model keeps its sprite.
 - **Icons in the bag and on cards are still the tile's sprite**, so an item
   keeps its drawing in `data/tilesets/`. Runes and hides are also cut from it at
   bake time.
+- **A still model is lit by the side of its box that each pixel shows.** A solid
+  cell holds no light of its own, so a wall lit by its own cell is black at noon.
+  The pixel takes the brighter of its own cell and the cell that side looks
+  onto. The top of a solid cell with something on it, which shows when the roof
+  cut lifts what covers it, takes the brightest of the four cells beside it.
+- **House walls are blocks as wide as their cell**, flush with the plaster and
+  the roof above them. Vines hang down the south and east sides of the block they
+  lie on, and ivy stands in the cell in front of the wall it climbs.
+- **An animated model has one length of step**, so `wyrd` lists its heartbeat as
+  twelve equal steps that add up to the length of the tile's light. If the two
+  lengths differed, the stone and its light would drift apart.
+- **Leaves are balls over a dark core**, in three ramps by how far each faces the
+  sun (`crown` in `scripts/still-models/plants/shared.ts`). `grass-2` is palette
+  colour 15, so a plant without an outline keeps 15 off its lit side.
 - **`bare` leaves a part without an outline**, for a side that meets a
   neighbour. The outline is drawn behind the model, so a part inside another
   has none to begin with.
