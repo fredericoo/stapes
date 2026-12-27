@@ -848,15 +848,40 @@ whole map's light to bake each cost more than the change being checked.
 
 The game is drawn in 2:1 isometric. The oblique projection is still in the code
 because `/admin/compose` draws with it, and a scene file can ask for it with
-`"projection": "oblique"`. Creatures in `app/render/models/bodies.json` are 3D
-models, and so are people; every other sprite is still oblique art.
+`"projection": "oblique"`. Tiles with an entry in `app/render/models/` are 3D
+models, and so are people; hills and caves are a 3D surface, and every other
+sprite is still oblique art.
 
 - **World pixels did not change.** With `u, v` the world pixels the renderer
   has always used, the screen is `x = u - v`, `y = (u + v) / 2`
-  (`app/lib/projection.ts`). A cell is a 16x8 diamond and a level is 8 pixels
-  straight up, because a level already moves the art 8 pixels left and 8 up.
-  Both views look along the same ray, so depth order, the roof cut and sight
-  need no second version. A different level height would break that.
+  (`app/lib/projection.ts`). A cell is a 16x8 diamond.
+- **A level is 16 pixels tall in the game and 8 in the map editor**
+  (`LEVEL_PX` in `app/lib/geometry.ts`). The editor's oblique sprites are drawn
+  for 8. The game's models are built for 8 and stretched, so to change the
+  game's height change that one number; whole pixels for each of the four height
+  units keep edges crisp. Depth holds at any height, because on one screen pixel
+  only elevation decides what is nearer.
+  - Code that draws in either view has to pass its projection to
+    `baseCellWorldOrigin` and the like, which otherwise take the game's. In the
+    shaders `PX_PER_HEIGHT` is a define that follows the view.
+  - A level moves the art two cells. `stepsOver` gives the cells drawn over one
+    from a number of levels up, also for heights where that is not a whole
+    number of cells. A body is about a level tall, so more cells cover part of
+    it: `cellsOverBody` gives those to the roof cut.
+  - The light window and `INTEREST_REACH_CELLS` grow with the height. At 16 the
+    reach is exactly the 80 cells that five chunks hold. One more cell would
+    send every player 169 chunks instead of 121. To stay there,
+    `VIEW_LEVEL_REACH` is 7 and `LIGHT_WINDOW_MARGIN` is 2.
+  - **A wall right in front of the player hides them whole**, and lifting the
+    roof does not help. `WorldRenderer.applyShownThrough` draws the player's own
+    body once more where something nearer covered it, on every other pixel.
+    `isBodyBehindSomething` turns it on, or grass in front of the feet would do
+    it too. Only the player's own body is drawn so, because showing the others
+    would tell where somebody hides.
+  - Flat sprites with height leave gaps between levels, so a new tile that stands
+    up needs a model.
+  - A shot still counts a level as one cell of travel, so nothing about play
+    depends on the height.
 - **A `ViewCamera`'s `x, y` are screen pixels**, not world ones. In the oblique
   view the two are equal, so code that mixes them works there and is wrong only
   in the isometric view. Convert with `worldToScreen` and `screenToWorld`.
@@ -932,10 +957,118 @@ by `humanSheetId`, so everybody dressed alike shares pictures.
   (`TilePreview`), so a part needs its sprite as well.
 - **Every pose has to add the same parts in the same order**, because poses are
   blended part by part. Move a part in a pose; never leave it out.
-- **A bareheaded person is at most 8 pixels tall**, the height of a level, so
+- **A bareheaded person is at most 8 units tall**, the height of a level, so
   that they fit a door.
 - **There are no lines inside a figure.** A person is about four pixels wide
   inside the outline, and an inner line hid the eyes and the hands.
+
+## Things that stay put are 3D models too, drawn once each
+
+`bun run bake:stills` turns the models in `scripts/still-models/` into one JSON
+file for each area in `app/render/models/`: `props`, `items`, `buildings`,
+`plants` and `rocks`. They are built with `PropModel` in `scripts/prop-model.ts`. A tile
+without a model keeps its sprite.
+
+- **`StillPictures` draws each model once for each facing it is seen in**, on a
+  2048 px page, and the picture keeps its place for good. The merged geometry of
+  a chunk names that place, so it could not be given away as a creature's is.
+  Another page is another texture, and so another draw call for each chunk.
+- **A still model is drawn at the scale of the ground**, one art pixel to a
+  world pixel, or a counter would leave a gap to the next. Its height is
+  stretched to `LEVEL_PX`, except for the models in `items.json`, which meet no
+  wall and hold drawings copied pixel for pixel, and for props measured against
+  a person, such as a tent, an anvil or a bush. `UNSTRETCHED` in
+  `scripts/still-models/props.ts` and `plants.ts` lists those and how tall each
+  is. Keep the top of one that things can stand on at the tile's `height`.
+  Creatures are drawn
+  narrower and taller than that to keep their proportions.
+- **A key is a tile id, or `id#face`** for a tile whose picture depends on its
+  neighbours, its place or its variant. `faceKeysOf` names the face, and has to
+  pick the one `resolveTileSprite` does.
+- **Lengths start from the middle of the tile's footprint**, not of its anchor
+  cell, so a bed turned round stays on its two cells.
+- **A model with several poses plays them through the frame table** that merged
+  sprites use, or as a mesh of its own if it can be moved.
+- **Changing projection discards the geometry**, because the quads of models
+  stand upright on one screen only. The map editor at `/admin/compose` still draws
+  the oblique view, where cells are square on the screen and a model of a wall
+  does not meet the next, so there every tile keeps its sprite.
+- **Small things turn their front to the viewer**, which is south-east. The
+  ground is seen at a slant, so a rune's mark or a tunic lying square to the
+  cell cannot be made out. `standing` in `scripts/still-models/flat-art.ts`
+  stands a rune on edge with one pixel of its drawing to one on the screen.
+- **Icons in the bag and on cards are still the tile's sprite**, so an item
+  keeps its drawing in `data/tilesets/`. Runes and hides are also cut from it at
+  bake time.
+- **A still model is lit by the side of its box that each pixel shows.** A solid
+  cell holds no light of its own, so a wall lit by its own cell is black at noon.
+  The pixel takes the brighter of its own cell and the cell that side looks
+  onto. The top of a solid cell with something on it, which shows when the roof
+  cut lifts what covers it, takes the brightest of the four cells beside it.
+- **House walls are a quarter of a cell thick and stand along the middle of their
+  cells**, as the autotile sheet draws them, so the plaster and the roof above
+  hang over them. A wall several cells deep is solid between those middles.
+  Climbers have to use the same line: vines hang down the sides of the wall they
+  lie on, and ivy reaches out of its own cell to the wall behind.
+- **The light of a pixel on the side of a model is the brighter of the two sides
+  of its box.** Near the edge of the box, a pixel of a thin wall falls on the side
+  that meets the next wall, and that wall is dark.
+- **An animated model has one length of step**, so `wyrd` lists its heartbeat as
+  twelve equal steps that add up to the length of the tile's light. If the two
+  lengths differed, the stone and its light would drift apart.
+- **Leaves are balls over a dark core**, in three ramps by how far each faces the
+  sun (`crown` in `scripts/still-models/plants/shared.ts`), with single pixels of
+  other greens scattered over them. Without those a crown is a smooth blob, while
+  the sprite it replaces is mostly texture. Compare a new model with its sprite in
+  `data/tilesets/` before calling it done. `grass-2` is palette colour 15, so a
+  plant without an outline keeps 15 off its lit side.
+- **`bare` leaves a part without an outline**, for a side that meets a
+  neighbour. The outline is drawn behind the model, so a part inside another
+  has none to begin with.
+## Hills are one 3D surface, shaped by the cells round each point
+
+Hill walls, cave walls, cave mouths, brinks, ramps and the half blocks under
+them have no sprites in the game. `app/render/terrain/relief.ts` builds a mesh
+for each chunk of each level, and `terrainShader.ts` paints it.
+
+- **Nothing about play changed.** Walking, sight and light still read the tiles.
+  The surface is at the height of the tile's top under a body on an edge, and at
+  the floor under a body at the foot.
+- **The height at a point is how much rock lies round it.** Rock and open cells
+  are blended over `SPREAD` pixels, which rounds corners and turns a staircase of
+  cells into a slanted cliff. `SPREAD`, `WOBBLE_PX` and one padded step together
+  have to stay under one cell, or a cell's shape depends on cells it does not
+  read and seams open.
+- **A cliff of several levels is one face.** Each level adds its own rise to the
+  same height, and each level's mesh draws only the part between its floor and
+  the next. That is what lets the roof cut hide one level at a time.
+- **`held` and `rock` differ over a cave.** `held` also counts a cave's hollow,
+  because the ground above it is whole. Shaping the outside of a hill by `rock`
+  alone opens gaps in the hilltop wherever a cave lies just behind a cliff.
+- **Ground on an edge is drawn by the surface too**, not only the brinks, and
+  takes the flat colour of its tile. A new ground that meets a cliff has to be
+  added to `GROUND_OF` in `materials.ts`, or its square sprite sticks out over
+  the rounded edge.
+- **A waterfall or lavafall is rock painted as falling water.** Two pieces fill a
+  level, as two half blocks do, and the fall then takes its shape from the cliff
+  beside it. One piece alone keeps its sprite. The foot of a staircase of falls is
+  painted as water too (`fallsMeeting`), or a wedge of cliff shows between them.
+- **A ramp is not part of the soft shape.** It is a flat plane exactly one cell
+  wide with a dark line down its edges and upright sides (`planeAt`, `sidesOf`),
+  because a slope that blends into the hill does not tell a player that they can
+  climb there. Two ramps side by side are two marked lanes. A ramp that climbs
+  towards the viewer is seen almost edge on, and at 16 pixels to a level exactly
+  edge on, so the cell it comes out on is drawn worn as well (`landing`). The
+  whole climb takes the light at its foot (`footOf`): the solid rock at its head
+  is dark inside, and that would spread over the slope.
+- **The shader takes its depth from the surface** (`TERRAIN_SURFACE` in
+  `worldQuads.ts`) and not from a depth box. Light, weather, the roof cut and
+  flight shadows are the same code as for every sprite.
+- **An edit can reshape levels it is not on**, so `levelsReshaped` marks them
+  for rebuilding. A body moving is not such an edit.
+- **The hidden sides are left out of the mesh.** On the snow mountain, 25 chunks
+  of 13 levels are about 155,000 triangles; with the hidden sides and unmerged
+  flat rock they were 500,000.
 
 ## `window.__stapes` is the page an agent drives
 
@@ -2676,9 +2809,9 @@ at the floor above, which `fitsHeightAtElevation` allows because standing on a
 surface is not intersecting it.
 
 **The bill is paid in pixels, and it is the constraint to remember when
-authoring.** `PX_PER_HEIGHT` is `CELL_SIZE / HEIGHT_PER_LEVEL`, so one unit is
-2px. Anything a three-high body stands on *under a roof* has to be a single
-unit — 2px of apparent lift. That is the whole indoor furniture vocabulary:
+authoring.** `PX_PER_HEIGHT` is a quarter of a level, so one unit is 3px in
+the game. Anything a three-high body stands on *under a roof* has to be a single
+unit of lift. That is the whole indoor furniture vocabulary:
 `chair` and `stool` are 1, `table` and the crates stayed at 2 (half a level),
 and `barrel` is 3. They are deliberately things you walk around indoors rather
 than onto, and two barrels stacked are six units, which overflows into the
@@ -3588,7 +3721,7 @@ level as well. Measured on four light chunks of the fixture town, a bake across
 all 129 levels is 206ms against 28ms for the viewer's band.
 
 **`VIEW_LEVEL_REACH` (`app/lib/view.ts`) is the band, and it is measured from
-the viewer.** `viewLevels(z)` is the 17 levels from `z - 8` to `z + 8`: what is
+the viewer.** `viewLevels(z)` is the 15 levels from `z - 7` to `z + 7`: what is
 meshed, sight-tested, roof-cut and sent as bodies. `lightLevels(z)` is a wider
 band that moves in steps of four, so a ladder rebakes the light window once
 every few levels rather than on every rung; the light cache keys each chunk on
@@ -3610,7 +3743,7 @@ anything above the domain seals the column (so the shaft starts dark) and
 whether anything below holds it up (so it is not the void under the world).
 That makes the sky exact for a column; what it does not see is light spreading
 sideways above the band and then down, and emitters outside the band, which
-are dropped. Both only reach the band's edge levels, eight storeys from the
+are dropped. Both only reach the band's edge levels, seven storeys from the
 viewer. Because `lightLevels` pads one side by 0 to 3 levels depending on
 where in its step the viewer is, a lamp just past the drawn band lights the
 edge level from some floors and not others, so that level can change
@@ -3641,8 +3774,8 @@ taller stack.
 
 What this leaves for later:
 
-- **A pit deeper than eight levels looks bottomless from its rim**, and a tower
-  more than eight levels up is cut off. Nothing past the band is drawn.
+- **A pit deeper than seven levels looks bottomless from its rim**, and a tower
+  more than seven levels up is cut off. Nothing past the band is drawn.
 - **A subscribed chunk still carries every level it holds, and this is the
   next limit a deep dungeon hits.** The client's bake reads the levels outside
   its band to know whether a column is roofed, and having them means changing
@@ -3655,7 +3788,7 @@ What this leaves for later:
   cells for the client's light band, and for the levels outside it only the two
   per-column answers the bake needs (sealed above, held up below), which is
   what `markOutside` in `app/lib/lightingFlood.ts` computes today from cells.
-- **A body more than eight levels away is not sent at all**, and a creature
+- **A body more than seven levels away is not sent at all**, and a creature
   brain counts as unobserved by a player that far above or below it.
 - **The editor meshes the band it draws, and only around its camera** (see
   "The editor meshes the play renderer's window, and draws a level at a
@@ -5378,7 +5511,7 @@ seeds daylight at its own boundary — a cave with a lit edge that moves as you
 walk. The terms are all somebody else's constants:
 
 ```
-half the view + VIEW_LEVEL_REACH + LIGHT_WINDOW_MARGIN + LIGHT_CHUNK_SIZE + LIGHT_APRON
+VIEW_REACH_CELLS + VIEW_LEVEL_REACH_CELLS + LIGHT_WINDOW_MARGIN + (LIGHT_CHUNK_SIZE - 1) + LIGHT_APRON
 ```
 
 so widening any of them widens this in the same edit. The prefetch ring is
@@ -5389,7 +5522,7 @@ telling the bake to read absence as *solid* — trades the leak for the opposite
 error, an outdoor cell shadowed by a wall that is not there.
 
 **What it is worth on the join is almost nothing, and that is expected.** The
-reach is 71 cells, five chunks, a square 176 cells across; `data/map.json` is
+reach is 80 cells, five chunks, a square 176 cells across; `data/map.json` is
 118 by 142. Measured over the map, a client holds 84% of it on average and 49%
 at best. The value is the shape rather than the number: the subscription is a
 function of where the body is, so at ten times the map it is still about 37,000
@@ -17888,9 +18021,9 @@ level's opening is the pool `bottom` fills, lava unless set otherwise.
   those faces. Each runs two cells wide from the rim nearest its point, across
   each ledge and down a `lavafall` as tall as the drop. The lavafall tiles are
   drawn by `scripts/generate-waterfall-tileset.ts` in the lava palette.
-- **Depth is bounded by the view.** Nothing more than eight levels from the
+- **Depth is bounded by the view.** Nothing more than seven levels from the
   viewer is drawn, so a chasm whose pool is to be seen from its rim has its
-  last level at most eight below the rim.
+  last level at most seven below the rim.
 
 ### A component's behaviour is tested by walking a small tree
 

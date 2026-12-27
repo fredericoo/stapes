@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { stepsOver } from "../lib/geometry";
 import { emptyMap, replaceStack } from "../lib/mapData";
 import type { MapFile, TileDef } from "../lib/types";
 import type { RoofCut } from "../lib/levelVisibility";
 import { coordKey } from "../lib/types";
-import { isCellVisible, isHiddenFromCamera } from "./cameraSight";
+import { isBodyBehindSomething, isCellVisible, isHiddenFromCamera } from "./cameraSight";
 import { tile } from "../lib/testTile";
 
 function cutting(floor: number, ...cells: Array<{ x: number; y: number; z: number }>): RoofCut {
@@ -39,6 +40,14 @@ function put(map: MapFile, x: number, y: number, z: number, tileId: string): Map
   return replaceStack(map, x, y, z, [{ tileId }]);
 }
 
+/** Covers every cell drawn over the one at the origin, some levels up from `z`. */
+function putOver(map: MapFile, levels: number, tileId: string, z = 0): MapFile {
+  const steps = stepsOver(levels);
+  let covered = map;
+  for (const x of steps) for (const y of steps) covered = put(covered, x, y, z + levels, tileId);
+  return covered;
+}
+
 const origin = { x: 0, y: 0, z: 0 };
 
 describe("camera sight", () => {
@@ -47,7 +56,7 @@ describe("camera sight", () => {
   });
 
   it("hides a body under a floor on the diagonal", () => {
-    const map = put(field(-1), 1, 1, 0, "floor");
+    const map = putOver(field(-1), 1, "floor", -1);
     const inCave = { x: 0, y: 0, z: -1 };
 
     expect(isHiddenFromCamera(map, tilesById, inCave, inCave.z, undefined)).toBe(true);
@@ -55,9 +64,9 @@ describe("camera sight", () => {
 
   it("keeps a body hidden when the gap is off the ray", () => {
     let map = field(-1);
-    for (let x = -2; x <= 2; x++) {
-      for (let y = -2; y <= 2; y++) {
-        if (x === 2 && y === 2) continue;
+    for (let x = -2; x <= 3; x++) {
+      for (let y = -2; y <= 3; y++) {
+        if (x === 3 && y === 3) continue;
         map = put(map, x, y, 0, "floor");
       }
     }
@@ -70,7 +79,7 @@ describe("camera sight", () => {
     for (const [dx, dy] of [
       [0, 1],
       [1, 0],
-      [2, 2],
+      [1, 1],
       [-1, -1],
     ]) {
       const map = put(field(), dx, dy, 1, "wall");
@@ -80,26 +89,26 @@ describe("camera sight", () => {
 
   it("follows the diagonal up through every level", () => {
     for (const k of [1, 2, 3]) {
-      const map = put(field(), k, k, k, "wall");
+      const map = putOver(field(), k, "wall");
       expect(isHiddenFromCamera(map, tilesById, origin, origin.z, undefined)).toBe(true);
     }
   });
 
   it("reads a body through something light passes", () => {
-    const map = put(field(), 1, 1, 1, "glass");
+    const map = putOver(field(), 1, "glass");
 
     expect(isHiddenFromCamera(map, tilesById, origin, origin.z, undefined)).toBe(false);
   });
 
   it("ignores anything the roof-cut has taken away", () => {
-    const map = put(field(), 1, 1, 1, "wall");
-    const cut = cutting(0, { x: 1, y: 1, z: 1 });
+    const map = putOver(field(), 1, "wall");
+    const cut = cutting(0, { x: 2, y: 2, z: 1 });
 
     expect(isHiddenFromCamera(map, tilesById, origin, origin.z, cut)).toBe(false);
   });
 
   it("still counts a roof the cut left standing", () => {
-    const map = put(field(), 1, 1, 1, "wall");
+    const map = putOver(field(), 1, "wall");
     const elsewhere = cutting(0, { x: 5, y: 5, z: 1 });
 
     expect(isHiddenFromCamera(map, tilesById, origin, origin.z, elsewhere)).toBe(true);
@@ -125,6 +134,26 @@ describe("camera sight", () => {
     const deep = { x: 0, y: 0, z: -2 };
 
     expect(isHiddenFromCamera(map, tilesById, deep, 0, undefined)).toBe(true);
+  });
+});
+
+describe("isBodyBehindSomething", () => {
+  const behind = (map: MapFile, cut?: RoofCut) =>
+    isBodyBehindSomething(map, tilesById, origin, cut);
+
+  it("is so behind a wall on the same storey, and not in front of one", () => {
+    expect(behind(put(field(), 1, 1, 0, "wall"))).toBe(true);
+    expect(behind(put(field(), -1, -1, 0, "wall"))).toBe(false);
+  });
+
+  it("is so under what an upper storey draws over it, until the cut lifts that", () => {
+    const map = put(field(), 2, 2, 1, "floor");
+    expect(behind(map)).toBe(true);
+    expect(behind(map, cutting(0, { x: 2, y: 2, z: 1 }))).toBe(false);
+  });
+
+  it("is not so on open ground", () => {
+    expect(behind(field())).toBe(false);
   });
 });
 

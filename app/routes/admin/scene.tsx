@@ -43,7 +43,13 @@ export default function ScenePage() {
       async render(scene, options) {
         const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
         const built = buildScene(scene, tilesById);
-        const origin = baseCellWorldOrigin(built.look.x, built.look.y, built.look.z, 0);
+        const origin = baseCellWorldOrigin(
+          built.look.x,
+          built.look.y,
+          built.look.z,
+          0,
+          built.projection,
+        );
         const middle = worldToScreen(
           built.projection,
           origin.x + CELL_SIZE / 2,
@@ -84,13 +90,14 @@ export default function ScenePage() {
           ),
           flightShadows: built.bodies.flatMap((body) => {
             const footAbs = standingFootAbs(built.map, tilesById, body, body.stackIndex);
-            const origin = baseCellWorldOrigin(body.x, body.y, 0, footAbs);
+            const origin = baseCellWorldOrigin(body.x, body.y, 0, footAbs, built.projection);
             const feet = { x: origin.x + CELL_SIZE / 2, y: origin.y + CELL_SIZE / 2 };
-            const shadow = flightShadowFor(built.map, tilesById, {
-              tileId: body.tileId,
-              feet,
-              footAbs,
-            });
+            const shadow = flightShadowFor(
+              built.map,
+              tilesById,
+              { tileId: body.tileId, feet, footAbs },
+              built.projection,
+            );
             return shadow ? [shadow] : [];
           }),
         };

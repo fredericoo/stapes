@@ -83,6 +83,29 @@ export function resolveTileSprite(
   return spriteInColumn(sprite, resolveScatterIndex(ctx.x, ctx.y, ctx.z, tile, columns));
 }
 
+/**
+ * Names for the picture `resolveTileSprite` picks, the most exact first, so a 3D
+ * model can be given for one face of a tile: the autotile slice, as `slice.column`
+ * and then `slice`, the scatter index or the variant key. Empty for the others.
+ */
+export function faceKeysOf(tile: TileDef, ctx: TileResolveContext = {}): string[] {
+  const { map, x, y, z } = ctx;
+  const placed = x != null && y != null && z != null;
+  if (tile.type === "variant") {
+    const key = ctx.variant ?? variantKeys(tile)[0];
+    return key == null ? [] : [key];
+  }
+  if (tile.type === "scatter") {
+    const count = tile.scatter?.length ?? 0;
+    return [`${ctx.scatterIndex ?? (placed ? resolveScatterIndex(x, y, z, tile, count) : 0)}`];
+  }
+  if (tile.type !== "autotile") return [];
+  const slice = ctx.autotileSlice ?? (map && placed ? resolveAutotileSlice(map, x, y, z, tile) : 0);
+  const columns = tile.sliceColumns ?? 1;
+  if (columns <= 1 || !placed) return [`${slice}`];
+  return [`${slice}.${resolveScatterIndex(x, y, z, tile, columns)}`, `${slice}`];
+}
+
 export function getFrames(
   tile: TileDef,
   ctx: TileResolveContext | Octant = {},

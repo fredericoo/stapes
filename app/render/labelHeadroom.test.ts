@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LEVEL_PX } from "../lib/geometry";
 import { HEIGHT_PER_LEVEL } from "../lib/types";
 import { labelHeadroomPx } from "./labelHeadroom";
 
@@ -8,11 +9,11 @@ describe("labelHeadroomPx", () => {
   });
 
   it("lifts a half-height tile clear of the art above its head", () => {
-    expect(labelHeadroomPx(HEIGHT_PER_LEVEL / 2)).toBe(5);
+    expect(labelHeadroomPx(HEIGHT_PER_LEVEL / 2)).toBe(1 + LEVEL_PX.isometric / 2);
   });
 
   it("lifts a flat tile by a whole level's worth", () => {
-    expect(labelHeadroomPx(0)).toBe(9);
+    expect(labelHeadroomPx(0)).toBe(1 + LEVEL_PX.isometric);
   });
 
   it("never pulls a label down into a tile taller than a level", () => {

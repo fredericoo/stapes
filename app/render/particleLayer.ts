@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { type DepthBox, PX_PER_HEIGHT } from "../lib/geometry";
+import { type DepthBox, pxPerHeight } from "../lib/geometry";
 import {
   DEFAULT_PARTICLES,
   MAX_LIVE_PARTICLES,
@@ -9,7 +9,7 @@ import {
   rampIndexAt,
   shapeHas,
 } from "../lib/particleVfx";
-import { type Projection, screenToWorld, worldToScreen } from "../lib/projection";
+import { GAME_PROJECTION, type Projection, screenToWorld, worldToScreen } from "../lib/projection";
 import { CELL_SIZE } from "../lib/types";
 import { SINGLE_PASS_DOUBLE_SIDE } from "./doubleSided";
 import {
@@ -147,8 +147,12 @@ export function writeShapeCell(data: Uint8Array, slot: number, shape: ParticleSh
   }
 }
 
-export function particleWorldPx(cell: number, elevAbs: number): number {
-  return cell * CELL_SIZE - PX_PER_HEIGHT * elevAbs;
+export function particleWorldPx(
+  cell: number,
+  elevAbs: number,
+  projection: Projection = GAME_PROJECTION,
+): number {
+  return cell * CELL_SIZE - pxPerHeight(projection) * elevAbs;
 }
 
 export class ParticleLayer {
@@ -342,8 +346,8 @@ export class ParticleLayer {
     const half = Math.floor(slice.sizePx / 2);
     const at = worldToScreen(
       this.projection,
-      particleWorldPx(p.x, p.elev),
-      particleWorldPx(p.y, p.elev),
+      particleWorldPx(p.x, p.elev, this.projection),
+      particleWorldPx(p.y, p.elev, this.projection),
     );
     const x0 = Math.round(at.x) - half;
     const y0 = Math.round(at.y) - half;

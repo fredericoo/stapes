@@ -9,11 +9,11 @@ import {
   type DepthBox,
   type DepthOrigin,
   GROUND_DEPTH_ORIGIN,
-  PX_PER_HEIGHT,
+  pxPerHeight,
   RAY_DEPTH_ELEV,
 } from "../lib/geometry";
-import type { Projection } from "../lib/projection";
-import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../lib/types";
+import { type Projection, screenToWorld, wholePixel, worldToScreen } from "../lib/projection";
+import { CELL_SIZE } from "../lib/types";
 import { SUN_EDGE_ARC } from "../lib/sunSpan";
 import {
   FOG_CLEAR_CELLS,
@@ -39,6 +39,12 @@ import {
   type ColorCycleUniforms,
   type CycleCorners,
 } from "./colorCycle";
+import {
+  TERRAIN_COLOUR,
+  TERRAIN_FRAGMENT_COMMON,
+  TERRAIN_VERTEX,
+  TERRAIN_VERTEX_COMMON,
+} from "./terrain/terrainShader";
 import { TINT_GLSL_COMMON, TINT_GLSL_FRAGMENT, type TintUniforms } from "./spriteTint";
 import {
   NO_TRANSITION_UNIFORMS,
@@ -71,6 +77,8 @@ export type Quad = {
   unlit: boolean;
   /** The current, wave count and cover at the cell's corners, on a colour-cycled tile. */
   cycle?: CycleCorners;
+  /** Draws the quad square to the isometric screen, about this world point, instead of turned with the ground. */
+  upright?: { x: number; y: number };
 };
 
 export type LevelLightUniforms = {
@@ -216,12 +224,14 @@ export function noAnimUniforms(placeholder: THREE.Texture): LevelAnimUniforms {
   };
 }
 
-/** The two functions of the same names in `projection.ts`. */
+/** The two functions of the same names in `projection.ts`, and `pxPerHeight` in `geometry.ts`. */
 const PROJECTION_GLSL = `
 #ifdef ISOMETRIC
+#define PX_PER_HEIGHT ${glsl(pxPerHeight("isometric"))}
 vec2 worldToScreen(vec2 p) { return vec2(p.x - p.y, (p.x + p.y) * 0.5); }
 vec2 screenToWorld(vec2 p) { return vec2(p.y + p.x * 0.5, p.y - p.x * 0.5); }
 #else
+#define PX_PER_HEIGHT ${glsl(pxPerHeight("oblique"))}
 vec2 worldToScreen(vec2 p) { return p; }
 vec2 screenToWorld(vec2 p) { return p; }
 #endif
@@ -255,11 +265,17 @@ const SPLASH_STEPS = 3;
  * Bump the version suffix whenever this shader's source changes, or three.js
  * reuses the stale compiled program from its cache.
  */
-export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v23-wade-rings-on-water";
+export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v27-hidden-viewer";
 
 function glsl(n: number): string {
   return Number.isInteger(n) ? `${n}.0` : `${n}`;
 }
+
+/** Light whose channels add up to less than this is none at all. */
+const UNLIT = 0.01;
+
+/** In place of a light gradient, for a quad whose light is read where the view meets its box. */
+const LIT_BY_SIDE = [-1, -1] as const;
 
 function lightCellsPerPixel(
   q: Pick<Quad, "w" | "h" | "lightX0" | "lightY0" | "lightX1" | "lightY1">,
@@ -334,6 +350,26 @@ export function concatQuadGeometries(geos: readonly THREE.BufferGeometry[]): THR
   return geo;
 }
 
+/** What `standUpright` does to a mesh, done to one quad of a merged geometry. */
+function standCornersUpright(
+  positions: Float32Array,
+  first: number,
+  foot: { x: number; y: number },
+) {
+  const at = worldToScreen("isometric", foot.x, foot.y);
+  const x = wholePixel(at.x);
+  const y = wholePixel(at.y);
+  for (let o = first; o < first + VERTS_PER_QUAD * 3; o += 3) {
+    const on = screenToWorld(
+      "isometric",
+      x + positions[o]! - foot.x,
+      y + positions[o + 1]! - foot.y,
+    );
+    positions[o] = on.x;
+    positions[o + 1] = on.y;
+  }
+}
+
 export function buildMergedQuadGeometry(quads: Quad[]): THREE.BufferGeometry {
   const n = quads.length;
   const positions = new Float32Array(n * VERTS_PER_QUAD * 3);
@@ -367,6 +403,7 @@ export function buildMergedQuadGeometry(quads: Quad[]): THREE.BufferGeometry {
     positions[pb + 7] = y0;
     positions[pb + 9] = x1;
     positions[pb + 10] = y0;
+    if (q.upright) standCornersUpright(positions, pb, q.upright);
 
     const ub = i * 8;
     uvs[ub] = q.u0;
@@ -404,7 +441,7 @@ export function buildMergedQuadGeometry(quads: Quad[]): THREE.BufferGeometry {
 
     writeQuadBox(boxes, stacks, spans, i, q.box, q.stackBias);
 
-    const [lsx, lsy] = lightCellsPerPixel(q);
+    const [lsx, lsy] = q.upright ? LIT_BY_SIDE : lightCellsPerPixel(q);
     const row = q.animRow ?? NO_ANIMATION;
     const phase = q.animPhaseMs ?? 0;
     for (let v = 0; v < VERTS_PER_QUAD; v++) {
@@ -490,7 +527,8 @@ function stackNudgesOf(geo: THREE.BufferGeometry): readonly number[] | undefined
  * The sprites of a pile that moves, as one geometry centred where a single
  * sprite would be, so a fall or a wade moves the whole heap with one mesh. Each
  * sprite's depth nudge is kept on the geometry because `writeBoxAttr` rewrites
- * every quad's depth while the pile is moving.
+ * every quad's depth while the pile is moving. The mesh is what stands upright
+ * here, so its quads must not be stood up as well.
  */
 export function buildSpreadQuadGeometry(
   q: Omit<Quad, "x" | "y">,
@@ -502,6 +540,7 @@ export function buildSpreadQuadGeometry(
       x: sprite.dx - q.w / 2,
       y: sprite.dy - q.h / 2,
       stackBias: q.stackBias + sprite.stackNudge,
+      upright: undefined,
     })),
   );
   geo.setAttribute(
@@ -607,6 +646,9 @@ export function injectWorldShader(
     .replace(
       "#include <common>",
       `#include <common>
+#ifdef TERRAIN_SURFACE
+${TERRAIN_VERTEX_COMMON}
+#endif
 attribute vec2 aLightUv;
 attribute float aUnlit;
 attribute vec4 aBox;
@@ -638,6 +680,9 @@ vStack = aStack;
 vSpan = max(aSpan, vec2(1.0));
 vLightScale = aLightScale;
 vWade = aWade;
+#ifdef TERRAIN_SURFACE
+${TERRAIN_VERTEX}
+#endif
 vWorldPx = (modelMatrix * vec4(position, 1.0)).xy;
 ${TRANSITION_GLSL_VERTEX}
 ${COLOR_CYCLE_GLSL_VERTEX}
@@ -690,6 +735,9 @@ ${TRANSITION_GLSL_COMMON}
 ${COLOR_CYCLE_GLSL_COMMON}
 ${FLIGHT_SHADOW_GLSL_COMMON}
 ${PROJECTION_GLSL}
+#ifdef TERRAIN_SURFACE
+${TERRAIN_FRAGMENT_COMMON}
+#endif
 float weatherHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
@@ -733,31 +781,12 @@ float sunThrough(vec2 uv) {
   vec2 span = texture2D(uSunMap, uv).rg;
   return smoothstep(span.x - ${glsl(SUN_EDGE_ARC)}, span.x + ${glsl(SUN_EDGE_ARC)}, uSunArc) *
     (1.0 - smoothstep(span.y - ${glsl(SUN_EDGE_ARC)}, span.y + ${glsl(SUN_EDGE_ARC)}, uSunArc));
-}`,
-    )
-    .replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-${COLOR_CYCLE_GLSL_FRAGMENT}
-${TRANSITION_GLSL_SNAP}
-// vBox.xy is this quad's unshifted base cell, constant across the quad
-// however tall the sprite is, so a tall wall is cut with the cell it stands on.
-if (uCutEnabled > 0.5) {
-  vec2 cutCell = vBox.xy / ${glsl(CELL_SIZE)} - 0.5;
-  vec2 cutUv = (cutCell - uCutOrigin) / uCutSize;
-  if (texture2D(uCutMask, cutUv).r > 0.5) discard;
 }
-${TRANSITION_GLSL_DISCARD}
-${TINT_GLSL_FRAGMENT}
-// Sample at the art pixel's centre rather than the fragment: a fragment is
-// smaller than a texel once zoomed, so sampling per fragment would smear a
-// gradient across art that should read flat per pixel.
-vec2 depthPx = screenToWorld(floor(worldToScreen(vWorldPx)) + 0.5);
-if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
-  // vLightUv and vWorldPx are both affine across the quad, so stepping from
-  // the fragment to the pixel centre is just the constant per-quad gradient.
-  vec2 lightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
-  vec2 lightUv = (lightCell - uLightOrigin) / uLightSize;
+bool holdsNoLight(vec2 cell) {
+  return dot(texture2D(uLightMap, (cell - uLightOrigin) / uLightSize), vec4(1.0)) < ${glsl(UNLIT)};
+}
+vec3 lightAt(vec2 cell) {
+  vec2 lightUv = (cell - uLightOrigin) / uLightSize;
   vec4 lightTexel = texture2D(uLightMap, lightUv);
   // RGB is block light, alpha is the sky factor, so the ambient tint is
   // applied here rather than baked into the map.
@@ -772,10 +801,78 @@ if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
     float bounce = near * ${glsl(SUN_BOUNCE / 4)} * (1.0 - lightTexel.a);
     sun = max(sunThrough(lightUv), bounce);
   }
-  vec3 light = min(vec3(1.0), lightTexel.a * uAmbient + sun * uSunColor + lightTexel.rgb);
+  return min(vec3(1.0), lightTexel.a * uAmbient + sun * uSunColor + lightTexel.rgb);
+}`,
+    )
+    .replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
+#ifdef TERRAIN_SURFACE
+${TERRAIN_COLOUR}
+#endif
+${COLOR_CYCLE_GLSL_FRAGMENT}
+${TRANSITION_GLSL_SNAP}
+// vBox.xy is this quad's unshifted base cell, constant across the quad
+// however tall the sprite is, so a tall wall is cut with the cell it stands on.
+if (uCutEnabled > 0.5) {
+  vec2 cutCell = vBox.xy / ${glsl(CELL_SIZE)} - 0.5;
+  vec2 cutUv = (cutCell - uCutOrigin) / uCutSize;
+  if (texture2D(uCutMask, cutUv).r > 0.5) discard;
+}
+${TRANSITION_GLSL_DISCARD}
+#ifdef SHOWN_THROUGH
+// Every other art pixel, so the body reads as being behind what covers it.
+vec2 throughPx = floor(worldToScreen(vWorldPx));
+if (mod(throughPx.x + throughPx.y, 2.0) > 0.5) discard;
+#endif
+${TINT_GLSL_FRAGMENT}
+// Sample at the art pixel's centre rather than the fragment: a fragment is
+// smaller than a texel once zoomed, so sampling per fragment would smear a
+// gradient across art that should read flat per pixel.
+vec2 depthPx = screenToWorld(floor(worldToScreen(vWorldPx)) + 0.5);
+// vLightUv and vWorldPx are both affine across the quad, so stepping from
+// the fragment to the pixel centre is just the constant per-quad gradient.
+vec2 lightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
+// A 3D model is lit on the side of its box the pixel shows. A solid cell holds
+// no light of its own, so the cell that side looks onto is asked as well. A
+// light map counts from the middle of a cell, half a cell after its corner.
+bool litBySide = vLightScale.x < 0.0;
+vec2 facedCell = lightCell;
+vec2 otherCell = lightCell;
+if (litBySide) {
+  vec2 sides = (vBox.xy - depthPx) / PX_PER_HEIGHT;
+  float seenElev = max(min(min(sides.x, sides.y), vBox.w), vBox.z);
+  vec2 far = vBox.xy / ${glsl(CELL_SIZE)} - 1.0;
+  vec2 seen = clamp((depthPx + seenElev * PX_PER_HEIGHT) / ${glsl(CELL_SIZE)} - 0.5, far - vSpan + 0.5, far + 0.5);
+  lightCell = min(max(seen, far - vSpan + 1.0), far);
+  facedCell = lightCell;
+  otherCell = lightCell;
+  if (seenElev < vBox.w) {
+    vec2 east = vec2(far.x + 1.0, seen.y);
+    vec2 south = vec2(seen.x, far.y + 1.0);
+    facedCell = sides.x < sides.y ? east : south;
+    otherCell = sides.x < sides.y ? south : east;
+  }
+}
+if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
+  vec3 light = lightAt(lightCell);
+  if (litBySide) {
+    // A wall is thinner than its box, so near the box's edge a pixel is taken for
+    // the side that meets the next wall. That side is dark, and the other is right.
+    light = max(light, max(lightAt(facedCell), lightAt(otherCell)));
+    // The top of a solid cell with something on it has no light. It shows when
+    // the roof cut lifts what covers it, so it takes the brightest light beside it.
+    if (facedCell == lightCell && holdsNoLight(lightCell)) {
+      light = max(
+        max(lightAt(lightCell + vec2(1.0, 0.0)), lightAt(lightCell - vec2(1.0, 0.0))),
+        max(lightAt(lightCell + vec2(0.0, 1.0)), lightAt(lightCell - vec2(0.0, 1.0)))
+      );
+    }
+  }
   diffuseColor.rgb *= light;
 #ifdef WEATHER_RAIN
-  if (uRain > 0.0 && weatherReach(lightCell).x > 0.5 && lightTexel.a >= ${glsl(OPEN_SKY_FACTOR)}) {
+  float skyLight = texture2D(uLightMap, (lightCell - uLightOrigin) / uLightSize).a;
+  if (uRain > 0.0 && weatherReach(lightCell).x > 0.5 && skyLight >= ${glsl(OPEN_SKY_FACTOR)}) {
     // Height is drawn up and to the left, so rain falls down and to the right:
     // a lane is one such diagonal of art pixels, and a streak moves along it.
     vec2 rainPx = floor(depthPx);
@@ -809,7 +906,7 @@ if (uFog > 0.0) {
     // for its sky left those showing through. Below ground the sky decides,
     // which is what fills an open pit and leaves a cave clear.
     float fogSky = 1.0;
-    vec2 fogLightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
+    vec2 fogLightCell = litBySide ? facedCell : lightCell;
     if (uLightingEnabled > 0.5) {
       vec2 fogLightUv = (fogLightCell - uLightOrigin) / uLightSize;
       vec4 fogTexel = texture2D(uLightMap, fogLightUv);
@@ -847,19 +944,24 @@ if (uFog > 0.0) {
 ${TRANSITION_GLSL_EDGE}
 // A ray cast from this pixel: each visible (south/east/top) face caps how far
 // it climbs before leaving the box, so the exit point is the lowest of them.
-float eastFace = (vBox.x - depthPx.x) / ${glsl(PX_PER_HEIGHT)};
-float southFace = (vBox.y - depthPx.y) / ${glsl(PX_PER_HEIGHT)};
+float eastFace = (vBox.x - depthPx.x) / PX_PER_HEIGHT;
+float southFace = (vBox.y - depthPx.y) / PX_PER_HEIGHT;
 float exitElev = min(min(eastFace, southFace), vBox.w);
 // The far (north/west) faces, as many cells of climb behind the near ones as
 // the box is wide or deep.
 float farFaceElev = max(
-  eastFace - vSpan.x * ${glsl(HEIGHT_PER_LEVEL)},
-  southFace - vSpan.y * ${glsl(HEIGHT_PER_LEVEL)}
+  eastFace - vSpan.x * ${glsl(CELL_SIZE)} / PX_PER_HEIGHT,
+  southFace - vSpan.y * ${glsl(CELL_SIZE)} / PX_PER_HEIGHT
 );
 // A surface above the exit point means the ray left without crossing a face —
 // art drawn outside its own silhouette — so it falls back to whichever
 // neighbouring plane already owns that space.
+#ifdef TERRAIN_SURFACE
+float surfaceElev = terrainElev;
+exitElev = farFaceElev = terrainElev;
+#else
 float surfaceElev = max(max(exitElev, farFaceElev), vBox.z);
+#endif
 float overhangBias =
   surfaceElev > exitElev && (farFaceElev > exitElev || vBox.w > vBox.z)
     ? ${glsl(DEPTH_OVERHANG_BIAS)}
@@ -890,7 +992,7 @@ gl_FragDepth = clamp(
 // body's slot is two cells square and the box corner is empty.
 if (vWade.y > 0.0) {
   vec2 sunkFeet =
-    vBox.xy - ${glsl(CELL_SIZE / 2)} - vBox.z * ${glsl(PX_PER_HEIGHT)} + vWade.x;
+    vBox.xy - ${glsl(CELL_SIZE / 2)} - vBox.z * PX_PER_HEIGHT + vWade.x;
   vec2 fromFeet = sunkFeet - depthPx;
   float fromLine = min(fromFeet.x, fromFeet.y);
   // Rounds the corner between the cut's bottom and right edges to a quarter

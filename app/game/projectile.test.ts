@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LEVEL_PX } from "../lib/geometry";
 import type { ProjectileBlock } from "../lib/projectile";
 import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../lib/types";
 import {
@@ -34,13 +35,19 @@ describe("how far a shot travels on screen", () => {
     });
   });
 
-  it("counts a level as a cell up and a cell left", () => {
+  it("draws a level as far up as a level is tall", () => {
     const up = flightScreenDelta(at(0, 0), at(0, 0, HEIGHT_PER_LEVEL));
-    expect(up).toEqual({ dx: -CELL_SIZE, dy: -CELL_SIZE });
+    expect(up).toEqual({ dx: -LEVEL_PX.isometric, dy: -LEVEL_PX.isometric });
   });
 });
 
 describe("how long a shot is in the air", () => {
+  it("counts a level as one cell each way, however tall it is drawn", () => {
+    expect(flightDurationMs(at(0, 0), at(0, 0, HEIGHT_PER_LEVEL), STEADY)).toBeCloseTo(
+      Math.SQRT2 * CELL_MS,
+    );
+  });
+
   it("divides the screen distance by the speed", () => {
     expect(flightDurationMs(at(0, 0), at(4, 0), STEADY)).toBeCloseTo(4 * CELL_MS);
     expect(flightDurationMs(at(0, 0), at(4, 0), { ...STEADY, cellsPerSecond: 20 })).toBeCloseTo(

@@ -52,7 +52,7 @@ export function drawnLevels(
 
 /**
  * The chunks a camera shows on any of the `drawn` levels, nearest the middle
- * of the view on `level` first. Level `z` is drawn `z` cells up and to the
+ * of the map editor's oblique view on `level` first. Level `z` is drawn `z` cells up and to the
  * left, so the same spot on screen is a cell further down and right on a
  * higher level.
  */
@@ -64,7 +64,7 @@ export function chunksInView(
   if (drawn.length === 0) return [];
   const chunkOf = (px: number, offset: number) =>
     Math.floor((px - offset) / CELL_SIZE / CHUNK_SIZE);
-  const shifts = drawn.map(levelScreenOffset);
+  const shifts = drawn.map((z) => levelScreenOffset(z, "oblique"));
   const minX = Math.min(...shifts.map((s) => chunkOf(camera.left, s.x))) - MARGIN_CHUNKS;
   const maxX =
     Math.max(...shifts.map((s) => chunkOf(camera.left + camera.width, s.x))) + MARGIN_CHUNKS;
@@ -72,7 +72,7 @@ export function chunksInView(
   const maxY =
     Math.max(...shifts.map((s) => chunkOf(camera.top + camera.height, s.y))) + MARGIN_CHUNKS;
 
-  const centre = levelScreenOffset(level);
+  const centre = levelScreenOffset(level, "oblique");
   const midX = chunkOf(camera.left + camera.width / 2, centre.x);
   const midY = chunkOf(camera.top + camera.height / 2, centre.y);
   const out: { key: string; distance: number }[] = [];

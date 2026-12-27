@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { levelScreenOffset } from "../lib/geometry";
+import { LEVEL_PX, levelScreenOffset } from "../lib/geometry";
+import type { Projection } from "../lib/projection";
 import { craftEffect, pullEffect } from "../lib/interactions";
 import { drawnAs } from "../lib/mapData";
 import { hexToRgb01 } from "../lib/palette";
@@ -239,6 +240,7 @@ export type PoseableQuad = {
 export function pixelSnappedQuad(
   quad: PoseableQuad,
   pose: TransitionPose,
+  projection: Projection,
 ): {
   scaleX: number;
   scaleY: number;
@@ -249,7 +251,7 @@ export function pixelSnappedQuad(
 } {
   const w = Math.round(quad.w * pose.scale);
   const h = Math.round(quad.h * pose.scale);
-  const liftPx = Math.round(levelScreenOffset(pose.dropLevels).x);
+  const liftPx = Math.round(levelScreenOffset(pose.dropLevels, projection).x);
   const travelX = Math.round((pose.travel?.x ?? 0) * CELL_SIZE);
   const travelY = Math.round((pose.travel?.y ?? 0) * CELL_SIZE);
   const centreX = quad.pivotX + (quad.centreX - quad.pivotX) * pose.scale + liftPx + travelX;
@@ -261,7 +263,7 @@ export function pixelSnappedQuad(
     scaleY: h / quad.h,
     x: left + w / 2,
     y: top + h / 2,
-    dropLevels: liftPx === 0 ? 0 : -liftPx / CELL_SIZE,
+    dropLevels: liftPx === 0 ? 0 : -liftPx / LEVEL_PX[projection],
     travelPx: { x: travelX, y: travelY },
   };
 }

@@ -135,7 +135,7 @@ function ctx(map: MapFile) {
 }
 
 function onFoot(ref: { x: number; y: number; z: number }) {
-  const foot = footRect(ref.x, ref.y, ref.z);
+  const foot = footRect(ref.x, ref.y, ref.z, "oblique");
   return { x: foot.x + foot.w / 2, y: foot.y + foot.h / 2 };
 }
 
@@ -295,8 +295,8 @@ describe("pickInteractiveAt", () => {
     const upper: ObjectRef = { x: 1, y: 1, z: 1, stackIndex: 1 };
 
     function sharedPoint(): { x: number; y: number } {
-      const a = footRect(lower.x, lower.y, lower.z);
-      const b = footRect(upper.x, upper.y, upper.z);
+      const a = footRect(lower.x, lower.y, lower.z, "oblique");
+      const b = footRect(upper.x, upper.y, upper.z, "oblique");
       expect(a).toEqual(b);
       return { x: a.x + CELL_SIZE / 2, y: a.y + CELL_SIZE / 2 };
     }
@@ -411,7 +411,7 @@ describe("pickTileAt", () => {
   it("answers everywhere on the cell, however high the stack is", () => {
     const map = replaceStack(emptyMap(), 0, 0, 0, [{ tileId: "slab" }, { tileId: "crate" }]);
     const crate: ObjectRef = { x: 0, y: 0, z: 0, stackIndex: 1 };
-    const foot = footRect(0, 0, 0);
+    const foot = footRect(0, 0, 0, "oblique");
 
     for (const [px, py] of [
       [foot.x + 1, foot.y + 1],
@@ -429,7 +429,7 @@ describe("pickTileAt", () => {
     for (let x = 0; x < 4; x++) {
       map = replaceStack(map, x, 0, 0, [{ tileId: "slab" }, { tileId: "crate" }]);
     }
-    const start = footRect(0, 0, 0);
+    const start = footRect(0, 0, 0, "oblique");
     const y = start.y + CELL_SIZE / 2;
 
     for (let px = start.x; px < start.x + CELL_SIZE * 4; px++) {

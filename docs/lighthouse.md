@@ -96,9 +96,9 @@ Numbers and widths can change. Keep these parts of it:
 
 ## Limits that decide the layout
 
-- **Drawing.** The game draws 8 levels above and below the player
+- **Drawing.** The game draws 7 levels above and below the player
   (`VIEW_LEVEL_REACH` in `app/lib/view.ts`). Inside the tower that is the floors
-  near you. From the ground, nothing above level 8 is drawn.
+  near you. From the ground, nothing above level 7 is drawn.
 - **Network cost.** Every level of a chunk is sent to everybody standing on that
   chunk (see "The world is 129 levels deep" in `docs/notes.md`). A hollow tower
   of rooms is light. Filling whole floors solid, or stacking dozens of dense
@@ -123,5 +123,5 @@ Numbers and widths can change. Keep these parts of it:
 `bun run scene` draws a hand-written scene with the real renderer (the `verify`
 skill has the format). The scene page always draws levels −8 to 8, whatever
 `look` says, because it does not pass the viewer's level to the renderer. To
-see a tower taller than eight levels, lower every cell of the scene by eight
+see a tower taller than seven levels, lower every cell of the scene by seven
 levels, ground included.

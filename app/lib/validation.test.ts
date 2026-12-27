@@ -13,16 +13,16 @@ function stackOf(...tileIds: string[]): PlacedTile[] {
 }
 
 describe("removeUnfitPlacements", () => {
-  it("takes the top barrel off two that overflow into an occupied level", () => {
-    let map = replaceStack(emptyMap(), 0, 0, 0, stackOf("wooden-floor", "barrel", "barrel"));
+  it("takes the top bookshelf off two that overflow into an occupied level", () => {
+    let map = replaceStack(emptyMap(), 0, 0, 0, stackOf("wooden-floor", "bookshelf", "bookshelf"));
     map = replaceStack(map, 0, 0, 1, stackOf("wooden-floor"));
 
     const result = removeUnfitPlacements(map, tilesById);
 
-    expect(getStack(result.map, 0, 0, 0)).toEqual(stackOf("wooden-floor", "barrel"));
+    expect(getStack(result.map, 0, 0, 0)).toEqual(stackOf("wooden-floor", "bookshelf"));
     expect(getStack(result.map, 0, 0, 1)).toEqual(stackOf("wooden-floor"));
     expect(result.removed).toEqual([
-      expect.objectContaining({ x: 0, y: 0, z: 0, tileId: "barrel" }),
+      expect.objectContaining({ x: 0, y: 0, z: 0, tileId: "bookshelf" }),
     ]);
   });
 

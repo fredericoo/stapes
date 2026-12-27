@@ -74,7 +74,7 @@ import {
 import { strikeOffset } from "./strikeMotion";
 import { wadingFor } from "./wadeDepth";
 import { type FlightShadow, flightShadowFor } from "./flightShadows";
-import { isCellVisible } from "./cameraSight";
+import { isBodyBehindSomething, isCellVisible } from "./cameraSight";
 import { labelHeadroomPx } from "./labelHeadroom";
 import { sceneryStack, stepDirection } from "../game/movement";
 import {
@@ -2242,6 +2242,9 @@ export class GameRenderer {
       particleEmitters: this.withFlightEffects(snap, vfx.emitters),
       roofCut: cut,
       viewerZ: snap.self.z,
+      shownThrough: isBodyBehindSomething(worn.map, worn.tilesById, viewAnchorFor(snap.self), cut)
+        ? snap.self
+        : undefined,
       transitions: transitions.length > 0 ? transitions : undefined,
       playSquare:
         this.debugZoomOut === null ? undefined : { ...this.playSquareFor(camera), sizePx: VIEW_PX },

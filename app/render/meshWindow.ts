@@ -4,8 +4,8 @@ import type { MapFile } from "../lib/types";
 import type { WorldRect } from "../lib/lightingChunks";
 import { type LevelRange, MESH_WINDOW_MARGIN } from "../lib/view";
 
-/** The camera's rect on level 0, and the levels drawn through it. */
-export type MeshWindow = WorldRect & { levels: LevelRange };
+/** The camera's rect on level 0, the levels drawn through it, and how many cells each moves the rect. */
+export type MeshWindow = WorldRect & { levels: LevelRange; cellsPerLevel: number };
 
 export { MESH_WINDOW_MARGIN } from "../lib/view";
 
@@ -23,12 +23,14 @@ export function chunkAddressKey(z: number, chunk: string): string {
   return `${z}:${chunk}`;
 }
 
-function levelRect(window: WorldRect, z: number, margin = MESH_WINDOW_MARGIN): WorldRect {
+function levelRect(window: MeshWindow, z: number, margin = MESH_WINDOW_MARGIN): WorldRect {
+  const near = Math.floor(z * window.cellsPerLevel) - margin;
+  const far = Math.ceil(z * window.cellsPerLevel) + margin;
   return {
-    x0: window.x0 + z - margin,
-    y0: window.y0 + z - margin,
-    x1: window.x1 + z + margin,
-    y1: window.y1 + z + margin,
+    x0: window.x0 + near,
+    y0: window.y0 + near,
+    x1: window.x1 + far,
+    y1: window.y1 + far,
   };
 }
 
@@ -79,7 +81,7 @@ export const CHUNK_BUILD_BUDGET_MS = 2;
  */
 export function buildQueuedNearestFirst(
   queue: Set<string>,
-  window: WorldRect,
+  window: MeshWindow,
   build: (key: string, z: number, chunk: string) => void,
   budgetMs = CHUNK_BUILD_BUDGET_MS,
 ) {
@@ -88,8 +90,9 @@ export function buildQueuedNearestFirst(
   const order = [...queue].map((key) => {
     const { z, chunk } = parseChunkAddress(key);
     const { x, y } = parseCoordKey(chunk);
-    const dx = (x + 0.5) * CHUNK_SIZE - z - midX;
-    const dy = (y + 0.5) * CHUNK_SIZE - z - midY;
+    const shift = z * window.cellsPerLevel;
+    const dx = (x + 0.5) * CHUNK_SIZE - shift - midX;
+    const dy = (y + 0.5) * CHUNK_SIZE - shift - midY;
     return { key, z, chunk, distance: dx * dx + dy * dy };
   });
   order.sort((a, b) => a.distance - b.distance);

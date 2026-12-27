@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baseCellWorldOrigin } from "./geometry";
+import { baseCellWorldOrigin, LEVEL_PX } from "./geometry";
 import { cellsOnScreen, raisedOnScreen, screenToWorld, worldToScreen } from "./projection";
 import { VIEW_CELLS, VIEW_REACH_CELLS } from "./view";
 import { CELL_SIZE } from "./types";
@@ -17,10 +17,10 @@ describe("the isometric projection", () => {
     expect(drawnAt(0, 1, 0)).toEqual({ x: -8, y: 4 });
   });
 
-  it("draws a level straight up, one cell's height", () => {
+  it("draws a level straight up", () => {
     const { x, y } = drawnAt(0, 0, 1);
     expect(x).toBeCloseTo(0);
-    expect(y).toBe(-8);
+    expect(y).toBe(-LEVEL_PX.isometric);
   });
 
   it("finds the world point it drew", () => {

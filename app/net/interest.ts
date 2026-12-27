@@ -4,21 +4,34 @@ import { MAX_LIGHT_LEVEL } from "../lib/types";
 import { CHUNK_SIZE, levelKey } from "../lib/types";
 import { MAP_FILE_VERSION } from "../lib/types";
 import type { FlatMapFile, MapFile, PlacedTile } from "../lib/types";
-import { MESH_WINDOW_MARGIN, VIEW_CELLS, VIEW_LEVEL_REACH, VIEW_REACH_CELLS } from "../lib/view";
+import { cellsPerLevel } from "../lib/geometry";
+import { GAME_PROJECTION } from "../lib/projection";
+import {
+  MESH_WINDOW_MARGIN,
+  VIEW_CELLS,
+  VIEW_LEVEL_REACH,
+  VIEW_LEVEL_REACH_CELLS,
+  VIEW_REACH_CELLS,
+} from "../lib/view";
 
 /**
  * The client's light window is the union of the drawn levels' rects, and
  * those levels are measured from the viewer, so the projection's shift adds
- * `VIEW_LEVEL_REACH` cells a side here however deep the world goes.
+ * `VIEW_LEVEL_REACH_CELLS` a side here however deep the world goes.
+ * The window's last cell is itself in the light chunk it brings in.
  */
 export const INTEREST_REACH_CELLS =
-  VIEW_REACH_CELLS + VIEW_LEVEL_REACH + LIGHT_WINDOW_MARGIN + LIGHT_CHUNK_SIZE + LIGHT_APRON;
+  VIEW_REACH_CELLS +
+  VIEW_LEVEL_REACH_CELLS +
+  LIGHT_WINDOW_MARGIN +
+  (LIGHT_CHUNK_SIZE - 1) +
+  LIGHT_APRON;
 
 export const INTEREST_REACH_CHUNKS = Math.ceil(INTEREST_REACH_CELLS / CHUNK_SIZE);
 
 export const BODY_REACH_ON_LEVEL = Math.ceil(VIEW_CELLS / 2) + MESH_WINDOW_MARGIN + MAX_LIGHT_LEVEL;
 
-export const BODY_REACH_CELLS = BODY_REACH_ON_LEVEL + VIEW_LEVEL_REACH;
+export const BODY_REACH_CELLS = BODY_REACH_ON_LEVEL + VIEW_LEVEL_REACH_CELLS;
 
 export function withinBodyReach(
   at: { x: number; y: number; z: number },
@@ -39,7 +52,7 @@ export function withinBodyReachOf(
 ): boolean {
   const levels = Math.abs(z - atZ);
   if (levels > VIEW_LEVEL_REACH) return false;
-  const reach = BODY_REACH_ON_LEVEL + levels;
+  const reach = BODY_REACH_ON_LEVEL + Math.ceil(levels * cellsPerLevel(GAME_PROJECTION));
   return Math.abs(x - atX) <= reach && Math.abs(y - atY) <= reach;
 }
 

@@ -1,7 +1,56 @@
-import { screenToWorld, type ViewCamera } from "./projection";
+import { GAME_PROJECTION, type Projection, screenToWorld, type ViewCamera } from "./projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL, MIN_LEVEL } from "./types";
 
-export const PX_PER_HEIGHT = CELL_SIZE / HEIGHT_PER_LEVEL;
+/**
+ * How far up a level is drawn. The oblique view's sprites are drawn for a level
+ * as tall as a cell. The isometric view's models are stretched to whatever this is;
+ * the server sends more chunks once `INTEREST_REACH_CELLS` passes 80.
+ */
+export const LEVEL_PX: Record<Projection, number> = { oblique: CELL_SIZE, isometric: 16 };
+
+export function pxPerHeight(projection: Projection): number {
+  return LEVEL_PX[projection] / HEIGHT_PER_LEVEL;
+}
+
+/** One unit of height as the game draws it. */
+export const PX_PER_HEIGHT = pxPerHeight(GAME_PROJECTION);
+
+/**
+ * How far along each axis the cells drawn over one a number of levels below it
+ * are: one step if a level is drawn a whole number of cells tall, or the two
+ * either side. A cell is covered between them.
+ */
+export function stepsOver(levels: number): readonly number[] {
+  const steps = levels * cellsPerLevel(GAME_PROJECTION);
+  const near = Math.floor(steps);
+  return near === steps ? [near] : [near, near + 1];
+}
+
+/**
+ * As {@link stepsOver}, for a body standing on the cell rather than its floor. A
+ * body is drawn about a level tall, and so is what stands on those cells, so
+ * the ones a step nearer and further cover part of it as well.
+ */
+export function cellsOverBody(levels: number): ReadonlyArray<readonly [number, number]> {
+  const near = stepsOver(levels)[0]!;
+  return AROUND_THE_DIAGONAL.map(([dx, dy]) => [near + dx, near + dy]);
+}
+
+/** A cell further to the side than these is drawn beside the body, not over it. */
+const AROUND_THE_DIAGONAL: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1],
+  [-1, 0],
+  [0, -1],
+  [0, 0],
+  [0, 1],
+  [1, 0],
+  [1, 1],
+];
+
+/** How many cells south-east the cell drawn at the same spot is, one level up. */
+export function cellsPerLevel(projection: Projection): number {
+  return LEVEL_PX[projection] / CELL_SIZE;
+}
 
 /**
  * The elevation weight in ray depth. `HEIGHT_PER_LEVEL` is the geometric
@@ -20,12 +69,19 @@ export function absoluteElevation(z: number, elevation: number): number {
   return z * HEIGHT_PER_LEVEL + elevation;
 }
 
-export function levelScreenOffset(z: number): { x: number; y: number } {
-  return { x: -CELL_SIZE * z, y: -CELL_SIZE * z };
+export function levelScreenOffset(
+  z: number,
+  projection: Projection = GAME_PROJECTION,
+): { x: number; y: number } {
+  return { x: -LEVEL_PX[projection] * z, y: -LEVEL_PX[projection] * z };
 }
 
-export function elevationScreenOffset(e: number): { x: number; y: number } {
-  return { x: -PX_PER_HEIGHT * e, y: -PX_PER_HEIGHT * e };
+export function elevationScreenOffset(
+  e: number,
+  projection: Projection = GAME_PROJECTION,
+): { x: number; y: number } {
+  const up = -pxPerHeight(projection) * e;
+  return { x: up, y: up };
 }
 
 export function baseCellWorldOrigin(
@@ -33,9 +89,10 @@ export function baseCellWorldOrigin(
   y: number,
   z: number,
   elevation: number,
+  projection: Projection = GAME_PROJECTION,
 ): { x: number; y: number } {
-  const level = levelScreenOffset(z);
-  const elev = elevationScreenOffset(elevation);
+  const level = levelScreenOffset(z, projection);
+  const elev = elevationScreenOffset(elevation, projection);
   return {
     x: x * CELL_SIZE + level.x + elev.x,
     y: y * CELL_SIZE + level.y + elev.y,
@@ -70,9 +127,10 @@ export function screenToCoord(
   currentZ: number,
 ): { x: number; y: number } {
   const world = pointedAt(camera, screenX, screenY, zoom);
+  const level = levelScreenOffset(currentZ, camera.projection ?? "oblique");
   return {
-    x: Math.floor((world.x + CELL_SIZE * currentZ) / CELL_SIZE),
-    y: Math.floor((world.y + CELL_SIZE * currentZ) / CELL_SIZE),
+    x: Math.floor((world.x - level.x) / CELL_SIZE),
+    y: Math.floor((world.y - level.y) / CELL_SIZE),
   };
 }
 
@@ -125,10 +183,9 @@ export function depthBox(
 }
 
 /**
- * The oblique projection puts `(x+1, y+1, elev+HEIGHT_PER_LEVEL)` on the same
- * screen pixel as `(x, y, elev)`, so `x + y + HEIGHT_PER_LEVEL*elev` is
- * constant along a view ray. This is that constant, in terms of the pixel a
- * fragment lands on and the elevation it depicts.
+ * How near the viewer a fragment is, from the pixel it lands on and the
+ * elevation it depicts. Two fragments on one pixel differ only in elevation,
+ * and the higher is the nearer, however tall a level is drawn.
  */
 export function rayDepth(screenX: number, screenY: number, elev: number): number {
   return (screenX + screenY) / CELL_SIZE + RAY_DEPTH_ELEV * elev;
@@ -144,14 +201,13 @@ function boxExitElevation(box: DepthBox, screenX: number, screenY: number): numb
 }
 
 /**
- * One cell of screen travel is one `HEIGHT_PER_LEVEL` of ray climb, so a far
- * face sits as many levels behind the near face as the box is cells wide or
- * deep.
+ * A ray climbs the same height over every cell of screen travel, so a far face
+ * sits that much behind the near face for each cell the box is wide or deep.
  */
 function boxFarFaceElevation(box: DepthBox, screenX: number, screenY: number): number {
   return Math.max(
-    (box.eastPx - screenX) / PX_PER_HEIGHT - (box.w ?? 1) * HEIGHT_PER_LEVEL,
-    (box.southPx - screenY) / PX_PER_HEIGHT - (box.d ?? 1) * HEIGHT_PER_LEVEL,
+    (box.eastPx - screenX) / PX_PER_HEIGHT - ((box.w ?? 1) * CELL_SIZE) / PX_PER_HEIGHT,
+    (box.southPx - screenY) / PX_PER_HEIGHT - ((box.d ?? 1) * CELL_SIZE) / PX_PER_HEIGHT,
   );
 }
 

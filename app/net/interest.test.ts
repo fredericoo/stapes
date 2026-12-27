@@ -3,6 +3,7 @@ import { MAP_FILE_VERSION } from "../lib/types";
 import {
   BODY_REACH_CELLS,
   BodyGrid,
+  BODY_REACH_ON_LEVEL,
   INTEREST_REACH_CELLS,
   INTEREST_REACH_CHUNKS,
   KEPT_PAST_REACH_CHUNKS,
@@ -16,6 +17,7 @@ import {
   visibleStack,
   withinBodyReach,
 } from "./interest";
+import { stepsOver } from "../lib/geometry";
 import { LIGHT_APRON, LIGHT_CHUNK_SIZE, LIGHT_WINDOW_MARGIN } from "../lib/lightingChunks";
 import { emptyMap, replaceStack } from "../lib/mapData";
 import {
@@ -27,7 +29,12 @@ import {
   levelKey,
 } from "../lib/types";
 import type { MapFile, PlacedTile } from "../lib/types";
-import { MESH_WINDOW_MARGIN, VIEW_CELLS, VIEW_LEVEL_REACH } from "../lib/view";
+import {
+  MESH_WINDOW_MARGIN,
+  VIEW_CELLS,
+  VIEW_LEVEL_REACH,
+  VIEW_LEVEL_REACH_CELLS,
+} from "../lib/view";
 
 const NOBODY: ReadonlySet<string> = new Set();
 
@@ -43,9 +50,9 @@ describe("how far a client is told about", () => {
   it("covers everything the client's own light bake can read", () => {
     expect(INTEREST_REACH_CELLS).toBeGreaterThanOrEqual(
       Math.ceil(VIEW_CELLS / 2) +
-        VIEW_LEVEL_REACH +
+        VIEW_LEVEL_REACH_CELLS +
         LIGHT_WINDOW_MARGIN +
-        LIGHT_CHUNK_SIZE +
+        (LIGHT_CHUNK_SIZE - 1) +
         LIGHT_APRON,
     );
   });
@@ -148,14 +155,14 @@ describe("the body reach", () => {
 
   it("is what the client could draw or be lit by, and not the light bake's apron", () => {
     expect(BODY_REACH_CELLS).toBeGreaterThanOrEqual(
-      Math.ceil(VIEW_CELLS / 2) + VIEW_LEVEL_REACH + MESH_WINDOW_MARGIN + MAX_LIGHT_LEVEL,
+      Math.ceil(VIEW_CELLS / 2) + VIEW_LEVEL_REACH_CELLS + MESH_WINDOW_MARGIN + MAX_LIGHT_LEVEL,
     );
     expect(BODY_REACH_CELLS).toBeLessThan(INTEREST_REACH_CELLS);
   });
 
   it("is a square in cells around the viewer", () => {
     const at = { x: 100, y: 100, z: 0 };
-    const onLevel = BODY_REACH_CELLS - VIEW_LEVEL_REACH;
+    const onLevel = BODY_REACH_ON_LEVEL;
 
     expect(withinBodyReach(at, 100 + onLevel, 100, 0)).toBe(true);
     expect(withinBodyReach(at, 100, 100 - onLevel, 0)).toBe(true);
@@ -165,11 +172,11 @@ describe("the body reach", () => {
 
   it("widens by the storeys between the two, and no further", () => {
     const at = { x: 100, y: 100, z: 0 };
-    const onLevel = BODY_REACH_CELLS - VIEW_LEVEL_REACH;
+    const reach = BODY_REACH_ON_LEVEL + Math.max(...stepsOver(3));
 
-    expect(withinBodyReach(at, 100 + onLevel + 3, 100, 3)).toBe(true);
-    expect(withinBodyReach(at, 100 + onLevel + 3, 100, -3)).toBe(true);
-    expect(withinBodyReach(at, 100 + onLevel + 4, 100, 3)).toBe(false);
+    expect(withinBodyReach(at, 100 + reach, 100, 3)).toBe(true);
+    expect(withinBodyReach(at, 100 + reach, 100, -3)).toBe(true);
+    expect(withinBodyReach(at, 100 + reach + 1, 100, 3)).toBe(false);
     expect(withinBodyReach(at, 100 + BODY_REACH_CELLS + 1, 100, VIEW_LEVEL_REACH)).toBe(false);
   });
 

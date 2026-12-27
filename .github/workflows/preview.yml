@@ -122,7 +122,10 @@ jobs:
       - name: Upload the client
         run: |
           tar -cf client.tar -C build/client .
-          curl --fail-with-body -sS -X POST "${PREVIEW_ORIGIN}/api/client/upload" \
+          # A server that has just been replaced can leave an upload hanging until the proxy gives
+          # up on it. Sending the same build again is harmless, because it is stored under its id.
+          curl --fail-with-body -sS --max-time 45 --retry 3 --retry-all-errors \
+            -X POST "${PREVIEW_ORIGIN}/api/client/upload" \
             -H "Authorization: Bearer ${{ secrets.PREVIEW_ADMIN_SECRET }}" \
             -F "buildId=${{ github.event.pull_request.head.sha }}" \
             -F "archive=@client.tar"

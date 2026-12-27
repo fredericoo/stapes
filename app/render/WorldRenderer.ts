@@ -11,7 +11,7 @@ import {
   depthBox,
   depthOriginAt,
   depthStackBias,
-  PX_PER_HEIGHT,
+  cellsPerLevel,
   spriteWorldOrigin,
   WADE_EDGE_PX,
   WADE_SINK_PX,
@@ -74,6 +74,14 @@ import {
   type TransitionPose,
   type TransitionUniforms,
 } from "./tileTransitions";
+import {
+  drawnAsTerrain,
+  levelsReshaped,
+  TerrainCells,
+  type TerrainSurface,
+  terrainSurface,
+} from "./terrain/relief";
+import { terrainGeometry, terrainPalette } from "./terrain/terrainShader";
 import { cellsOnScreen, type Projection, screenToWorld, type ViewCamera } from "../lib/projection";
 import { screenMatrix, setStandingPoint, standUpright } from "./projectionMatrix";
 import type { HeldTransition } from "../lib/tileTransition";
@@ -112,7 +120,7 @@ import {
 import { hasSpriteStates, isMobileTile } from "../lib/interactions";
 import { clumpExtents } from "./depthClump";
 import { SINGLE_PASS_DOUBLE_SIDE } from "./doubleSided";
-import { getFrames, resolveLight, resolveTileSprite } from "../lib/tileResolve";
+import { faceKeysOf, getFrames, resolveLight, resolveTileSprite } from "../lib/tileResolve";
 import {
   ChunkedLighting,
   LIGHT_WINDOW_MARGIN,
@@ -129,6 +137,8 @@ import { artWindow } from "./artWindow";
 import { BodyPictures } from "./models/bodyPictures";
 import { BodyPoses } from "./models/bodyPoses";
 import type { BodyModels } from "./models/format";
+import { type StillPicture, StillPictures } from "./models/stillPictures";
+import { loadStillModels } from "./models/stills";
 import { PICTURE_FOOT, PICTURE_PX } from "./models/bodyShader";
 import { PalettePass } from "./palettePass";
 import { type Wading } from "./wadeDepth";
@@ -168,7 +178,7 @@ import {
   writeLightUvAttr,
   writeWadeAttr,
 } from "./worldQuads";
-import { AnimationTable, tableCanHold } from "./animTable";
+import { AnimationTable, type SheetSize, tableCanHold } from "./animTable";
 import {
   ColorCycleSheets,
   type CycleCorners,
@@ -220,7 +230,10 @@ type AnimatedInstance = {
   mesh: THREE.Mesh;
   key: string;
   frames: Frame[];
-  tileset: TilesetDef;
+  tileset: SheetSize;
+  anchor: SpriteAnchor;
+  /** Drawn from a 3D model, which has the same poses in every state. */
+  still: boolean;
   animKey: string;
   def: TileDef;
   placed: PlacedTile;
@@ -228,6 +241,9 @@ type AnimatedInstance = {
   state: SpriteState;
   frameIdx: number;
 };
+
+/** A model's frames are measured from the corner of their sheet. */
+const STILL_ANCHOR: SpriteAnchor = { tilesetId: "", x: 0, y: 0 };
 
 /** A merged pile geometry has more than one quad; a lone sprite has exactly this many vertices. */
 const VERTS_PER_SPRITE = 4;
@@ -262,6 +278,9 @@ const TRANSLUCENT_LAYER_STEP = 0.01;
  * the ground over it.
  */
 const TRANSLUCENT_SEPARATE_RENDER_ORDER = 0.85;
+
+/** After everything that writes depth, or it would be compared with too little. */
+const SHOWN_THROUGH_RENDER_ORDER = 0.9;
 
 const SPRITE_ALPHA_CUTOFF = 0.5;
 
@@ -312,7 +331,7 @@ type BuildItem = Quad & {
   moves?: boolean;
   heldAsOne?: boolean;
   anim?: Omit<AnimatedInstance, "mesh" | "key">;
-  mergedAnim?: { frames: Frame[]; tileset: TilesetDef; phaseMs: number };
+  mergedAnim?: { frames: Frame[]; tileset: SheetSize; phaseMs: number };
   /** Drawn from a 3D model. `spriteWidthPx` is how wide the sprite it replaces is. */
   body?: { modelId: string; identity: string; facing: Octant; spriteWidthPx: number };
   emitter?: ParticleEmitterSpec;
@@ -370,6 +389,7 @@ function poseTransitionMesh(
   pose: TransitionPose,
   movesBox: boolean,
   motion: TileMotion | undefined,
+  projection: Projection,
 ) {
   const ox = motion?.ox ?? 0;
   const oy = motion?.oy ?? 0;
@@ -383,6 +403,7 @@ function poseTransitionMesh(
       h: held.h,
     },
     pose,
+    projection,
   );
   held.mesh.scale.set(at.scaleX, at.scaleY, 1);
   held.mesh.position.set(at.x, at.y, 0);
@@ -475,6 +496,8 @@ export type WorldView = {
   emitterOverrides?: EmitterOverride[];
   roofCut?: RoofCut;
   viewerZ?: number;
+  /** The body to show through whatever is drawn over it. */
+  shownThrough?: TileInstanceKey;
   spriteTints?: ReadonlyMap<string, StatusTint>;
   wading?: ReadonlyMap<string, Wading>;
   flightShadows?: readonly FlightShadow[];
@@ -745,6 +768,7 @@ export class WorldRenderer {
   >();
   private wadeRingUniforms = createWadeRingUniforms();
   private flightShadowUniforms = createFlightShadowUniforms();
+  private readonly shownThrough = new THREE.Mesh();
   private motionGhosts = new Map<string, THREE.Mesh>();
   private roofCut: RoofCut | undefined;
   private cutUniformsByZ = new Map<number, LevelCutUniforms>();
@@ -765,6 +789,10 @@ export class WorldRenderer {
   private readonly weatherDefines: WeatherDefines = {};
   /** The weather defines plus `COLOR_CYCLE`, for the sheets of colour-cycled tiles; kept in step with `weatherDefines`. */
   private readonly cycleDefines: WeatherDefines & { COLOR_CYCLE?: "" } = { COLOR_CYCLE: "" };
+  private terrain = new TerrainCells({});
+  private readonly terrainDefines: WeatherDefines & { TERRAIN_SURFACE?: "" } = {
+    TERRAIN_SURFACE: "",
+  };
   private readonly colorCycles = new ColorCycleSheets();
   /** False until the first view's weather has been shown, so a player who joins in the rain sees rain at once. */
   private weatherSnapped = false;
@@ -796,6 +824,7 @@ export class WorldRenderer {
   private raf = 0;
   private palettePass = new PalettePass();
   private bodies: { pictures: BodyPictures; poses: BodyPoses } | null = null;
+  private stills: StillPictures | null = null;
   private profiler: FrameProfiler | null = null;
   private particles: ParticleLayer;
   private tintedMeshes = new Map<
@@ -821,6 +850,11 @@ export class WorldRenderer {
 
     this.world = new THREE.Group();
     this.scene.add(this.world);
+    this.shownThrough.frustumCulled = false;
+    this.shownThrough.matrixAutoUpdate = false;
+    this.shownThrough.visible = false;
+    this.shownThrough.renderOrder = SHOWN_THROUGH_RENDER_ORDER;
+    this.scene.add(this.shownThrough);
 
     this.overlayScene = new THREE.Scene();
     this.overlayScene.matrixWorldAutoUpdate = false;
@@ -899,8 +933,8 @@ export class WorldRenderer {
     this.view = view;
     this.tilesById = this.humans.dress(view.tilesById);
     this.spriteStates = view.spriteStates;
-    this.ingestTransitions(view);
     this.applyProjection(view.camera.projection ?? "oblique");
+    this.ingestTransitions(view);
     this.applyCamera(view.camera, view.zoom, viewCentreZ(view));
 
     if (this.lightingEnabled) {
@@ -911,7 +945,7 @@ export class WorldRenderer {
       this.applyMap(view.map, this.meshWindow(view), false);
       this.applyRoofCut(view.roofCut);
       this.flushChunkRebuilds();
-      this.buildQueuedChunks(this.cameraWindow(view));
+      this.buildQueuedChunks(this.meshWindow(view));
     });
     if (this.lightingEnabled) {
       this.time("light", () => this.updateLighting(view));
@@ -922,6 +956,7 @@ export class WorldRenderer {
     });
     this.time("motion", () => {
       this.applyTileMotions(view.tileMotions, view.wading);
+      this.applyShownThrough(view.shownThrough);
       this.applyFlightShadows(view.flightShadows);
       this.applyProjectiles(view.projectiles);
       this.particles.setEmitters(this.emittersFor(view));
@@ -990,6 +1025,7 @@ export class WorldRenderer {
       textures: this.textures,
       fallbackTexture: this.magentaTex,
       frameIndices: this.frameIndices,
+      projection: this.projection,
     };
   }
 
@@ -1236,20 +1272,16 @@ export class WorldRenderer {
   /** A floor at `elevAbs` is drawn shifted up and left by its height, as cabinet projection draws everything. */
   private addAreaCells(spec: AreaCellsOverlay) {
     if (spec.cells.length === 0) return;
-    const origins = spec.cells.map((cell) => ({
-      x: cell.x * CELL_SIZE - cell.elevAbs * PX_PER_HEIGHT,
-      y: cell.y * CELL_SIZE - cell.elevAbs * PX_PER_HEIGHT,
-    }));
+    const origins = spec.cells.map((cell) =>
+      baseCellWorldOrigin(cell.x, cell.y, 0, cell.elevAbs, this.projection),
+    );
     const fill = makeCellFill(origins, CELL_SIZE, spec.color, AREA_CELL_OPACITY);
     this.pulsingFills.push(fill.material as THREE.MeshBasicMaterial);
     this.overlays.add(fill);
   }
 
   private addCellFrame(spec: CellFrameOverlay) {
-    const origin = {
-      x: spec.x * CELL_SIZE - spec.elevAbs * PX_PER_HEIGHT,
-      y: spec.y * CELL_SIZE - spec.elevAbs * PX_PER_HEIGHT,
-    };
+    const origin = baseCellWorldOrigin(spec.x, spec.y, 0, spec.elevAbs, this.projection);
     this.overlays.add(
       makeCellFrame(origin, CELL_SIZE, CELL_FRAME_WIDTH_PX, spec.color, CELL_FRAME_OPACITY),
     );
@@ -1394,6 +1426,7 @@ export class WorldRenderer {
     u.uFog.value = fog;
     if (setWeatherDefines(this.weatherDefines, rain > 0, fog > 0)) {
       setWeatherDefines(this.cycleDefines, rain > 0, fog > 0);
+      setWeatherDefines(this.terrainDefines, rain > 0, fog > 0);
       this.recompileMaterials();
     }
     if (rain === 0 && fog === 0) return easing;
@@ -1441,7 +1474,7 @@ export class WorldRenderer {
     if (this.sheltered.has(coordKey(x, y))) return false;
     if (fogReachAt(this.view?.weatherAreas ?? NO_WEATHER_AREAS, x, y) < 1) return false;
     const sky = z >= 0 ? 1 : this.skyFactorAt(x, y, z);
-    const origin = baseCellWorldOrigin(x, y, z, 0);
+    const origin = baseCellWorldOrigin(x, y, z, 0, this.projection);
     const viewer = this.weatherUniforms.uViewerPx.value;
     const cells =
       Math.hypot(origin.x + CELL_SIZE / 2 - viewer.x, origin.y + CELL_SIZE / 2 - viewer.y) /
@@ -1517,6 +1550,7 @@ export class WorldRenderer {
     if (this.debugOn) r.info.reset();
 
     this.bodies?.pictures.draw(r);
+    this.stills?.draw(r);
     const art = this.view ? artWindow(this.view, this.canvasW, this.canvasH) : null;
     r.setRenderTarget(this.palettePass.sceneTarget(r, art ?? undefined));
     r.setClearColor(VOID_BACKGROUND, 1);
@@ -1590,6 +1624,7 @@ export class WorldRenderer {
     for (const tex of this.cutTextures.values()) tex.dispose();
     for (const table of this.animTablesByZ.values()) table.dispose();
     this.bodies?.pictures.dispose();
+    this.stills?.dispose();
     this.magentaTex.dispose();
     this.whiteTex.dispose();
   }
@@ -1770,7 +1805,7 @@ export class WorldRenderer {
     const frame = entry.frames[frameIdx]!;
     if (frameIdx !== entry.frameIdx) {
       entry.frameIdx = frameIdx;
-      writeFrameUvs(entry.mesh, entry.def, frame, entry.tileset);
+      writeFrameUvs(entry.mesh, entry.def.anchor, frame, entry.tileset);
     }
 
     if (view.z !== entry.z) {
@@ -1785,7 +1820,7 @@ export class WorldRenderer {
     entry.mesh.visible = !cutHides(this.roofCut, view.x, view.y, view.z);
 
     const localElev = view.elevAbs - view.z * HEIGHT_PER_LEVEL;
-    const baseOrigin = baseCellWorldOrigin(view.x, view.y, view.z, localElev);
+    const baseOrigin = baseCellWorldOrigin(view.x, view.y, view.z, localElev, this.projection);
     const origin = spriteWorldOrigin(baseOrigin, entry.base);
     const centreX = origin.x + entry.w / 2;
     const centreY = origin.y + entry.h / 2;
@@ -1890,6 +1925,37 @@ export class WorldRenderer {
     ghost.updateMatrixWorld(true);
   }
 
+  /** Draws the body once more, only where something nearer has covered it. */
+  private applyShownThrough(at: TileInstanceKey | undefined) {
+    const key = at && this.tileKey(at);
+    const body = key === undefined ? undefined : this.movableMeshes.get(key);
+    const texture = (body?.material as THREE.MeshBasicMaterial | undefined)?.map;
+    if (!at || !body || !texture || !body.parent) {
+      this.shownThrough.visible = false;
+      return;
+    }
+    this.shownThrough.geometry = body.geometry;
+    this.shownThrough.material = this.shownThroughMaterial(texture, at.z);
+    this.shownThrough.matrix.copy(body.matrix);
+    this.shownThrough.updateMatrixWorld(true);
+    this.shownThrough.visible = true;
+  }
+
+  private shownThroughMaterial(texture: THREE.Texture, z: number): THREE.Material {
+    const weather = Object.keys(this.weatherDefines).join();
+    const key = `through:${texture.uuid}:${z}:${weather}`;
+    const known = this.materials.get(key);
+    if (known) return known;
+    const material = this.worldMaterial(texture, z, null);
+    material.defines = { ...material.defines, SHOWN_THROUGH: "" };
+    material.transparent = true;
+    cutOrBlend(material, texture);
+    material.depthFunc = THREE.GreaterDepth;
+    material.depthWrite = false;
+    this.materials.set(key, material);
+    return material;
+  }
+
   private disposeMotionGhost(key: string) {
     const ghost = this.motionGhosts.get(key);
     if (!ghost) return;
@@ -1937,6 +2003,7 @@ export class WorldRenderer {
   }
 
   private async preloadTextures() {
+    this.stills ??= new StillPictures(await loadStillModels());
     if (!this.bodies) {
       const { default: models } = await import("./models/bodies.json");
       const pictures = new BodyPictures(models as unknown as BodyModels, (id) =>
@@ -1969,9 +2036,12 @@ export class WorldRenderer {
   private applyProjection(projection: Projection) {
     if (projection === this.projection) return;
     this.projection = projection;
+    /** Models in the merged geometry stand upright on one projection's screen only. */
+    this.discardGeometry();
     this.particles.setProjection(projection);
     setProjectionDefine(this.weatherDefines, projection);
     setProjectionDefine(this.cycleDefines, projection);
+    setProjectionDefine(this.terrainDefines, projection);
     this.recompileMaterials();
   }
 
@@ -2048,6 +2118,38 @@ export class WorldRenderer {
     return this.lights.uniformsFor(z);
   }
 
+  private worldMaterial(
+    texture: THREE.Texture,
+    z: number,
+    tint: StatusTint | null,
+  ): THREE.MeshBasicMaterial {
+    const cycle = this.colorCycleState().uniformsFor(texture.userData.tilesetId as string);
+    const lightUniforms = this.ensureLightUniforms(z);
+    const cutUniforms = this.ensureCutUniforms(z);
+    const tintU = tint && tint.strength > 0 ? tintUniforms(tint) : noTintUniforms();
+    const mat = new THREE.MeshBasicMaterial({
+      map: texture,
+      ...SINGLE_PASS_DOUBLE_SIDE,
+    });
+    mat.onBeforeCompile = (shader) => {
+      injectWorldShader(
+        shader,
+        lightUniforms,
+        tintU,
+        cutUniforms,
+        this.ensureAnimUniforms(z),
+        this.depthUniforms,
+        undefined,
+        this.weatherUniforms,
+        cycle && { ...cycle, ...this.wadeRingUniforms },
+        this.flightShadowUniforms,
+      );
+    };
+    mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
+    mat.defines = cycle ? this.cycleDefines : this.weatherDefines;
+    return mat;
+  }
+
   private materialFor(
     texture: THREE.Texture,
     z: number,
@@ -2056,30 +2158,7 @@ export class WorldRenderer {
     const key = `${texture.uuid}:${z}:${tintCacheKey(tint)}`;
     let mat = this.materials.get(key);
     if (!mat) {
-      const cycle = this.colorCycleState().uniformsFor(texture.userData.tilesetId as string);
-      const lightUniforms = this.ensureLightUniforms(z);
-      const cutUniforms = this.ensureCutUniforms(z);
-      const tintU = tint && tint.strength > 0 ? tintUniforms(tint) : noTintUniforms();
-      mat = new THREE.MeshBasicMaterial({
-        map: texture,
-        ...SINGLE_PASS_DOUBLE_SIDE,
-      });
-      mat.onBeforeCompile = (shader) => {
-        injectWorldShader(
-          shader,
-          lightUniforms,
-          tintU,
-          cutUniforms,
-          this.ensureAnimUniforms(z),
-          this.depthUniforms,
-          undefined,
-          this.weatherUniforms,
-          cycle && { ...cycle, ...this.wadeRingUniforms },
-          this.flightShadowUniforms,
-        );
-      };
-      mat.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
-      mat.defines = cycle ? this.cycleDefines : this.weatherDefines;
+      mat = this.worldMaterial(texture, z, tint);
       this.materials.set(key, mat);
     }
     mat.transparent = true;
@@ -2099,17 +2178,24 @@ export class WorldRenderer {
     const base = this.cameraWindow(view);
     const viewerZ = viewCentreZ(view);
     const drawn = viewLevels(viewerZ);
+    const perLevel = cellsPerLevel(this.projection);
+    const lowest = Math.floor(drawn.z0 * perLevel) - LIGHT_WINDOW_MARGIN;
+    const highest = Math.ceil(drawn.z1 * perLevel) + LIGHT_WINDOW_MARGIN;
     return {
-      x0: base.x0 + drawn.z0 - LIGHT_WINDOW_MARGIN,
-      y0: base.y0 + drawn.z0 - LIGHT_WINDOW_MARGIN,
-      x1: base.x1 + drawn.z1 + LIGHT_WINDOW_MARGIN,
-      y1: base.y1 + drawn.z1 + LIGHT_WINDOW_MARGIN,
+      x0: base.x0 + lowest,
+      y0: base.y0 + lowest,
+      x1: base.x1 + highest,
+      y1: base.y1 + highest,
       levels: lightLevels(viewerZ),
     };
   }
 
   private meshWindow(view: WorldView): MeshWindow {
-    return { ...this.cameraWindow(view), levels: viewLevels(viewCentreZ(view)) };
+    return {
+      ...this.cameraWindow(view),
+      levels: viewLevels(viewCentreZ(view)),
+      cellsPerLevel: cellsPerLevel(this.projection),
+    };
   }
 
   private cameraWindow(view: WorldView): WorldRect {
@@ -2267,7 +2353,7 @@ export class WorldRenderer {
     this.meshedWindow = window;
   }
 
-  private buildQueuedChunks(window: WorldRect) {
+  private buildQueuedChunks(window: MeshWindow) {
     const map = this.prevMap;
     if (this.chunksToBuild.size === 0 || !map) return;
     buildQueuedNearestFirst(this.chunksToBuild, window, (key, z, chunk) => {
@@ -2291,6 +2377,7 @@ export class WorldRenderer {
       if (prev.levels[levelKey(z)] === next.levels[levelKey(z)]) continue;
       const changed = changedCellsOnLevel(prev, next, z);
       if (changed.size === 0) continue;
+      this.markReshapedTerrain(prev, next, z, changed, levels, wanted, dirty);
 
       const byChunk = new Map<string, string[]>();
       for (const key of changed) {
@@ -2323,6 +2410,31 @@ export class WorldRenderer {
       }
     }
     return dirty;
+  }
+
+  private markReshapedTerrain(
+    prev: MapFile,
+    next: MapFile,
+    z: number,
+    changed: ReadonlySet<string>,
+    levels: LevelRange,
+    wanted: ReadonlySet<string>,
+    dirty: Set<string>,
+  ) {
+    const before = this.terrainCells().in(prev);
+    const after = this.terrainCells().in(next);
+    for (const key of changed) {
+      const { x, y } = parseCoordKey(key);
+      const reshaped = levelsReshaped(before, after, x, y, z, levels);
+      if (reshaped.length === 0) continue;
+      for (const near of withNeighbourRing([key])) {
+        const cell = parseCoordKey(near);
+        for (const level of reshaped) {
+          const addr = chunkAddressKey(level, chunkKeyFor(cell.x, cell.y));
+          if (wanted.has(addr)) dirty.add(addr);
+        }
+      }
+    }
   }
 
   private restyled(
@@ -2400,7 +2512,14 @@ export class WorldRenderer {
         items.push(item);
       }
     }
-    if (items.length === 0) {
+    const [chunkX, chunkY] = chunk.split(",").map(Number);
+    const terrain = terrainSurface(
+      this.terrainCells().round(map, chunkX!, chunkY!),
+      z,
+      chunkX!,
+      chunkY!,
+    );
+    if (items.length === 0 && !terrain) {
       this.emptyChunks.add(cells);
       return;
     }
@@ -2420,6 +2539,8 @@ export class WorldRenderer {
       movableKeys: new Set(),
     };
     this.chunkGeometry.set(chunkAddressKey(z, chunk), entry);
+
+    if (terrain) group.add(this.terrainMesh(terrain, z));
 
     const animTable = this.ensureAnimTable(z);
     const staticByTex = new Map<THREE.Texture, BuildItem[]>();
@@ -2457,6 +2578,52 @@ export class WorldRenderer {
     }
 
     if (entry.emitters.length > 0) this.tileEmittersStale = true;
+  }
+
+  private terrainCells(): TerrainCells {
+    if (this.terrain.tilesById !== this.tilesById) this.terrain = new TerrainCells(this.tilesById);
+    return this.terrain;
+  }
+
+  private terrainMesh(surface: TerrainSurface, z: number): THREE.Mesh {
+    const geometry = terrainGeometry(surface, z);
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, this.terrainMaterial(z));
+    mesh.frustumCulled = false;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    return mesh;
+  }
+
+  private terrainMaterial(z: number): THREE.MeshBasicMaterial {
+    const key = `terrain:${z}`;
+    const known = this.materials.get(key);
+    if (known) return known;
+    const lightUniforms = this.ensureLightUniforms(z);
+    const cutUniforms = this.ensureCutUniforms(z);
+    const material = new THREE.MeshBasicMaterial({
+      map: this.whiteTex,
+      ...SINGLE_PASS_DOUBLE_SIDE,
+    });
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, terrainPalette);
+      injectWorldShader(
+        shader,
+        lightUniforms,
+        noTintUniforms(),
+        cutUniforms,
+        this.ensureAnimUniforms(z),
+        this.depthUniforms,
+        undefined,
+        this.weatherUniforms,
+        null,
+        this.flightShadowUniforms,
+      );
+    };
+    material.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
+    material.defines = this.terrainDefines;
+    this.materials.set(key, material);
+    return material;
   }
 
   private mergedSignatureAt(map: MapFile, z: number, x: number, y: number): string {
@@ -2536,6 +2703,7 @@ export class WorldRenderer {
     stack: PlacedTile[],
   ): BuildItem[] {
     const items: BuildItem[] = [];
+    const terrain = this.terrainCells().in(map);
     const extents = clumpExtents(stack, this.tilesById);
     let elev = 0;
 
@@ -2548,10 +2716,14 @@ export class WorldRenderer {
         elev += terrainHeight(placed, this.tilesById);
         return;
       }
+      if (drawnAsTerrain(terrain, x, y, z, placed.tileId)) {
+        elev += terrainHeight(placed, this.tilesById);
+        return;
+      }
 
       const instanceKey = this.tileKey({ x, y, z, stackIndex });
       const state = this.spriteStates?.get(instanceKey) ?? "idle";
-      const sprite = resolveTileSprite(def, {
+      const context = {
         state,
         direction: placed.direction,
         variant: placed.variant,
@@ -2559,8 +2731,13 @@ export class WorldRenderer {
         x,
         y,
         z,
-      });
-      const frames = sprite?.frames;
+      };
+      const sprite = resolveTileSprite(def, context);
+      const still =
+        this.projection === "isometric"
+          ? this.stills?.pictureOf(def, faceKeysOf(def, context), placed.direction)
+          : undefined;
+      const frames = still?.frames ?? sprite?.frames;
       const frameIdx = frames ? frameIndexAtTime(frames, this.animClock) : 0;
       const live = frames?.[frameIdx];
       if (!live || !frames) return;
@@ -2578,14 +2755,14 @@ export class WorldRenderer {
         !separate && animates && tableCanHold(frames)
           ? {
               frames,
-              tileset,
+              tileset: still?.sheet ?? tileset,
               phaseMs: sprite ? cellPhaseMs(sprite, x, y) : 0,
             }
           : undefined;
       const art = mergedAnim ? frames[0]! : live;
 
       const foot = absoluteElevation(z, elev);
-      const baseOrigin = baseCellWorldOrigin(x, y, z, elev);
+      const baseOrigin = baseCellWorldOrigin(x, y, z, elev, this.projection);
       const origin = spriteWorldOrigin(baseOrigin, art.sprite.base);
       const rect = spriteRect(def.anchor, art.sprite);
       const w = rect.w * CELL_SIZE;
@@ -2598,11 +2775,13 @@ export class WorldRenderer {
       const animKey = animationKey(def, placed, x, y, z, state);
 
       const anim =
-        !modelled && separate && (animates || hasSpriteStates(def))
+        !modelled && separate && (animates || (!still && hasSpriteStates(def)))
           ? {
               frames,
-              tileset,
-              animKey,
+              tileset: still?.sheet ?? tileset,
+              anchor: still ? STILL_ANCHOR : def.anchor,
+              still: still !== undefined,
+              animKey: still ? `model:${still.key}` : animKey,
               def,
               placed,
               cell: { x, y, z },
@@ -2636,13 +2815,19 @@ export class WorldRenderer {
       const extent = extents[stackIndex] ?? { foot: elev, top: elev };
       const boxFoot = absoluteElevation(z, extent.foot);
       const boxTop = absoluteElevation(z, extent.top);
+      const covers = footprintOf(def, placed.direction);
       const box = depthBox(
         x,
         y,
         boxFoot,
         heap.length > 1 ? Math.max(boxTop, boxFoot + DEPTH_LEAST_BODY) : boxTop,
-        footprintOf(def, placed.direction),
+        covers,
       );
+      /** A tile's anchor is the south-east cell of the ones it covers. */
+      const middle = {
+        x: baseOrigin.x + CELL_SIZE - (covers.w * CELL_SIZE) / 2,
+        y: baseOrigin.y + CELL_SIZE - (covers.d * CELL_SIZE) / 2,
+      };
 
       const emitter: ParticleEmitterSpec | undefined =
         def.particles && ruleSelectsCell(def.particleRule, x, y, z)
@@ -2695,6 +2880,7 @@ export class WorldRenderer {
           anim,
           spread,
           ...(body && this.bodyQuad(body, baseOrigin)),
+          ...(still && this.stillQuad(still, art, middle, offset)),
         });
       }
 
@@ -2713,6 +2899,30 @@ export class WorldRenderer {
       w: PICTURE_PX,
       h: PICTURE_PX,
       texture: this.bodies!.pictures.texture,
+    };
+  }
+
+  private stillQuad(
+    { sheet, texture, foot, w, h }: StillPicture,
+    { sprite: { rect } }: Frame,
+    middle: { x: number; y: number },
+    offset: { dx: number; dy: number },
+  ) {
+    const upright = { x: middle.x + offset.dx, y: middle.y + offset.dy };
+    return {
+      x: upright.x - foot.x,
+      y: upright.y - foot.y,
+      w,
+      h,
+      u0: (rect.x * CELL_SIZE) / sheet.width,
+      u1: ((rect.x + rect.w) * CELL_SIZE) / sheet.width,
+      v1: 1 - (rect.y * CELL_SIZE) / sheet.height,
+      v0: 1 - ((rect.y + rect.h) * CELL_SIZE) / sheet.height,
+      texture,
+      moves: true,
+      pivotX: upright.x,
+      pivotY: upright.y,
+      upright: this.projection === "isometric" ? upright : undefined,
     };
   }
 
@@ -2918,7 +3128,7 @@ export class WorldRenderer {
   }
 
   private poseHeld(state: TransitionState, held: TransitionMesh, pose: TransitionPose) {
-    poseTransitionMesh(held, pose, movesBox(state.live), this.motionOf(held));
+    poseTransitionMesh(held, pose, movesBox(state.live), this.motionOf(held), this.projection);
     this.placeMovable(held.mesh);
   }
 
@@ -3158,7 +3368,7 @@ export class WorldRenderer {
       for (const inst of instances) {
         if (inst.frameIdx === idx) continue;
         inst.frameIdx = idx;
-        writeFrameUvs(inst.mesh, sample.def, frame, sample.tileset);
+        writeFrameUvs(inst.mesh, sample.anchor, frame, sample.tileset);
         changed = true;
       }
     }
@@ -3197,6 +3407,7 @@ export class WorldRenderer {
     let swapped = false;
 
     for (const inst of this.animated) {
+      if (inst.still) continue;
       const next = states?.get(inst.key) ?? "idle";
       if (next === inst.state) continue;
 
@@ -3217,7 +3428,7 @@ export class WorldRenderer {
       inst.frames = frames;
       inst.animKey = animationKey(inst.def, inst.placed, x, y, z, next);
       inst.frameIdx = idx;
-      writeFrameUvs(inst.mesh, inst.def, frames[idx]!, inst.tileset);
+      writeFrameUvs(inst.mesh, inst.anchor, frames[idx]!, inst.tileset);
       swapped = true;
     }
 
@@ -3230,7 +3441,7 @@ export class WorldRenderer {
 function frameUvs(
   anchor: SpriteAnchor,
   frame: Frame,
-  tileset: TilesetDef,
+  tileset: SheetSize,
 ): { u0: number; v0: number; u1: number; v1: number } {
   const rect = spriteRect(anchor, frame.sprite);
   return {
@@ -3245,8 +3456,13 @@ function frameUvs(
   };
 }
 
-function writeFrameUvs(mesh: THREE.Mesh, def: TileDef, frame: Frame, tileset: TilesetDef): void {
-  const { u0, v0, u1, v1 } = frameUvs(def.anchor, frame, tileset);
+function writeFrameUvs(
+  mesh: THREE.Mesh,
+  anchor: SpriteAnchor,
+  frame: Frame,
+  tileset: SheetSize,
+): void {
+  const { u0, v0, u1, v1 } = frameUvs(anchor, frame, tileset);
   const uvs = mesh.geometry.attributes.uv!;
   uvs.setXY(0, u0, v0);
   uvs.setXY(1, u1, v0);

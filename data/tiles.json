@@ -59852,10 +59852,18 @@
   {
     "id": "barrel",
     "name": "Barrel",
-    "height": 3,
+    "height": 2,
     "type": "simple",
     "kind": "prop",
     "attributes": {},
+    "climbFrom": {
+      "default": {
+        "n": false,
+        "e": false,
+        "s": false,
+        "w": false
+      }
+    },
     "anchor": {
       "tilesetId": "tiny-ranch-tiles",
       "x": 12,

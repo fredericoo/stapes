@@ -26,8 +26,8 @@ const FOCUS_MARGIN_PX = 40;
 /** The view centred on a box at the closest zoom of `ZOOMS` that shows all of it. */
 function fitted(focus: CanvasFocus, width: number, height: number): ComposeView {
   const { bounds, z } = focus;
-  const a = baseCellWorldOrigin(bounds.minX, bounds.minY, z, 0);
-  const b = baseCellWorldOrigin(bounds.maxX + 1, bounds.maxY + 1, z, 0);
+  const a = baseCellWorldOrigin(bounds.minX, bounds.minY, z, 0, "oblique");
+  const b = baseCellWorldOrigin(bounds.maxX + 1, bounds.maxY + 1, z, 0, "oblique");
   const fits = (zoom: number) =>
     (b.x - a.x) * zoom <= width - 2 * FOCUS_MARGIN_PX &&
     (b.y - a.y) * zoom <= height - 2 * FOCUS_MARGIN_PX;
@@ -83,14 +83,14 @@ function projection(
   return {
     zoom: view.zoom,
     cellToScreen(x, y, z) {
-      const o = baseCellWorldOrigin(x, y, z, 0);
+      const o = baseCellWorldOrigin(x, y, z, 0, "oblique");
       return { x: (o.x - left) * view.zoom, y: (o.y - top) * view.zoom };
     },
     /** Inverts `cellToScreen` through the origin of cell 0,0 on level `z`, so the level's oblique shift is undone. */
     clientToCell(clientX, clientY, z) {
       const rect = host();
-      const zero = baseCellWorldOrigin(0, 0, z, 0);
-      const one = baseCellWorldOrigin(1, 1, z, 0);
+      const zero = baseCellWorldOrigin(0, 0, z, 0, "oblique");
+      const one = baseCellWorldOrigin(1, 1, z, 0, "oblique");
       const wx = (clientX - (rect?.left ?? 0)) / view.zoom + left;
       const wy = (clientY - (rect?.top ?? 0)) / view.zoom + top;
       return {
