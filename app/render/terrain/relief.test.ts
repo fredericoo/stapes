@@ -46,6 +46,7 @@ function heightsOver(map: MapFile, z: number, px: number, py: number): number[] 
       for (let t = 0; t < indices.length; t += 3) {
         const [a, b, c] = [corner(indices[t]!), corner(indices[t + 1]!), corner(indices[t + 2]!)];
         const area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+        if (Math.abs(area) < 1e-6) continue;
         const v = ((px - a.x) * (c.y - a.y) - (c.x - a.x) * (py - a.y)) / area;
         const w = ((b.x - a.x) * (py - a.y) - (px - a.x) * (b.y - a.y)) / area;
         if (v < 0 || w < 0 || v + w > 1) continue;
@@ -125,5 +126,42 @@ describe("an edit to a hill", () => {
     const before = mapOf([...tall, [3, 4, 0, "grass-2"]]);
     const after = replaceStack(before, 3, 4, 0, [{ tileId: "grass-2" }, { tileId: "wolf" }]);
     expect(levelsReshaped(cells.in(before), cells.in(after), 3, 4, 0, levels)).toEqual([]);
+  });
+});
+
+describe("a ramp", () => {
+  const direction = "n" as const;
+  const lane = (map: MapFile, x: number) => {
+    const low = replaceStack(map, x, 2, 0, [{ tileId: "grass-2" }, { tileId: "ramp", direction }]);
+    return replaceStack(low, x, 3, 0, [
+      { tileId: "grass-2" },
+      { tileId: "half-stone" },
+      { tileId: "ramp", direction },
+    ]);
+  };
+  const bare = mapOf([
+    ...rect(0, 0, 9, 9, 0, "grass-2"),
+    ...rect(0, 3, 9, 9, 0, "grass-2", "hill-wall"),
+    ...rect(0, 3, 9, 9, 1, "grass-brink"),
+    [4, 3, 0, "grass-2"],
+    [4, 3, 1],
+  ]);
+
+  it("climbs straight, as wide as its cell, whatever the cliff beside it does", () => {
+    const map = lane(bare, 4);
+    for (const px of [4 * CELL_SIZE + 0.3, middle(4), 5 * CELL_SIZE - 0.3]) {
+      for (let along = 0.5; along < 2 * CELL_SIZE; along += 3) {
+        const [height] = heightsOver(map, 0, px, 2 * CELL_SIZE + along);
+        expect(height).toBeCloseTo((along / (2 * CELL_SIZE)) * HEIGHT_PER_LEVEL, 4);
+      }
+      expect(topOver(map, 1, px, 4 * CELL_SIZE + 0.5)).toBeCloseTo(HEIGHT_PER_LEVEL, 4);
+    }
+  });
+
+  it("is drawn anew when its low half, which touches no rock, is placed", () => {
+    const whole = lane(bare, 4);
+    const half = replaceStack(whole, 4, 2, 0, [{ tileId: "grass-2" }]);
+    const levels = { z0: 0, z1: 0 };
+    expect(levelsReshaped(cells.in(half), cells.in(whole), 4, 2, 0, levels)).toEqual([0]);
   });
 });

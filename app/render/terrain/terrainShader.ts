@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { depthStackBias, PX_PER_HEIGHT } from "../../lib/geometry";
 import { hexToRgb01, STAPES_PALETTE } from "../../lib/palette";
 import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../../lib/types";
-import { GROUNDS, ROCKS } from "./materials";
-import type { TerrainSurface } from "./relief";
+import { GROUNDS, RAMP_SHADES, ROCKS } from "./materials";
+import { RAMP_EDGES, SURFACES, type TerrainSurface } from "./relief";
 
 const glsl = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 const ivec4 = (values: readonly number[]) => `ivec4(${values.join(", ")})`;
@@ -12,6 +12,8 @@ const table = (type: string, name: string, rows: readonly string[]) =>
 
 /** The slopes below are for ground drawn two pixels up for each unit of height, so a taller level is painted the same. */
 const SLOPE_AS_PAINTED = 2 / PX_PER_HEIGHT;
+
+const EDGE_PX = 1;
 
 /** How steep ground can be and stay covered, as pixels climbed for each one crossed. */
 const COVERED_SLOPE = "0.95";
@@ -55,6 +57,7 @@ ${table(
   ROCKS.map((rock) => `ivec3(${rock.top}, ${rock.fleck}, ${rock.pattern})`),
 )}
 ${table("ivec4", "GROUND_SHADES", GROUNDS.map(ivec4))}
+${table("ivec4", "RAMP_SHADES", RAMP_SHADES.map(ivec4))}
 
 float terrainHash(vec3 p) {
   p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -75,8 +78,19 @@ float terrainNoise(vec3 p) {
 int shadeOf(ivec4 shades, float lit) {
   return lit > 0.5 ? shades.x : lit > 0.0 ? shades.y : lit > -0.42 ? shades.z : shades.w;
 }
+/** A ramp has a dark line down each open side and a darker side, so it stands out from any ground. */
+int rampPaint(vec3 at) {
+  ivec4 shades = RAMP_SHADES[vGround.y];
+  float speck = terrainHash(floor(at));
+  if (vGround.w == ${SURFACES.rampSide}) return speck > 0.8 ? shades.w : shades.z;
+  bool near = vPassage.x < ${glsl(EDGE_PX - CELL_SIZE / 2)};
+  bool far = vPassage.x > ${glsl(CELL_SIZE / 2 - EDGE_PX)} && vPassage.y < ${glsl((RAMP_EDGES.near + RAMP_EDGES.both) / 2)};
+  if (near || far) return shades.w;
+  return speck > 0.88 ? shades.y : shades.x;
+}
 /** \`at\` is a point of the ground plane and its height, all in art pixels. */
 int terrainPaint(vec3 at, float height) {
+  if (vGround.w != ${SURFACES.hill}) return rampPaint(at);
   vec3 normal = normalize(vSlope);
   float slope = length(vSlope.xy);
   float rough = terrainNoise(at * 0.45);
@@ -86,7 +100,6 @@ int terrainPaint(vec3 at, float height) {
   int ground = height > ${HEIGHT_PER_LEVEL / 2}.0 ? vGround.y : vGround.z;
   if (ground >= 0 && (away || slope < ${COVERED_SLOPE} + (rough - 0.5) * 0.9)) {
     ivec4 shades = GROUND_SHADES[ground];
-    if (vGround.w == 1) return rough > 0.75 ? shades.z : shades.y;
     if (slope < (away ? 0.12 : 0.2)) return shades.y;
     if (!upper) return lit > 0.8 ? shades.z : shades.w;
     return away ? shades.w : lit > 0.55 ? shades.x : shades.z;
@@ -152,7 +165,6 @@ export function terrainGeometry(surface: TerrainSurface, z: number): THREE.Buffe
   const height = new Float32Array(count);
   const box = new Float32Array(count * 4);
   const stack = new Float32Array(count).fill(depthStackBias(z, 0));
-  const lightUv = new Float32Array(count * 2);
   const lightScale = new Float32Array(count * 2).fill(1 / CELL_SIZE);
   const anim = new Float32Array(count * 2).fill(-1);
   for (let i = 0; i < count; i++) {
@@ -162,9 +174,6 @@ export function terrainGeometry(surface: TerrainSurface, z: number): THREE.Buffe
     position[i * 3 + 1] = y;
     height[i] = surface.heights[i * 2]!;
     elev[i] = surface.heights[i * 2 + 1]!;
-    const lift = elev[i]! * PX_PER_HEIGHT;
-    lightUv[i * 2] = (x + lift) / CELL_SIZE;
-    lightUv[i * 2 + 1] = (y + lift) / CELL_SIZE;
     box[i * 4] = (surface.cells[i * 2]! + 1) * CELL_SIZE;
     box[i * 4 + 1] = (surface.cells[i * 2 + 1]! + 1) * CELL_SIZE;
     box[i * 4 + 2] = floor;
@@ -175,7 +184,7 @@ export function terrainGeometry(surface: TerrainSurface, z: number): THREE.Buffe
     geometry.setAttribute(name, new THREE.BufferAttribute(array, size));
   add("position", position, 3);
   add("uv", new Float32Array(count * 2), 2);
-  add("aLightUv", lightUv, 2);
+  add("aLightUv", surface.lights, 2);
   add("aUnlit", new Float32Array(count), 1);
   add("aBox", box, 4);
   add("aStack", stack, 1);

@@ -1,0 +1,138 @@
+{
+  "time": "12:00",
+  "zoom": 4,
+  "look": [7, 7],
+  "cells": [
+    {
+      "from": [-14, -14],
+      "to": [26, 26],
+      "tiles": ["grass-2"]
+    },
+    {
+      "from": [2, 2],
+      "to": [10, 10],
+      "tiles": ["grass-2", "hill-wall"]
+    },
+    {
+      "from": [2, 2],
+      "to": [10, 10],
+      "z": 1,
+      "tiles": ["grass-brink"]
+    },
+    {
+      "at": [6, 12, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "ramp",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [6, 11, 0],
+      "tiles": [
+        "grass-2",
+        "half-stone",
+        {
+          "tile": "ramp",
+          "facing": "s"
+        }
+      ]
+    },
+    {
+      "at": [12, 6, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "ramp",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [11, 6, 0],
+      "tiles": [
+        "grass-2",
+        "half-stone",
+        {
+          "tile": "ramp",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [6, 0, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "ramp",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [6, 1, 0],
+      "tiles": [
+        "grass-2",
+        "half-stone",
+        {
+          "tile": "ramp",
+          "facing": "n"
+        }
+      ]
+    },
+    {
+      "at": [0, 6, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "ramp",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [1, 6, 0],
+      "tiles": [
+        "grass-2",
+        "half-stone",
+        {
+          "tile": "ramp",
+          "facing": "w"
+        }
+      ]
+    },
+    {
+      "at": [12, 3, 0],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "snowy-ramp",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [11, 3, 0],
+      "tiles": [
+        "grass-2",
+        "frosted-half-stone",
+        {
+          "tile": "snowy-ramp",
+          "facing": "e"
+        }
+      ]
+    },
+    {
+      "at": [7, 14],
+      "tiles": [
+        "grass-2",
+        {
+          "tile": "player",
+          "facing": "n"
+        }
+      ]
+    }
+  ]
+}

@@ -962,6 +962,14 @@ for each chunk of each level, and `terrainShader.ts` paints it.
   takes the flat colour of its tile. A new ground that meets a cliff has to be
   added to `GROUND_OF` in `materials.ts`, or its square sprite sticks out over
   the rounded edge.
+- **A ramp is not part of the soft shape.** It is a flat plane exactly one cell
+  wide with a dark line down its edges and upright sides (`planeAt`, `sidesOf`),
+  because a slope that blends into the hill does not tell a player that they can
+  climb there. Two ramps side by side are two marked lanes. A ramp that climbs
+  towards the viewer is seen almost edge on, and at 16 pixels to a level exactly
+  edge on, so the cell it comes out on is drawn worn as well (`landing`). The
+  whole climb takes the light at its foot (`footOf`): the solid rock at its head
+  is dark inside, and that would spread over the slope.
 - **The shader takes its depth from the surface** (`TERRAIN_SURFACE` in
   `worldQuads.ts`) and not from a depth box. Light, weather, the roof cut and
   flight shadows are the same code as for every sprite.

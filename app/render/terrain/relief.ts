@@ -28,9 +28,6 @@ const WOBBLE_PX = 1.1;
 const FOOT_SHARE = 0.12;
 const TOP_SHARE = 0.86;
 
-/** How far a ramp's sides take to fall to the floor. */
-const RAMP_SIDE_PX = 2.5;
-
 const FLAT_SLACK = 0.02;
 const MAX_TIERS = 16;
 
@@ -226,12 +223,14 @@ export function levelsReshaped(
   z: number,
   levels: { z0: number; z1: number },
 ): number[] {
-  if (sameCell(prev.at(x, y, z), next.at(x, y, z))) return [];
+  const [was, is] = [prev.at(x, y, z), next.at(x, y, z)];
+  if (sameCell(was, is)) return [];
   const rockBeside = (level: number) =>
     rockAround(prev, x, y, level) !== 0 || rockAround(next, x, y, level) !== 0;
   const out: number[] = [];
   for (let level = levels.z0; level <= levels.z1; level++) {
-    if (rockBeside(level) || rockBeside(level - 1)) out.push(level);
+    const ramp = level === z && (was.ramp ?? is.ramp) !== undefined;
+    if (ramp || rockBeside(level) || rockBeside(level - 1)) out.push(level);
   }
   return out;
 }
@@ -346,39 +345,49 @@ const tierAt = (terrain: Terrain, x: number, y: number, z: number): Tier => ({
   rock: rockAround(terrain, x, y, z),
 });
 
-type RampSlab = RampAt & { level: number | null; open: readonly [boolean, boolean] };
+/** Ground cut to a flat plane over a whole cell: a ramp, or the rock at the head of one. */
+type Plane = {
+  up: Direction;
+  /** Over the floor at the low edge and at the high one. */
+  from: number;
+  to: number;
+  ramp: RampAt | null;
+};
 
-function rampsAt(terrain: Terrain, x: number, y: number, z: number): RampSlab[] {
-  const here = terrain.at(x, y, z);
-  const slabs: RampSlab[] = [];
-  const sides = (cx: number, cy: number, ramp: RampAt): readonly [boolean, boolean] => {
-    const [dx, dy] = AHEAD[ramp.up];
-    const joins = (sign: number) => {
-      const beside = terrain.at(cx + sign * Math.abs(dy), cy + sign * Math.abs(dx), z).ramp;
-      return beside?.up === ramp.up && beside.base === ramp.base;
-    };
-    return [!joins(-1), !joins(1)];
-  };
-  if (here.ramp) slabs.push({ ...here.ramp, level: null, open: sides(x, y, here.ramp) });
-  if (here.rock !== undefined) {
-    for (const up of ["n", "e", "s", "w"] as const) {
-      const [dx, dy] = AHEAD[up];
-      const { ramp } = terrain.at(x - dx, y - dy, z);
-      if (ramp?.up !== up) continue;
-      const level = ramp.base + HEIGHT_PER_LEVEL / 2;
-      slabs.push({ ...ramp, level, open: sides(x - dx, y - dy, ramp) });
-    }
+function planeAt(terrain: Terrain, x: number, y: number, z: number): Plane | null {
+  const { ramp, rock } = terrain.at(x, y, z);
+  if (ramp) return { up: ramp.up, from: ramp.base, to: ramp.base + HEIGHT_PER_LEVEL / 2, ramp };
+  if (rock === undefined) return null;
+  for (const up of ["n", "e", "s", "w"] as const) {
+    const [dx, dy] = AHEAD[up];
+    const below = terrain.at(x - dx, y - dy, z).ramp;
+    if (below?.up !== up || below.base + HEIGHT_PER_LEVEL / 2 < HEIGHT_PER_LEVEL) continue;
+    return { up, from: HEIGHT_PER_LEVEL, to: HEIGHT_PER_LEVEL, ramp: null };
   }
-  return slabs;
+  return null;
 }
 
-function rampHeight(slab: RampSlab, lx: number, ly: number): number {
-  const along = { n: CELL_SIZE - ly, s: ly, e: lx, w: CELL_SIZE - lx }[slab.up] / CELL_SIZE;
-  const across = slab.up === "n" || slab.up === "s" ? lx : ly;
-  const near = slab.open[0] ? smooth(across / RAMP_SIDE_PX) : 1;
-  const far = slab.open[1] ? smooth((CELL_SIZE - across) / RAMP_SIDE_PX) : 1;
-  const height = slab.level ?? slab.base + (Math.min(1, Math.max(0, along)) * HEIGHT_PER_LEVEL) / 2;
-  return height * near * far;
+/**
+ * The middle of the cell a climb starts in. All of it takes the light there,
+ * because at its head the darkness inside the rock would spread over it.
+ */
+function footOf(x: number, y: number, { up, ramp }: Plane): readonly [number, number] {
+  const [dx, dy] = AHEAD[up];
+  const climbed = ramp ? ramp.base / (HEIGHT_PER_LEVEL / 2) : 0;
+  return [x + 0.5 - dx * climbed, y + 0.5 - dy * climbed];
+}
+
+/** The plane's height at a point of its cell, in art pixels from the cell's corner. */
+function planeHeight({ up, from, to }: Plane, lx: number, ly: number): number {
+  const along = { n: CELL_SIZE - ly, s: ly, e: lx, w: CELL_SIZE - lx }[up] / CELL_SIZE;
+  return from + along * (to - from);
+}
+
+/** Whether a ramp like this one goes on in the next cell to the south or east. */
+function hasLaneBeside(terrain: Terrain, x: number, y: number, z: number, plane: Plane) {
+  const [dx, dy] = AHEAD[plane.up];
+  const beside = planeAt(terrain, x + Math.abs(dy), y + Math.abs(dx), z);
+  return beside?.up === plane.up && beside.from === plane.from && beside.to === plane.to;
 }
 
 /**
@@ -408,15 +417,17 @@ function heightsAt(terrain: Terrain, x: number, y: number, z: number, own: Tier)
     if (rock === 0 || held === ALL) break;
     add({ held, rock: held }, 1);
   }
-  for (const slab of rampsAt(terrain, x, y, z)) {
-    for (let i = 0; i < out.length; i++) {
-      const lx = ((i % PADDED) - 1) * STEP;
-      const ly = (Math.floor(i / PADDED) - 1) * STEP;
-      out[i] = Math.max(out[i]!, rampHeight(slab, lx, ly));
-    }
-  }
   return out;
 }
+
+/** What a piece is painted as, apart from the rock and ground it is made of. */
+export const SURFACES = { hill: 0, ramp: 1, rampSide: 2 } as const;
+
+/** What a ramp gives in place of a passage: its north or west edge is marked, or both are. */
+export const RAMP_EDGES = { near: -1, both: -2 } as const;
+
+/** How steep a cut is said to be, for its light. */
+const UPRIGHT = 4;
 
 export type TerrainSurface = {
   /** World pixels, already raised by the height. */
@@ -426,10 +437,12 @@ export type TerrainSurface = {
   normals: Float32Array;
   /** The cell the surface belongs to, for the roof cut; between two cells across a piece that covers several. */
   cells: Float32Array;
-  /** The rock, the ground on top of it and the ground at its foot, by index; and 1 on a ramp. */
+  /** The rock, the ground on top of it and the ground at its foot, by index; and one of `SURFACES`. */
   materials: Float32Array;
-  /** Where a passage goes through: across it from its middle in pixels, and 1 for north to south or 2 for east to west. */
+  /** Where a passage goes through: across it from its middle in pixels, and 1 for north to south or 2 for east to west. One of `RAMP_EDGES` on a ramp. */
   passages: Float32Array;
+  /** The point of the ground whose light each corner takes, in cells. */
+  lights: Float32Array;
   indices: Uint32Array;
 };
 
@@ -465,6 +478,7 @@ class SurfaceBuilder {
   private readonly cells = new Growing();
   private readonly materials = new Growing();
   private readonly passages = new Growing();
+  private readonly lights = new Growing();
   private readonly indices: number[] = [];
 
   constructor(
@@ -475,7 +489,8 @@ class SurfaceBuilder {
   /** The cell whose chunk draws the part of the surface over `x, y`, so exactly one does. */
   private ownerOf(x: number, y: number, mask: Around): readonly [number, number] | null {
     if (mask & HERE) return [x, y];
-    if (mask === 0) return this.terrain.at(x, y, this.z).ramp ? [x, y] : null;
+    if (this.terrain.at(x, y, this.z).ramp) return [x, y];
+    if (mask === 0) return null;
     const first = 31 - Math.clz32(mask & -mask);
     return [x + (first % 3) - 1, y + Math.floor(first / 3) - 1];
   }
@@ -514,6 +529,7 @@ class SurfaceBuilder {
     owner: readonly [number, number],
     materials: Materials,
     passage: readonly [number, number],
+    light: readonly [number, number] = [px / CELL_SIZE, py / CELL_SIZE],
   ): number {
     const lift = (height + z * HEIGHT_PER_LEVEL) * PX_PER_HEIGHT;
     this.positions.push(px - lift, py - lift);
@@ -522,6 +538,7 @@ class SurfaceBuilder {
     this.cells.push(owner[0], owner[1]);
     this.materials.push(materials[0], materials[1], materials[2], materials[3]);
     this.passages.push(passage[0], passage[1]);
+    this.lights.push(light[0], light[1]);
     return this.positions.length / 2 - 1;
   }
 
@@ -599,9 +616,16 @@ class SurfaceBuilder {
   }
 
   /** Where a cell's surface has reached the top of its level, in rows as long as they go. */
-  private level(x: number, y: number, heights: Float32Array, height: number, materials: Materials) {
+  private level(
+    x: number,
+    y: number,
+    heights: Float32Array | null,
+    height: number,
+    materials: Materials,
+  ) {
     const top = HEIGHT_PER_LEVEL - FLAT_SLACK;
     const reached = (col: number, row: number) => {
+      if (!heights) return true;
       const i = (row + 1) * PADDED + col + 1;
       return (
         heights[i]! >= top &&
@@ -626,15 +650,142 @@ class SurfaceBuilder {
     }
   }
 
+  /** A flat piece with straight sides, given by its corners round it. */
+  private quad(
+    owner: readonly [number, number],
+    z: number,
+    corners: readonly { x: number; y: number; height: number; across?: number }[],
+    slope: readonly [number, number],
+    materials: Materials,
+    edges = 0,
+    light?: readonly [number, number],
+  ) {
+    const [a, b, c, d] = corners.map((at) =>
+      this.vertex(
+        at.x,
+        at.y,
+        z,
+        at.height,
+        slope,
+        owner,
+        materials,
+        [at.across ?? 0, edges],
+        light,
+      ),
+    ) as [number, number, number, number];
+    this.indices.push(a, b, c, a, c, d);
+  }
+
+  /** A ramp's top, as wide as its cell however the cliff beside it bends. */
+  private ramp(x: number, y: number, plane: Plane, { rock, ground }: RampAt) {
+    const { z } = this;
+    const steep = (plane.to - plane.from) * (PX_PER_HEIGHT / CELL_SIZE);
+    const [dx, dy] = AHEAD[plane.up];
+    this.quad(
+      [x, y],
+      z,
+      this.rampCorners(x, y, plane),
+      [-dx * steep, -dy * steep],
+      [rock, ground, ground, SURFACES.ramp],
+      this.rampEdges(x, y, z, plane),
+      footOf(x, y, plane),
+    );
+  }
+
+  /** The corners of a plane, with how far across it each is from its middle. */
+  private rampCorners(x: number, y: number, plane: Plane) {
+    const alongY = plane.up === "n" || plane.up === "s";
+    const back = plane.up === "n" || plane.up === "w";
+    return [
+      [0, 0],
+      [CELL_SIZE, 0],
+      [CELL_SIZE, CELL_SIZE],
+      [0, CELL_SIZE],
+    ].map(([across, from]) => {
+      const along = back ? CELL_SIZE - from! : from!;
+      const [lx, ly] = alongY ? [across!, along] : [along, across!];
+      return {
+        x: x * CELL_SIZE + lx,
+        y: y * CELL_SIZE + ly,
+        height: planeHeight(plane, lx, ly),
+        across: across! - CELL_SIZE / 2,
+      };
+    });
+  }
+
+  /** Every lane is marked off from the next, so a wide ramp is a row of ramps one person wide. */
+  private rampEdges(x: number, y: number, z: number, plane: Plane): number {
+    return hasLaneBeside(this.terrain, x, y, z, plane) ? RAMP_EDGES.near : RAMP_EDGES.both;
+  }
+
+  /**
+   * The upright cuts between a plane and what lies beside it: the ramp's own
+   * side where it stands out, and the cliff's where the ramp is cut into it.
+   * Only cuts that face south or east are seen.
+   */
+  private sidesOf(x: number, y: number, plane: Plane, natural: Float32Array) {
+    const { z } = this;
+    for (const side of ["n", "e", "s", "w"] as const) {
+      const [dx, dy] = AHEAD[side];
+      const outward = side === "e" || side === "s";
+      const beside = planeAt(this.terrain, x + dx, y + dy, z);
+      const at = (i: number) => {
+        const lx = dx === 0 ? i * STEP : dx > 0 ? CELL_SIZE : 0;
+        const ly = dy === 0 ? i * STEP : dy > 0 ? CELL_SIZE : 0;
+        const other = beside
+          ? planeHeight(beside, lx - dx * CELL_SIZE, ly - dy * CELL_SIZE)
+          : natural[(ly / STEP + 1) * PADDED + lx / STEP + 1]!;
+        const own = planeHeight(plane, lx, ly);
+        const [top, bottom] = outward ? [own, other] : [other, own];
+        return { x: x * CELL_SIZE + lx, y: y * CELL_SIZE + ly, top, bottom };
+      };
+      if (beside && !outward) continue;
+      const rock =
+        this.terrain.at(x + dx, y + dy, z).rock ??
+        this.terrain.at(x, y, z).rock ??
+        plane.ramp?.rock;
+      const materials: Materials =
+        outward && plane.ramp
+          ? [plane.ramp.rock, plane.ramp.ground, plane.ramp.ground, SURFACES.rampSide]
+          : [rock ?? 0, NO_GROUND, NO_GROUND, SURFACES.hill];
+      const slope: [number, number] = [Math.abs(dx) * UPRIGHT, Math.abs(dy) * UPRIGHT];
+      for (let i = 0; i + 1 < SIDE; i++) {
+        const [a, b] = [at(i), at(i + 1)];
+        const [aTop, bTop] = [Math.max(a.top, a.bottom), Math.max(b.top, b.bottom)];
+        if (aTop - a.bottom + (bTop - b.bottom) <= FLAT_SLACK) continue;
+        this.quad(
+          [x, y],
+          z,
+          [
+            { ...a, height: a.bottom },
+            { ...b, height: b.bottom },
+            { ...b, height: bTop },
+            { ...a, height: aTop },
+          ],
+          slope,
+          materials,
+          0,
+          outward && plane.ramp ? footOf(x, y, plane) : undefined,
+        );
+      }
+    }
+  }
+
   /** The slope between this level's floor and the next, and the bare rock seen when what is above is cut away. */
   private hillside(x: number, y: number, owner: readonly [number, number]) {
     const { z } = this;
-    const { ramp } = this.terrain.at(x, y, z);
-    const rock = this.terrain.at(...owner, z).rock ?? ramp?.rock ?? 0;
-    const top = ramp ? ramp.ground : this.groundNear(x, y, z + 1, true);
-    const foot = ramp ? ramp.ground : this.groundNear(x, y, z, false);
+    const rock = this.terrain.at(...owner, z).rock ?? 0;
     const heights = heightsAt(this.terrain, x, y, z, tierAt(this.terrain, x, y, z));
-    this.slope(x, y, z, heights, owner, [rock, top, foot, ramp ? 1 : 0]);
+    const plane = planeAt(this.terrain, x, y, z);
+    if (plane) {
+      this.sidesOf(x, y, plane, heights);
+      if (plane.ramp) this.ramp(x, y, plane, plane.ramp);
+      else this.level(x, y, null, HEIGHT_PER_LEVEL, [rock, NO_GROUND, NO_GROUND, SURFACES.hill]);
+      return;
+    }
+    const top = this.groundNear(x, y, z + 1, true);
+    const foot = this.groundNear(x, y, z, false);
+    this.slope(x, y, z, heights, owner, [rock, top, foot, SURFACES.hill]);
     this.level(x, y, heights, HEIGHT_PER_LEVEL, [rock, NO_GROUND, NO_GROUND, 0]);
   }
 
@@ -645,11 +796,36 @@ class SurfaceBuilder {
    */
   private ground(x: number, y: number, ground: number) {
     const z = this.z - 1;
+    const plane = planeAt(this.terrain, x, y, z);
+    if (plane) {
+      this.landing(x, y, plane, ground);
+      return;
+    }
     const { held, rock } = tierAt(this.terrain, x, y, z);
     const heights = heightsAt(this.terrain, x, y, z, { held, rock: held });
     this.level(x, y, heights, 0, [0, ground, ground, 0]);
     if (rock === held) return;
     this.slope(x, y, z, heights, [x, y], [this.terrain.at(x, y, z).rock!, ground, NO_GROUND, 0]);
+  }
+
+  /**
+   * The hilltop at the head of a ramp. A ramp that climbs towards the viewer is
+   * hidden behind the hill, so the ground it comes out on is worn to show it.
+   */
+  private landing(x: number, y: number, plane: Plane, ground: number) {
+    const [dx, dy] = AHEAD[plane.up];
+    const { ramp } = this.terrain.at(x - dx, y - dy, this.z - 1);
+    const worn = plane.up === "s" || plane.up === "e" ? ramp : undefined;
+    this.quad(
+      [x, y],
+      this.z,
+      this.rampCorners(x, y, { ...plane, from: 0, to: 0 }),
+      [0, 0],
+      worn
+        ? [worn.rock, worn.ground, worn.ground, SURFACES.ramp]
+        : [0, ground, ground, SURFACES.hill],
+      worn && this.rampEdges(x, y, this.z - 1, plane),
+    );
   }
 
   add(chunkX: number, chunkY: number) {
@@ -697,6 +873,7 @@ class SurfaceBuilder {
       cells: this.cells.taken(),
       materials: this.materials.taken(),
       passages: this.passages.taken(),
+      lights: this.lights.taken(),
       indices: new Uint32Array(this.indices),
     };
   }
