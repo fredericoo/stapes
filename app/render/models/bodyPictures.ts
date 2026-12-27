@@ -97,7 +97,7 @@ export class BodyPictures {
   draw(renderer: THREE.WebGLRenderer) {
     for (const [key, { modelId, heading, moving, step }] of this.wanted) {
       const { index } = this.slots.get(key)!;
-      const model = this.models[modelId]!;
+      const model = this.modelFor(modelId)!;
       const loop = loopOf(model, moving);
       const at = Math.floor(step / BLENDS);
       this.painter.paint(renderer, this.target, modelId, model, {
