@@ -358,11 +358,11 @@ export function noTransitionUniforms(): TransitionUniforms {
 
 export const NO_TRANSITION_UNIFORMS: TransitionUniforms = noTransitionUniforms();
 
-export type TransitionSprite = {
-  centreX: number;
-  centreY: number;
-  w: number;
-  h: number;
+type TransitionRect = { centreX: number; centreY: number; w: number; h: number };
+
+export type TransitionSprite = TransitionRect & {
+  /** The part of the quad a sweep crosses, where the rest of it is always empty. */
+  drawnIn?: TransitionRect;
 };
 
 export function transitionUniforms(
@@ -395,15 +395,16 @@ export function writeTransitionUniforms(
   u.uFxEdgeColor.value.set(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b));
 
   if (dissolve.pattern === "sweep" && dissolve.from && sprite) {
-    const originX = sprite.centreX + dissolve.from.x * CELL_SIZE;
-    const originY = sprite.centreY + dissolve.from.y * CELL_SIZE;
+    const drawn = sprite.drawnIn ?? sprite;
+    const originX = drawn.centreX + dissolve.from.x * CELL_SIZE;
+    const originY = drawn.centreY + dissolve.from.y * CELL_SIZE;
     u.uFxOriginPx.value.set(originX, originY);
-    u.uFxSpanPx.value = farthestCornerPx(originX, originY, sprite);
+    u.uFxSpanPx.value = farthestCornerPx(originX, originY, drawn);
     u.uFxSweepAppear.value = live.note.side === "appear" ? 1 : 0;
   }
 }
 
-function farthestCornerPx(originX: number, originY: number, sprite: TransitionSprite): number {
+function farthestCornerPx(originX: number, originY: number, sprite: TransitionRect): number {
   const halfW = sprite.w / 2;
   const halfH = sprite.h / 2;
   let farthest = 1;
