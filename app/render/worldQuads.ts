@@ -39,6 +39,12 @@ import {
   type ColorCycleUniforms,
   type CycleCorners,
 } from "./colorCycle";
+import {
+  TERRAIN_COLOUR,
+  TERRAIN_FRAGMENT_COMMON,
+  TERRAIN_VERTEX,
+  TERRAIN_VERTEX_COMMON,
+} from "./terrain/terrainShader";
 import { TINT_GLSL_COMMON, TINT_GLSL_FRAGMENT, type TintUniforms } from "./spriteTint";
 import {
   NO_TRANSITION_UNIFORMS,
@@ -257,7 +263,7 @@ const SPLASH_STEPS = 3;
  * Bump the version suffix whenever this shader's source changes, or three.js
  * reuses the stale compiled program from its cache.
  */
-export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v24-models-lit-by-side-or-neighbour";
+export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v25-terrain-surface";
 
 function glsl(n: number): string {
   return Number.isInteger(n) ? `${n}.0` : `${n}`;
@@ -638,6 +644,9 @@ export function injectWorldShader(
     .replace(
       "#include <common>",
       `#include <common>
+#ifdef TERRAIN_SURFACE
+${TERRAIN_VERTEX_COMMON}
+#endif
 attribute vec2 aLightUv;
 attribute float aUnlit;
 attribute vec4 aBox;
@@ -669,6 +678,9 @@ vStack = aStack;
 vSpan = max(aSpan, vec2(1.0));
 vLightScale = aLightScale;
 vWade = aWade;
+#ifdef TERRAIN_SURFACE
+${TERRAIN_VERTEX}
+#endif
 vWorldPx = (modelMatrix * vec4(position, 1.0)).xy;
 ${TRANSITION_GLSL_VERTEX}
 ${COLOR_CYCLE_GLSL_VERTEX}
@@ -721,6 +733,9 @@ ${TRANSITION_GLSL_COMMON}
 ${COLOR_CYCLE_GLSL_COMMON}
 ${FLIGHT_SHADOW_GLSL_COMMON}
 ${PROJECTION_GLSL}
+#ifdef TERRAIN_SURFACE
+${TERRAIN_FRAGMENT_COMMON}
+#endif
 float weatherHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
@@ -790,6 +805,9 @@ vec3 lightAt(vec2 cell) {
     .replace(
       "#include <map_fragment>",
       `#include <map_fragment>
+#ifdef TERRAIN_SURFACE
+${TERRAIN_COLOUR}
+#endif
 ${COLOR_CYCLE_GLSL_FRAGMENT}
 ${TRANSITION_GLSL_SNAP}
 // vBox.xy is this quad's unshifted base cell, constant across the quad
@@ -924,7 +942,12 @@ float farFaceElev = max(
 // A surface above the exit point means the ray left without crossing a face —
 // art drawn outside its own silhouette — so it falls back to whichever
 // neighbouring plane already owns that space.
+#ifdef TERRAIN_SURFACE
+float surfaceElev = terrainElev;
+exitElev = farFaceElev = terrainElev;
+#else
 float surfaceElev = max(max(exitElev, farFaceElev), vBox.z);
+#endif
 float overhangBias =
   surfaceElev > exitElev && (farFaceElev > exitElev || vBox.w > vBox.z)
     ? ${glsl(DEPTH_OVERHANG_BIAS)}
