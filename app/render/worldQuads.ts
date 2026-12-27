@@ -257,11 +257,14 @@ const SPLASH_STEPS = 3;
  * Bump the version suffix whenever this shader's source changes, or three.js
  * reuses the stale compiled program from its cache.
  */
-export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v23-wade-rings-on-water";
+export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v24-models-lit-by-their-side";
 
 function glsl(n: number): string {
   return Number.isInteger(n) ? `${n}.0` : `${n}`;
 }
+
+/** In place of a light gradient, for a quad whose light is read where the view meets its box. */
+const LIT_BY_SIDE = [-1, -1] as const;
 
 function lightCellsPerPixel(
   q: Pick<Quad, "w" | "h" | "lightX0" | "lightY0" | "lightX1" | "lightY1">,
@@ -427,7 +430,7 @@ export function buildMergedQuadGeometry(quads: Quad[]): THREE.BufferGeometry {
 
     writeQuadBox(boxes, stacks, spans, i, q.box, q.stackBias);
 
-    const [lsx, lsy] = lightCellsPerPixel(q);
+    const [lsx, lsy] = q.upright ? LIT_BY_SIDE : lightCellsPerPixel(q);
     const row = q.animRow ?? NO_ANIMATION;
     const phase = q.animPhaseMs ?? 0;
     for (let v = 0; v < VERTS_PER_QUAD; v++) {
@@ -756,6 +759,24 @@ float sunThrough(vec2 uv) {
   vec2 span = texture2D(uSunMap, uv).rg;
   return smoothstep(span.x - ${glsl(SUN_EDGE_ARC)}, span.x + ${glsl(SUN_EDGE_ARC)}, uSunArc) *
     (1.0 - smoothstep(span.y - ${glsl(SUN_EDGE_ARC)}, span.y + ${glsl(SUN_EDGE_ARC)}, uSunArc));
+}
+vec3 lightAt(vec2 cell) {
+  vec2 lightUv = (cell - uLightOrigin) / uLightSize;
+  vec4 lightTexel = texture2D(uLightMap, lightUv);
+  // RGB is block light, alpha is the sky factor, so the ambient tint is
+  // applied here rather than baked into the map.
+  float sun = 0.0;
+  if (dot(uSunColor, uSunColor) > 0.0) {
+    vec2 cellUv = 1.0 / uLightSize;
+    float near =
+      sunThrough(lightUv + cellUv) + sunThrough(lightUv - cellUv) +
+      sunThrough(lightUv + vec2(cellUv.x, -cellUv.y)) + sunThrough(lightUv - vec2(cellUv.x, -cellUv.y));
+    // A shaft lights the floor of a dark room around where it lands; under
+    // open sky the skylight already fills that in, so the glow fades out.
+    float bounce = near * ${glsl(SUN_BOUNCE / 4)} * (1.0 - lightTexel.a);
+    sun = max(sunThrough(lightUv), bounce);
+  }
+  return min(vec3(1.0), lightTexel.a * uAmbient + sun * uSunColor + lightTexel.rgb);
 }`,
     )
     .replace(
@@ -776,29 +797,35 @@ ${TINT_GLSL_FRAGMENT}
 // smaller than a texel once zoomed, so sampling per fragment would smear a
 // gradient across art that should read flat per pixel.
 vec2 depthPx = screenToWorld(floor(worldToScreen(vWorldPx)) + 0.5);
-if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
-  // vLightUv and vWorldPx are both affine across the quad, so stepping from
-  // the fragment to the pixel centre is just the constant per-quad gradient.
-  vec2 lightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
-  vec2 lightUv = (lightCell - uLightOrigin) / uLightSize;
-  vec4 lightTexel = texture2D(uLightMap, lightUv);
-  // RGB is block light, alpha is the sky factor, so the ambient tint is
-  // applied here rather than baked into the map.
-  float sun = 0.0;
-  if (dot(uSunColor, uSunColor) > 0.0) {
-    vec2 cellUv = 1.0 / uLightSize;
-    float near =
-      sunThrough(lightUv + cellUv) + sunThrough(lightUv - cellUv) +
-      sunThrough(lightUv + vec2(cellUv.x, -cellUv.y)) + sunThrough(lightUv - vec2(cellUv.x, -cellUv.y));
-    // A shaft lights the floor of a dark room around where it lands; under
-    // open sky the skylight already fills that in, so the glow fades out.
-    float bounce = near * ${glsl(SUN_BOUNCE / 4)} * (1.0 - lightTexel.a);
-    sun = max(sunThrough(lightUv), bounce);
+// vLightUv and vWorldPx are both affine across the quad, so stepping from
+// the fragment to the pixel centre is just the constant per-quad gradient.
+vec2 lightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
+// A 3D model is lit on the side of its box the pixel shows. A solid cell holds
+// no light of its own, so the cell that side looks onto is asked as well. A
+// light map counts from the middle of a cell, half a cell after its corner.
+bool litBySide = vLightScale.x < 0.0;
+vec2 facedCell = lightCell;
+if (litBySide) {
+  vec2 sides = (vBox.xy - depthPx) / ${glsl(PX_PER_HEIGHT)};
+  float seenElev = max(min(min(sides.x, sides.y), vBox.w), vBox.z);
+  vec2 far = vBox.xy / ${glsl(CELL_SIZE)} - 1.0;
+  vec2 seen = clamp((depthPx + seenElev * ${glsl(PX_PER_HEIGHT)}) / ${glsl(CELL_SIZE)} - 0.5, far - vSpan + 0.5, far + 0.5);
+  lightCell = min(max(seen, far - vSpan + 1.0), far);
+  // The top is lit by its own cell, unless that is solid and covered: then the
+  // pixel is on a slope or a cut corner under what stands on it.
+  bool ownIsDark = dot(texture2D(uLightMap, (lightCell - uLightOrigin) / uLightSize), vec4(1.0)) < 0.01;
+  facedCell = lightCell;
+  if (seenElev < vBox.w || ownIsDark) {
+    facedCell = sides.x < sides.y ? vec2(far.x + 1.0, seen.y) : vec2(seen.x, far.y + 1.0);
   }
-  vec3 light = min(vec3(1.0), lightTexel.a * uAmbient + sun * uSunColor + lightTexel.rgb);
+}
+if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
+  vec3 light = lightAt(lightCell);
+  if (litBySide) light = max(light, lightAt(facedCell));
   diffuseColor.rgb *= light;
 #ifdef WEATHER_RAIN
-  if (uRain > 0.0 && weatherReach(lightCell).x > 0.5 && lightTexel.a >= ${glsl(OPEN_SKY_FACTOR)}) {
+  float skyLight = texture2D(uLightMap, (lightCell - uLightOrigin) / uLightSize).a;
+  if (uRain > 0.0 && weatherReach(lightCell).x > 0.5 && skyLight >= ${glsl(OPEN_SKY_FACTOR)}) {
     // Height is drawn up and to the left, so rain falls down and to the right:
     // a lane is one such diagonal of art pixels, and a streak moves along it.
     vec2 rainPx = floor(depthPx);
@@ -832,7 +859,7 @@ if (uFog > 0.0) {
     // for its sky left those showing through. Below ground the sky decides,
     // which is what fills an open pit and leaves a cave clear.
     float fogSky = 1.0;
-    vec2 fogLightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
+    vec2 fogLightCell = litBySide ? facedCell : lightCell;
     if (uLightingEnabled > 0.5) {
       vec2 fogLightUv = (fogLightCell - uLightOrigin) / uLightSize;
       vec4 fogTexel = texture2D(uLightMap, fogLightUv);
