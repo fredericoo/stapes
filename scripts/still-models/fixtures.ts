@@ -123,23 +123,22 @@ const LAMP_POST: Material = [22, 22, 7];
  */
 function lamppost(lit: boolean): PropModel {
   const bare = { bare: true };
-  const [low, high, peak] = [15.2, 20.4, 22.8];
+  const [low, high, peak] = [10.6, 14.8, 16.6];
   const ring = (z: number, half: number): Vec3[] => [
     [-half, half, z],
     [half, half, z],
     [half, -half, z],
     [-half, -half, z],
   ];
-  const [foot, brim, eave] = [ring(low, 1.4), ring(high, 2.4), ring(high, 2.9)];
+  const [foot, brim, eave] = [ring(low, 1), ring(high, 1.7), ring(high, 2.1)];
   /** The corner that faces the viewer falls between two columns of pixels. This moves a line on it into one. */
   const beside = ([x, y, z]: Vec3): Vec3 => [x - 0.2, y + 0.2, z];
   const [ember, warm, hot] = lit ? [12, 19, 28] : [5, 5, 4];
   const model = new PropModel()
-    .box([-1.5, -1.5, 0], [1.5, 1.5, 0.7], LAMP_IRON)
-    .box([-0.9, -0.9, 0.7], [0.9, 0.9, 1.8], LAMP_IRON)
-    .box([-0.5, -0.5, 1.8], [0.5, 0.5, 14.4], LAMP_POST)
-    .box([-0.9, -0.9, 12], [0.9, 0.9, 12.5], LAMP_IRON)
-    .box([-1.5, -1.5, 14.4], [1.5, 1.5, low], LAMP_IRON);
+    .box([-1.1, -1.1, 0], [1.1, 1.1, 0.7], LAMP_IRON)
+    .box([-0.7, -0.7, 0.7], [0.7, 0.7, 1.5], LAMP_IRON)
+    .box([-0.4, -0.4, 1.5], [0.4, 0.4, 10], LAMP_POST)
+    .box([-1, -1, 10], [1, 1, low], LAMP_IRON);
   foot.forEach((corner, i) => {
     const next = (i + 1) % 4;
     const at = (t: number, up: number): Vec3 => {
@@ -157,7 +156,7 @@ function lamppost(lit: boolean): PropModel {
   });
   return model
     .rod([beside(eave[1]!), beside([0, 0, peak])], 0.05, flat(25), bare)
-    .cone([0, 0, peak - 0.2], 0.5, [0, 0, peak + 0.8], 0.5, LAMP_IRON);
+    .cone([0, 0, peak - 0.2], 0.4, [0, 0, peak + 0.6], 0.4, LAMP_IRON);
 }
 
 /** On the wall behind it, leaning out into the room. */

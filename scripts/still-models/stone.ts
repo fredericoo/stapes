@@ -36,103 +36,68 @@ function sarcophagus(open: boolean): PropModel {
   }
   for (const side of [-1, 1]) {
     model
-      .box([side * (w - 0.2), -d + 0.2, 0.8], [side * (w - 1.2), d - 0.2, 4], TOMB)
-      .box([-w + 0.2, side * (d - 0.2), 0.8], [w - 0.2, side * (d - 1.2), 4], TOMB);
+      .box([side * (w - 0.2), -d + 0.2, 0.8], [side * (w - 0.9), d - 0.2, 4], TOMB)
+      .box([-w + 0.2, side * (d - 0.2), 0.8], [w - 0.2, side * (d - 0.9), 4], TOMB);
   }
-  model.box([-w + 1, -d + 1, 0.8], [w - 1, d - 1, 1.6], DARK, { bare: true });
-  return model.group({ at: [0, 0, 1.7] }, skeleton);
+  model.box([-w + 0.8, -d + 0.8, 0.8], [w - 0.8, d - 0.8, 3.3], DARK, { bare: true });
+  return model.group({ at: [0, 0, 3.3] }, skeleton);
 }
 
-/** Somebody long dead, on their back with their head to the north. */
+/**
+ * Somebody long dead, on their back with their head to the north, as long as a
+ * person is tall. Below the skull they are single pixels, because solid bones
+ * this close together run into one white shape.
+ */
 function skeleton(m: PropModel) {
-  m.ball([0, -4.8, 0.8], [1.2, 1.3, 1], BONE)
-    .pixel([-0.5, -4.4, 1.9], 0)
-    .pixel([0.6, -4.8, 1.9], 0)
-    .rod(
-      [
-        [0, -3.4, 0.5],
-        [0, 1, 0.5],
-      ],
-      0.4,
-      BONE,
-    );
-  for (const y of [-2.6, -1.5, -0.4])
-    m.rod(
-      [
-        [-1.5, y + 0.4, 0.4],
-        [0, y, 0.9],
-        [1.5, y + 0.4, 0.4],
-      ],
-      0.35,
-      BONE,
-    );
-  m.rod(
-    [
-      [-1, 1.2, 0.5],
-      [1, 1.2, 0.5],
-    ],
-    0.6,
-    BONE,
-  );
+  const bone = (x: number, y: number, index = 28) => m.pixel([x, y, 0.3], index);
+  m.ball([0, -4.6, 0.6], [1.8, 1.7, 0.8], BONE)
+    .pixel([-0.9, -4.1, 1.2], 0)
+    .pixel([1.1, -4.1, 1.2], 0);
+  for (let y = -2.5; y <= 2.5; y++) bone(0, y, 25);
+  for (const y of [-2.5, -0.5, 1.5]) for (const x of [-1, 1]) bone(x, y);
   for (const side of [-1, 1]) {
-    m.rod(
-      [
-        [side * 0.9, 1.4, 0.5],
-        [side * 1.2, 3.6, 0.7],
-        [side * 0.9, 5.6, 0.4],
-      ],
-      0.4,
-      BONE,
-    );
-    m.rod(
-      [
-        [side * 1.6, -2.8, 0.5],
-        [side * 2.2, -0.8, 0.5],
-        [side * 1.6, 0.8, 0.5],
-      ],
-      0.35,
-      BONE,
-    );
+    bone(side, 3.5);
+    bone(side, 4.5, 27);
+    bone(side, 5.5);
   }
 }
 
 /** Lying across the screen, with gaps between the ribs wide enough to show at one pixel each. */
 const remains = new PropModel().group({ turn: 45 }, (m) => {
-  m.group({ at: [0, -5.4, 0], turn: -90 }, (head) => skull(head, 1.25));
+  m.group({ at: [0, -4.6, 0], turn: -90 }, (head) => skull(head, 1.1));
   m.rod(
     [
-      [0, -3, 0.6],
-      [0, 1.8, 0.6],
+      [0, -3.2, 0.6],
+      [0, 1.4, 0.6],
     ],
     0.4,
     BONE,
   );
   for (const [y, wide] of [
-    [-1.9, 2.6],
-    [-0.5, 2.4],
-    [0.9, 1.8],
+    [-2.3, 2.4],
+    [-0.9, 2.2],
+    [0.5, 1.7],
   ] as const) {
     m.rod(
       [
         [-wide, y, 0.2],
-        [-wide * 0.6, y, 1.6],
-        [0, y, 1.9],
-        [wide * 0.6, y, 1.6],
+        [-wide * 0.6, y, 1.5],
+        [wide * 0.6, y, 1.5],
         [wide, y, 0.2],
       ],
-      0.3,
+      0.25,
       BONE,
     );
   }
-  m.ball([0, 2.6, 0.6], [1.7, 0.8, 0.8], BONE);
+  m.ball([0, 1.8, 0.6], [1.5, 0.6, 0.7], BONE);
   for (const side of [-1, 1]) {
     m.rod(
       [
-        [side * 1.2, 2.8, 0.5],
-        [side * 2, 4.6, 0.9],
-        [side * 1.4, 6.6, 0.4],
+        [side * 1.1, 2, 0.5],
+        [side * 1.8, 3.4, 0.8],
+        [side * 1.3, 4.8, 0.4],
       ],
-      0.4,
+      0.35,
       BONE,
     );
   }

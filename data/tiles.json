@@ -59852,7 +59852,7 @@
   {
     "id": "barrel",
     "name": "Barrel",
-    "height": 3,
+    "height": 2,
     "type": "simple",
     "kind": "prop",
     "attributes": {},

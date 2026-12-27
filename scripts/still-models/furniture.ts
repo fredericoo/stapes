@@ -21,7 +21,7 @@ const stool = legs(new PropModel(), 1.2, 1.2, 1.6, 0.4).cone(
   PLANK,
 );
 
-const chair = legs(new PropModel(), 1.7, 1.7, 2, 0.5)
+const chair = legs(new PropModel(), 1.85, 1.85, 2, 0.45)
   .box([-2.3, -2.3, 1.7], [2.3, 2.3, 2.5], PLANK)
   .box([-2.3, -2.4, 2.5], [2.3, -1.6, 4.9], PLANK)
   .box([-1.3, -1.65, 3], [1.3, -1.5, 4.2], WOOD_DARK);
@@ -91,42 +91,43 @@ function bookshelf(books: readonly Book[]): PropModel {
   return model;
 }
 
-const LANTERN_HALF = 1.5;
+const LANTERN_HALF = 1.1;
+const LANTERN_RIM = 1.4;
 
 /** The flame is behind glass, so its pixels are drawn on the panes it is seen through. */
 function lantern(lit: boolean): PropModel {
-  const glass: Material = lit ? [19, 19, 17] : [23, 7, 5];
+  const [glass, rim] = [LANTERN_HALF, LANTERN_RIM];
   const model = new PropModel()
-    .box([-1.9, -1.9, 0], [1.9, 1.9, 0.6], IRON)
-    .box([-LANTERN_HALF, -LANTERN_HALF, 0.6], [LANTERN_HALF, LANTERN_HALF, 3.2], glass)
+    .box([-rim, -rim, 0], [rim, rim, 0.6], IRON)
+    .box([-glass, -glass, 0.6], [glass, glass, 3.2], lit ? [19, 19, 17] : [23, 7, 5])
     .sheet(cap(0, -1), IRON)
     .sheet(cap(0, 1), IRON)
     .sheet(cap(1, -1), IRON)
     .sheet(cap(1, 1), IRON)
     .rod(
       [
-        [-0.8, 0.8, 4.2],
-        [-0.6, 0.6, 5.4],
-        [0.6, -0.6, 5.4],
-        [0.8, -0.8, 4.2],
+        [-0.5, 0.5, 4],
+        [-0.4, 0.4, 5.2],
+        [0.4, -0.4, 5.2],
+        [0.5, -0.5, 4],
       ],
-      0.3,
+      0.25,
       IRON,
     );
-  model.box([1.2, 1.2, 0.6], [1.7, 1.7, 3.2], [25, 22, 4]);
   if (!lit) return model;
   return model.animate(4, 160, (m, pose) => {
     const tall = [2.4, 1.9, 2.6, 2.1][pose]!;
-    m.box([-0.5, 1.4, 0.8], [0.4, 1.6, tall], [28, 28, 28], { bare: true });
-    m.box([1.4, -0.5, 0.8], [1.6, 0.4, tall], [28, 28, 28], { bare: true });
+    m.box([-0.5, glass - 0.1, 0.8], [0.3, glass + 0.1, tall], [28, 28, 28], { bare: true });
+    m.box([glass - 0.1, -0.5, 0.8], [glass + 0.1, 0.3, tall], [28, 28, 28], { bare: true });
   });
 }
 
 /** One side of the lantern's roof, which narrows to a point. */
 function cap(axis: 0 | 1, way: -1 | 1): Vec3[] {
+  const rim = LANTERN_RIM;
   const corner = (along: number): Vec3 =>
-    axis === 0 ? [way * 1.9, along * 1.9, 3.2] : [along * 1.9, way * 1.9, 3.2];
-  return [corner(-1), corner(1), [0, 0, 4.7]];
+    axis === 0 ? [way * rim, along * rim, 3.2] : [along * rim, way * rim, 3.2];
+  return [corner(-1), corner(1), [0, 0, 4.4]];
 }
 
 export const FURNITURE: Record<string, PropModel> = {

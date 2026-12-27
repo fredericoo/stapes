@@ -181,7 +181,7 @@ describe("planCave", () => {
   it("refuses a rock tile that cannot fill a level", () => {
     const plan = planCave(emptyMap(), tilesById, RECT, 0, {
       ...BASE,
-      wallTileId: "barrel",
+      wallTileId: "bookshelf",
     });
     expect(!plan.ok && plan.reason).toContain("does not divide");
   });
