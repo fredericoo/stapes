@@ -9,12 +9,15 @@ import {
 } from "../app/render/models/format";
 import type { Frame, TileDef } from "../app/lib/types";
 import { BAT } from "./bat-model";
+import { BEAR } from "./bear-model";
 import { BOG_IMP } from "./bog-imp-model";
+import { catBeast, COATS } from "./cat-model";
 import { CYCLOPS } from "./cyclops-model";
 import { DEER } from "./deer-model";
 import { FIRE_BEASTS } from "./fire-beasts-model";
 import { BOAR, RACCOON, WOLF } from "./forest-beasts-model";
 import { RIDGE_GOAT } from "./goat-model";
+import { ICICLE } from "./icicle-model";
 import type { Vec3 } from "./limb-caster";
 import {
   type Beast,
@@ -26,17 +29,22 @@ import {
   type Pose,
   posesOf,
   trunkOf,
+  walkOf,
 } from "./quadruped-caster";
 import { SHEEP } from "./sheep-model";
 import { SHORE_BEASTS } from "./shore-beasts-model";
+import { RABBIT, RAT } from "./small-beasts-model";
 import * as slimes from "./slime-model";
 import * as snakes from "./snake-model";
 import * as spiders from "./spider-model";
 import { readJson } from "./tileset-output";
+import { TRAINING_DUMMY } from "./training-dummy-model";
 import * as trolls from "./troll-model";
 import { WILD_BEASTS } from "./wild-beasts-model";
+import { WISPS } from "./wisp-model";
 import { SNOW_WOLF } from "./wolf-model";
 import { COLOURWAYS, paletteOf, WYVERN } from "./wyvern-model";
+import { YETI } from "./yeti-model";
 
 const TILES = path.resolve(import.meta.dirname, "..", "data", "tiles.json");
 const OUT = path.resolve(import.meta.dirname, "..", "app", "render", "models", "bodies.json");
@@ -50,6 +58,7 @@ const beastsIn = (module: object) => Object.values(module).filter(isBeast);
 
 const BEASTS = [
   BAT,
+  BEAR,
   BOAR,
   BOG_IMP,
   CYCLOPS,
@@ -58,15 +67,21 @@ const BEASTS = [
   RIDGE_GOAT,
   SHEEP,
   SNOW_WOLF,
+  TRAINING_DUMMY,
   WOLF,
+  YETI,
   ...FIRE_BEASTS,
   ...SHORE_BEASTS,
   ...WILD_BEASTS,
+  ...WISPS,
   ...beastsIn(slimes),
   ...beastsIn(snakes),
   ...beastsIn(spiders),
   ...beastsIn(trolls),
 ] as unknown as AnyBeast[];
+
+/** Beasts whose tiles have a sheet that was not cast from them, so its frames say nothing about their poses. */
+const REDRAWN = [ICICLE, RABBIT, RAT] as unknown as AnyBeast[];
 
 type Placed = { part: ModelPart; group: string; points: readonly number[] };
 
@@ -274,20 +289,25 @@ function played(frames: readonly Frame[] | undefined, id: string) {
   };
 }
 
+function loopsOf(beast: AnyBeast, tile: TileDef) {
+  if (REDRAWN.includes(beast)) {
+    const { stepMs } = beast;
+    return { standing: { poses: [0], stepMs }, moving: { poses: walkOf(beast), stepMs } };
+  }
+  const still = tile.sprites?.s?.frames ?? tile.sprite?.frames;
+  const walk = tile.states?.moving?.sprites?.s?.frames;
+  return { standing: played(still, tile.id), moving: played(walk ?? still, `${tile.id} moving`) };
+}
+
 function bake(beast: AnyBeast, tile: TileDef, recolour = (index: number) => index): BodyModel {
   const baker = new Baker(beast, recolour);
   const poses = posesOf(beast);
   const steps = strokeStepsOf(beast, poses);
   const placed = evened(poses.map((pose) => baker.place(pose, steps)));
-  const south = (sprites: TileDef["sprites"]) => sprites?.s?.frames;
-  const standing = played(south(tile.sprites), tile.id);
-  const moving = played(
-    south(tile.states?.moving?.sprites) ?? south(tile.sprites),
-    `${tile.id} moving`,
-  );
+  const { standing, moving } = loopsOf(beast, tile);
   return {
     paints: baker.paints,
-    parts: placed[0]!.map(({ part }) => part),
+    parts: placed[0]!.map(({ part }) => (beast.bare ? { ...part, bare: true } : part)),
     poses: placed.map((parts) => parts.flatMap(({ points }) => points.map(tidy))),
     standing: standing.poses,
     moving: moving.poses,
@@ -307,7 +327,10 @@ function add(id: string, beast: AnyBeast, recolour?: (index: number) => number) 
   models[id] = bake(beast, tile, recolour);
 }
 
-for (const beast of BEASTS) add(beast.id, beast);
+for (const beast of [...BEASTS, ...REDRAWN]) add(beast.id, beast);
+for (const { coat, tiles: ids } of COATS) {
+  for (const id of ids) add(id, catBeast(id, coat) as AnyBeast);
+}
 for (const { id, colours } of COLOURWAYS) add(id, WYVERN as AnyBeast, paletteOf(colours));
 
 const sorted = Object.entries(models).sort(([a], [b]) => (a < b ? -1 : 1));

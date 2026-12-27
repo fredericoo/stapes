@@ -1,25 +1,12 @@
-import type { Beast, Ellipsoid } from "./quadruped-caster";
+import type { Vec3 } from "./limb-caster";
+import type { Beast, Ellipsoid, Mark, Tube } from "./quadruped-caster";
 
-type Part = "wood" | "burlap" | "rope" | "straw" | "paint";
-const SIDES = [1, -1];
+type Part = "wood" | "straw" | "sack" | "rope" | "red" | "white";
 
-const CHEST_UP = 4.6;
-const SHOULDER_UP = 5.9;
-const HEAD_UP = 8.0;
-/** The heights of the two cords tied round the body, and how thick each is. */
-const CORDS = [3.5, 5.5];
-const CORD = 0.28;
-/** The target painted on the chest: a ring and a spot, centred a little above the middle. */
-const TARGET_UP = 4.7;
-const RING: [number, number] = [0.7, 1.1];
-const SPOT = 0.3;
-
-function body(along: number, across: number, up: number): Part | null {
-  if (CORDS.some((cord) => Math.abs(up - cord) < CORD)) return "rope";
-  if (along < 0.8) return null;
-  const off = Math.hypot(across, up - TARGET_UP);
-  return off < SPOT || (off > RING[0] && off < RING[1]) ? "paint" : null;
-}
+const BODY_UP = 7.3;
+const BAR_UP = 9.2;
+const HEAD_UP = 14;
+const FACE = 2.1;
 
 const NO_LEGS = {
   legs: [] as [number, number][],
@@ -31,62 +18,74 @@ const NO_LEGS = {
   stride: 0,
 };
 
-const ARMS: Ellipsoid<Part>[] = SIDES.flatMap((side) => [
-  {
-    part: "burlap",
-    at: [0, 2.9 * side, SHOULDER_UP],
-    radii: [0.9, 1.8, 0.9],
-    group: `arm ${side}`,
-  },
-  {
-    part: "rope",
-    at: [0, 4.3 * side, SHOULDER_UP],
-    radii: [0.7, 0.3, 0.7],
-    group: `arm ${side}`,
-  },
-  {
-    part: "straw",
-    at: [0, 4.9 * side, SHOULDER_UP + 0.1],
-    radii: [0.6, 0.5, 0.75],
-    group: `arm ${side}`,
-  },
-]);
+const pole = (from: Vec3, to: Vec3, r: number, group: string): Tube<Part> => ({
+  points: [
+    { at: from, r },
+    { at: to, r },
+  ],
+  part: () => "wood",
+  group: () => group,
+});
+
+/** Flat discs, each a little in front of the wider one behind it. */
+const TARGET: Ellipsoid<Part>[] = (
+  [
+    ["red", 2.1, 2.1],
+    ["white", 1.1, 2.6],
+  ] as const
+).map(([part, r, along]) => ({
+  part,
+  at: [along, 0, BODY_UP],
+  radii: [0.4, r, r],
+  group: "target",
+}));
+
+const EYES: Mark[] = [
+  [1.0, 1.0],
+  [-1.0, 1.0],
+].map(([across, up]) => ({
+  at: [FACE, across!, HEAD_UP + up!],
+  index: 0,
+  side: [1, 0, 0],
+}));
 
 /**
- * A straw man to practise on: a post on two crossed planks, a burlap sack
- * stuffed and tied round with cord for a body, a target painted on its chest,
- * stuffed arms on a crossbar with straw coming out of the cuffs, and a sack
- * head with a plain face and straw sticking out of the top.
+ * A straw man to practise on, as tall as a person: a post on a round
+ * base, a bale of straw round it with a target on the front, a crossbar for
+ * arms, and a pale sack for a head, tied at the neck. The arms are bare wood
+ * and well below the head: straw on their ends reads as a beak beside it.
  */
 export const TRAINING_DUMMY: Beast<Part> = {
   id: "training-dummy",
   name: "Training Dummy",
   size: 1,
-  topPx: 16,
+  topPx: 20,
   trunk: [
-    { part: "wood", at: [0, 0, 0.3], radii: [2.6, 0.55, 0.4], group: "stand" },
-    { part: "wood", at: [0, 0, 0.3], radii: [0.55, 2.6, 0.4], group: "stand" },
-    { part: "wood", at: [0, 0, 1.4], radii: [0.5, 0.5, 1.6], group: "post" },
-    { part: "burlap", at: [0, 0, CHEST_UP], radii: [1.7, 2.1, 2.0], marking: body },
-    ...ARMS,
-    { part: "rope", at: [0, 0, 6.6], radii: [0.6, 0.6, 0.35], group: "head" },
-    { part: "burlap", at: [0, 0, HEAD_UP], radii: [1.5, 1.5, 1.4], group: "head" },
-    { part: "straw", at: [-0.3, 0, HEAD_UP + 1.3], radii: [0.55, 0.75, 0.45], group: "head" },
+    { part: "straw", at: [0, 0, BODY_UP], radii: [2.1, 2.5, 3.0] },
+    ...TARGET,
+    { part: "wood", at: [0, 0, 0.5], radii: [3.1, 3.1, 0.9], group: "stand" },
+    { part: "rope", at: [0, 0, 11.4], radii: [1.3, 1.3, 0.7], group: "neck" },
+    { part: "sack", at: [0, 0, HEAD_UP], radii: [2.2, 2.2, 2.2], group: "head" },
+  ],
+  tubes: () => [
+    pole([0, -5, BAR_UP], [0, 5, BAR_UP], 0.8, "bar"),
+    pole([0, 0, 0.5], [0, 0, 6], 0.9, "post"),
   ],
   ...NO_LEGS,
-  fur: "burlap",
+  fur: "straw",
   footPart: "wood",
   shade: (part, band) => {
-    if (part === "wood") return [8, 4, 1][band]!;
-    if (part === "rope") return [27, 25, 22][band]!;
-    if (part === "straw") return [21, 19, 18][band]!;
-    if (part === "paint") return [4, 4, 0][band]!;
-    return [19, 18, 13][band]!;
+    if (part === "wood") return [13, 11, 3][band]!;
+    if (part === "rope") return [11, 3, 3][band]!;
+    if (part === "sack") return [28, 27, 25][band]!;
+    if (part === "red") return [10, 10, 9][band]!;
+    if (part === "white") return [28, 28, 27][band]!;
+    return [19, 19, 18][band]!;
   },
-  marks: [],
+  marks: EYES,
   stepMs: 200,
   poses: [{ swing: [0, 0, 0, 0], dropPx: 0, lifts: false }],
   walk: [0],
-  lines: 1,
-  frame: { cells: 4, base: 2 },
+  lines: 2.5,
+  frame: { cells: 5, base: 3 },
 };

@@ -2,48 +2,12 @@ import path from "node:path";
 import { PNG } from "pngjs";
 import { CELL_SIZE, type TileDef } from "../app/lib/types";
 import { beastTile } from "./beast-sheet";
-import { catCasts, type Coat } from "./cat-model";
+import { catCasts, type Coat, COATS } from "./cat-model";
 import { FACINGS, type Facing, frameOf, paintBeast, posesOf } from "./quadruped-caster";
 import { readJson, writeTileset } from "./tileset-output";
 
 const DATA = path.resolve(import.meta.dirname, "..", "data");
 const TILESET = "cats";
-
-/** Each coat and every tile drawn in it: the shared cat, the coat's own tile and the named cats that wear it. */
-const COATS: { coat: Coat; tiles: string[] }[] = [
-  {
-    coat: { fur: [19, 18, 13], stripe: [13, 11, 3], muzzle: [28, 19, 18] },
-    tiles: ["cat", "cat-biscuit"],
-  },
-  {
-    coat: { fur: [8, 4, 2], stripe: [2, 0, 0], muzzle: [8, 4, 2] },
-    tiles: ["cat-black", "cat-soot"],
-  },
-  {
-    coat: { fur: [27, 25, 22], stripe: [22, 8, 4], muzzle: [28, 27, 25] },
-    tiles: ["cat-grey", "cat-captain"],
-  },
-  {
-    coat: { fur: [28, 27, 25], stripe: [27, 25, 22], muzzle: [28, 28, 27] },
-    tiles: ["cat-white"],
-  },
-  {
-    coat: { fur: [13, 11, 3], stripe: [3, 2, 0], muzzle: [18, 13, 11] },
-    tiles: ["cat-brown"],
-  },
-  {
-    coat: { fur: [28, 19, 18], stripe: [18, 13, 11], muzzle: [28, 28, 19] },
-    tiles: ["cat-cream", "cat-ghee"],
-  },
-  {
-    coat: { fur: [8, 4, 2], stripe: [2, 0, 0], muzzle: [28, 28, 27], paw: 28, bib: true },
-    tiles: ["cat-tuxedo", "cat-nettle"],
-  },
-  {
-    coat: { fur: [25, 22, 7], stripe: [7, 4, 4], muzzle: [27, 25, 22] },
-    tiles: ["cat-blue"],
-  },
-];
 
 /**
  * One coat's rows in `FACINGS` order: south and east from the south-east
