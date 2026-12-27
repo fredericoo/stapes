@@ -73,6 +73,15 @@ import {
   type TransitionPose,
   type TransitionUniforms,
 } from "./tileTransitions";
+import {
+  drawnAsTerrain,
+  levelsReshaped,
+  TerrainCells,
+  type TerrainReader,
+  type TerrainSurface,
+  terrainSurface,
+} from "./terrain/relief";
+import { terrainGeometry, terrainPalette } from "./terrain/terrainShader";
 import { cellsOnScreen, type Projection, screenToWorld, type ViewCamera } from "../lib/projection";
 import { screenMatrix, setStandingPoint, standUpright } from "./projectionMatrix";
 import type { HeldTransition } from "../lib/tileTransition";
@@ -760,6 +769,10 @@ export class WorldRenderer {
   private readonly weatherDefines: WeatherDefines = {};
   /** The weather defines plus `COLOR_CYCLE`, for the sheets of colour-cycled tiles; kept in step with `weatherDefines`. */
   private readonly cycleDefines: WeatherDefines & { COLOR_CYCLE?: "" } = { COLOR_CYCLE: "" };
+  private terrain = new TerrainCells({});
+  private readonly terrainDefines: WeatherDefines & { TERRAIN_SURFACE?: "" } = {
+    TERRAIN_SURFACE: "",
+  };
   private readonly colorCycles = new ColorCycleSheets();
   /** False until the first view's weather has been shown, so a player who joins in the rain sees rain at once. */
   private weatherSnapped = false;
@@ -1389,6 +1402,7 @@ export class WorldRenderer {
     u.uFog.value = fog;
     if (setWeatherDefines(this.weatherDefines, rain > 0, fog > 0)) {
       setWeatherDefines(this.cycleDefines, rain > 0, fog > 0);
+      setWeatherDefines(this.terrainDefines, rain > 0, fog > 0);
       this.recompileMaterials();
     }
     if (rain === 0 && fog === 0) return easing;
@@ -1966,6 +1980,7 @@ export class WorldRenderer {
     this.particles.setProjection(projection);
     setProjectionDefine(this.weatherDefines, projection);
     setProjectionDefine(this.cycleDefines, projection);
+    setProjectionDefine(this.terrainDefines, projection);
     this.recompileMaterials();
   }
 
@@ -2285,6 +2300,7 @@ export class WorldRenderer {
       if (prev.levels[levelKey(z)] === next.levels[levelKey(z)]) continue;
       const changed = changedCellsOnLevel(prev, next, z);
       if (changed.size === 0) continue;
+      this.markReshapedTerrain(prev, next, z, changed, levels, wanted, dirty);
 
       const byChunk = new Map<string, string[]>();
       for (const key of changed) {
@@ -2317,6 +2333,31 @@ export class WorldRenderer {
       }
     }
     return dirty;
+  }
+
+  private markReshapedTerrain(
+    prev: MapFile,
+    next: MapFile,
+    z: number,
+    changed: ReadonlySet<string>,
+    levels: LevelRange,
+    wanted: ReadonlySet<string>,
+    dirty: Set<string>,
+  ) {
+    const before = this.terrainIn(prev);
+    const after = this.terrainIn(next);
+    for (const key of changed) {
+      const { x, y } = parseCoordKey(key);
+      const reshaped = levelsReshaped(before, after, x, y, z, levels);
+      if (reshaped.length === 0) continue;
+      for (const near of withNeighbourRing([key])) {
+        const cell = parseCoordKey(near);
+        for (const level of reshaped) {
+          const addr = chunkAddressKey(level, chunkKeyFor(cell.x, cell.y));
+          if (wanted.has(addr)) dirty.add(addr);
+        }
+      }
+    }
   }
 
   private restyled(
@@ -2394,7 +2435,9 @@ export class WorldRenderer {
         items.push(item);
       }
     }
-    if (items.length === 0) {
+    const [chunkX, chunkY] = chunk.split(",").map(Number);
+    const terrain = terrainSurface(this.terrainIn(map), z, chunkX!, chunkY!);
+    if (items.length === 0 && !terrain) {
       this.emptyChunks.add(cells);
       return;
     }
@@ -2414,6 +2457,8 @@ export class WorldRenderer {
       movableKeys: new Set(),
     };
     this.chunkGeometry.set(chunkAddressKey(z, chunk), entry);
+
+    if (terrain) group.add(this.terrainMesh(terrain, z));
 
     const animTable = this.ensureAnimTable(z);
     const staticByTex = new Map<THREE.Texture, BuildItem[]>();
@@ -2451,6 +2496,52 @@ export class WorldRenderer {
     }
 
     if (entry.emitters.length > 0) this.tileEmittersStale = true;
+  }
+
+  private terrainIn(map: MapFile): TerrainReader {
+    if (this.terrain.tilesById !== this.tilesById) this.terrain = new TerrainCells(this.tilesById);
+    return this.terrain.reader(map);
+  }
+
+  private terrainMesh(surface: TerrainSurface, z: number): THREE.Mesh {
+    const geometry = terrainGeometry(surface, z);
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, this.terrainMaterial(z));
+    mesh.frustumCulled = false;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    return mesh;
+  }
+
+  private terrainMaterial(z: number): THREE.MeshBasicMaterial {
+    const key = `terrain:${z}`;
+    const known = this.materials.get(key);
+    if (known) return known;
+    const lightUniforms = this.ensureLightUniforms(z);
+    const cutUniforms = this.ensureCutUniforms(z);
+    const material = new THREE.MeshBasicMaterial({
+      map: this.whiteTex,
+      ...SINGLE_PASS_DOUBLE_SIDE,
+    });
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, terrainPalette);
+      injectWorldShader(
+        shader,
+        lightUniforms,
+        noTintUniforms(),
+        cutUniforms,
+        this.ensureAnimUniforms(z),
+        this.depthUniforms,
+        undefined,
+        this.weatherUniforms,
+        null,
+        this.flightShadowUniforms,
+      );
+    };
+    material.customProgramCacheKey = () => WORLD_SHADER_CACHE_KEY;
+    material.defines = this.terrainDefines;
+    this.materials.set(key, material);
+    return material;
   }
 
   private mergedSignatureAt(map: MapFile, z: number, x: number, y: number): string {
@@ -2530,6 +2621,7 @@ export class WorldRenderer {
     stack: PlacedTile[],
   ): BuildItem[] {
     const items: BuildItem[] = [];
+    const terrain = this.terrainIn(map);
     const extents = clumpExtents(stack, this.tilesById);
     let elev = 0;
 
@@ -2539,6 +2631,10 @@ export class WorldRenderer {
       const def = this.tilesById[placed.tileId];
       if (!def) return;
       if (isSpanPart(placed)) {
+        elev += terrainHeight(placed, this.tilesById);
+        return;
+      }
+      if (drawnAsTerrain(terrain, x, y, z, placed.tileId)) {
         elev += terrainHeight(placed, this.tilesById);
         return;
       }

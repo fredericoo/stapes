@@ -849,7 +849,7 @@ whole map's light to bake each cost more than the change being checked.
 The game is drawn in 2:1 isometric. The oblique projection is still in the code
 because `/admin/compose` draws with it, and a scene file can ask for it with
 `"projection": "oblique"`. Creatures in `app/render/models/bodies.json` are 3D
-models; every other sprite is still oblique art.
+models; hills and caves are a 3D surface, and every other sprite is still oblique art.
 
 - **World pixels did not change.** With `u, v` the world pixels the renderer
   has always used, the screen is `x = u - v`, `y = (u + v) / 2`
@@ -906,6 +906,39 @@ entry there keeps its sprite.
 - **A body turns 45 degrees at a time** through the headings between. The turn
   belongs to the placement's identity, because a step gives a body a new mesh.
 - **Labels and the clickable area still use the size of the old sprite.**
+
+## Hills are one 3D surface, shaped by the cells round each point
+
+Hill walls, cave walls, cave mouths, brinks, ramps and the half blocks under
+them have no sprites in the game. `app/render/terrain/relief.ts` builds a mesh
+for each chunk of each level, and `terrainShader.ts` paints it.
+
+- **Nothing about play changed.** Walking, sight and light still read the tiles.
+  The surface is at the height of the tile's top under a body on an edge, and at
+  the floor under a body at the foot.
+- **The height at a point is how much rock lies round it.** Rock and open cells
+  are blended over `SPREAD` pixels, which rounds corners and turns a staircase of
+  cells into a slanted cliff. `SPREAD`, `WOBBLE_PX` and one padded step together
+  have to stay under one cell, or a cell's shape depends on cells it does not
+  read and seams open.
+- **A cliff of several levels is one face.** Each level adds its own rise to the
+  same height, and each level's mesh draws only the part between its floor and
+  the next. That is what lets the roof cut hide one level at a time.
+- **`held` and `rock` differ over a cave.** `held` also counts a cave's hollow,
+  because the ground above it is whole. Shaping the outside of a hill by `rock`
+  alone opens gaps in the hilltop wherever a cave lies just behind a cliff.
+- **Ground on an edge is drawn by the surface too**, not only the brinks, and
+  takes the flat colour of its tile. A new ground that meets a cliff has to be
+  added to `GROUND_OF` in `materials.ts`, or its square sprite sticks out over
+  the rounded edge.
+- **The shader takes its depth from the surface** (`TERRAIN_SURFACE` in
+  `worldQuads.ts`) and not from a depth box. Light, weather, the roof cut and
+  flight shadows are the same code as for every sprite.
+- **An edit can reshape levels it is not on**, so `levelsReshaped` marks them
+  for rebuilding. A body moving is not such an edit.
+- **The hidden sides are left out of the mesh.** On the snow mountain, 25 chunks
+  of 13 levels are about 155,000 triangles; with the hidden sides and unmerged
+  flat rock they were 500,000.
 
 ## `window.__stapes` is the page an agent drives
 

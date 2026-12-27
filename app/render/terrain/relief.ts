@@ -1,0 +1,636 @@
+import { getStack } from "../../lib/mapData";
+import {
+  CELL_SIZE,
+  CHUNK_SIZE,
+  type Direction,
+  HEIGHT_PER_LEVEL,
+  type MapFile,
+  type PlacedTile,
+  type TileDef,
+  resolveIntangible,
+} from "../../lib/types";
+import { isMobileTile } from "../../lib/interactions";
+import { PX_PER_HEIGHT } from "../../lib/geometry";
+import { groundOf, halfBlockRock, isCaveMouth, NO_GROUND, rampOf, rockOf } from "./materials";
+
+/** Art pixels between two corners of the surface. */
+const STEP = 2;
+const SIDE = CELL_SIZE / STEP + 1;
+/** A corner either side of the cell as well, so its normals agree with the next cell's. */
+const PADDED = SIDE + 2;
+
+/** How far rock's edge is spread, in art pixels. With the wobble and the padding it must stay within one cell. */
+const SPREAD = 4.8;
+const WOBBLE_PX = 1.1;
+/** The shares of rock round a point at which the surface leaves the floor and reaches the top. */
+const FOOT_SHARE = 0.12;
+const TOP_SHARE = 0.86;
+
+/** How far a ramp's sides take to fall to the floor. */
+const RAMP_SIDE_PX = 2.5;
+
+const FLAT_SLACK = 0.02;
+const MAX_TIERS = 16;
+
+type RampAt = { base: number; up: Direction; ground: number; rock: number };
+
+/** What one cell of one level adds to the shape of the ground. */
+export type TerrainCell = {
+  rock: number | undefined;
+  ramp: RampAt | undefined;
+  mouth: "ns" | "ew" | undefined;
+  /** The ground drawn on this level's floor here. */
+  ground: number | undefined;
+  /** Whether there is a floor or rock, either of which lies on something. */
+  floor: boolean;
+};
+
+const EMPTY: TerrainCell = {
+  rock: undefined,
+  ramp: undefined,
+  mouth: undefined,
+  ground: undefined,
+  floor: false,
+};
+
+const OPPOSITE: Record<Direction, Direction> = { n: "s", s: "n", e: "w", w: "e" };
+const AHEAD: Record<Direction, readonly [number, number]> = {
+  n: [0, -1],
+  s: [0, 1],
+  e: [1, 0],
+  w: [-1, 0],
+};
+
+function readCell(stack: readonly PlacedTile[], floors: ReadonlySet<string>): TerrainCell {
+  let rock: number | undefined;
+  let ramp: RampAt | undefined;
+  let mouth: TerrainCell["mouth"];
+  let ground: number | undefined;
+  let floor = false;
+  let halves = 0;
+  let halfRock = 0;
+  for (const placed of stack) {
+    const id = placed.tileId;
+    rock ??= rockOf(id);
+    floor ||= floors.has(id);
+    if (halves === 0) ground = groundOf(id) ?? ground;
+    if (isCaveMouth(id)) mouth = placed.direction === "e" || placed.direction === "w" ? "ew" : "ns";
+    const half = halfBlockRock(id);
+    if (half !== undefined) {
+      halves++;
+      halfRock = half;
+    }
+    const slope = rampOf(id);
+    if (slope !== undefined) {
+      ramp = {
+        base: (halves * HEIGHT_PER_LEVEL) / 2,
+        up: OPPOSITE[(placed.direction ?? "s") as Direction],
+        ...slope,
+      };
+    }
+  }
+  if (halves >= 2) rock ??= halfRock;
+  if (rock === undefined && !ramp && ground === undefined && !floor) return EMPTY;
+  return { rock, ramp, mouth, ground, floor: floor || rock !== undefined };
+}
+
+/** Reads what a cell adds to the shape of the ground. */
+export type TerrainReader = (x: number, y: number, z: number) => TerrainCell;
+
+/** Reads each stack once for as long as it is on a map. */
+export class TerrainCells {
+  private readonly known = new WeakMap<readonly PlacedTile[], TerrainCell>();
+  private readonly floors: ReadonlySet<string>;
+
+  constructor(readonly tilesById: Record<string, TileDef>) {
+    this.floors = new Set(
+      Object.values(tilesById)
+        .filter((def) => def.height === 0 && !isMobileTile(def) && !resolveIntangible(def))
+        .map((def) => def.id),
+    );
+  }
+
+  reader(map: MapFile): TerrainReader {
+    return (x, y, z) => {
+      const stack = getStack(map, x, y, z);
+      if (stack.length === 0) return EMPTY;
+      let cell = this.known.get(stack);
+      if (!cell) {
+        cell = readCell(stack, this.floors);
+        this.known.set(stack, cell);
+      }
+      return cell;
+    };
+  }
+}
+
+const sameCell = (a: TerrainCell, b: TerrainCell) =>
+  a === b ||
+  (a.rock === b.rock &&
+    a.ground === b.ground &&
+    a.floor === b.floor &&
+    a.mouth === b.mouth &&
+    a.ramp?.up === b.ramp?.up &&
+    a.ramp?.base === b.ramp?.base &&
+    a.ramp?.ground === b.ramp?.ground);
+
+/**
+ * The levels whose surface an edit of one cell can change. A cliff is shaped by
+ * every level of it, so that is each level with rock beside the cell, and the
+ * one above, whose ground lies on that rock.
+ */
+export function levelsReshaped(
+  prev: TerrainReader,
+  next: TerrainReader,
+  x: number,
+  y: number,
+  z: number,
+  levels: { z0: number; z1: number },
+): number[] {
+  if (sameCell(prev(x, y, z), next(x, y, z))) return [];
+  const rockBeside = (level: number) =>
+    rockAround(prev, x, y, level) !== 0 || rockAround(next, x, y, level) !== 0;
+  const out: number[] = [];
+  for (let level = levels.z0; level <= levels.z1; level++) {
+    if (rockBeside(level) || rockBeside(level - 1)) out.push(level);
+  }
+  return out;
+}
+
+/** Whether a placement is part of the surface, and so has no sprite of its own. */
+export function drawnAsTerrain(
+  at: TerrainReader,
+  x: number,
+  y: number,
+  z: number,
+  tileId: string,
+): boolean {
+  if (rockOf(tileId) !== undefined || rampOf(tileId) !== undefined) return true;
+  if (halfBlockRock(tileId) !== undefined) {
+    const cell = at(x, y, z);
+    return cell.rock !== undefined || cell.ramp !== undefined;
+  }
+  return groundOf(tileId) !== undefined && onBrink(at, x, y, z);
+}
+
+/** Whether the floor here lies on rock and stops at a drop beside it. */
+const onBrink = (at: TerrainReader, x: number, y: number, z: number) =>
+  at(x, y, z - 1).rock !== undefined && mixed(heldAround(at, x, y, z - 1));
+
+/** Which of a cell and its eight neighbours are filled, a bit each, row by row from the north-west. */
+type Around = number;
+const ALL: Around = 0b111_111_111;
+const HERE: Around = 0b000_010_000;
+
+function around(x: number, y: number, holds: (x: number, y: number) => boolean): Around {
+  let mask = 0;
+  for (let i = 0; i < 9; i++) {
+    if (holds(x + (i % 3) - 1, y + Math.floor(i / 3) - 1)) mask |= 1 << i;
+  }
+  return mask;
+}
+
+const rockAround = (at: TerrainReader, x: number, y: number, z: number) =>
+  around(x, y, (cx, cy) => at(cx, cy, z).rock !== undefined);
+
+/** Rock, or a cell with a floor or rock on the level above, which is the roof of a cave. */
+const heldAround = (at: TerrainReader, x: number, y: number, z: number) =>
+  around(x, y, (cx, cy) => at(cx, cy, z).rock !== undefined || at(cx, cy, z + 1).floor);
+
+const mixed = (mask: Around) => mask !== 0 && mask !== ALL;
+
+const smooth = (t: number) => {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+};
+
+/** How much of a point's surroundings lie past an edge `d` pixels before it. */
+const past = (d: number) => smooth((d + SPREAD) / (2 * SPREAD));
+
+/** After this many cells the bends in the edges repeat, so a cell's shape can be kept for the next like it. */
+const WOBBLE_CELLS = 8;
+
+/** Bends every edge a little, the same way on every level, so a tall cliff has one face. */
+function wobble(px: number, py: number): readonly [number, number] {
+  const turn = (2 * Math.PI) / (WOBBLE_CELLS * CELL_SIZE);
+  const wave = (u: number, v: number) => Math.sin((px * u + py * v) * turn);
+  return [
+    ((wave(3, 2) + wave(1, -4)) * WOBBLE_PX) / 2,
+    ((wave(-2, 3) + wave(4, 1)) * WOBBLE_PX) / 2,
+  ];
+}
+
+function shareOf(mask: Around, lx: number, ly: number): number {
+  const [west, east] = [past(-lx), past(lx - CELL_SIZE)];
+  const [north, south] = [past(-ly), past(ly - CELL_SIZE)];
+  const acrossX = [west, 1 - west - east, east];
+  const acrossY = [north, 1 - north - south, south];
+  let share = 0;
+  for (let i = 0; i < 9; i++) {
+    if (mask & (1 << i)) share += acrossX[i % 3]! * acrossY[Math.floor(i / 3)]!;
+  }
+  return share;
+}
+
+/** The share at which the surface reaches the top: rock stands at its full height up to where a cave opens in it. */
+const TOP_SHARES = { hill: TOP_SHARE, cave: 0.5 } as const;
+
+const rises = new Map<number, Float32Array>();
+
+/** How far up its level the surface is at each corner of a cell, from 0 to 1. */
+function riseIn(mask: Around, side: keyof typeof TOP_SHARES, x: number, y: number): Float32Array {
+  const [bx, by] = [x & (WOBBLE_CELLS - 1), y & (WOBBLE_CELLS - 1)];
+  const key = (((by * WOBBLE_CELLS + bx) * 2 + (side === "cave" ? 1 : 0)) << 9) | mask;
+  let out = rises.get(key);
+  if (out) return out;
+  out = new Float32Array(PADDED * PADDED);
+  for (let i = 0; i < out.length; i++) {
+    const lx = ((i % PADDED) - 1) * STEP;
+    const ly = (Math.floor(i / PADDED) - 1) * STEP;
+    const [wx, wy] = wobble(bx * CELL_SIZE + lx, by * CELL_SIZE + ly);
+    const share = shareOf(mask, lx + wx, ly + wy);
+    out[i] = smooth((share - FOOT_SHARE) / (TOP_SHARES[side] - FOOT_SHARE));
+  }
+  rises.set(key, out);
+  return out;
+}
+
+/** Where the hill is held up, and where that is rock rather than the hollow of a cave. */
+type Tier = { held: Around; rock: Around };
+
+const tierAt = (at: TerrainReader, x: number, y: number, z: number): Tier => ({
+  held: heldAround(at, x, y, z),
+  rock: rockAround(at, x, y, z),
+});
+
+type RampSlab = RampAt & { level: number | null; open: readonly [boolean, boolean] };
+
+function rampsAt(at: TerrainReader, x: number, y: number, z: number): RampSlab[] {
+  const here = at(x, y, z);
+  const slabs: RampSlab[] = [];
+  const sides = (cx: number, cy: number, ramp: RampAt): readonly [boolean, boolean] => {
+    const [dx, dy] = AHEAD[ramp.up];
+    const joins = (sign: number) => {
+      const beside = at(cx + sign * Math.abs(dy), cy + sign * Math.abs(dx), z).ramp;
+      return beside?.up === ramp.up && beside.base === ramp.base;
+    };
+    return [!joins(-1), !joins(1)];
+  };
+  if (here.ramp) slabs.push({ ...here.ramp, level: null, open: sides(x, y, here.ramp) });
+  if (here.rock !== undefined) {
+    for (const up of ["n", "e", "s", "w"] as const) {
+      const [dx, dy] = AHEAD[up];
+      const { ramp } = at(x - dx, y - dy, z);
+      if (ramp?.up !== up) continue;
+      const level = ramp.base + HEIGHT_PER_LEVEL / 2;
+      slabs.push({ ...ramp, level, open: sides(x - dx, y - dy, ramp) });
+    }
+  }
+  return slabs;
+}
+
+function rampHeight(slab: RampSlab, lx: number, ly: number): number {
+  const along = { n: CELL_SIZE - ly, s: ly, e: lx, w: CELL_SIZE - lx }[slab.up] / CELL_SIZE;
+  const across = slab.up === "n" || slab.up === "s" ? lx : ly;
+  const near = slab.open[0] ? smooth(across / RAMP_SIDE_PX) : 1;
+  const far = slab.open[1] ? smooth((CELL_SIZE - across) / RAMP_SIDE_PX) : 1;
+  const height = slab.level ?? slab.base + (Math.min(1, Math.max(0, along)) * HEIGHT_PER_LEVEL) / 2;
+  return height * near * far;
+}
+
+/**
+ * The surface's height over the floor of its level at each corner, a corner
+ * past every side. Cliffs that share an edge add up to one face instead of a
+ * stack of them: the levels above lift the surface, and the ones below take
+ * away what they lack.
+ */
+function heightsAt(at: TerrainReader, x: number, y: number, z: number, own: Tier): Float32Array {
+  const out = new Float32Array(PADDED * PADDED);
+  const add = ({ held, rock }: Tier, less: number) => {
+    const hill = riseIn(held, "hill", x, y);
+    const cave = rock === held ? null : riseIn(rock, "cave", x, y);
+    for (let i = 0; i < out.length; i++) {
+      const rise = cave ? Math.min(hill[i]!, cave[i]!) : hill[i]!;
+      out[i]! += (rise - less) * HEIGHT_PER_LEVEL;
+    }
+  };
+  add(own, 0);
+  for (let k = 1; k < MAX_TIERS; k++) {
+    const upper = tierAt(at, x, y, z + k);
+    if (upper.rock === 0) break;
+    add(upper, 0);
+  }
+  for (let k = 1; k < MAX_TIERS; k++) {
+    const { held, rock } = tierAt(at, x, y, z - k);
+    if (rock === 0 || held === ALL) break;
+    add({ held, rock: held }, 1);
+  }
+  for (const slab of rampsAt(at, x, y, z)) {
+    for (let i = 0; i < out.length; i++) {
+      const lx = ((i % PADDED) - 1) * STEP;
+      const ly = (Math.floor(i / PADDED) - 1) * STEP;
+      out[i] = Math.max(out[i]!, rampHeight(slab, lx, ly));
+    }
+  }
+  return out;
+}
+
+export type TerrainSurface = {
+  /** World pixels, already raised by the height. */
+  positions: Float32Array;
+  /** Over the floor of the level the slope is on, then over the world's. */
+  heights: Float32Array;
+  normals: Float32Array;
+  /** The cell the surface belongs to, for the roof cut; between two cells across a piece that covers several. */
+  cells: Float32Array;
+  /** The rock, the ground on top of it and the ground at its foot, by index; and 1 on a ramp. */
+  materials: Float32Array;
+  /** Where a passage goes through: across it from its middle in pixels, and 1 for north to south or 2 for east to west. */
+  passages: Float32Array;
+  indices: Uint32Array;
+};
+
+class SurfaceBuilder {
+  private readonly positions: number[] = [];
+  private readonly heights: number[] = [];
+  private readonly normals: number[] = [];
+  private readonly cells: number[] = [];
+  private readonly materials: number[] = [];
+  private readonly passages: number[] = [];
+  private readonly indices: number[] = [];
+
+  constructor(
+    private readonly at: TerrainReader,
+    private readonly z: number,
+  ) {}
+
+  /** The cell whose chunk draws the part of the surface over `x, y`, so exactly one does. */
+  private ownerOf(x: number, y: number, mask: Around): readonly [number, number] | null {
+    if (mask & HERE) return [x, y];
+    if (mask === 0) return this.at(x, y, this.z).ramp ? [x, y] : null;
+    const first = 31 - Math.clz32(mask & -mask);
+    return [x + (first % 3) - 1, y + Math.floor(first / 3) - 1];
+  }
+
+  private passageAt(x: number, y: number, z: number): 0 | 1 | 2 {
+    const mouth = (cx: number, cy: number) => this.at(cx, cy, z).mouth;
+    const here = mouth(x, y);
+    if (here) return here === "ns" ? 1 : 2;
+    if (mouth(x, y - 1) === "ns" || mouth(x, y + 1) === "ns") return 1;
+    if (mouth(x - 1, y) === "ew" || mouth(x + 1, y) === "ew") return 2;
+    return 0;
+  }
+
+  /** The nearest ground of a kind the surface can take on, looking at the cell itself first. */
+  private groundNear(x: number, y: number, z: number, onRock: boolean): number {
+    const fits = (cx: number, cy: number) =>
+      (this.at(cx, cy, onRock ? z - 1 : z).rock !== undefined) === onRock
+        ? this.at(cx, cy, z).ground
+        : undefined;
+    const here = fits(x, y);
+    if (here !== undefined) return here;
+    for (const [dx, dy] of NEAREST_FIRST) {
+      const found = fits(x + dx, y + dy);
+      if (found !== undefined) return found;
+    }
+    return NO_GROUND;
+  }
+
+  private vertex(
+    px: number,
+    py: number,
+    z: number,
+    height: number,
+    slope: readonly [number, number],
+    owner: readonly [number, number],
+    materials: readonly number[],
+    passage: readonly [number, number],
+  ): number {
+    const lift = (height + z * HEIGHT_PER_LEVEL) * PX_PER_HEIGHT;
+    this.positions.push(px - lift, py - lift);
+    this.heights.push(height, height + z * HEIGHT_PER_LEVEL);
+    this.normals.push(slope[0], slope[1], 1);
+    this.cells.push(owner[0], owner[1]);
+    this.materials.push(...materials);
+    this.passages.push(passage[0], passage[1]);
+    return this.positions.length / 2 - 1;
+  }
+
+  /** The part of a cell's surface between its level's floor and the next, without the sides that face away. */
+  private slope(
+    x: number,
+    y: number,
+    z: number,
+    heights: Float32Array,
+    owner: readonly [number, number],
+    materials: readonly number[],
+  ) {
+    const passage = this.passageAt(x, y, z);
+    const placed: number[] = [];
+    const corner = (col: number, row: number) => {
+      const i = (row + 1) * PADDED + col + 1;
+      const steep = PX_PER_HEIGHT / (2 * STEP);
+      const across = (passage === 1 ? col : row) * STEP - CELL_SIZE / 2;
+      return (placed[i] ??= this.vertex(
+        x * CELL_SIZE + col * STEP,
+        y * CELL_SIZE + row * STEP,
+        z,
+        heights[i]!,
+        [
+          (heights[i - 1]! - heights[i + 1]!) * steep,
+          (heights[i - PADDED]! - heights[i + PADDED]!) * steep,
+        ],
+        owner,
+        materials,
+        [across, passage],
+      ));
+    };
+    /** The view looks along one step east, one south and the same down, so ground that falls faster than that is hidden. */
+    const hidden = (fall: number) => fall * PX_PER_HEIGHT >= STEP;
+    for (let row = 0; row + 1 < SIDE; row++) {
+      for (let col = 0; col + 1 < SIDE; col++) {
+        const i = (row + 1) * PADDED + col + 1;
+        const [a, b] = [heights[i]!, heights[i + 1]!];
+        const [c, d] = [heights[i + PADDED]!, heights[i + PADDED + 1]!];
+        if (Math.max(a, b, c, d) <= FLAT_SLACK) continue;
+        if (Math.min(a, b, c, d) >= HEIGHT_PER_LEVEL) continue;
+        if (!hidden(b - a + (c - a))) {
+          this.indices.push(corner(col, row), corner(col, row + 1), corner(col + 1, row));
+        }
+        if (!hidden(d - c + (d - b))) {
+          this.indices.push(corner(col, row + 1), corner(col + 1, row + 1), corner(col + 1, row));
+        }
+      }
+    }
+  }
+
+  /** A level piece from one point of the ground to another, in art pixels. */
+  private flat(
+    from: readonly [number, number],
+    to: readonly [number, number],
+    height: number,
+    materials: readonly number[],
+  ) {
+    const corner = (px: number, py: number) =>
+      this.vertex(
+        px,
+        py,
+        this.z,
+        height,
+        [0, 0],
+        [px / CELL_SIZE - 0.5, py / CELL_SIZE - 0.5],
+        materials,
+        [0, 0],
+      );
+    const a = corner(from[0], from[1]);
+    const b = corner(to[0], from[1]);
+    const c = corner(from[0], to[1]);
+    const d = corner(to[0], to[1]);
+    this.indices.push(a, c, b, c, d, b);
+  }
+
+  /** Where a cell's surface has reached the top of its level, in rows as long as they go. */
+  private level(
+    x: number,
+    y: number,
+    heights: Float32Array,
+    height: number,
+    materials: readonly number[],
+  ) {
+    const top = HEIGHT_PER_LEVEL - FLAT_SLACK;
+    const reached = (col: number, row: number) => {
+      const i = (row + 1) * PADDED + col + 1;
+      return (
+        heights[i]! >= top &&
+        heights[i + 1]! >= top &&
+        heights[i + PADDED]! >= top &&
+        heights[i + PADDED + 1]! >= top
+      );
+    };
+    const [px, py] = [x * CELL_SIZE, y * CELL_SIZE];
+    for (let row = 0; row + 1 < SIDE; row++) {
+      for (let col = 0; col + 1 < SIDE; col++) {
+        const from = col;
+        while (col + 1 < SIDE && reached(col, row)) col++;
+        if (col === from) continue;
+        this.flat(
+          [px + from * STEP, py + row * STEP],
+          [px + col * STEP, py + (row + 1) * STEP],
+          height,
+          materials,
+        );
+      }
+    }
+  }
+
+  /** The slope between this level's floor and the next, and the bare rock seen when what is above is cut away. */
+  private hillside(x: number, y: number, owner: readonly [number, number]) {
+    const { z } = this;
+    const { ramp } = this.at(x, y, z);
+    const rock = this.at(...owner, z).rock ?? ramp?.rock ?? 0;
+    const top = ramp ? ramp.ground : this.groundNear(x, y, z + 1, true);
+    const foot = ramp ? ramp.ground : this.groundNear(x, y, z, false);
+    const heights = heightsAt(this.at, x, y, z, tierAt(this.at, x, y, z));
+    this.slope(x, y, z, heights, owner, [rock, top, foot, ramp ? 1 : 0]);
+    this.level(x, y, heights, HEIGHT_PER_LEVEL, [rock, NO_GROUND, NO_GROUND, 0]);
+  }
+
+  /**
+   * The ground on top of an edge, as far as the slope leaves it level. The rock
+   * under it dips where it opens into a cave, so there the ground brings its
+   * own slope to cover the opening.
+   */
+  private ground(x: number, y: number, ground: number) {
+    const z = this.z - 1;
+    const { held, rock } = tierAt(this.at, x, y, z);
+    const heights = heightsAt(this.at, x, y, z, { held, rock: held });
+    this.level(x, y, heights, 0, [0, ground, ground, 0]);
+    if (rock === held) return;
+    this.slope(x, y, z, heights, [x, y], [this.at(x, y, z).rock!, ground, NO_GROUND, 0]);
+  }
+
+  add(chunkX: number, chunkY: number) {
+    const x0 = chunkX * CHUNK_SIZE;
+    const y0 = chunkY * CHUNK_SIZE;
+    const inChunk = (x: number, y: number) =>
+      x >= x0 && y >= y0 && x < x0 + CHUNK_SIZE && y < y0 + CHUNK_SIZE;
+    for (let y = y0 - 1; y <= y0 + CHUNK_SIZE; y++) {
+      /** Rock with rock all round it is only seen from above, so a run of it is one piece. */
+      let run: { from: number; rock: number } | null = null;
+      const endRun = (x: number) => {
+        if (!run) return;
+        this.flat(
+          [run.from * CELL_SIZE, y * CELL_SIZE],
+          [x * CELL_SIZE, (y + 1) * CELL_SIZE],
+          HEIGHT_PER_LEVEL,
+          [run.rock, NO_GROUND, NO_GROUND, 0],
+        );
+        run = null;
+      };
+      for (let x = x0 - 1; x <= x0 + CHUNK_SIZE; x++) {
+        const mask = rockAround(this.at, x, y, this.z);
+        const { rock, ground } = this.at(x, y, this.z);
+        const buried = mask === ALL && inChunk(x, y) ? rock! : null;
+        if (run && (run as { rock: number }).rock !== buried) endRun(x);
+        if (buried !== null) run ??= { from: x, rock: buried };
+        else if (mask !== ALL) {
+          const owner = this.ownerOf(x, y, mask);
+          if (owner && inChunk(...owner)) this.hillside(x, y, owner);
+        }
+        if (ground !== undefined && inChunk(x, y) && onBrink(this.at, x, y, this.z)) {
+          this.ground(x, y, ground);
+        }
+      }
+      endRun(x0 + CHUNK_SIZE);
+    }
+  }
+
+  build(): TerrainSurface | null {
+    if (this.indices.length === 0) return null;
+    return {
+      positions: new Float32Array(this.positions),
+      heights: new Float32Array(this.heights),
+      normals: new Float32Array(this.normals),
+      cells: new Float32Array(this.cells),
+      materials: new Float32Array(this.materials),
+      passages: new Float32Array(this.passages),
+      indices: new Uint32Array(this.indices),
+    };
+  }
+}
+
+const NEAREST_FIRST: readonly (readonly [number, number])[] = [
+  [0, 1],
+  [1, 0],
+  [0, -1],
+  [-1, 0],
+  [1, 1],
+  [-1, 1],
+  [1, -1],
+  [-1, -1],
+];
+
+/** Keeps the cells in and round one chunk, each of which is asked for many times. */
+function remembering(at: TerrainReader, chunkX: number, chunkY: number): TerrainReader {
+  const margin = 3;
+  const span = CHUNK_SIZE + 2 * margin;
+  const [x0, y0] = [chunkX * CHUNK_SIZE - margin, chunkY * CHUNK_SIZE - margin];
+  const levels = new Map<number, TerrainCell[]>();
+  return (x, y, z) => {
+    let cells = levels.get(z);
+    if (!cells) levels.set(z, (cells = []));
+    return (cells[(y - y0) * span + x - x0] ??= at(x, y, z));
+  };
+}
+
+/** The shaped ground one chunk of one level draws, or null where it has none. */
+export function terrainSurface(
+  at: TerrainReader,
+  z: number,
+  chunkX: number,
+  chunkY: number,
+): TerrainSurface | null {
+  const builder = new SurfaceBuilder(remembering(at, chunkX, chunkY), z);
+  builder.add(chunkX, chunkY);
+  return builder.build();
+}
