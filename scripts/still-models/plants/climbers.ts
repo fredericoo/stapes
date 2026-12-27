@@ -5,6 +5,10 @@ import { BARE, flat, model, perFace, random } from "./shared";
 const HALF = 4;
 const FACES = 4;
 
+/** From the middle of a cell to the side of a wall in it, and to the wall in the cell behind. */
+const WALL_FACE = 1;
+const BEHIND = -7;
+
 const LEAVES: readonly Material[] = [
   [16, 15, 6],
   [20, 16, 15],
@@ -98,12 +102,12 @@ function moss(seed: number): PropModel {
 
 /** Vines lie on top of the wall they hang over. Ivy stands in the cell south or east of the wall it climbs. */
 export const CLIMBERS: Record<string, PropModel> = {
-  ...perFace("vines-south", FACES, (i) => growth(11 + i, HALF, [0], hanging)),
-  ...perFace("vines-east", FACES, (i) => growth(23 + i, HALF, [EAST], hanging)),
-  ...perFace("vines-corner", FACES, (i) => growth(37 + i, HALF, [0, EAST], hanging)),
+  ...perFace("vines-south", FACES, (i) => growth(11 + i, WALL_FACE, [0], hanging)),
+  ...perFace("vines-east", FACES, (i) => growth(23 + i, WALL_FACE, [EAST], hanging)),
+  ...perFace("vines-corner", FACES, (i) => growth(37 + i, WALL_FACE, [0, EAST], hanging)),
   ...perFace("moss-top", FACES, (i) => moss(51 + i)),
-  ...perFace("ivy-north", FACES, (i) => growth(61 + i, -HALF, [0], climbing(2, 4))),
-  ...perFace("ivy-west", FACES, (i) => growth(73 + i, -HALF, [EAST], climbing(2, 4))),
-  ...perFace("ivy-tall-north", FACES, (i) => growth(87 + i, -HALF, [0], climbing(5, 7))),
-  ...perFace("ivy-tall-west", FACES, (i) => growth(97 + i, -HALF, [EAST], climbing(5, 7))),
+  ...perFace("ivy-north", FACES, (i) => growth(61 + i, BEHIND, [0], climbing(2, 4))),
+  ...perFace("ivy-west", FACES, (i) => growth(73 + i, BEHIND, [EAST], climbing(2, 4))),
+  ...perFace("ivy-tall-north", FACES, (i) => growth(87 + i, BEHIND, [0], climbing(5, 7))),
+  ...perFace("ivy-tall-west", FACES, (i) => growth(97 + i, BEHIND, [EAST], climbing(5, 7))),
 };

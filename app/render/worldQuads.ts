@@ -257,7 +257,7 @@ const SPLASH_STEPS = 3;
  * Bump the version suffix whenever this shader's source changes, or three.js
  * reuses the stale compiled program from its cache.
  */
-export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v24-models-lit-by-side-or-neighbour";
+export const WORLD_SHADER_CACHE_KEY = "stapes-lit-world-v25-thin-walls-lit-by-side";
 
 function glsl(n: number): string {
   return Number.isInteger(n) ? `${n}.0` : `${n}`;
@@ -813,6 +813,7 @@ vec2 lightCell = vLightUv + (depthPx - vWorldPx) * vLightScale;
 // light map counts from the middle of a cell, half a cell after its corner.
 bool litBySide = vLightScale.x < 0.0;
 vec2 facedCell = lightCell;
+vec2 otherCell = lightCell;
 if (litBySide) {
   vec2 sides = (vBox.xy - depthPx) / ${glsl(PX_PER_HEIGHT)};
   float seenElev = max(min(min(sides.x, sides.y), vBox.w), vBox.z);
@@ -820,14 +821,20 @@ if (litBySide) {
   vec2 seen = clamp((depthPx + seenElev * ${glsl(PX_PER_HEIGHT)}) / ${glsl(CELL_SIZE)} - 0.5, far - vSpan + 0.5, far + 0.5);
   lightCell = min(max(seen, far - vSpan + 1.0), far);
   facedCell = lightCell;
+  otherCell = lightCell;
   if (seenElev < vBox.w) {
-    facedCell = sides.x < sides.y ? vec2(far.x + 1.0, seen.y) : vec2(seen.x, far.y + 1.0);
+    vec2 east = vec2(far.x + 1.0, seen.y);
+    vec2 south = vec2(seen.x, far.y + 1.0);
+    facedCell = sides.x < sides.y ? east : south;
+    otherCell = sides.x < sides.y ? south : east;
   }
 }
 if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
   vec3 light = lightAt(lightCell);
   if (litBySide) {
-    light = max(light, lightAt(facedCell));
+    // A wall is thinner than its box, so near the box's edge a pixel is taken for
+    // the side that meets the next wall. That side is dark, and the other is right.
+    light = max(light, max(lightAt(facedCell), lightAt(otherCell)));
     // The top of a solid cell with something on it has no light. It shows when
     // the roof cut lifts what covers it, so it takes the brightest light beside it.
     if (facedCell == lightCell && holdsNoLight(lightCell)) {
