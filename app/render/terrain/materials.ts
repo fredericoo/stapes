@@ -4,7 +4,7 @@
  */
 export type Shades = readonly [lit: number, plain: number, dim: number, dark: number];
 
-export const ROCK_PATTERNS = { specks: 0, strata: 1, columns: 2, frost: 3 } as const;
+export const ROCK_PATTERNS = { specks: 0, strata: 1, columns: 2, frost: 3, falls: 4 } as const;
 
 /** `top` is the flat rock seen when a roof is cut away, and `fleck` the odd pixel in it. */
 type Rock = { shades: Shades; top: number; fleck: number; pattern: number };
@@ -20,7 +20,21 @@ const SANDSTONE: Rock = {
 };
 const BASALT: Rock = { shades: [8, 4, 1, 0], top: 4, fleck: 8, pattern: ROCK_PATTERNS.columns };
 
-export const ROCKS: readonly Rock[] = [RED, GREY, FROST, SANDSTONE, BASALT];
+/** Falling water and lava stand as rock does, and run down it. `top` and `fleck` are the flat of the lip. */
+const WATERFALL: Rock = {
+  shades: [28, 24, 23, 7],
+  top: 7,
+  fleck: 24,
+  pattern: ROCK_PATTERNS.falls,
+};
+const LAVAFALL: Rock = {
+  shades: [19, 17, 12, 10],
+  top: 10,
+  fleck: 17,
+  pattern: ROCK_PATTERNS.falls,
+};
+
+export const ROCKS: readonly Rock[] = [RED, GREY, FROST, SANDSTONE, BASALT, WATERFALL, LAVAFALL];
 
 /** Grounds that run over the edge of a cliff and up its foot. `plain` is the tile's own flat colour. */
 export const GROUNDS: readonly Shades[] = [
@@ -62,10 +76,20 @@ const GROUND_OF: Readonly<Record<string, number>> = {
   dirt: SAND,
 };
 
+const allParts = (fall: string, rock: number): Record<string, number> =>
+  Object.fromEntries(
+    ["top", "middle", "base"].flatMap((part) => [
+      [`${fall}-${part}`, rock],
+      [`${fall}-east-${part}`, rock],
+    ]),
+  );
+
 /** Half-height blocks: two in a cell are the top of a climb, and stand as rock. */
 const HALF_BLOCK_ROCK: Readonly<Record<string, number>> = {
   "half-stone": 0,
   "frosted-half-stone": 2,
+  ...allParts("waterfall", 5),
+  ...allParts("lavafall", 6),
 };
 /** What a ramp is topped with instead of the ground beside it, and the rock of its sides. */
 const RAMPS: Readonly<Record<string, { ground: number; rock: number }>> = {
@@ -73,6 +97,7 @@ const RAMPS: Readonly<Record<string, { ground: number; rock: number }>> = {
   "snowy-ramp": { ground: SNOW, rock: 2 },
 };
 
+export const isFall = (rock: number): boolean => ROCKS[rock]!.pattern === ROCK_PATTERNS.falls;
 export const rockOf = (tileId: string): number | undefined => ROCK_OF[tileId];
 export const groundOf = (tileId: string): number | undefined => GROUND_OF[tileId];
 export const halfBlockRock = (tileId: string): number | undefined => HALF_BLOCK_ROCK[tileId];

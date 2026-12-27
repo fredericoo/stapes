@@ -7,6 +7,7 @@ export async function loadStillModels(): Promise<StillModels> {
     import("./props.json"),
     import("./buildings.json"),
     import("./plants.json"),
+    import("./rocks.json"),
   ]);
   const loose = Object.entries(items.default as unknown as StillModels).map(
     ([id, model]): [string, StillModel] => [id, { ...model, loose: true }],

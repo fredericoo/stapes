@@ -110,6 +110,18 @@ it("covers the top of a cliff that has a cave right behind it", () => {
   }
 });
 
+it("stands a waterfall against its cliff only where its pieces fill the level", () => {
+  const drawn = (...ids: string[]) => {
+    const map = mapOf([
+      [0, 0, 0, "hill-wall"],
+      [0, 1, 0, "sand", "water", ...ids],
+    ]);
+    return drawnAsTerrain(cells.in(map), 0, 1, 0, ids[0]!);
+  };
+  expect(drawn("waterfall-base", "waterfall-top")).toBe(true);
+  expect(drawn("waterfall-base")).toBe(false);
+});
+
 describe("an edit to a hill", () => {
   const tall = [0, 1, 2].flatMap((z) => rect(0, 0, 3, 3, z, "hill-wall"));
   const levels = { z0: -2, z1: 6 };

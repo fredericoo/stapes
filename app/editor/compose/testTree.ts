@@ -156,7 +156,12 @@ export function standingAt(built: BuildResult, spot: Spot): Coord {
  * keeps its feet dry the way a click to walk does for a body that cannot swim,
  * which is what makes a river something to cross.
  */
-export function reach(built: BuildResult, from: Spot, opts: WalkOptions = {}): Map<string, Coord> {
+export function reach(
+  built: BuildResult,
+  from: Spot,
+  opts: WalkOptions = {},
+  onLeg?: (from: string, to: string) => void,
+): Map<string, Coord> {
   const world = navWorld(built);
   const start = standingAt(built, from);
   const dry = !opts.wading && !wadesIn(world.board, start, tilesById);
@@ -164,10 +169,12 @@ export function reach(built: BuildResult, from: Spot, opts: WalkOptions = {}): M
   const queue = [start];
   const planner = plannerFor(world);
   for (let head = 0; head < queue.length; head++) {
+    const here = cellKey(queue[head]!);
     for (const leg of navigationLegs(world, queue[head]!, planner)) {
       const key = cellKey(leg.to);
+      if (!seen.has(key) && dry && wadesIn(world.board, leg.to, tilesById)) continue;
+      onLeg?.(here, key);
       if (seen.has(key)) continue;
-      if (dry && wadesIn(world.board, leg.to, tilesById)) continue;
       seen.set(key, leg.to);
       queue.push(leg.to);
     }
@@ -181,12 +188,16 @@ export function walks(built: BuildResult, from: Spot, to: Spot, opts: WalkOption
 
 /** The levels a player starting at `from` can walk to and walk back from. */
 export function levelsWalked(built: BuildResult, from: Spot): number[] {
-  const out = reach(built, from);
+  const cameFrom = new Map<string, string[]>();
+  const out = reach(built, from, {}, (leaving, arriving) => {
+    const known = cameFrom.get(arriving);
+    if (known) known.push(leaving);
+    else cameFrom.set(arriving, [leaving]);
+  });
   const home = out.keys().next().value!;
-  const levels = new Set<number>();
-  for (const cell of out.values()) {
-    if (!levels.has(cell.z) && reach(built, cell).has(home)) levels.add(cell.z);
-  }
+  const returning = new Set([home]);
+  for (const key of returning) for (const before of cameFrom.get(key) ?? []) returning.add(before);
+  const levels = new Set([...returning].map((key) => out.get(key)!.z));
   return [...levels].sort((a, b) => a - b);
 }
 

@@ -2,15 +2,20 @@ import * as THREE from "three";
 import { depthStackBias, PX_PER_HEIGHT } from "../../lib/geometry";
 import { hexToRgb01, STAPES_PALETTE } from "../../lib/palette";
 import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../../lib/types";
-import { GROUNDS, ROCKS } from "./materials";
+import { GROUNDS, ROCK_PATTERNS, ROCKS } from "./materials";
 import type { TerrainSurface } from "./relief";
 
+const glsl = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
 const ivec4 = (values: readonly number[]) => `ivec4(${values.join(", ")})`;
 const table = (type: string, name: string, rows: readonly string[]) =>
   `const ${type} ${name}[${rows.length}] = ${type}[${rows.length}](${rows.join(", ")});`;
 
-/** The size a passage's mouth and the steepness of the ground are given for, so neither changes with how tall a level is drawn. */
-const UNITS_PER_HEIGHT = CELL_SIZE / HEIGHT_PER_LEVEL;
+/** How long falling water takes to drop a pixel, and how many it drops before its streaks repeat. */
+const FALL_STEP_MS = 90;
+const FALL_PERIOD_PX = 24;
+
+/** The slopes below are for ground drawn two pixels up for each unit of height, so a taller level is painted the same. */
+const SLOPE_AS_PAINTED = 2 / PX_PER_HEIGHT;
 
 /** How steep ground can be and stay covered, as pixels climbed for each one crossed. */
 const COVERED_SLOPE = "0.95";
@@ -26,14 +31,16 @@ varying vec3 vSlope;
 varying float vHeight;
 varying vec2 vPassage;
 flat varying ivec4 vGround;
+flat varying float vFallen;
 `;
 
 export const TERRAIN_VERTEX = `
-vSlope = aSlope;
+vSlope = vec3(aSlope.xy * ${glsl(SLOPE_AS_PAINTED)}, 1.0);
 vHeight = aHeight;
 vTerrainElev = aElev;
 vPassage = aPassage;
 vGround = ivec4(aGround);
+vFallen = floor(mod(uAnimClockMs / ${glsl(FALL_STEP_MS)}, ${glsl(FALL_PERIOD_PX)}));
 `;
 
 export const TERRAIN_FRAGMENT_COMMON = `
@@ -42,6 +49,7 @@ varying float vHeight;
 varying float vTerrainElev;
 varying vec2 vPassage;
 flat varying ivec4 vGround;
+flat varying float vFallen;
 uniform vec3 uTerrainPalette[${STAPES_PALETTE.length}];
 ${table(
   "ivec4",
@@ -74,12 +82,25 @@ float terrainNoise(vec3 p) {
 int shadeOf(ivec4 shades, float lit) {
   return lit > 0.5 ? shades.x : lit > 0.0 ? shades.y : lit > -0.42 ? shades.z : shades.w;
 }
+int fallPaint(vec3 at, vec3 normal, float slope, float height) {
+  ivec4 shades = ROCK_SHADES[vGround.x];
+  float along = floor(abs(normal.x) > abs(normal.y) ? at.y : at.x);
+  if (slope < 0.3 && height > 1.0) {
+    float ripple = terrainHash(vec3(along, floor(vFallen / 4.0), floor((at.x + at.y) / 3.0)));
+    return ripple > 0.8 ? ROCK_KIND[vGround.x].y : ROCK_KIND[vGround.x].x;
+  }
+  if (slope < 1.1 && height < 1.2) return terrainHash(vec3(at.xy, floor(vFallen / 2.0))) > 0.4 ? shades.x : shades.y;
+  float down = mod(at.z + vFallen + terrainHash(vec3(along, 1.0, 1.0)) * ${glsl(FALL_PERIOD_PX)}, ${glsl(FALL_PERIOD_PX)});
+  float streak = terrainHash(vec3(along, floor(down / 4.0), 7.0));
+  return streak > 0.82 ? shades.x : streak > 0.5 ? shades.y : streak > 0.25 ? shades.z : shades.w;
+}
 /** \`at\` is a point of the ground plane and its height, all in art pixels. */
 int terrainPaint(vec3 at, float height) {
   vec3 normal = normalize(vSlope);
-  float slope = length(vSlope.xy) * ${UNITS_PER_HEIGHT}.0 / PX_PER_HEIGHT;
+  float slope = length(vSlope.xy);
   float rough = terrainNoise(at * 0.45);
   float lit = dot(normal, normalize(vec3(-0.5, 0.45, 0.75)));
+  if (ROCK_KIND[vGround.x].z == ${ROCK_PATTERNS.falls}) return fallPaint(at, normal, slope, height);
   bool away = normal.x + normal.y < 0.0;
   bool upper = height > ${HEIGHT_PER_LEVEL / 2}.0;
   int ground = height > ${HEIGHT_PER_LEVEL / 2}.0 ? vGround.y : vGround.z;
@@ -112,10 +133,9 @@ int terrainPaint(vec3 at, float height) {
 /** Whether a pixel is in a passage's mouth: 0 is rock, 1 its dark side and 2 open air. */
 int passagePart(float height) {
   if (vPassage.y < 0.5) return 0;
-  float up = height * ${UNITS_PER_HEIGHT}.0;
   float fromMiddle = abs(vPassage.x);
-  if (up > (fromMiddle < 2.0 ? 6.0 : 5.0) || fromMiddle > 3.0) return 0;
-  return up < 2.0 && vPassage.x - up >= -3.0 ? 2 : 1;
+  if (height > (fromMiddle < 2.0 ? 3.0 : 2.5) || fromMiddle > 3.0) return 0;
+  return height < 1.0 && vPassage.x - height * ${glsl(PX_PER_HEIGHT)} >= -3.0 ? 2 : 1;
 }
 `;
 
@@ -130,7 +150,7 @@ if (vHeight < 0.0 || vHeight > ${HEIGHT_PER_LEVEL}.001) discard;
   int passage = passagePart(vHeight);
   if (passage == 2) discard;
   if (passage == 1) terrainElev += 0.1 - vHeight;
-  vec3 at = vec3(vWorldPx + vTerrainElev * PX_PER_HEIGHT, vTerrainElev * PX_PER_HEIGHT);
+  vec3 at = vec3(vWorldPx + vTerrainElev * ${glsl(PX_PER_HEIGHT)}, vTerrainElev * ${glsl(PX_PER_HEIGHT)});
   int index = passage == 1 ? 0 : terrainPaint(floor(at + 0.5), vHeight);
   diffuseColor.rgb = uTerrainPalette[index];
 }

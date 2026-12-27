@@ -957,8 +957,8 @@ by `humanSheetId`, so everybody dressed alike shares pictures.
 ## Things that stay put are 3D models too, drawn once each
 
 `bun run bake:stills` turns the models in `scripts/still-models/` into one JSON
-file for each area in `app/render/models/`: `props`, `items`, `buildings` and
-`plants`. They are built with `PropModel` in `scripts/prop-model.ts`. A tile
+file for each area in `app/render/models/`: `props`, `items`, `buildings`,
+`plants` and `rocks`. They are built with `PropModel` in `scripts/prop-model.ts`. A tile
 without a model keeps its sprite.
 
 - **`StillPictures` draws each model once for each facing it is seen in**, on a
@@ -1029,6 +1029,10 @@ for each chunk of each level, and `terrainShader.ts` paints it.
   takes the flat colour of its tile. A new ground that meets a cliff has to be
   added to `GROUND_OF` in `materials.ts`, or its square sprite sticks out over
   the rounded edge.
+- **A waterfall or lavafall is rock painted as falling water.** Two pieces fill a
+  level, as two half blocks do, and the fall then takes its shape from the cliff
+  beside it. One piece alone keeps its sprite. The foot of a staircase of falls is
+  painted as water too (`fallsMeeting`), or a wedge of cliff shows between them.
 - **The shader takes its depth from the surface** (`TERRAIN_SURFACE` in
   `worldQuads.ts`) and not from a depth box. Light, weather, the roof cut and
   flight shadows are the same code as for every sprite.
