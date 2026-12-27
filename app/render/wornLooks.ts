@@ -14,9 +14,9 @@ export type WornView = { map: MapFile; tilesById: Record<string, TileDef> };
 /**
  * Draws each human actor in what they have equipped, and a player in the look
  * they chose. In the drawn map only, the actor's placement becomes a copy of
- * its tile carrying their appearance and their worn parts over its own, and the copy joins the drawn catalogue, so the
- * renderers compose it like any other human tile. The rules, picking and the
- * interaction panel keep reading the real snapshot and the real tile.
+ * its tile carrying their appearance and worn parts, which the renderer models
+ * like any other human tile. The rules, picking and the interaction panel keep
+ * reading the real snapshot and the real tile.
  */
 export class WornLooks {
   private base: Record<string, TileDef> | null = null;
