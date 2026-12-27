@@ -111,16 +111,17 @@ function brickWall(mask: number): PropModel {
 }
 
 const FENCE_POST = 1;
+const FENCE_TOP = 3.4;
 const RAIL = 0.5;
 
 function fence(neighbours: number): PropModel {
   const m = model();
-  m.box([-FENCE_POST, -FENCE_POST, 0], [FENCE_POST, FENCE_POST, 4], TIMBER, BARE);
+  m.box([-FENCE_POST, -FENCE_POST, 0], [FENCE_POST, FENCE_POST, FENCE_TOP], TIMBER, BARE);
   for (const { bit, turn } of SIDES) {
     if (!(neighbours & bit)) continue;
     m.group({ turn }, () => {
-      m.box([-FENCE_POST, 0, 3], [FENCE_POST, HALF, 4], TIMBER, BARE);
-      m.box([-RAIL, 0, 0.8], [RAIL, HALF, 1.6], DARK_TIMBER, BARE);
+      m.box([-FENCE_POST, 0, FENCE_TOP - 0.6], [FENCE_POST, HALF, FENCE_TOP], TIMBER, BARE);
+      m.box([-RAIL, 0, 1], [RAIL, HALF, 1.5], DARK_TIMBER, BARE);
     });
   }
   return m;
@@ -133,10 +134,10 @@ const GLASS: Material = [5, 7, 5];
 
 function windowIn(m: PropModel, frame: Material, glass: Material) {
   onSides(m, FRONT_AND_BACK, () => {
-    m.box([-2.5, THIN, 1.6], [2.5, THIN + 0.6, 2.4], frame, BARE);
-    paintSouth(m, [-2.5, 2], [2.5, 7], frame, THIN + 0.1);
-    paintSouth(m, [-1.5, 3], [1.5, 6], glass, THIN + 0.2);
-    paintSouth(m, [-1.5, 5], [-0.5, 6], [24, 24, 23], THIN + 0.3);
+    m.box([-3, THIN, 2.6], [3, THIN + 0.6, 3], frame, BARE);
+    paintSouth(m, [-3, 3], [3, 6.5], frame, THIN + 0.1);
+    paintSouth(m, [-2, 3.5], [2, 6], glass, THIN + 0.2);
+    paintSouth(m, [-2, 5], [-1, 6], [24, 24, 23], THIN + 0.3);
   });
 }
 
