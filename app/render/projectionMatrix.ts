@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { type Projection, screenToWorld, worldToScreen } from "../lib/projection";
+import { type Projection, screenToWorld, wholePixel, worldToScreen } from "../lib/projection";
 
 function linearMatrix(to: (x: number, y: number) => { x: number; y: number }): THREE.Matrix4 {
   const east = to(1, 0);
@@ -55,13 +55,13 @@ export function standUpright(mesh: THREE.Mesh) {
   const standing = mesh.userData[STANDING_POINT] as THREE.Vector3 | undefined;
   if (!standing) return;
   foot.copy(standing).multiply(mesh.scale);
+  const x = mesh.position.x + foot.x;
+  const y = mesh.position.y + foot.y;
+  const at = worldToScreen("isometric", x, y);
+  const on = screenToWorld("isometric", wholePixel(at.x), wholePixel(at.y));
   turned.copy(foot).applyMatrix4(UPRIGHT);
   mesh.matrix
     .copy(UPRIGHT)
     .scale(mesh.scale)
-    .setPosition(
-      mesh.position.x + foot.x - turned.x,
-      mesh.position.y + foot.y - turned.y,
-      mesh.position.z,
-    );
+    .setPosition(on.x - turned.x, on.y - turned.y, mesh.position.z);
 }

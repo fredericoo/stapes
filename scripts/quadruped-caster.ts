@@ -152,16 +152,16 @@ export function frameOf<P extends string>(beast: Beast<P>): Frame & { px: number
   return { ...frame, px: frame.cells * CELL_SIZE };
 }
 
-function trunkOf<P extends string>(beast: Beast<P>, pose: Pose): Ellipsoid<P>[] {
+export function trunkOf<P extends string>(beast: Beast<P>, pose: Pose): Ellipsoid<P>[] {
   return typeof beast.trunk === "function" ? beast.trunk(pose) : beast.trunk;
 }
 
-function marksOf<P extends string>(beast: Beast<P>, pose: Pose): Mark[] {
+export function marksOf<P extends string>(beast: Beast<P>, pose: Pose): Mark[] {
   return typeof beast.marks === "function" ? beast.marks(pose) : beast.marks;
 }
 
 /** The walk's one-pixel sink in model units. */
-function dropOf<P extends string>(beast: Beast<P>, pose: Pose): number {
+export function dropOf<P extends string>(beast: Beast<P>, pose: Pose): number {
   return pose.dropPx / beast.size;
 }
 
@@ -255,7 +255,7 @@ const HIND_REST_FOLD = 0.3;
 
 type Joint = { hip: Vec3; knee: Vec3; foot: Vec3 };
 
-function jointOf<P extends string>(beast: Beast<P>, leg: number, pose: Pose): Joint {
+export function jointOf<P extends string>(beast: Beast<P>, leg: number, pose: Pose): Joint {
   const [along, across] = beast.legs[leg]!;
   const swing = pose.swing[leg]!;
   const front = leg < 2;

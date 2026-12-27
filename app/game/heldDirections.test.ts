@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { GameInput } from "./GameSession";
 import { HeldDirections } from "./heldDirections";
 
+const UNTURNED = 0;
+
 function recorder() {
   const sent: GameInput[] = [];
-  const input = new HeldDirections((i) => sent.push(i));
+  const input = new HeldDirections((i) => sent.push(i), UNTURNED);
   const latest = () => sent[sent.length - 1];
   return { input, sent, latest };
 }

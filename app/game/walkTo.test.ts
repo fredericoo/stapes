@@ -13,6 +13,8 @@ import type { Reaching } from "./pathfinding";
 import { WalkTo, approachStand, standingCellOn, type WalkView } from "./walkTo";
 import { tile } from "../lib/testTile";
 
+const UNTURNED = 0;
+
 const tiles: TileDef[] = [
   tile({ id: "grass", height: 0 }),
   tile({ id: "wall", height: HEIGHT_PER_LEVEL, walkable: false }),
@@ -137,7 +139,7 @@ function ground(x: number, y: number) {
 
 function walker() {
   const asked: GameInput[] = [];
-  const input = new HeldDirections((i) => asked.push(i));
+  const input = new HeldDirections((i) => asked.push(i), UNTURNED);
   const walk = new WalkTo(input);
   return {
     walk,

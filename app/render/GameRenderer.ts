@@ -76,7 +76,7 @@ import { wadingFor } from "./wadeDepth";
 import { type FlightShadow, flightShadowFor } from "./flightShadows";
 import { isCellVisible } from "./cameraSight";
 import { labelHeadroomPx } from "./labelHeadroom";
-import { sceneryStack } from "../game/movement";
+import { sceneryStack, stepDirection } from "../game/movement";
 import {
   bindAttackKey,
   bindLookKey,
@@ -106,7 +106,14 @@ import {
   viewAnchorFor,
 } from "../lib/levelVisibility";
 import type { Coord, LightDef, MapFile, PlacedTile, TileDef, TilesetDef } from "../lib/types";
-import { type Projection, raisedOnScreen, type ViewCamera, worldToScreen } from "../lib/projection";
+import {
+  GAME_PROJECTION,
+  raisedOnScreen,
+  screenToWorld,
+  type ViewCamera,
+  wholePixel,
+  worldToScreen,
+} from "../lib/projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL, tileCanEmitLight } from "../lib/types";
 import { clumpExtentAt, steppingClumpHeight } from "./depthClump";
 import { resolveLight } from "../lib/tileResolve";
@@ -275,12 +282,13 @@ function healthSignature(actors: readonly ActorSnapshot[]): number {
   return signature;
 }
 
-/** Rounds a moving sprite to whole world pixels so its texels line up with the static scenery. */
+/** Rounds a moving sprite to whole pixels of the screen so its texels line up with the static scenery. */
 function snapToWholePixels(p: { x: number; y: number }): {
   x: number;
   y: number;
 } {
-  return { x: Math.round(p.x), y: Math.round(p.y) };
+  const at = worldToScreen(GAME_PROJECTION, p.x, p.y);
+  return screenToWorld(GAME_PROJECTION, wholePixel(at.x), wholePixel(at.y));
 }
 
 export class GameRenderer {
@@ -400,7 +408,6 @@ export class GameRenderer {
   private lightingEnabled = true;
   private labelLayer: WorldLabelLayer | null = null;
   private debugZoomOut: number | null = null;
-  private projection: Projection = "oblique";
   private debugPanel: DebugPanel | null = null;
   private readonly speechAnchors = new Map<string, { x: number; y: number }>();
   private readonly damageAnchors = new Map<string, { x: number; y: number }>();
@@ -536,7 +543,7 @@ export class GameRenderer {
     const visual = this.actorVisualWorld(snap.map, body);
     const head = elevationScreenOffset(this.bodyOwnHeight(snap.map, body, body.stackIndex));
     const top = labelScreenPosition(visual.x + head.x, visual.y + head.y, drawn, cssScale);
-    const below = raisedOnScreen(this.projection, visual, -CELL_SIZE / 2);
+    const below = raisedOnScreen(GAME_PROJECTION, visual, -CELL_SIZE / 2);
     const feet = labelScreenPosition(below.x, below.y, drawn, cssScale);
     this.onTalkAnchor({ x: top.left, headY: top.top, feetY: feet.top });
   }
@@ -1752,7 +1759,7 @@ export class GameRenderer {
 
   private isWithinView(map: MapFile, actor: ActorSnapshot, camera: ViewCamera): boolean {
     const visual = this.actorVisualWorld(map, actor);
-    const at = worldToScreen(this.projection, visual.x, visual.y);
+    const at = worldToScreen(GAME_PROJECTION, visual.x, visual.y);
     const square = this.playSquareFor(camera);
     return (
       at.x >= square.x &&
@@ -1769,10 +1776,6 @@ export class GameRenderer {
     this.lookPickKey = key;
     this.lookPickMap = snap.map;
     this.lookedAt = this.lookAt(this.lastPointer, snap);
-  }
-
-  setProjection(projection: Projection) {
-    this.projection = projection;
   }
 
   setDebugView(on: boolean) {
@@ -1875,7 +1878,7 @@ export class GameRenderer {
      * from there, so a short thing's actions stay above its name rather than
      * under it.
      */
-    const nameAt = raisedOnScreen(this.projection, top, labelHeadroomPx(height));
+    const nameAt = raisedOnScreen(GAME_PROJECTION, top, labelHeadroomPx(height));
     const at = this.lookMode ? top : nameAt;
 
     into.push({
@@ -1979,7 +1982,7 @@ export class GameRenderer {
         id: nameLabelId(actor.id),
         kind: "name",
         ...raisedOnScreen(
-          this.projection,
+          GAME_PROJECTION,
           { x: visual.x + head.x, y: visual.y + head.y },
           labelHeadroomPx(height),
         ),
@@ -2157,9 +2160,13 @@ export class GameRenderer {
 
   private cameraFor(snap: GameSnapshot): ViewCamera {
     const visual = this.actorVisualWorld(snap.map, snap.self);
-    const at = worldToScreen(this.projection, visual.x, visual.y);
+    const at = worldToScreen(GAME_PROJECTION, visual.x, visual.y);
     const half = this.spanPx() / 2;
-    return { x: at.x - half, y: at.y - half, projection: this.projection };
+    return {
+      x: wholePixel(at.x) - half,
+      y: wholePixel(at.y) - half,
+      projection: GAME_PROJECTION,
+    };
   }
 
   private shakenCamera(snap: GameSnapshot, camera: ViewCamera, nowMs: number): ViewCamera {
@@ -2939,6 +2946,8 @@ export class GameRenderer {
         ox: visual.x - fromCenter.x + (onWalk?.ox ?? 0),
         oy: visual.y - fromCenter.y + (onWalk?.oy ?? 0),
         alsoDrawAtZ: to.z < from.z ? to.z : undefined,
+        heading:
+          actor.strike?.kind === "knockback" ? undefined : (stepDirection(from, to) ?? undefined),
         box: {
           x: from.x + (to.x - from.x) * t,
           y: from.y + (to.y - from.y) * t,

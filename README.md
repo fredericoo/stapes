@@ -150,6 +150,9 @@ an agent drives", lists every call.
   `low-roof-thatch-ridge` for a low one. Cast with the low roofs' caster
   (`scripts/roof-caster.ts`) in courses of straw with moss; the steep pair
   takes its outline from `roof-1` and `roof-3`
+- `bun run bake:bodies` — turn the creature models in `scripts/*-model.ts` into
+  `app/render/models/bodies.json`, which the game draws them from in 3D. Run it
+  after changing one of those models
 - `bun run generate:ramps` — redraw `data/tilesets/ramps.png`, the `ramp` and
   `stone-stairs` sprites in all four facings, cast through the game's own
   projection in the colours of the single sprite each had before. Rewrites only

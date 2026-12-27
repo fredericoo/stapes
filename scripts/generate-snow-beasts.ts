@@ -11,18 +11,9 @@ import {
   walkOf,
 } from "./quadruped-caster";
 import { paint, writeTileset } from "./tileset-output";
-import { wolfBeast } from "./wolf-model";
+import { SNOW_WOLF } from "./wolf-model";
 
 const TILESET = "snow-beasts";
-
-/** The wolf of `generate:forest-beasts` in the colours of `snow` and the snow on a pine, with icy eyes. */
-const SNOW_WOLF = wolfBeast("snow-wolf", "Snow Wolf", {
-  coat: [28, 27, 25],
-  saddle: [27, 25, 22],
-  pale: [28, 28, 29],
-  leg: [27, 25, 22],
-  eye: 24,
-});
 
 /** The snow wolf's frames come first, a row of them per facing, and the yeti's below. */
 const YETI_ROW = BEAST_FACINGS.length * FRAME_CELLS;

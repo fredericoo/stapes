@@ -8,6 +8,9 @@ import { CELL_SIZE } from "./types";
  */
 export type Projection = "oblique" | "isometric";
 
+/** The compose editor keeps the oblique one, where a rectangle of cells is a rectangle on the screen. */
+export const GAME_PROJECTION: Projection = "isometric";
+
 type Point = { x: number; y: number };
 
 /** The top left of the view, in screen pixels at a zoom of one; oblique when `projection` is absent. */
@@ -21,6 +24,17 @@ export function worldToScreen(projection: Projection | undefined, x: number, y: 
 export function screenToWorld(projection: Projection | undefined, x: number, y: number): Point {
   if (projection !== "isometric") return { x, y };
   return { x: y + x / 2, y: y - x / 2 };
+}
+
+const HALF_PIXEL_SLACK = 0.001;
+
+/**
+ * Bodies and the camera both move by whole art pixels, so a sprite's pixels
+ * land on the screen's. A point between two goes the same way however it was
+ * worked out, or the player would shake against the camera that follows them.
+ */
+export function wholePixel(n: number): number {
+  return Math.floor(n + 0.5 + HALF_PIXEL_SLACK);
 }
 
 /** The world point drawn `px` screen pixels above another. */
