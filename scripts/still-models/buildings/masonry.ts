@@ -26,12 +26,14 @@ const DARK_TOP: Material = [8, 4, 2];
  * where stones meet along a cell, so a run of cells lays the same wall on.
  */
 const COURSES = [
-  { from: 0, to: 3, joints: [-4, 0], odd: [1] },
-  { from: 3, to: 5, joints: [-2, 2], odd: [0] },
-  { from: 5, to: 8, joints: [-4, 1], odd: [] },
+  { from: 0, to: 2.5, joints: [-4, 0], odd: [1] },
+  { from: 2.5, to: 4, joints: [-2, 2], odd: [0] },
+  { from: 4, to: 6.5, joints: [-4, 1], odd: [] },
+  { from: 6.5, to: 8, joints: [-3, 3], odd: [] },
 ] as const;
 
-const MORTAR = 1;
+const JOINT = 1;
+const BED = 0.5;
 
 /** Courses of stone on the south side of a wall whose face is `out` from the middle, along `span` of it. */
 export function layStone(
@@ -52,10 +54,10 @@ export function layStone(
       const right = within(course.joints[stone + 1] ?? HALF);
       if (right > left) paintSouth(m, [left, course.from], [right, top], odd, out);
     });
-    paintSouth(m, [start, course.from], [end, course.from + MORTAR], mortar, out + 0.05);
+    paintSouth(m, [start, course.from], [end, course.from + BED], mortar, out + 0.05);
     for (const joint of course.joints) {
-      if (joint < start || joint + MORTAR > end) continue;
-      paintSouth(m, [joint, course.from], [joint + MORTAR, top], mortar, out + 0.05);
+      if (joint < start || joint + JOINT > end) continue;
+      paintSouth(m, [joint, course.from], [joint + JOINT, top], mortar, out + 0.05);
     }
   }
 }
