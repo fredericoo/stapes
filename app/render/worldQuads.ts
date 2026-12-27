@@ -12,7 +12,7 @@ import {
   PX_PER_HEIGHT,
   RAY_DEPTH_ELEV,
 } from "../lib/geometry";
-import type { Projection } from "../lib/projection";
+import { type Projection, screenToWorld, wholePixel, worldToScreen } from "../lib/projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../lib/types";
 import { SUN_EDGE_ARC } from "../lib/sunSpan";
 import {
@@ -77,6 +77,8 @@ export type Quad = {
   unlit: boolean;
   /** The current, wave count and cover at the cell's corners, on a colour-cycled tile. */
   cycle?: CycleCorners;
+  /** Draws the quad square to the isometric screen, about this world point, instead of turned with the ground. */
+  upright?: { x: number; y: number };
 };
 
 export type LevelLightUniforms = {
@@ -340,6 +342,26 @@ export function concatQuadGeometries(geos: readonly THREE.BufferGeometry[]): THR
   return geo;
 }
 
+/** What `standUpright` does to a mesh, done to one quad of a merged geometry. */
+function standCornersUpright(
+  positions: Float32Array,
+  first: number,
+  foot: { x: number; y: number },
+) {
+  const at = worldToScreen("isometric", foot.x, foot.y);
+  const x = wholePixel(at.x);
+  const y = wholePixel(at.y);
+  for (let o = first; o < first + VERTS_PER_QUAD * 3; o += 3) {
+    const on = screenToWorld(
+      "isometric",
+      x + positions[o]! - foot.x,
+      y + positions[o + 1]! - foot.y,
+    );
+    positions[o] = on.x;
+    positions[o + 1] = on.y;
+  }
+}
+
 export function buildMergedQuadGeometry(quads: Quad[]): THREE.BufferGeometry {
   const n = quads.length;
   const positions = new Float32Array(n * VERTS_PER_QUAD * 3);
@@ -373,6 +395,7 @@ export function buildMergedQuadGeometry(quads: Quad[]): THREE.BufferGeometry {
     positions[pb + 7] = y0;
     positions[pb + 9] = x1;
     positions[pb + 10] = y0;
+    if (q.upright) standCornersUpright(positions, pb, q.upright);
 
     const ub = i * 8;
     uvs[ub] = q.u0;
@@ -496,7 +519,8 @@ function stackNudgesOf(geo: THREE.BufferGeometry): readonly number[] | undefined
  * The sprites of a pile that moves, as one geometry centred where a single
  * sprite would be, so a fall or a wade moves the whole heap with one mesh. Each
  * sprite's depth nudge is kept on the geometry because `writeBoxAttr` rewrites
- * every quad's depth while the pile is moving.
+ * every quad's depth while the pile is moving. The mesh is what stands upright
+ * here, so its quads must not be stood up as well.
  */
 export function buildSpreadQuadGeometry(
   q: Omit<Quad, "x" | "y">,
@@ -508,6 +532,7 @@ export function buildSpreadQuadGeometry(
       x: sprite.dx - q.w / 2,
       y: sprite.dy - q.h / 2,
       stackBias: q.stackBias + sprite.stackNudge,
+      upright: undefined,
     })),
   );
   geo.setAttribute(

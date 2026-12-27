@@ -1,5 +1,5 @@
-/** `0` an ellipsoid, `1` a limb, `2` a flat triangle, `3` a single art pixel. */
-export type PartShape = 0 | 1 | 2 | 3;
+/** `0` an ellipsoid, `1` a limb, `2` a flat triangle, `3` a single art pixel, `4` a box, `5` a flat-ended cone. */
+export type PartShape = 0 | 1 | 2 | 3 | 4 | 5;
 
 /** Palette entries in the light, side on, in shadow, and where a wet surface shines. */
 export type Paint = readonly [number, number, number, number];
@@ -37,6 +37,8 @@ export const NUMBERS_PER_PART = POINTS_PER_PART * 4;
  * An ellipsoid's points are its centre and its radii. A limb's are its two
  * ends, each with its radius. A triangle's are its corners. A pixel's are where
  * it is and which way it faces, and a pose without it has a 1 after the first.
+ * A box's are its centre and two of its half edges, with the third half edge in
+ * the last number of each. A cone's are its two ends, each with its radius.
  */
 export type BodyModel = {
   paints: readonly Paint[];
@@ -55,3 +57,20 @@ export type BodyModel = {
 
 /** By tile id. */
 export type BodyModels = Readonly<Record<string, BodyModel>>;
+
+/**
+ * A thing that stays where it was put. It loops through its poses, one every
+ * `stepMs`. Its lengths are the world's own: east, south and up from the middle
+ * of the floor it covers, which is one cell or its footprint. A cell is 8
+ * pixels across and a level is 8 tall. One that can be turned is modelled
+ * facing south.
+ */
+export type StillModel = Pick<BodyModel, "paints" | "parts" | "poses" | "innerLinePx" | "gloss"> & {
+  stepMs?: number;
+};
+
+/**
+ * By tile id, or by `id#face` for a tile that draws a different picture by its
+ * neighbours, its place or its variant. `faceKeysOf` names the faces.
+ */
+export type StillModels = Readonly<Record<string, StillModel>>;

@@ -6,7 +6,7 @@ import {
   type SpriteRef,
   type TileDef,
 } from "./types";
-import { getFrames, resolveLight, resolveTileSprite } from "./tileResolve";
+import { faceKeysOf, getFrames, resolveLight, resolveTileSprite } from "./tileResolve";
 import { DEFAULT_PARTICLES } from "./particleVfx";
 
 describe("normalizeTileDef", () => {
@@ -215,6 +215,14 @@ describe("an autotile with slice columns", () => {
       columns.add(first!.frames[0]!.sprite.rect.x);
     }
     expect([...columns].sort()).toEqual([0, 1, 2]);
+  });
+
+  it("names the face it draws, with its column and then without", () => {
+    for (let x = 0; x < CELLS; x++) {
+      const at = { x, y: 0, z: 0, autotileSlice: 0 as const };
+      const column = resolveTileSprite(tile, at)!.frames[0]!.sprite.rect.x;
+      expect(faceKeysOf(tile, at)).toEqual([`0.${column}`, "0"]);
+    }
   });
 
   it("keeps the slice's row in every column", () => {
