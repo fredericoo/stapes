@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { OCTANTS, type Octant } from "../../lib/types";
-import { bodyGeometry, poseTexture } from "./bodyGeometry";
-import { bodyMaterial, PICTURE_PX, writeModel } from "./bodyShader";
+import type { Octant } from "../../lib/types";
+import { bodyMaterial, PICTURE_PX } from "./bodyShader";
+import { ModelPainter, turnBetween } from "./modelPainter";
 import type { BodyModel, BodyModels } from "./format";
 
 const SHEET_COLUMNS = 16;
@@ -11,15 +11,12 @@ const SLOTS = SHEET_COLUMNS * SHEET_COLUMNS;
 /** Pictures between one pose and the next. A walk has a few poses, and more in between move it smoothly. */
 const BLENDS = 3;
 
-const HEADING_COUNT = OCTANTS.length;
-
 /** A body as it is drawn now. `step` counts pictures through its loop of poses. */
 export type BodyPose = { modelId: string; heading: Octant; moving: boolean; step: number };
 
 export type PictureUvs = { u0: number; v0: number; u1: number; v1: number };
 
 type Slot = { index: number; usedAt: number };
-type Built = { mesh: THREE.Mesh; points: THREE.DataTexture };
 
 const loopOf = (model: BodyModel, moving: boolean) => (moving ? model.moving : model.standing);
 
@@ -42,10 +39,7 @@ export class BodyPictures {
     minFilter: THREE.NearestFilter,
     generateMipmaps: false,
   });
-  private readonly material = bodyMaterial();
-  private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.Camera();
-  private readonly built = new Map<string, Built>();
+  private readonly painter = new ModelPainter(bodyMaterial());
   private readonly slots = new Map<string, Slot>();
   private readonly free = Array.from({ length: SLOTS }, (_, i) => SLOTS - 1 - i);
   private readonly wanted = new Map<string, BodyPose>();
@@ -56,7 +50,6 @@ export class BodyPictures {
     private readonly humanModel: (id: string) => BodyModel | undefined,
   ) {
     this.target.texture.colorSpace = THREE.SRGBColorSpace;
-    this.scene.matrixWorldAutoUpdate = false;
   }
 
   get texture(): THREE.Texture {
@@ -102,54 +95,26 @@ export class BodyPictures {
   }
 
   draw(renderer: THREE.WebGLRenderer) {
-    if (this.wanted.size === 0) return;
-    renderer.setClearColor(0x000000, 0);
-    this.target.scissorTest = true;
-    for (const [key, pose] of this.wanted) {
+    for (const [key, { modelId, heading, moving, step }] of this.wanted) {
       const { index } = this.slots.get(key)!;
-      const x = (index % SHEET_COLUMNS) * PICTURE_PX;
-      const y = Math.floor(index / SHEET_COLUMNS) * PICTURE_PX;
-      this.target.viewport.set(x, y, PICTURE_PX, PICTURE_PX);
-      this.target.scissor.set(x, y, PICTURE_PX, PICTURE_PX);
-      renderer.setRenderTarget(this.target);
-      this.pose(pose);
-      renderer.render(this.scene, this.camera);
+      const model = this.modelFor(modelId)!;
+      const loop = loopOf(model, moving);
+      const at = Math.floor(step / BLENDS);
+      this.painter.paint(renderer, this.target, modelId, model, {
+        x: (index % SHEET_COLUMNS) * PICTURE_PX,
+        y: Math.floor(index / SHEET_COLUMNS) * PICTURE_PX,
+        w: PICTURE_PX,
+        h: PICTURE_PX,
+        poses: [loop[at]!, loop[(at + 1) % loop.length]!],
+        blend: (step % BLENDS) / BLENDS,
+        turn: turnBetween("e", heading),
+      });
     }
     this.wanted.clear();
   }
 
-  private pose({ modelId, heading, moving, step }: BodyPose) {
-    const model = this.modelFor(modelId)!;
-    const { mesh, points } = this.build(modelId, model);
-    const loop = loopOf(model, moving);
-    const at = Math.floor(step / BLENDS);
-    const { uniforms } = this.material;
-    writeModel(uniforms, model, points);
-    uniforms.uPoses.value.set(loop[at]!, loop[(at + 1) % loop.length]!);
-    uniforms.uBlend.value = (step % BLENDS) / BLENDS;
-    /** `OCTANTS` runs clockwise from north, and a heading of nothing looks east. */
-    const turn = ((OCTANTS.indexOf(heading) - 2) * 2 * Math.PI) / HEADING_COUNT;
-    uniforms.uHeading.value.set(Math.cos(turn), Math.sin(turn));
-    this.scene.clear();
-    this.scene.add(mesh);
-  }
-
-  private build(modelId: string, model: BodyModel): Built {
-    const known = this.built.get(modelId);
-    if (known) return known;
-    const mesh = new THREE.Mesh(bodyGeometry(model), this.material);
-    mesh.frustumCulled = false;
-    const built = { mesh, points: poseTexture(model) };
-    this.built.set(modelId, built);
-    return built;
-  }
-
   dispose() {
     this.target.dispose();
-    this.material.dispose();
-    for (const { mesh, points } of this.built.values()) {
-      mesh.geometry.dispose();
-      points.dispose();
-    }
+    this.painter.dispose();
   }
 }

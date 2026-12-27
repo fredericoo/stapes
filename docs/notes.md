@@ -848,7 +848,7 @@ whole map's light to bake each cost more than the change being checked.
 
 The game is drawn in 2:1 isometric. The oblique projection is still in the code
 because `/admin/compose` draws with it, and a scene file can ask for it with
-`"projection": "oblique"`. Creatures in `app/render/models/bodies.json` are 3D
+`"projection": "oblique"`. Tiles with an entry in `app/render/models/` are 3D
 models, and so are people; every other sprite is still oblique art.
 
 - **World pixels did not change.** With `u, v` the world pixels the renderer
@@ -936,6 +936,40 @@ by `humanSheetId`, so everybody dressed alike shares pictures.
   that they fit a door.
 - **There are no lines inside a figure.** A person is about four pixels wide
   inside the outline, and an inner line hid the eyes and the hands.
+
+## Things that stay put are 3D models too, drawn once each
+
+`bun run bake:stills` turns the models in `scripts/still-models/` into one JSON
+file for each area in `app/render/models/`: `props`, `items`, `buildings` and
+`plants`. They are built with `PropModel` in `scripts/prop-model.ts`. A tile
+without a model keeps its sprite.
+
+- **`StillPictures` draws each model once for each facing it is seen in**, on a
+  2048 px page, and the picture keeps its place for good. The merged geometry of
+  a chunk names that place, so it could not be given away as a creature's is.
+  Another page is another texture, and so another draw call for each chunk.
+- **A still model is drawn at the scale of the ground**, one art pixel to a
+  world pixel, or a counter would leave a gap to the next. Creatures are drawn
+  narrower and taller than that to keep their proportions.
+- **A key is a tile id, or `id#face`** for a tile whose picture depends on its
+  neighbours, its place or its variant. `faceKeysOf` names the face, and has to
+  pick the one `resolveTileSprite` does.
+- **Lengths start from the middle of the tile's footprint**, not of its anchor
+  cell, so a bed turned round stays on its two cells.
+- **A model with several poses plays them through the frame table** that merged
+  sprites use, or as a mesh of its own if it can be moved.
+- **Changing projection discards the geometry**, because the quads of models
+  stand upright on one screen only.
+- **Small things turn their front to the viewer**, which is south-east. The
+  ground is seen at a slant, so a rune's mark or a tunic lying square to the
+  cell cannot be made out. `standing` in `scripts/still-models/flat-art.ts`
+  stands a rune on edge with one pixel of its drawing to one on the screen.
+- **Icons in the bag and on cards are still the tile's sprite**, so an item
+  keeps its drawing in `data/tilesets/`. Runes and hides are also cut from it at
+  bake time.
+- **`bare` leaves a part without an outline**, for a side that meets a
+  neighbour. The outline is drawn behind the model, so a part inside another
+  has none to begin with.
 
 ## `window.__stapes` is the page an agent drives
 
