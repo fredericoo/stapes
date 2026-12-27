@@ -45,6 +45,11 @@ export const GROUNDS: readonly Shades[] = [
 ];
 const [GRASS, SNOW, SAND, ASH] = [0, 1, 2, 3];
 
+/** A ramp's top, the odd pixel in it, its sides and the line along its edges, by its ground. */
+export const RAMP_SHADES: readonly Shades[] = GROUNDS.map((_, ground) =>
+  ground === SNOW ? [28, 27, 7, 5] : [19, 18, 11, 3],
+);
+
 export const NO_GROUND = -1;
 
 const ROCK_OF: Readonly<Record<string, number>> = {
