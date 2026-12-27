@@ -124,6 +124,7 @@ import type { FramePhase, FrameProfiler } from "./frameProfile";
 import { wearsFlightTransition, type ProjectileView } from "./projectileMotion";
 import { GpuLighting } from "./gpuLighting";
 import { LevelLights } from "./levelLights";
+import { artWindow } from "./artWindow";
 import { PalettePass } from "./palettePass";
 import { type Wading } from "./wadeDepth";
 import {
@@ -1501,12 +1502,17 @@ export class WorldRenderer {
     const r = this.renderer;
     if (this.debugOn) r.info.reset();
 
-    const target = this.palettePass.sceneTarget(r);
-    r.setRenderTarget(target);
+    const art = this.view ? artWindow(this.view, this.canvasW, this.canvasH) : null;
+    r.setRenderTarget(this.palettePass.sceneTarget(r, art ?? undefined));
     r.setClearColor(VOID_BACKGROUND, 1);
     r.clear();
+    if (art) this.aimCamera(art.x, art.y, art.w, art.h);
     r.render(this.scene, this.camera);
-    this.palettePass.blitToCanvas(r);
+    this.palettePass.blitToCanvas(r, art?.shown);
+    if (art && this.view) {
+      const { camera, zoom } = this.view;
+      this.aimCamera(camera.x, camera.y, this.canvasW / zoom, this.canvasH / zoom);
+    }
 
     if (this.overlays.children.length > 0 || this.debugOn) {
       this.syncFollowingOutlines();
@@ -1959,10 +1965,14 @@ export class WorldRenderer {
     setDepthOrigin(this.depthUniforms, depthOriginAt(centre.x, centre.y, viewerZ));
     const viewer = this.view?.viewerPx;
     this.weatherUniforms.uViewerPx.value.set(viewer?.x ?? centre.x, viewer?.y ?? centre.y);
-    this.camera.left = camera.x;
-    this.camera.right = camera.x + viewW;
-    this.camera.top = camera.y;
-    this.camera.bottom = camera.y + viewH;
+    this.aimCamera(camera.x, camera.y, viewW, viewH);
+  }
+
+  private aimCamera(left: number, top: number, width: number, height: number) {
+    this.camera.left = left;
+    this.camera.right = left + width;
+    this.camera.top = top;
+    this.camera.bottom = top + height;
     this.camera.scale.set(1, 1, 1);
     this.camera.updateProjectionMatrix();
     this.camera.projectionMatrix.multiply(screenMatrix(this.projection));

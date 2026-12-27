@@ -1,5 +1,5 @@
 import { emptyMap, replaceStack } from "./mapData";
-import type { Projection } from "./projection";
+import { GAME_PROJECTION, type Projection } from "./projection";
 import { withFlow } from "./waterFlow";
 import type { WeatherKind } from "./weather";
 import { parseWeatherAreas, type WeatherArea } from "./weatherAreas";
@@ -129,7 +129,7 @@ export function buildScene(scene: Scene, tilesById: Record<string, TileDef>): Bu
     zoom: scene.zoom ?? DEFAULT_SCENE_ZOOM,
     look,
     lighting: scene.lighting ?? true,
-    projection: scene.projection ?? "oblique",
+    projection: scene.projection ?? GAME_PROJECTION,
     weather: scene.weather ?? "clear",
     weatherAreas: parseWeatherAreas(scene.weatherAreas ?? []),
     clockMs: scene.clockMs ?? 0,

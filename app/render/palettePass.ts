@@ -19,13 +19,15 @@ export function createPaletteMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       tScene: { value: null as THREE.Texture | null },
+      uShown: { value: new THREE.Vector4(0, 0, 1, 1) },
       uPalette: { value: paletteRgb },
       uPaletteLab: { value: paletteLab },
     },
     vertexShader: `
+      uniform vec4 uShown;
       varying vec2 vUv;
       void main() {
-        vUv = uv;
+        vUv = uShown.xy + uv * uShown.zw;
         gl_Position = vec4(position.xy, 0.0, 1.0);
       }
     `,
@@ -161,8 +163,14 @@ export class PalettePass {
     this.camera = new THREE.Camera();
   }
 
-  sceneTarget(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
-    const { x: w, y: h } = renderer.getDrawingBufferSize(this.drawBufferSize);
+  /** The target the world is drawn into: `size` when given, otherwise as large as the canvas. */
+  sceneTarget(
+    renderer: THREE.WebGLRenderer,
+    size?: { w: number; h: number },
+  ): THREE.WebGLRenderTarget {
+    const buffer = renderer.getDrawingBufferSize(this.drawBufferSize);
+    const w = size?.w ?? buffer.x;
+    const h = size?.h ?? buffer.y;
     if (
       this.target &&
       (!this.target.depthBuffer ||
@@ -189,7 +197,23 @@ export class PalettePass {
     return this.target;
   }
 
-  blitToCanvas(renderer: THREE.WebGLRenderer): void {
+  /** `shown` is the part of the target to spread over the canvas, in its pixels from the top left. */
+  blitToCanvas(
+    renderer: THREE.WebGLRenderer,
+    shown?: { x: number; y: number; w: number; h: number },
+  ): void {
+    const window = this.material.uniforms.uShown!.value as THREE.Vector4;
+    if (shown && this.target) {
+      const { width, height } = this.target;
+      window.set(
+        shown.x / width,
+        1 - (shown.y + shown.h) / height,
+        shown.w / width,
+        shown.h / height,
+      );
+    } else {
+      window.set(0, 0, 1, 1);
+    }
     this.material.uniforms.tScene!.value = this.target?.texture ?? null;
     renderer.setRenderTarget(null);
     renderer.clear(true, true, false);

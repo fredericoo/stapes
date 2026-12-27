@@ -8,6 +8,9 @@ import { CELL_SIZE } from "./types";
  */
 export type Projection = "oblique" | "isometric";
 
+/** The compose editor keeps the oblique one, where a rectangle of cells is a rectangle on the screen. */
+export const GAME_PROJECTION: Projection = "isometric";
+
 type Point = { x: number; y: number };
 
 /** The top left of the view, in screen pixels at a zoom of one; oblique when `projection` is absent. */
