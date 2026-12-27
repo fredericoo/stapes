@@ -14,6 +14,11 @@ const EDGES = [0, 0, 1, 0, -1, 0, 0, 1, 0, -1];
 const LIMB_SEGMENTS = 10;
 const LIMB_CAP_RINGS = 3;
 
+const CONE_SEGMENTS = 16;
+
+/** The part of a model its geometry is built from. */
+type Shaped = Pick<BodyModel, "parts" | "paints" | "poses">;
+
 type Vertex = readonly [number, number, number];
 
 type Corner = { unit: Vertex; along: number };
@@ -24,7 +29,7 @@ class Builder {
   private readonly paints: number[] = [];
   private readonly traits: number[] = [];
 
-  constructor(private readonly model: BodyModel) {}
+  constructor(private readonly model: Shaped) {}
 
   private face(corners: readonly [Corner, Corner, Corner], index: number, paint: number) {
     const part = this.model.parts[index]!;
@@ -100,12 +105,51 @@ class Builder {
     this.face([a, c, d], index, part.paint as number);
   }
 
+  /** `along` carries which side a corner belongs to: two for each axis, the far one first. */
+  private box(part: ModelPart, index: number) {
+    for (let side = 0; side < 6; side++) {
+      const axis = side >> 1;
+      const at = side % 2 === 0 ? 1 : -1;
+      const corner = (p: number, q: number): Corner => {
+        const unit: [number, number, number] = [0, 0, 0];
+        unit[axis] = at;
+        unit[(axis + 1) % 3] = p;
+        unit[(axis + 2) % 3] = q;
+        return { unit, along: side };
+      };
+      const [a, b, c, d] = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+      this.face([a, b, c], index, part.paint as number);
+      this.face([a, c, d], index, part.paint as number);
+    }
+  }
+
+  /** `unit.z` is 0 on the side and points out of the end a cap closes. */
+  private cone(part: ModelPart, index: number) {
+    const paint = part.paint as number;
+    const rim = (along: number, out: number) =>
+      ringAt(0, CONE_SEGMENTS, along).map(({ unit }): Corner => ({
+        unit: [unit[0], unit[1], out],
+        along,
+      }));
+    this.band(rim(0, 0), rim(1, 0), index, () => paint);
+    for (const along of [0, 1]) {
+      const out = along === 0 ? -1 : 1;
+      const edge = rim(along, out);
+      const middle: Corner = { unit: [0, 0, out], along };
+      edge.forEach((corner, s) =>
+        this.face([middle, corner, edge[(s + 1) % edge.length]!], index, paint),
+      );
+    }
+  }
+
   build(): THREE.InstancedBufferGeometry {
     this.model.parts.forEach((part, index) => {
       if (part.shape === 0) this.ball(part, index);
       else if (part.shape === 1) this.limb(part, index);
       else if (part.shape === 2) this.flat(part, index);
-      else this.pixel(part, index);
+      else if (part.shape === 3) this.pixel(part, index);
+      else if (part.shape === 4) this.box(part, index);
+      else this.cone(part, index);
     });
     const geometry = new THREE.InstancedBufferGeometry();
     const add = (name: string, values: number[], size: number) =>
@@ -129,12 +173,12 @@ function ringAt(tilt: number, segments: number, along: number): Corner[] {
   });
 }
 
-export function bodyGeometry(model: BodyModel): THREE.InstancedBufferGeometry {
+export function bodyGeometry(model: Shaped): THREE.InstancedBufferGeometry {
   return new Builder(model).build();
 }
 
 /** A row for each pose, and a texel for each point of each part. */
-export function poseTexture(model: BodyModel): THREE.DataTexture {
+export function poseTexture(model: Shaped): THREE.DataTexture {
   const width = model.parts.length * POINTS_PER_PART;
   const data = new Float32Array(model.poses.length * model.parts.length * NUMBERS_PER_PART);
   model.poses.forEach((pose, row) => data.set(pose, row * width * 4));

@@ -111,7 +111,7 @@ import {
 import { hasSpriteStates, isMobileTile } from "../lib/interactions";
 import { clumpExtents } from "./depthClump";
 import { SINGLE_PASS_DOUBLE_SIDE } from "./doubleSided";
-import { getFrames, resolveLight, resolveTileSprite } from "../lib/tileResolve";
+import { faceKeysOf, getFrames, resolveLight, resolveTileSprite } from "../lib/tileResolve";
 import {
   ChunkedLighting,
   LIGHT_WINDOW_MARGIN,
@@ -128,6 +128,8 @@ import { artWindow } from "./artWindow";
 import { BodyPictures } from "./models/bodyPictures";
 import { BodyPoses } from "./models/bodyPoses";
 import type { BodyModels } from "./models/format";
+import { type StillPicture, StillPictures } from "./models/stillPictures";
+import { loadStillModels } from "./models/stills";
 import { PICTURE_FOOT, PICTURE_PX } from "./models/bodyShader";
 import { PalettePass } from "./palettePass";
 import { type Wading } from "./wadeDepth";
@@ -167,7 +169,7 @@ import {
   writeLightUvAttr,
   writeWadeAttr,
 } from "./worldQuads";
-import { AnimationTable, tableCanHold } from "./animTable";
+import { AnimationTable, type SheetSize, tableCanHold } from "./animTable";
 import {
   ColorCycleSheets,
   type CycleCorners,
@@ -311,7 +313,7 @@ type BuildItem = Quad & {
   moves?: boolean;
   heldAsOne?: boolean;
   anim?: Omit<AnimatedInstance, "mesh" | "key">;
-  mergedAnim?: { frames: Frame[]; tileset: TilesetDef; phaseMs: number };
+  mergedAnim?: { frames: Frame[]; tileset: SheetSize; phaseMs: number };
   /** Drawn from a 3D model. `spriteWidthPx` is how wide the sprite it replaces is. */
   body?: { modelId: string; identity: string; facing: Octant; spriteWidthPx: number };
   emitter?: ParticleEmitterSpec;
@@ -791,6 +793,7 @@ export class WorldRenderer {
   private raf = 0;
   private palettePass = new PalettePass();
   private bodies: { pictures: BodyPictures; poses: BodyPoses } | null = null;
+  private stills: StillPictures | null = null;
   private profiler: FrameProfiler | null = null;
   private particles: ParticleLayer;
   private tintedMeshes = new Map<
@@ -894,8 +897,8 @@ export class WorldRenderer {
     this.view = view;
     this.tilesById = this.humans.dress(view.tilesById);
     this.spriteStates = view.spriteStates;
-    this.ingestTransitions(view);
     this.applyProjection(view.camera.projection ?? "oblique");
+    this.ingestTransitions(view);
     this.applyCamera(view.camera, view.zoom, viewCentreZ(view));
 
     if (this.lightingEnabled) {
@@ -1512,6 +1515,7 @@ export class WorldRenderer {
     if (this.debugOn) r.info.reset();
 
     this.bodies?.pictures.draw(r);
+    this.stills?.draw(r);
     const art = this.view ? artWindow(this.view, this.canvasW, this.canvasH) : null;
     r.setRenderTarget(this.palettePass.sceneTarget(r, art ?? undefined));
     r.setClearColor(VOID_BACKGROUND, 1);
@@ -1586,6 +1590,7 @@ export class WorldRenderer {
     for (const tex of this.cutTextures.values()) tex.dispose();
     for (const table of this.animTablesByZ.values()) table.dispose();
     this.bodies?.pictures.dispose();
+    this.stills?.dispose();
     this.magentaTex.dispose();
     this.whiteTex.dispose();
   }
@@ -1933,6 +1938,7 @@ export class WorldRenderer {
   }
 
   private async preloadTextures() {
+    this.stills ??= new StillPictures(await loadStillModels());
     if (!this.bodies) {
       const { default: models } = await import("./models/bodies.json");
       const pictures = new BodyPictures(models as unknown as BodyModels);
@@ -1963,6 +1969,8 @@ export class WorldRenderer {
   private applyProjection(projection: Projection) {
     if (projection === this.projection) return;
     this.projection = projection;
+    /** Models in the merged geometry stand upright on one projection's screen only. */
+    this.discardGeometry();
     this.particles.setProjection(projection);
     setProjectionDefine(this.weatherDefines, projection);
     setProjectionDefine(this.cycleDefines, projection);
@@ -2545,7 +2553,7 @@ export class WorldRenderer {
 
       const instanceKey = this.tileKey({ x, y, z, stackIndex });
       const state = this.spriteStates?.get(instanceKey) ?? "idle";
-      const sprite = resolveTileSprite(def, {
+      const context = {
         state,
         direction: placed.direction,
         variant: placed.variant,
@@ -2553,8 +2561,10 @@ export class WorldRenderer {
         x,
         y,
         z,
-      });
-      const frames = sprite?.frames;
+      };
+      const sprite = resolveTileSprite(def, context);
+      const still = this.stills?.pictureOf(def, faceKeysOf(def, context), placed.direction);
+      const frames = still?.frames ?? sprite?.frames;
       const frameIdx = frames ? frameIndexAtTime(frames, this.animClock) : 0;
       const live = frames?.[frameIdx];
       if (!live || !frames) return;
@@ -2571,7 +2581,7 @@ export class WorldRenderer {
         !separate && animates && tableCanHold(frames)
           ? {
               frames,
-              tileset,
+              tileset: still?.sheet ?? tileset,
               phaseMs: sprite ? cellPhaseMs(sprite, x, y) : 0,
             }
           : undefined;
@@ -2591,7 +2601,7 @@ export class WorldRenderer {
       const animKey = animationKey(def, placed, x, y, z, state);
 
       const anim =
-        !modelled && separate && (animates || hasSpriteStates(def))
+        !modelled && !still && separate && (animates || hasSpriteStates(def))
           ? {
               frames,
               tileset,
@@ -2688,6 +2698,7 @@ export class WorldRenderer {
           anim,
           spread,
           ...(body && this.bodyQuad(body, baseOrigin)),
+          ...(still && this.stillQuad(still, art, baseOrigin, offset)),
         });
       }
 
@@ -2706,6 +2717,31 @@ export class WorldRenderer {
       w: PICTURE_PX,
       h: PICTURE_PX,
       texture: this.bodies!.pictures.texture,
+    };
+  }
+
+  private stillQuad(
+    { sheet, texture, foot, w, h }: StillPicture,
+    { sprite: { rect } }: Frame,
+    origin: { x: number; y: number },
+    offset: { dx: number; dy: number },
+  ) {
+    const upright = {
+      x: origin.x + CELL_SIZE / 2 + offset.dx,
+      y: origin.y + CELL_SIZE / 2 + offset.dy,
+    };
+    return {
+      x: upright.x - foot.x,
+      y: upright.y - foot.y,
+      w,
+      h,
+      u0: (rect.x * CELL_SIZE) / sheet.width,
+      u1: ((rect.x + rect.w) * CELL_SIZE) / sheet.width,
+      v1: 1 - (rect.y * CELL_SIZE) / sheet.height,
+      v0: 1 - ((rect.y + rect.h) * CELL_SIZE) / sheet.height,
+      texture,
+      moves: true,
+      upright: this.projection === "isometric" ? upright : undefined,
     };
   }
 

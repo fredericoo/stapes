@@ -1,16 +1,18 @@
 import * as THREE from "three";
 import { CELL_SIZE, cycleMs, type Frame, frameIndexAtTime, type TilesetDef } from "../lib/types";
 
+export type SheetSize = Pick<TilesetDef, "width" | "height">;
+
 export class AnimationTable {
   private readonly rows = new Map<Frame[], number>();
-  private readonly order: { frames: Frame[]; tileset: TilesetDef }[] = [];
+  private readonly order: { frames: Frame[]; tileset: SheetSize }[] = [];
   private texture: THREE.DataTexture | null = null;
 
   get empty(): boolean {
     return this.order.length === 0;
   }
 
-  add(frames: Frame[], tileset: TilesetDef): number {
+  add(frames: Frame[], tileset: SheetSize): number {
     const existing = this.rows.get(frames);
     if (existing != null) return existing;
     if (!tableCanHold(frames)) return NO_ANIMATION;
