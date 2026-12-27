@@ -959,7 +959,9 @@ without a model keeps its sprite.
 - **A model with several poses plays them through the frame table** that merged
   sprites use, or as a mesh of its own if it can be moved.
 - **Changing projection discards the geometry**, because the quads of models
-  stand upright on one screen only.
+  stand upright on one screen only. The map editor at `/admin/compose` still draws
+  the oblique view, where cells are square on the screen and a model of a wall
+  does not meet the next, so there every tile keeps its sprite.
 - **Small things turn their front to the viewer**, which is south-east. The
   ground is seen at a slant, so a rune's mark or a tunic lying square to the
   cell cannot be made out. `standing` in `scripts/still-models/flat-art.ts`
@@ -967,6 +969,28 @@ without a model keeps its sprite.
 - **Icons in the bag and on cards are still the tile's sprite**, so an item
   keeps its drawing in `data/tilesets/`. Runes and hides are also cut from it at
   bake time.
+- **A still model is lit by the side of its box that each pixel shows.** A solid
+  cell holds no light of its own, so a wall lit by its own cell is black at noon.
+  The pixel takes the brighter of its own cell and the cell that side looks
+  onto. The top of a solid cell with something on it, which shows when the roof
+  cut lifts what covers it, takes the brightest of the four cells beside it.
+- **House walls are a quarter of a cell thick and stand along the middle of their
+  cells**, as the autotile sheet draws them, so the plaster and the roof above
+  hang over them. A wall several cells deep is solid between those middles.
+  Climbers have to use the same line: vines hang down the sides of the wall they
+  lie on, and ivy reaches out of its own cell to the wall behind.
+- **The light of a pixel on the side of a model is the brighter of the two sides
+  of its box.** Near the edge of the box, a pixel of a thin wall falls on the side
+  that meets the next wall, and that wall is dark.
+- **An animated model has one length of step**, so `wyrd` lists its heartbeat as
+  twelve equal steps that add up to the length of the tile's light. If the two
+  lengths differed, the stone and its light would drift apart.
+- **Leaves are balls over a dark core**, in three ramps by how far each faces the
+  sun (`crown` in `scripts/still-models/plants/shared.ts`), with single pixels of
+  other greens scattered over them. Without those a crown is a smooth blob, while
+  the sprite it replaces is mostly texture. Compare a new model with its sprite in
+  `data/tilesets/` before calling it done. `grass-2` is palette colour 15, so a
+  plant without an outline keeps 15 off its lit side.
 - **`bare` leaves a part without an outline**, for a side that meets a
   neighbour. The outline is drawn behind the model, so a part inside another
   has none to begin with.

@@ -2,7 +2,7 @@ import { AUTOTILE_SLICE_MASKS, E, N, S, W } from "../../app/lib/autotile";
 import type { Vec3 } from "../limb-caster";
 import { type Material, PropModel } from "../prop-model";
 import { burn } from "./camp";
-import { flat, IRON, LINE, PLANK, STEEL, STONE, WHITE, WOOD, WOOD_DARK } from "./materials";
+import { flat, IRON, LINE, PLANK, STONE, WHITE, WOOD, WOOD_DARK } from "./materials";
 
 const COUNTER_TOP: Material = [13, 11, 3];
 const COUNTER_BODY: Material = [11, 11, 3];
@@ -58,11 +58,21 @@ const candle = (lit: boolean) =>
       { bare: true },
     );
 
-const sign = new PropModel()
-  .box([-0.6, -0.5, 0], [0.6, 0.3, 6.2], WOOD_DARK)
-  .box([-3.6, 0.2, 2.4], [3.6, 0.9, 5.8], PLANK)
-  .box([-2.6, 0.9, 4.4], [2.4, 1, 4.9], flat(3), { bare: true })
-  .box([-2.6, 0.9, 3.2], [1, 1, 3.7], flat(3), { bare: true });
+/** Turned to the viewer, so that the writing can be seen. */
+const sign = new PropModel().group({ turn: -45 }, (m) => {
+  m.box([-0.6, -0.5, 0], [0.6, 0.3, 7.6], WOOD_DARK)
+    .box([-3.6, 0.3, 2.8], [3.6, 1, 6.8], [18, 13, 11])
+    .box([-3.6, 0.3, 6.8], [3.6, 1.1, 7.3], flat(19), { bare: true })
+    .box([-3.6, 0.9, 2.8], [3.6, 1.1, 3.4], flat(11), { bare: true });
+  for (const [z, words] of [
+    [5.9, "## ### #"],
+    [4.4, "### ##"],
+  ] as const) {
+    [...words].forEach((mark, i) => {
+      if (mark === "#") m.pixel([-2.8 + i * 0.71, 1.2, z], 3);
+    });
+  }
+});
 
 const RUNG_GAP = 1.7;
 
@@ -103,23 +113,51 @@ const ladderTop = (() => {
   return model;
 })();
 
+/** Grey where the light falls and blue in the shade. */
+const LAMP_IRON: Material = [25, 22, 7];
+const LAMP_POST: Material = [22, 22, 7];
+
+/**
+ * A slim post with a big glazed head. The panes lean out to a pitched cap, which
+ * has one grey side, one blue and a bright ridge between them.
+ */
 function lamppost(lit: boolean): PropModel {
-  const glass: Material = lit ? [28, 19, 17] : [7, 5, 0];
-  return new PropModel()
-    .lathe(
-      [0, 0],
-      [
-        [0, 1.6],
-        [0.8, 1.5],
-        [1.4, 0.7],
-      ],
-      IRON,
-    )
-    .cone([0, 0, 1.2], 0.5, [0, 0, 9.4], 0.5, IRON)
-    .cone([0, 0, 9.2], 0.5, [0, 0, 9.8], 1.5, IRON)
-    .cone([0, 0, 9.8], 1.6, [0, 0, 13], 2, glass)
-    .cone([0, 0, 13], 2.1, [0, 0, 14.2], 0.6, [9, 3, 2])
-    .ball([0, 0, 14.4], 0.6, IRON);
+  const bare = { bare: true };
+  const [low, high, peak] = [11.2, 16.4, 18.8];
+  const ring = (z: number, half: number): Vec3[] => [
+    [-half, half, z],
+    [half, half, z],
+    [half, -half, z],
+    [-half, -half, z],
+  ];
+  const [foot, brim, eave] = [ring(low, 1.4), ring(high, 2.4), ring(high, 2.9)];
+  /** The corner that faces the viewer falls between two columns of pixels. This moves a line on it into one. */
+  const beside = ([x, y, z]: Vec3): Vec3 => [x - 0.2, y + 0.2, z];
+  const [ember, warm, hot] = lit ? [12, 19, 28] : [5, 5, 4];
+  const model = new PropModel()
+    .box([-1.5, -1.5, 0], [1.5, 1.5, 0.7], LAMP_IRON)
+    .box([-0.9, -0.9, 0.7], [0.9, 0.9, 1.8], LAMP_IRON)
+    .box([-0.5, -0.5, 1.8], [0.5, 0.5, 10.4], LAMP_POST)
+    .box([-0.9, -0.9, 8], [0.9, 0.9, 8.5], LAMP_IRON)
+    .box([-1.5, -1.5, 10.4], [1.5, 1.5, low], LAMP_IRON);
+  foot.forEach((corner, i) => {
+    const next = (i + 1) % 4;
+    const at = (t: number, up: number): Vec3 => {
+      const [a, b] = [corner, foot[next]!].map((c, end) =>
+        c.map((n, axis) => n + (brim[end ? next : i]![axis]! - n) * up),
+      );
+      return a!.map((n, axis) => n + (b![axis]! - n) * t) as Vec3;
+    };
+    model
+      .sheet([at(0, 0), at(1, 0), at(1, 0.3), at(0, 0.3)], flat(ember!))
+      .sheet([at(0, 0.3), at(1, 0.3), at(1, 0.65), at(0, 0.65)], flat(hot!))
+      .sheet([at(0, 0.65), at(1, 0.65), at(1, 1), at(0, 1)], flat(warm!))
+      .rod([beside(corner), beside(brim[i]!)], 0.05, flat(i === 1 ? 22 : 7), bare)
+      .sheet([eave[i]!, eave[next]!, [0, 0, peak]], flat(i % 2 ? 7 : 22));
+  });
+  return model
+    .rod([beside(eave[1]!), beside([0, 0, peak])], 0.05, flat(25), bare)
+    .cone([0, 0, peak - 0.2], 0.5, [0, 0, peak + 0.8], 0.5, LAMP_IRON);
 }
 
 /** On the wall behind it, leaning out into the room. */
@@ -146,8 +184,10 @@ const plate = (up: number) =>
 const anvil = new PropModel()
   .box([-1.9, -2.4, 0], [1.9, 2.4, 1], IRON)
   .box([-0.9, -1.2, 1], [0.9, 1.2, 3], IRON)
-  .box([-1.6, -3.2, 3], [1.6, 1.4, 5], STEEL)
-  .cone([0, 1.2, 4.2], 1.4, [0, 4.6, 4.8], 0.3, STEEL);
+  .box([-1.8, -3.4, 3], [1.8, 1.4, 5.4], [28, 27, 22])
+  .cone([0, 1.2, 4.6], 1.5, [0, 5, 5.2], 0.3, [28, 27, 22])
+  .box([-1.8, 0.9, 5.4], [1.8, 1.4, 5.5], flat(25), { bare: true })
+  .pixel([0.8, -2.4, 5.5], 4);
 
 const GLOW = [9, 12, 17, 19];
 
