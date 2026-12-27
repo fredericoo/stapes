@@ -106,6 +106,7 @@ import {
   viewAnchorFor,
 } from "../lib/levelVisibility";
 import type { Coord, LightDef, MapFile, PlacedTile, TileDef, TilesetDef } from "../lib/types";
+import { type Projection, raisedOnScreen, type ViewCamera, worldToScreen } from "../lib/projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL, tileCanEmitLight } from "../lib/types";
 import { clumpExtentAt, steppingClumpHeight } from "./depthClump";
 import { resolveLight } from "../lib/tileResolve";
@@ -399,6 +400,7 @@ export class GameRenderer {
   private lightingEnabled = true;
   private labelLayer: WorldLabelLayer | null = null;
   private debugZoomOut: number | null = null;
+  private projection: Projection = "oblique";
   private debugPanel: DebugPanel | null = null;
   private readonly speechAnchors = new Map<string, { x: number; y: number }>();
   private readonly damageAnchors = new Map<string, { x: number; y: number }>();
@@ -514,8 +516,8 @@ export class GameRenderer {
    */
   private pushTalkAnchor(
     snap: GameSnapshot,
-    camera: { x: number; y: number },
-    drawn: { x: number; y: number },
+    camera: ViewCamera,
+    drawn: ViewCamera,
     cut: RoofCut | undefined,
     cssScale: number,
   ) {
@@ -534,7 +536,8 @@ export class GameRenderer {
     const visual = this.actorVisualWorld(snap.map, body);
     const head = elevationScreenOffset(this.bodyOwnHeight(snap.map, body, body.stackIndex));
     const top = labelScreenPosition(visual.x + head.x, visual.y + head.y, drawn, cssScale);
-    const feet = labelScreenPosition(visual.x, visual.y + CELL_SIZE / 2, drawn, cssScale);
+    const below = raisedOnScreen(this.projection, visual, -CELL_SIZE / 2);
+    const feet = labelScreenPosition(below.x, below.y, drawn, cssScale);
     this.onTalkAnchor({ x: top.left, headY: top.top, feetY: feet.top });
   }
 
@@ -726,7 +729,7 @@ export class GameRenderer {
     this.notificationLayer?.set(this.notices.live(nowMs));
   }
 
-  private stepWalkTo(snap: GameSnapshot, camera: { x: number; y: number }) {
+  private stepWalkTo(snap: GameSnapshot, camera: ViewCamera) {
     const walkTo = this.walkTo;
     if (!walkTo?.walking) return;
     const view = this.walkView(snap, camera);
@@ -1195,7 +1198,7 @@ export class GameRenderer {
     walkTo.start(ref, view);
   }
 
-  private walkView(snap: GameSnapshot, camera: { x: number; y: number }): WalkView | null {
+  private walkView(snap: GameSnapshot, camera: ViewCamera): WalkView | null {
     const def = this.tilesById[PLAYER_TILE_ID];
     if (!def) return null;
     const self = snap.self;
@@ -1496,7 +1499,7 @@ export class GameRenderer {
   private isVisibleBody(
     snap: GameSnapshot,
     actor: ActorSnapshot,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ): boolean {
     if (!this.isVisibleCell(snap, actor, cut)) return false;
@@ -1515,7 +1518,7 @@ export class GameRenderer {
   private showsBody(
     snap: GameSnapshot,
     actor: ActorSnapshot,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ): boolean {
     if (this.isTargeted(snap, actor.id)) return this.isWithinView(snap.map, actor, camera);
@@ -1600,7 +1603,7 @@ export class GameRenderer {
     return { ref: this.lookedAt, placed, def };
   }
 
-  private repickPointer(snap: GameSnapshot, camera: { x: number; y: number }) {
+  private repickPointer(snap: GameSnapshot, camera: ViewCamera) {
     if (this.lookMode || !this.lastPointer) return;
     const key = `${camera.x},${camera.y}`;
     if (key === this.pointerPickKey && snap.map === this.pointerPickMap) return;
@@ -1737,7 +1740,7 @@ export class GameRenderer {
     );
   }
 
-  private enforceTargetVisibility(snap: GameSnapshot, camera: { x: number; y: number }) {
+  private enforceTargetVisibility(snap: GameSnapshot, camera: ViewCamera) {
     if (snap.targetId === null) return;
     const actor = snap.actors.find((a) => a.id === snap.targetId);
     if (!actor) {
@@ -1747,28 +1750,29 @@ export class GameRenderer {
     if (!this.isWithinView(snap.map, actor, camera)) this.session.setTarget(null);
   }
 
-  private isWithinView(
-    map: MapFile,
-    actor: ActorSnapshot,
-    camera: { x: number; y: number },
-  ): boolean {
+  private isWithinView(map: MapFile, actor: ActorSnapshot, camera: ViewCamera): boolean {
     const visual = this.actorVisualWorld(map, actor);
+    const at = worldToScreen(this.projection, visual.x, visual.y);
     const square = this.playSquareFor(camera);
     return (
-      visual.x >= square.x &&
-      visual.y >= square.y &&
-      visual.x <= square.x + VIEW_PX &&
-      visual.y <= square.y + VIEW_PX
+      at.x >= square.x &&
+      at.y >= square.y &&
+      at.x <= square.x + VIEW_PX &&
+      at.y <= square.y + VIEW_PX
     );
   }
 
-  private repickLook(snap: GameSnapshot, camera: { x: number; y: number }) {
+  private repickLook(snap: GameSnapshot, camera: ViewCamera) {
     if (!this.lookMode || !this.lastPointer) return;
     const key = `${camera.x},${camera.y}`;
     if (key === this.lookPickKey && snap.map === this.lookPickMap) return;
     this.lookPickKey = key;
     this.lookPickMap = snap.map;
     this.lookedAt = this.lookAt(this.lastPointer, snap);
+  }
+
+  setProjection(projection: Projection) {
+    this.projection = projection;
   }
 
   setDebugView(on: boolean) {
@@ -1803,7 +1807,7 @@ export class GameRenderer {
 
   private labelsFor(
     snap: GameSnapshot,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ): WorldLabel[] {
     const labels: WorldLabel[] = [];
@@ -1865,18 +1869,20 @@ export class GameRenderer {
       ? this.actorVisualWorld(snap.map, body)
       : this.cellWorldCenter(ref.x, ref.y, ref.z, snap.map, ref.stackIndex);
     const head = elevationScreenOffset(height);
+    const top = { x: ground.x + head.x, y: ground.y + head.y };
     /**
      * Where a name tag sits on a thing this tall; the pointer label clears it
      * from there, so a short thing's actions stay above its name rather than
      * under it.
      */
-    const nameY = ground.y + head.y - labelHeadroomPx(height);
+    const nameAt = raisedOnScreen(this.projection, top, labelHeadroomPx(height));
+    const at = this.lookMode ? top : nameAt;
 
     into.push({
       id: "look",
       kind: "look",
-      x: ground.x + head.x,
-      y: this.lookMode ? ground.y + head.y : nameY,
+      x: at.x,
+      y: at.y,
       lines,
       ...(color ? { color } : {}),
       ...this.pointerNameId(nameTag, body),
@@ -1885,8 +1891,8 @@ export class GameRenderer {
     into.push({
       id: POINTER_NAME_ID,
       kind: "name",
-      x: ground.x + head.x,
-      y: nameY,
+      x: nameAt.x,
+      y: nameAt.y,
       lines: [{ id: "name", text: nameTag }],
       reserveBar: true,
       ...(nameColor ? { color: nameColor } : {}),
@@ -1957,7 +1963,7 @@ export class GameRenderer {
   private pushNameLabels(
     snap: GameSnapshot,
     into: WorldLabel[],
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ) {
     for (const actor of snap.actors) {
@@ -1972,8 +1978,11 @@ export class GameRenderer {
       into.push({
         id: nameLabelId(actor.id),
         kind: "name",
-        x: visual.x + head.x,
-        y: visual.y + head.y - labelHeadroomPx(height),
+        ...raisedOnScreen(
+          this.projection,
+          { x: visual.x + head.x, y: visual.y + head.y },
+          labelHeadroomPx(height),
+        ),
         lines: [
           {
             id: actor.id,
@@ -2006,7 +2015,7 @@ export class GameRenderer {
   private pushSpeechLabels(
     snap: GameSnapshot,
     into: WorldLabel[],
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ) {
     if (snap.chats.length === 0) return;
@@ -2041,7 +2050,7 @@ export class GameRenderer {
   private speakerAnchor(
     snap: GameSnapshot,
     chat: HangingChat,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ): { x: number; y: number } {
     const body = snap.actors.find((actor) => actor.id === chat.actorId);
@@ -2146,17 +2155,14 @@ export class GameRenderer {
     return cut;
   }
 
-  private cameraFor(snap: GameSnapshot): { x: number; y: number } {
+  private cameraFor(snap: GameSnapshot): ViewCamera {
     const visual = this.actorVisualWorld(snap.map, snap.self);
+    const at = worldToScreen(this.projection, visual.x, visual.y);
     const half = this.spanPx() / 2;
-    return { x: visual.x - half, y: visual.y - half };
+    return { x: at.x - half, y: at.y - half, projection: this.projection };
   }
 
-  private shakenCamera(
-    snap: GameSnapshot,
-    camera: { x: number; y: number },
-    nowMs: number,
-  ): { x: number; y: number } {
+  private shakenCamera(snap: GameSnapshot, camera: ViewCamera, nowMs: number): ViewCamera {
     if (!this.shakeEnabled) return camera;
 
     for (const hit of snap.damage) {
@@ -2174,10 +2180,10 @@ export class GameRenderer {
 
     const offset = this.shake.offset(nowMs);
     if (offset.x === 0 && offset.y === 0) return camera;
-    return { x: camera.x + offset.x, y: camera.y + offset.y };
+    return { ...camera, x: camera.x + offset.x, y: camera.y + offset.y };
   }
 
-  private playSquareFor(camera: { x: number; y: number }): {
+  private playSquareFor(camera: ViewCamera): {
     x: number;
     y: number;
   } {
@@ -2215,7 +2221,7 @@ export class GameRenderer {
       weather: this.weather,
       weatherAreas: this.weatherAreas,
       viewerCell: { x: snap.self.x, y: snap.self.y },
-      viewerPx: { x: camera.x + this.spanPx() / 2, y: camera.y + this.spanPx() / 2 },
+      viewerPx: this.actorVisualWorld(snap.map, snap.self),
       tileMotions: motions.length > 0 ? motions : undefined,
       projectiles:
         snap.projectiles.length > 0
@@ -2257,7 +2263,7 @@ export class GameRenderer {
 
   private pushInteractionOptions(
     snap: GameSnapshot,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
     nowMs: number,
   ) {
@@ -2305,7 +2311,7 @@ export class GameRenderer {
 
   private refreshNearOptions(
     snap: GameSnapshot,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ): "unchanged" | "changed" | "waitChanged" {
     const box = this.openedRef;
@@ -2358,7 +2364,7 @@ export class GameRenderer {
    */
   private refreshFarOptions(
     snap: GameSnapshot,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     nowMs: number,
     nearChanged: boolean,
   ): boolean {
@@ -2415,7 +2421,7 @@ export class GameRenderer {
 
   private targetableActors(
     snap: GameSnapshot,
-    camera: { x: number; y: number },
+    camera: ViewCamera,
     cut: RoofCut | undefined,
   ): ActorSnapshot[] {
     const following = this.walkTo?.followingId;

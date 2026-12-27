@@ -1,4 +1,5 @@
 import { type Cell, filledCells, outlineCells } from "./brickIcon";
+import { type ViewCamera, worldToScreen } from "../lib/projection";
 import { CELL_SIZE } from "../lib/types";
 import {
   healthBarColor,
@@ -56,12 +57,13 @@ export type WorldLabel = {
 export function labelScreenPosition(
   worldX: number,
   worldY: number,
-  camera: { x: number; y: number },
+  camera: ViewCamera,
   cssScale: number,
 ): { left: number; top: number } {
+  const at = worldToScreen(camera.projection, worldX, worldY);
   return {
-    left: Math.round((worldX - camera.x) * cssScale),
-    top: Math.round((worldY - camera.y) * cssScale),
+    left: Math.round((at.x - camera.x) * cssScale),
+    top: Math.round((at.y - camera.y) * cssScale),
   };
 }
 
@@ -434,7 +436,7 @@ export class WorldLabelLayer {
     return observer;
   }
 
-  set(labels: WorldLabel[], camera: { x: number; y: number }, cssScale: number) {
+  set(labels: WorldLabel[], camera: ViewCamera, cssScale: number) {
     this.syncView();
     this.sizeTracks(cssScale);
 

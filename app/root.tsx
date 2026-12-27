@@ -1,4 +1,6 @@
 import { LoadingScreen } from "./components/LoadingScreen";
+import { useEffect } from "react";
+import { rememberProjection } from "./components/worldProjection";
 import {
   isRouteErrorResponse,
   Links,
@@ -57,6 +59,7 @@ export function HydrateFallback() {
 }
 
 export default function App() {
+  useEffect(() => rememberProjection(window.location.search), []);
   return (
     <ToastProvider>
       <TooltipProvider>

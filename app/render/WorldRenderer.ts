@@ -73,6 +73,8 @@ import {
   type TransitionPose,
   type TransitionUniforms,
 } from "./tileTransitions";
+import { cellsOnScreen, type Projection, screenToWorld, type ViewCamera } from "../lib/projection";
+import { screenMatrix, setStandingPoint, standUpright } from "./projectionMatrix";
 import type { HeldTransition } from "../lib/tileTransition";
 import { type RoofCut, cutHides, cutHidesWholeLevel } from "../lib/levelVisibility";
 import { isCellVisible } from "./cameraSight";
@@ -144,6 +146,7 @@ import {
   buildSingleQuadGeometry,
   injectWorldShader,
   weatherStepAt,
+  setProjectionDefine,
   setWeatherDefines,
   type WeatherDefines,
   MAX_SHADER_WEATHER_AREAS,
@@ -433,7 +436,7 @@ export type TileMotion = TileInstanceKey & {
 export type WorldView = {
   map: MapFile;
   tilesById: Record<string, TileDef>;
-  camera: { x: number; y: number };
+  camera: ViewCamera;
   zoom: number;
   minutesOfDay: number;
   /** Clear when absent. */
@@ -455,6 +458,7 @@ export type WorldView = {
   wading?: ReadonlyMap<string, Wading>;
   flightShadows?: readonly FlightShadow[];
   particleEmitters?: readonly ParticleEmitterSpec[];
+  /** The part of the screen a player would see, in the camera's pixels, when the debug view shows more. */
   playSquare?: { x: number; y: number; sizePx: number };
 };
 
@@ -733,6 +737,7 @@ export class WorldRenderer {
   private animUniformsByZ = new Map<number, LevelAnimUniforms>();
   private animTablesByZ = new Map<number, AnimationTable>();
   private cutTextures = new Map<number, THREE.DataTexture>();
+  private projection: Projection = "oblique";
   private animClock = 0;
   private lastAnimTime = 0;
   private frameIndices = new Map<string, number>();
@@ -880,7 +885,8 @@ export class WorldRenderer {
     this.tilesById = this.humans.dress(view.tilesById);
     this.spriteStates = view.spriteStates;
     this.ingestTransitions(view);
-    this.applyCamera(view.camera.x, view.camera.y, view.zoom, viewCentreZ(view));
+    this.applyProjection(view.camera.projection ?? "oblique");
+    this.applyCamera(view.camera, view.zoom, viewCentreZ(view));
 
     if (this.lightingEnabled) {
       this.time("sync", () => this.lighting.syncTo(this.prevMap, view.map));
@@ -1081,14 +1087,16 @@ export class WorldRenderer {
       this.overlayScene.add(group);
       this.debugPlayRect = group;
     }
-    this.debugPlayRect.position.set(square.x, square.y, 0);
-    this.debugPlayRect.updateMatrix();
+    this.debugPlayRect.matrix
+      .copy(screenMatrix(this.projection))
+      .invert()
+      .multiply(new THREE.Matrix4().makeTranslation(square.x, square.y, 0));
     this.debugPlayRect.updateMatrixWorld(true);
   }
 
   debugReading(): DebugReading | null {
     if (!this.debugOn || !this.view?.playSquare) return null;
-    const square = this.view.playSquare;
+    const play = this.cameraWindow(this.view);
     const light = this.lightWindow(this.view);
     const held = boundsOfColumns(this.debugHeldColumns);
     const columns = builtChunkColumns(this.chunkGeometry.keys());
@@ -1096,14 +1104,14 @@ export class WorldRenderer {
     return {
       meshChunks: this.chunkGeometry.size,
       meshColumns: columns.length,
-      meshReachCells: mesh ? reachInCells(mesh, square) : 0,
+      meshReachCells: mesh ? reachInCells(mesh, play) : 0,
       lightChunks: this.lighting.cachedChunks,
       lightPhases: this.lighting.cachedPhases,
       lightBands: this.lighting.levelBandsSeen,
       lightStale: this.lighting.staleChunks,
-      lightReachCells: reachInCells(light, square),
+      lightReachCells: reachInCells(light, play),
       heldColumns: this.debugHeldColumns.length,
-      heldReachCells: held ? reachInCells(held, square) : null,
+      heldReachCells: held ? reachInCells(held, play) : null,
       drawCalls: this.debugFrameCalls,
       triangles: this.debugFrameTriangles,
     };
@@ -1371,8 +1379,7 @@ export class WorldRenderer {
     u.uFog.value = fog;
     if (setWeatherDefines(this.weatherDefines, rain > 0, fog > 0)) {
       setWeatherDefines(this.cycleDefines, rain > 0, fog > 0);
-      for (const mat of this.materials.values()) mat.needsUpdate = true;
-      this.particles.recompile();
+      this.recompileMaterials();
     }
     if (rain === 0 && fog === 0) return easing;
     const step = weatherStepAt(this.animClock);
@@ -1489,12 +1496,7 @@ export class WorldRenderer {
     if (!this.assetsReady) return;
     this.updateCanvasSize();
     if (this.view) {
-      this.applyCamera(
-        this.view.camera.x,
-        this.view.camera.y,
-        this.view.zoom,
-        viewCentreZ(this.view),
-      );
+      this.applyCamera(this.view.camera, this.view.zoom, viewCentreZ(this.view));
     }
     const r = this.renderer;
     if (this.debugOn) r.info.reset();
@@ -1625,8 +1627,7 @@ export class WorldRenderer {
        * recomputed automatically: without this the mesh never moves on
        * screen despite its position changing.
        */
-      mesh.updateMatrix();
-      mesh.updateMatrixWorld(true);
+      this.placeMovable(mesh);
 
       const ghostZ = this.transitioningMeshes.has(mesh) ? undefined : motion?.alsoDrawAtZ;
       if (ghostZ != null) {
@@ -1644,13 +1645,18 @@ export class WorldRenderer {
       if (!activeGhosts.has(key)) this.disposeMotionGhost(key);
     }
 
+    const corner = this.viewCorner();
+    if (writeWadeRings(this.wadeRingUniforms, rings, corner.x, corner.y)) this.needsRender = true;
+  }
+
+  private viewCorner(): { x: number; y: number } {
     const camera = this.view?.camera ?? { x: 0, y: 0 };
-    if (writeWadeRings(this.wadeRingUniforms, rings, camera.x, camera.y)) this.needsRender = true;
+    return screenToWorld(camera.projection, camera.x, camera.y);
   }
 
   private applyFlightShadows(shadows: readonly FlightShadow[] | undefined) {
-    const camera = this.view?.camera ?? { x: 0, y: 0 };
-    if (writeFlightShadows(this.flightShadowUniforms, shadows ?? [], camera.x, camera.y)) {
+    const corner = this.viewCorner();
+    if (writeFlightShadows(this.flightShadowUniforms, shadows ?? [], corner.x, corner.y)) {
       this.needsRender = true;
     }
   }
@@ -1763,8 +1769,7 @@ export class WorldRenderer {
     const centreY = origin.y + entry.h / 2;
     entry.mesh.position.set(centreX, centreY, 0);
     if (entry.uniforms) this.wearFlightSide(entry, view, centreX, centreY);
-    entry.mesh.updateMatrix();
-    entry.mesh.updateMatrixWorld(true);
+    this.placeMovable(entry.mesh);
 
     writeBoxAttr(
       entry.mesh.geometry,
@@ -1840,6 +1845,13 @@ export class WorldRenderer {
     return ghost;
   }
 
+  /** Every `updateMatrix` of a movable mesh goes through here, or the isometric view would lay the body down. */
+  private placeMovable(mesh: THREE.Mesh) {
+    mesh.updateMatrix();
+    if (this.projection === "isometric") standUpright(mesh);
+    mesh.updateMatrixWorld(true);
+  }
+
   private syncMotionGhost(ghost: THREE.Mesh, source: THREE.Mesh) {
     ghost.position.copy(source.position);
     ghost.renderOrder = source.renderOrder;
@@ -1852,7 +1864,7 @@ export class WorldRenderer {
       (dst.array as Float32Array).set(src.array as Float32Array);
       dst.needsUpdate = true;
     }
-    ghost.updateMatrix();
+    ghost.matrix.copy(source.matrix);
     ghost.updateMatrixWorld(true);
   }
 
@@ -1925,22 +1937,36 @@ export class WorldRenderer {
     );
   }
 
-  private applyCamera(camX: number, camY: number, zoom: number, viewerZ: number) {
+  private applyProjection(projection: Projection) {
+    if (projection === this.projection) return;
+    this.projection = projection;
+    this.particles.setProjection(projection);
+    setProjectionDefine(this.weatherDefines, projection);
+    setProjectionDefine(this.cycleDefines, projection);
+    this.recompileMaterials();
+  }
+
+  private recompileMaterials() {
+    for (const mat of this.materials.values()) mat.needsUpdate = true;
+    this.particles.recompile();
+  }
+
+  private applyCamera(camera: ViewCamera, zoom: number, viewerZ: number) {
     this.updateCanvasSize();
     const viewW = this.canvasW / zoom;
     const viewH = this.canvasH / zoom;
-    setDepthOrigin(this.depthUniforms, depthOriginAt(camX + viewW / 2, camY + viewH / 2, viewerZ));
+    const centre = screenToWorld(camera.projection, camera.x + viewW / 2, camera.y + viewH / 2);
+    setDepthOrigin(this.depthUniforms, depthOriginAt(centre.x, centre.y, viewerZ));
     const viewer = this.view?.viewerPx;
-    this.weatherUniforms.uViewerPx.value.set(
-      viewer?.x ?? camX + viewW / 2,
-      viewer?.y ?? camY + viewH / 2,
-    );
-    this.camera.left = camX;
-    this.camera.right = camX + viewW;
-    this.camera.top = camY;
-    this.camera.bottom = camY + viewH;
+    this.weatherUniforms.uViewerPx.value.set(viewer?.x ?? centre.x, viewer?.y ?? centre.y);
+    this.camera.left = camera.x;
+    this.camera.right = camera.x + viewW;
+    this.camera.top = camera.y;
+    this.camera.bottom = camera.y + viewH;
     this.camera.scale.set(1, 1, 1);
     this.camera.updateProjectionMatrix();
+    this.camera.projectionMatrix.multiply(screenMatrix(this.projection));
+    this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
     this.camera.updateMatrixWorld(true);
   }
 
@@ -2059,23 +2085,16 @@ export class WorldRenderer {
     const y = square?.y ?? view.camera.y;
     const w = square?.sizePx ?? this.canvasW / view.zoom;
     const h = square?.sizePx ?? this.canvasH / view.zoom;
-    return {
-      x0: Math.floor(x / CELL_SIZE),
-      y0: Math.floor(y / CELL_SIZE),
-      x1: Math.floor((x + w) / CELL_SIZE),
-      y1: Math.floor((y + h) / CELL_SIZE),
-    };
+    return cellsOnScreen(view.camera.projection, { x, y, w, h });
   }
 
   private drawnWindow(view: WorldView): WorldRect {
-    const w = this.canvasW / view.zoom;
-    const h = this.canvasH / view.zoom;
-    return {
-      x0: Math.floor(view.camera.x / CELL_SIZE),
-      y0: Math.floor(view.camera.y / CELL_SIZE),
-      x1: Math.floor((view.camera.x + w) / CELL_SIZE),
-      y1: Math.floor((view.camera.y + h) / CELL_SIZE),
-    };
+    return cellsOnScreen(view.camera.projection, {
+      x: view.camera.x,
+      y: view.camera.y,
+      w: this.canvasW / view.zoom,
+      h: this.canvasH / view.zoom,
+    });
   }
 
   private updateLighting(view: WorldView) {
@@ -2702,6 +2721,7 @@ export class WorldRenderer {
     state.plume = items.find((item) => item.emitter)?.emitter ?? null;
     for (const item of items) {
       const mesh = this.addQuadMesh(this.transitionGroup, item, item.texture, note.z);
+      this.standWhereItIs(mesh, item);
       mesh.visible = !cutHidesWholeLevel(this.roofCut, note.z);
       this.attachTransition(state, mesh, item, note.z, true);
     }
@@ -2782,12 +2802,7 @@ export class WorldRenderer {
     state.meshes.push(held);
     if (!copy) this.transitioningMeshes.add(mesh);
     if (movesQuad(state.live)) {
-      poseTransitionMesh(
-        held,
-        livePose(state.live, liveShown(state.live, this.animClock)),
-        movesBox(state.live),
-        this.motionOf(held),
-      );
+      this.poseHeld(state, held, livePose(state.live, liveShown(state.live, this.animClock)));
     }
   }
 
@@ -2833,12 +2848,17 @@ export class WorldRenderer {
       const pose = livePose(state.live, shown);
       for (const held of state.meshes) {
         if (movesQuad(state.live)) {
-          poseTransitionMesh(held, pose, movesBox(state.live), this.motionOf(held));
+          this.poseHeld(state, held, pose);
         }
         if (held.copy) held.mesh.visible = !cutHidesWholeLevel(this.roofCut, held.z);
       }
     }
     this.flushChunkRebuilds();
+  }
+
+  private poseHeld(state: TransitionState, held: TransitionMesh, pose: TransitionPose) {
+    poseTransitionMesh(held, pose, movesBox(state.live), this.motionOf(held));
+    this.placeMovable(held.mesh);
   }
 
   private transitionIsOver(state: TransitionState): boolean {
@@ -2873,7 +2893,7 @@ export class WorldRenderer {
     }
     if (rejoinsBatch(held) || !held.mesh.parent) return;
     if (movesQuad(state.live)) {
-      poseTransitionMesh(held, WHOLE_POSE, movesBox(state.live), this.motionOf(held));
+      this.poseHeld(state, held, WHOLE_POSE);
     }
     held.mesh.material = this.materialFor(held.texture, held.z);
   }
@@ -2967,8 +2987,15 @@ export class WorldRenderer {
     };
   }
 
+  private standWhereItIs(mesh: THREE.Mesh, item: BuildItem) {
+    if (!item.moves) return;
+    setStandingPoint(mesh, item.pivotX - mesh.position.x, item.pivotY - mesh.position.y);
+    this.placeMovable(mesh);
+  }
+
   private installSeparate(map: MapFile, entry: ChunkGeometry, item: BuildItem) {
     const mesh = this.addQuadMesh(entry.group, item, item.texture, entry.z);
+    this.standWhereItIs(mesh, item);
     if (item.tileKey) {
       entry.movableKeys.add(item.tileKey);
       this.movableMeshes.set(item.tileKey, mesh);

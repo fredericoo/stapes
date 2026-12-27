@@ -2,6 +2,7 @@ import {
   absoluteElevation,
   baseCellWorldOrigin,
   drawOrder,
+  pointedAt,
   screenToCoord,
   spriteWorldOrigin,
 } from "../lib/geometry";
@@ -9,10 +10,11 @@ import { coveredBySomething } from "../game/affordances";
 import type { ObjectRef } from "../game/GameSession";
 import { isBattler } from "../lib/battler";
 import { resolveDialog } from "../lib/dialog";
-import { isInteractive } from "../lib/interactions";
+import { isInteractive, isMobileTile } from "../lib/interactions";
 import { type RoofCut, cutHides } from "../lib/levelVisibility";
 import { isSpanPart, spanAnchor } from "../lib/footprint";
 import { elevationAt, getStack } from "../lib/mapData";
+import { type ViewCamera, worldToScreen } from "../lib/projection";
 import { getFrames } from "../lib/tileResolve";
 import type { MapFile, PlacedTile, StateSprites, TileDef, TileSprite } from "../lib/types";
 import { CELL_SIZE, MAX_LEVEL, MIN_LEVEL } from "../lib/types";
@@ -29,7 +31,7 @@ export function footRect(
 export type PickContext = {
   map: MapFile;
   tilesById: Record<string, TileDef>;
-  camera: { x: number; y: number };
+  camera: ViewCamera;
   zoom: number;
 };
 
@@ -80,10 +82,7 @@ function pickTopAt(
 ): ObjectRef | null {
   const zMax = Math.min(MAX_LEVEL, opts.centerZ + opts.levelSlack);
   const zMin = Math.max(MIN_LEVEL, opts.centerZ - opts.levelSlack);
-  const world = {
-    x: screenX / ctx.zoom + ctx.camera.x,
-    y: screenY / ctx.zoom + ctx.camera.y,
-  };
+  const world = pointedAt(ctx.camera, screenX, screenY, ctx.zoom);
   const around = opts.reach === "sprite" ? spriteReach(ctx.tilesById) : NO_REACH;
 
   let best: ObjectRef | null = null;
@@ -91,7 +90,7 @@ function pickTopAt(
   let bestOrder = -Infinity;
 
   for (let z = zMin; z <= zMax; z++) {
-    const under = screenToCoord(screenX, screenY, ctx.zoom, ctx.camera.x, ctx.camera.y, z);
+    const under = screenToCoord(screenX, screenY, ctx.zoom, ctx.camera, z);
 
     for (let y = under.y - around.down; y <= under.y + around.up; y++) {
       for (let x = under.x - around.right; x <= under.x + around.left; x++) {
@@ -149,16 +148,27 @@ function spriteCovers(
     z: cell.z,
   })?.[0];
   if (!frame) return false;
-  const origin = spriteWorldOrigin(
-    baseCellWorldOrigin(cell.x, cell.y, cell.z, cell.elevation),
-    frame.sprite.base,
-  );
+  const base = baseCellWorldOrigin(cell.x, cell.y, cell.z, cell.elevation);
+  const origin = spriteWorldOrigin(base, frame.sprite.base);
+  const at = isMobileTile(def) ? besideUpright(ctx.camera, base, world) : world;
   return (
-    world.x >= origin.x &&
-    world.x < origin.x + frame.sprite.rect.w * CELL_SIZE &&
-    world.y >= origin.y &&
-    world.y < origin.y + frame.sprite.rect.h * CELL_SIZE
+    at.x >= origin.x &&
+    at.x < origin.x + frame.sprite.rect.w * CELL_SIZE &&
+    at.y >= origin.y &&
+    at.y < origin.y + frame.sprite.rect.h * CELL_SIZE
   );
+}
+
+/** The point of a body's art under the pointer, which `WorldRenderer` stands up about the middle of its cell. */
+function besideUpright(
+  camera: ViewCamera,
+  base: { x: number; y: number },
+  world: { x: number; y: number },
+): { x: number; y: number } {
+  if (camera.projection !== "isometric") return world;
+  const foot = { x: base.x + CELL_SIZE / 2, y: base.y + CELL_SIZE / 2 };
+  const away = worldToScreen(camera.projection, world.x - foot.x, world.y - foot.y);
+  return { x: foot.x + away.x, y: foot.y + away.y };
 }
 
 type SpriteReach = { left: number; right: number; up: number; down: number };

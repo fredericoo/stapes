@@ -4,6 +4,7 @@ import "../../components/sceneDriver";
 import { fetchBootstrap } from "../../lib/api";
 import { requireAdmin } from "../../lib/auth";
 import { baseCellWorldOrigin } from "../../lib/geometry";
+import { worldToScreen } from "../../lib/projection";
 import { buildScene } from "../../lib/scene";
 import { CELL_SIZE } from "../../lib/types";
 import { tilesByIdFromList } from "../../lib/validation";
@@ -43,6 +44,11 @@ export default function ScenePage() {
         const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
         const built = buildScene(scene, tilesById);
         const origin = baseCellWorldOrigin(built.look.x, built.look.y, built.look.z, 0);
+        const middle = worldToScreen(
+          built.projection,
+          origin.x + CELL_SIZE / 2,
+          origin.y + CELL_SIZE / 2,
+        );
         const spanX = canvas.clientWidth / built.zoom;
         const spanY = canvas.clientHeight / built.zoom;
         world.setLightingEnabled(built.lighting);
@@ -50,8 +56,9 @@ export default function ScenePage() {
           map: built.map,
           tilesById,
           camera: {
-            x: origin.x + CELL_SIZE / 2 - spanX / 2,
-            y: origin.y + CELL_SIZE / 2 - spanY / 2,
+            x: middle.x - spanX / 2,
+            y: middle.y - spanY / 2,
+            projection: built.projection,
           },
           zoom: built.zoom,
           minutesOfDay: built.minutesOfDay,

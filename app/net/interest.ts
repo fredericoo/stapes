@@ -4,7 +4,7 @@ import { MAX_LIGHT_LEVEL } from "../lib/types";
 import { CHUNK_SIZE, levelKey } from "../lib/types";
 import { MAP_FILE_VERSION } from "../lib/types";
 import type { FlatMapFile, MapFile, PlacedTile } from "../lib/types";
-import { MESH_WINDOW_MARGIN, VIEW_CELLS, VIEW_LEVEL_REACH } from "../lib/view";
+import { MESH_WINDOW_MARGIN, VIEW_CELLS, VIEW_LEVEL_REACH, VIEW_REACH_CELLS } from "../lib/view";
 
 /**
  * The client's light window is the union of the drawn levels' rects, and
@@ -12,11 +12,7 @@ import { MESH_WINDOW_MARGIN, VIEW_CELLS, VIEW_LEVEL_REACH } from "../lib/view";
  * `VIEW_LEVEL_REACH` cells a side here however deep the world goes.
  */
 export const INTEREST_REACH_CELLS =
-  Math.ceil(VIEW_CELLS / 2) +
-  VIEW_LEVEL_REACH +
-  LIGHT_WINDOW_MARGIN +
-  LIGHT_CHUNK_SIZE +
-  LIGHT_APRON;
+  VIEW_REACH_CELLS + VIEW_LEVEL_REACH + LIGHT_WINDOW_MARGIN + LIGHT_CHUNK_SIZE + LIGHT_APRON;
 
 export const INTEREST_REACH_CHUNKS = Math.ceil(INTEREST_REACH_CELLS / CHUNK_SIZE);
 

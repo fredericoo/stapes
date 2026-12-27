@@ -841,6 +841,43 @@ whole map's light to bake each cost more than the change being checked.
   the repo's Playwright build if it is installed and the cloud container's
   `/opt/pw-browsers/chromium` if not.
 
+- **`"projection": "isometric"` in the scene draws it in the isometric view**
+  instead of today's oblique one, so one scene file can be compared in both.
+
+## The isometric view turns the camera, and the world stays in oblique pixels
+
+`?view=isometric` on a play page draws the game in 2:1 isometric, and
+`?view=oblique` goes back; the browser keeps the last one under `world-view`.
+It is a preview: every sprite is still today's oblique art.
+
+- **World pixels did not change.** With `u, v` the world pixels the renderer
+  has always used, the screen is `x = u - v`, `y = (u + v) / 2`
+  (`app/lib/projection.ts`). A cell is a 16x8 diamond and a level is 8 pixels
+  straight up, because a level already moves the art 8 pixels left and 8 up.
+  Both views look along the same ray, so depth order, the roof cut and sight
+  need no second version. A different level height would break that.
+- **A `ViewCamera`'s `x, y` are screen pixels**, not world ones. In the oblique
+  view the two are equal, so code that mixes them works there and is wrong only
+  in the isometric view. Convert with `worldToScreen` and `screenToWorld`.
+- **The pixel snap in the shaders runs on the screen's grid**, in
+  `worldQuads.ts` and `tileTransitions.ts` both. Snapped on world pixels, the
+  isometric view splits sprites along diagonals.
+- **A tile that moves is drawn square to the screen, and everything else turns
+  with the ground.** Walls, roofs and floors have to meet the ground they stand
+  on; a creature turned that way is flattened. `standUpright` writes
+  `mesh.matrix` after `updateMatrix`, so a new `updateMatrix` on such a mesh has
+  to go through `placeMovable`. `pick.ts` tests the pointer against the same
+  upright rectangle.
+- **Bodies lean in the isometric view because their art leans.** Oblique art
+  draws height up and to the left. Sliding each row of the sprite back was
+  tried: it straightens the body, but it slants anything long from north to
+  south and leaves jagged edges.
+- **Screen up is grid north-west**, so `cameraTurn` hands held directions one
+  eighth turn back.
+- **The view is still the same square**, which shows about 8 cells to each side
+  where a war bow reaches 10. `VIEW_REACH_CELLS` in `app/lib/view.ts` is the
+  furthest cell in either view, and the server's interest window uses it.
+
 ## `window.__stapes` is the page an agent drives
 
 The play pages, `/online` and `/admin/play`, put one object on the window for anything

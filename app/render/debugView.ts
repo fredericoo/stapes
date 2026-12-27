@@ -59,12 +59,13 @@ export function builtChunkColumns(addresses: Iterable<string>): string[] {
   return [...columns];
 }
 
-export function reachInCells(window: WorldRect, playSquare: { x: number; y: number }): number {
-  const x0 = Math.floor(playSquare.x / CELL_SIZE);
-  const y0 = Math.floor(playSquare.y / CELL_SIZE);
-  const x1 = Math.floor((playSquare.x + VIEW_PX) / CELL_SIZE);
-  const y1 = Math.floor((playSquare.y + VIEW_PX) / CELL_SIZE);
-  return Math.max(x0 - window.x0, y0 - window.y0, window.x1 - x1, window.y1 - y1);
+export function reachInCells(window: WorldRect, play: WorldRect): number {
+  return Math.max(
+    play.x0 - window.x0,
+    play.y0 - window.y0,
+    window.x1 - play.x1,
+    window.y1 - play.y1,
+  );
 }
 
 export function boundsOfColumns(columns: readonly string[]): WorldRect | null {

@@ -1,5 +1,6 @@
 import { DAMAGE_NUMBER_LIFETIME_MS } from "../game/constants";
 import type { SwingOutcome } from "../game/GameSession";
+import type { ViewCamera } from "../lib/projection";
 import { labelScreenPosition } from "./textLabels";
 
 const RISE_PX = 22;
@@ -27,7 +28,7 @@ export class DamageNumberLayer {
 
   constructor(private readonly container: HTMLElement) {}
 
-  set(numbers: DamageNumberView[], camera: { x: number; y: number }, cssScale: number) {
+  set(numbers: DamageNumberView[], camera: ViewCamera, cssScale: number) {
     const live = new Set<string>();
 
     for (const number of numbers) {

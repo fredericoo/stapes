@@ -1,3 +1,5 @@
+import { type ViewCamera, worldToScreen } from "../lib/projection";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const DOT_PERIOD_PX = 3;
@@ -88,7 +90,7 @@ export class CastLineLayer {
     this.marches = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  set(lines: CastLineView[], camera: { x: number; y: number }, cssScale: number, nowMs: number) {
+  set(lines: CastLineView[], camera: ViewCamera, cssScale: number, nowMs: number) {
     const transform = `scale(${cssScale}) translate(${-camera.x} ${-camera.y})`;
     if (transform !== this.transform) {
       this.world.setAttribute("transform", transform);
@@ -97,15 +99,18 @@ export class CastLineLayer {
 
     const phase = this.marches ? castLinePhase(nowMs) : 0;
     const live = new Set<string>();
+    const onScreen = (at: Point) => worldToScreen(camera.projection, at.x, at.y);
     for (const line of lines) {
       live.add(line.id);
+      const from = onScreen(line.from);
+      const to = onScreen(line.to);
       const entry = this.entry(line);
-      const path = dotsPath(castLineDots(line.from, line.to, phase));
+      const path = dotsPath(castLineDots(from, to, phase));
       if (path !== entry.path) {
         entry.dots.setAttribute("d", path);
         entry.path = path;
       }
-      const shadowPath = dotsPath(castLineDots(line.from, line.to, phase, line.shadowAt));
+      const shadowPath = dotsPath(castLineDots(from, to, phase, (t) => onScreen(line.shadowAt(t))));
       if (shadowPath !== entry.shadowPath) {
         entry.shadow.setAttribute("d", shadowPath);
         entry.shadowPath = shadowPath;

@@ -1,12 +1,17 @@
 import { OCTANTS, type Octant } from "../lib/types";
+import type { Projection } from "../lib/projection";
 import { DIR_DELTA, sidesOf } from "./movement";
 
 /**
  * Eighths of a turn, clockwise, from a direction on the screen to the same
- * direction in the world. Zero while the camera looks north. The isometric
- * camera draws world north-west at the top of the screen, which is -1.
+ * direction in the world. The isometric camera draws world north-west at the
+ * top of the screen, which is -1.
  */
-export const CAMERA_TURN = 0;
+export function cameraTurn(projection: Projection): number {
+  return projection === "isometric" ? -1 : 0;
+}
+
+export const CAMERA_TURN = cameraTurn("oblique");
 
 export function onScreenToWorld(direction: Octant, turn: number = CAMERA_TURN): Octant {
   const at = OCTANTS.indexOf(direction) + turn;

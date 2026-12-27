@@ -9,6 +9,7 @@ import {
   rampIndexAt,
   shapeHas,
 } from "../lib/particleVfx";
+import { type Projection, screenToWorld, worldToScreen } from "../lib/projection";
 import { CELL_SIZE } from "../lib/types";
 import { SINGLE_PASS_DOUBLE_SIDE } from "./doubleSided";
 import {
@@ -159,6 +160,7 @@ export class ParticleLayer {
   private readonly lightUniformsFor: (z: number) => LevelLightUniforms;
   private readonly materials = new Map<number, THREE.MeshBasicMaterial>();
   private levels: number[] = [];
+  private projection: Projection = "oblique";
 
   private readonly positions = new Float32Array(MAX_LIVE_PARTICLES * VERTS_PER_QUAD * 3);
   private readonly uvs = new Float32Array(MAX_LIVE_PARTICLES * VERTS_PER_QUAD * 2);
@@ -251,6 +253,10 @@ export class ParticleLayer {
     return material;
   }
 
+  setProjection(projection: Projection) {
+    this.projection = projection;
+  }
+
   setEmitters(specs: readonly ParticleEmitterSpec[]) {
     this.system.setEmitters(specs);
   }
@@ -334,10 +340,13 @@ export class ParticleLayer {
 
     /** Floored, because `(sizePx - 1) / 2` starts an even size half a pixel off the grid. */
     const half = Math.floor(slice.sizePx / 2);
-    const cx = Math.round(particleWorldPx(p.x, p.elev));
-    const cy = Math.round(particleWorldPx(p.y, p.elev));
-    const x0 = cx - half;
-    const y0 = cy - half;
+    const at = worldToScreen(
+      this.projection,
+      particleWorldPx(p.x, p.elev),
+      particleWorldPx(p.y, p.elev),
+    );
+    const x0 = Math.round(at.x) - half;
+    const y0 = Math.round(at.y) - half;
     const x1 = x0 + slice.sizePx;
     const y1 = y0 + slice.sizePx;
 
@@ -352,14 +361,10 @@ export class ParticleLayer {
     const box = p.config.ownDepth ? this.boxAtPoint(p) : p.box;
 
     const pb = quad * VERTS_PER_QUAD * 3;
-    this.positions[pb] = x0;
-    this.positions[pb + 1] = y1;
-    this.positions[pb + 3] = x1;
-    this.positions[pb + 4] = y1;
-    this.positions[pb + 6] = x0;
-    this.positions[pb + 7] = y0;
-    this.positions[pb + 9] = x1;
-    this.positions[pb + 10] = y0;
+    this.writeCorner(pb, x0, y1);
+    this.writeCorner(pb + 3, x1, y1);
+    this.writeCorner(pb + 6, x0, y0);
+    this.writeCorner(pb + 9, x1, y0);
 
     const ub = quad * VERTS_PER_QUAD * 2;
     this.uvs[ub] = slice.u0;
@@ -394,6 +399,13 @@ export class ParticleLayer {
     }
 
     return true;
+  }
+
+  /** A particle is a square of screen pixels, whichever way the ground is turned. */
+  private writeCorner(at: number, screenX: number, screenY: number) {
+    const corner = screenToWorld(this.projection, screenX, screenY);
+    this.positions[at] = corner.x;
+    this.positions[at + 1] = corner.y;
   }
 
   /**
