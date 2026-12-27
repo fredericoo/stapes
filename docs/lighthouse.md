@@ -123,5 +123,5 @@ Numbers and widths can change. Keep these parts of it:
 `bun run scene` draws a hand-written scene with the real renderer (the `verify`
 skill has the format). The scene page always draws levels −8 to 8, whatever
 `look` says, because it does not pass the viewer's level to the renderer. To
-see a tower taller than eight levels, lower every cell of the scene by eight
+see a tower taller than seven levels, lower every cell of the scene by seven
 levels, ground included.

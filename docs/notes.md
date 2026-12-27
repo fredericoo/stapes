@@ -18012,9 +18012,9 @@ level's opening is the pool `bottom` fills, lava unless set otherwise.
   those faces. Each runs two cells wide from the rim nearest its point, across
   each ledge and down a `lavafall` as tall as the drop. The lavafall tiles are
   drawn by `scripts/generate-waterfall-tileset.ts` in the lava palette.
-- **Depth is bounded by the view.** Nothing more than eight levels from the
+- **Depth is bounded by the view.** Nothing more than seven levels from the
   viewer is drawn, so a chasm whose pool is to be seen from its rim has its
-  last level at most eight below the rim.
+  last level at most seven below the rim.
 
 ### A component's behaviour is tested by walking a small tree
 
