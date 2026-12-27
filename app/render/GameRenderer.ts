@@ -199,10 +199,10 @@ const FAR_REFRESH_MS = 250;
 const WALKABLE_RECHECK_MS = 500;
 
 /**
- * The most steps apart, on the grid, a cell can be from a thing it still acts
- * on: the corner of talking reach. The 3×3 object window is two steps.
+ * The furthest walk away a cell can be from a thing it still acts
+ * on: the corner of talking reach. The corner of the 3×3 object window is nearer.
  */
-const APPROACH_WITHIN_CELLS = Math.floor(TALK_REACH_CELLS * Math.SQRT2);
+const APPROACH_WITHIN_CELLS = TALK_REACH_CELLS * Math.SQRT2;
 
 const REACHES: readonly Reach[] = ["foot", "sprite"];
 

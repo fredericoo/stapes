@@ -1,5 +1,5 @@
 import { findPlayers } from "../game/player";
-import { navigationLegs } from "../game/navigation";
+import { navigationLegs, plannerFor } from "../game/navigation";
 import { listCoords, presentLevels, replaceStack } from "../lib/mapData";
 import type { StatusDef } from "../lib/status";
 import type { Coord, MapFile, TileDef } from "../lib/types";
@@ -57,13 +57,14 @@ export function findStranded(
   const origin = { x: start.x, y: start.y, z: start.z };
   const world = { board: withoutBodies(map, tilesById), traveller, tilesById, statusDefs };
 
+  const planner = plannerFor(world);
   const cells: Coord[] = [origin];
   const index = new Map<string, number>([[keyOf(origin), 0]]);
   const legs: Array<Array<{ to: number; by: StrandedWay }>> = [];
   const arrivals: number[][] = [[]];
   for (let at = 0; at < cells.length; at++) {
     const out: Array<{ to: number; by: StrandedWay }> = [];
-    for (const leg of navigationLegs(world, cells[at]!)) {
+    for (const leg of navigationLegs(world, cells[at]!, planner)) {
       const key = keyOf(leg.to);
       let to = index.get(key);
       if (to === undefined) {

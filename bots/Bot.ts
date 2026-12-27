@@ -2661,10 +2661,7 @@ function shootingGoal(
       if (away < nearest || away > farthest) return false;
       return hasLineOfSight(knowledge.board, knowledge.tilesById, cell, foe);
     },
-    estimate: (cell) => {
-      const away = Math.abs(cell.x - foe.x) + Math.abs(cell.y - foe.y);
-      return away > farthest ? Math.ceil(away - farthest) : 0;
-    },
+    estimate: (cell) => Math.max(0, Math.hypot(cell.x - foe.x, cell.y - foe.y) - farthest),
   };
 }
 

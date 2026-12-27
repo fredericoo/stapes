@@ -2947,7 +2947,7 @@ bottom.
 `canFly` and none of the walking rules apply to it: no climb band, no
 climb-from flags, no check on where a fall would end.
 
-A step is still one of the four directions. What flight adds is that the step
+A step is still one of the eight directions. What flight adds is that the step
 may end in the next column on the body's own level, the level below or the
 level above, so it climbs and dives on a diagonal and never straight up. A
 column one cell wide is therefore one it cannot rise in.
@@ -2989,6 +2989,49 @@ crosses any number of levels in one step.
 Before this a flier could enter open air on its own level and had no step that
 changed level, so a bat that followed somebody up a ramp and off the edge
 stayed at that height and could reach nobody below it.
+
+### A step can go diagonally, at the pace of a straight one
+
+A body steps in eight directions (`Octant`) and faces in four (`Direction`).
+`facingFor` turns one into the other: a diagonal is drawn from the side, east or
+west, because the art has no diagonal facings.
+
+- **A diagonal takes √2 times as long as a straight step**, because it covers √2
+  cells (`stepDurationMs`). It is counted from the whole ticks a straight step
+  lasts: a wolf's 140ms step ends on the fifth tick, at 167ms, so a diagonal
+  worked out from 140 would have made it a fifth faster that way.
+- **The time a diagonal runs past its tick goes to the next step**
+  (`ActorRuntime.strideCarryMs`). A player's is 283ms, 8.5 ticks. Rounded up to
+  nine every time, the server fell three cells behind the browser's prediction
+  in forty steps; "keeps up with a player who walks diagonally for a long way"
+  in `server/roundTrip.test.ts` catches it.
+- **Both cells beside a diagonal have to be ones the body could step into**, and
+  one of them has to lead on to the cell it ends in (`canWalkDiagonally`). So no
+  step cuts a wall's corner or slips between two walls that touch at one, and a
+  diagonal never reaches a cell two straight steps would not. The map relies on
+  the second: every barrier in it was built against four-way walking, and
+  `verify stranded` and `verify caves` count the same cells as before.
+- **Planners also refuse a diagonal that falls or that passes the corner of a
+  drop** (`StepPlanner.diagonals`). A player can still walk diagonally off a
+  ledge.
+- **A route costs √2 a diagonal, and its estimate is `walkDistance`.** Adding dx
+  and dy overestimates once diagonals exist, and a search with an estimate that
+  is too high returns routes that are not the shortest. Ranges a brain is
+  authored in (`within`, `cells`) still add dx and dy.
+- **The node budgets went up by half with it** (`PATH_MAX_NODES` 128 to 192 and
+  the rest in step). A search in eight directions covers more cells for the same
+  distance. On 1,153 random walks among walls, 128 nodes solved 987 where the
+  four-way search solved 996; 192 solve 997, in the same total time.
+  `StepPlanner` is what keeps the time level: it remembers each straight step
+  for the length of a search, since the diagonals beside it ask about it again.
+- **What is held on the screen becomes a world direction in one place**, `steer`
+  in `app/game/steering.ts`, for the keys and the touch pad alike. `CAMERA_TURN`
+  is the camera's turn in eighths: 0 now, and -1 for an isometric camera with
+  world north-west at the top of the screen. A route from a click is already in
+  world directions and skips it.
+- **A diagonal that is blocked slides**: `steer` lists its two sides after it, and
+  `chooseStep` takes the first that is open.
+- **Wandering, pushes, dashes and knockbacks are still four-way.**
 
 ### The topmost tile decides what a stack is
 
@@ -3936,7 +3979,7 @@ carry it.
     It does not show up in a tick: `bun scripts/bench-server.ts --scenario
     spread` reads 0.79ms at p50 with the rule and 0.78–0.85ms across baseline
     runs, which is the noise. A wander pays one `canWalk` per direction it has
-    not already refused as a ledge, against the up-to-128 nodes a chase pays.
+    not already refused as a ledge, against the up-to-768 nodes a chase pays.
   - *A brain can ask whether it is standing in one.* `in_harm` holds when the
     tile under the body would grant it a `bad` status on the standing clock:
     the same `standingGrant` the clock burns it with, less what would not
@@ -3959,7 +4002,7 @@ out of either reads as no route at all, deliberately: a half-explored search has
 a best-so-far cell it could head for, and walking towards that is exactly how a
 creature ends up pressed against the nearest wall having made progress.
 
-**The walk home has larger caps: `HOME_PATH_MAX_NODES` (512) and
+**The walk home has larger caps: `HOME_PATH_MAX_NODES` (768) and
 `HOME_DETOUR_SLACK` (48).** A chase is given up when it gets long; a walk home
 is not, and a resident led or knocked a screen away from its spot has a route
 longer than anything a chase searches for. With the chase's caps a beggar beaten
@@ -3970,14 +4013,14 @@ search costs about 55µs a node, so a failed walk home costs about 25ms against
 A successful one costs about one node per cell of route in the open, and up to
 a few hundred where a building is in the way.
 
-**A brain's chase searches 512 nodes, and each action can say otherwise.**
+**A brain's chase searches 768 nodes, and each action can say otherwise.**
 `step_toward`, `attack_range`, `step_away_from` and the `unreachable` condition
 take an optional `search`, in nodes, up to `MAX_SEARCH_NODES`. Left empty, a
-walk toward something uses `CHASE_MAX_NODES` (512) and running away uses
-`REFUGE_MAX_NODES` (64), so a chase can look further than a flight without an
-author touching either. `PATH_MAX_NODES` (128) is now only the clicked walk's
+walk toward something uses `CHASE_MAX_NODES` (768) and running away uses
+`REFUGE_MAX_NODES` (96), so a chase can look further than a flight without an
+author touching either. `PATH_MAX_NODES` (192) is now only the clicked walk's
 budget and the leg to a refuge already found. The detour slack scales with the
-budget (`detourSlackFor`, 16 steps per 128 nodes): with ramps between levels, a
+budget (`detourSlackFor`, 16 steps per 192 nodes): with ramps between levels, a
 creature shot from a ledge three cells away has a way up that is twenty or
 thirty steps long, and a bigger budget with the old 16-step slack still turned
 back at it. Give `unreachable` the same `search` as the step it guards, or it
@@ -4062,7 +4105,7 @@ cannot follow.
 
 ## A brain walk falls back to `planRoute`
 
-A creature's walk to a cell is `findPath`: it only walks, searches 512 nodes
+A creature's walk to a cell is `findPath`: it only walks, searches 768 nodes
 and gives up on a route more than 16 steps longer than the plan distance. That
 keeps a round of creature turns cheap, and it is enough for most walks. When
 it fails, `GameSession.planAround` asks `planRoute` (`app/game/navigation.ts`),
@@ -4585,7 +4628,7 @@ no heuristic to order a frontier by, therefore a flood rather than an A*.
   reached, when it is no longer further from the threat than the animal already
   is — which is what both "you got between us" and "you followed me" look like
   — or when there was nowhere better to begin with.
-- **`REFUGE_MAX_NODES` is 64, which is about six cells.** Enough to round the
+- **`REFUGE_MAX_NODES` is 96, which is about five cells.** Enough to round the
   corner of a building or find the gap in a fence, and nowhere near enough to
   know the layout of a town. That is the same limit `PATH_DETOUR_SLACK` puts on
   a chase, arrived at from the other side: a creature is allowed to see what is
@@ -20046,7 +20089,7 @@ treat one as a wall. A chunk absent on every level is one the bot has never
 seen, which is what exploring walks towards.
 
 **A route is `planRoute`, not `findPath`.** `findPath` is the creatures'
-search: 128 nodes, no ladders, and a drop only onto the goal. That limit keeps
+search: 192 nodes, no ladders, and a drop only onto the goal. That limit keeps
 a round of creature turns affordable, and a creature using it can never leave
 the tutorial. `app/game/navigation.ts` is a second search with a budget of
 40,000 nodes. It runs in the bot's process, so it costs the server nothing.
@@ -21826,7 +21869,7 @@ cells up to `MAX_KNOCKBACK_CELLS` (`app/lib/item.ts`). A creature's natural
 weapon is a weapon, so a creature can have one too. `GameSession.knockBack`
 applies it after the blow's damage and statuses, and only to a body still alive.
 
-**Which way.** Bodies move in four directions, so the direction is the axis on
+**Which way.** A blow sends a body in one of four directions, so the direction is the axis on
 which the target is further from where the blow came from
 (`knockbackDirections` in `app/game/knockback.ts`). On an exact diagonal the
 two axes are equal: east or west is tried first, and north or south is tried

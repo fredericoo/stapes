@@ -4,18 +4,20 @@ import { constantFormula } from "../lib/formula";
 import { DEFAULT_BATTLER } from "../lib/battler";
 import { DEFAULT_STATUS_SOURCE } from "../lib/status";
 import type { StatusDef, StatusTone } from "../lib/status";
-import type { Coord, Direction, MapFile, TileDef } from "../lib/types";
+import type { Coord, Octant, MapFile, TileDef } from "../lib/types";
 import { HEIGHT_PER_LEVEL } from "../lib/types";
 import {
   findPath,
   findRefuge,
   legCost,
+  reachableCells,
   PATH_MAX_NODES,
   REFUGE_MAX_NODES,
   type PathOutcome,
   type PathRefusal,
   type PathStep,
 } from "./pathfinding";
+import { cellKey } from "./pressurePlates";
 import { tile } from "../lib/testTile";
 
 const tiles: TileDef[] = [
@@ -156,7 +158,7 @@ function refusal(
   return found.ok ? null : found.why;
 }
 
-function walked(path: PathStep[] | null): Direction[] | null {
+function walked(path: PathStep[] | null): Octant[] | null {
   return path?.map((step) => step.direction) ?? null;
 }
 
@@ -218,7 +220,7 @@ describe("the box a rat could not get past", () => {
     const path = route(map, standing(0, 0), { x: 2, y: 0, z: 0 });
 
     expect(walked(path)).toHaveLength(3);
-    expect(walked(path)?.[0]).toMatch(/^[ns]$/);
+    expect(walked(path)?.[0]).toMatch(/^[ns]e?$/);
     expect(path?.at(-1)?.to.x).toBe(2);
   });
 
@@ -247,7 +249,7 @@ describe("heights", () => {
     const path = walked(route(map, standing(0, 0), { x: 2, y: 0, z: 0 }));
 
     expect(path).toHaveLength(3);
-    expect(path?.[0]).toMatch(/^[ns]$/);
+    expect(path?.[0]).toMatch(/^[ns]e?$/);
   });
 
   it("climbs to the floor above by the one route up", () => {
@@ -354,7 +356,7 @@ describe("a drop that has to be the destination", () => {
     );
 
     expect(walked(path)?.[0]).toBe("e");
-    expect(path).toHaveLength(8);
+    expect(walked(path)).toEqual(["e", "e", "e", "nw", "nw", "w"]);
   });
 });
 
@@ -366,7 +368,7 @@ describe("a cell that fires when you land on it", () => {
   it("goes round a flame rather than through it", () => {
     const legs = walked(route(inTheWay("flame"), standing(0, 0), { x: 3, y: 0, z: 0 }));
 
-    expect(legs?.[0]).toMatch(/^[ns]$/);
+    expect(legs?.[0]).toMatch(/^[ns]e?$/);
   });
 
   it("walks over a shrine, which is the same block with the other tone", () => {
@@ -384,7 +386,7 @@ describe("a cell that fires when you land on it", () => {
   it("goes round a portal, which no tone makes safe", () => {
     const legs = walked(route(inTheWay("portal"), standing(0, 0), { x: 3, y: 0, z: 0 }));
 
-    expect(legs?.[0]).toMatch(/^[ns]$/);
+    expect(legs?.[0]).toMatch(/^[ns]e?$/);
   });
 
   it("walks over a flame nobody is landing on to set off", () => {
@@ -398,7 +400,7 @@ describe("a cell that fires when you land on it", () => {
       return replaceStack(field(6), 1, 0, 0, [{ tileId: "grass" }, { tileId: "flame", castBy }]);
     }
 
-    function legs(map: MapFile, who?: string): Direction[] | null {
+    function legs(map: MapFile, who?: string): Octant[] | null {
       const from = standing(0, 0);
       const found = findPath(
         map,
@@ -416,16 +418,16 @@ describe("a cell that fires when you land on it", () => {
     });
 
     it("is still gone round by everybody else", () => {
-      expect(legs(litBy("somebody-else"), "rat")?.[0]).toMatch(/^[ns]$/);
+      expect(legs(litBy("somebody-else"), "rat")?.[0]).toMatch(/^[ns]e?$/);
     });
 
     it("is gone round by a search told nobody, as it always was", () => {
-      expect(legs(litBy("rat"))?.[0]).toMatch(/^[ns]$/);
+      expect(legs(litBy("rat"))?.[0]).toMatch(/^[ns]e?$/);
     });
   });
 
   describe("a body immune to what the cell gives", () => {
-    function legsOf(walker: TileDef, tileId: string): Direction[] | null {
+    function legsOf(walker: TileDef, tileId: string): Octant[] | null {
       const from = standing(0, 0);
       const found = findPath(
         inTheWay(tileId),
@@ -450,7 +452,7 @@ describe("a cell that fires when you land on it", () => {
     });
 
     it("still goes round a portal", () => {
-      expect(legsOf(salamander, "portal")?.[0]).toMatch(/^[ns]$/);
+      expect(legsOf(salamander, "portal")?.[0]).toMatch(/^[ns]e?$/);
     });
   });
 
@@ -484,7 +486,7 @@ describe("a cell that fires when you land on it", () => {
 
     const legs = walked(route(map, standing(0, 0), { x: 2, y: 0, z: 0 }));
 
-    expect(legs?.[0]).toMatch(/^[ns]$/);
+    expect(legs?.[0]).toMatch(/^[ns]e?$/);
   });
 
   describe("a drop that would land in one", () => {
@@ -853,6 +855,52 @@ describe("finding somewhere to run", () => {
   });
 });
 
+describe("walking diagonally", () => {
+  it("cuts straight across open ground", () => {
+    const legs = walked(route(field(6), standing(0, 0), { x: 3, y: 3, z: 0 }, { arrive: "on" }));
+
+    expect(legs).toEqual(["se", "se", "se"]);
+  });
+
+  it("does not zigzag where a straight walk is as short", () => {
+    const legs = walked(route(field(6), standing(0, 0), { x: 4, y: 0, z: 0 }, { arrive: "on" }));
+
+    expect(legs).toEqual(["e", "e", "e", "e"]);
+  });
+
+  it("goes round the corner of a wall rather than through it", () => {
+    const map = put(field(6), 1, 0, "wall");
+    const legs = walked(route(map, standing(0, 0), { x: 1, y: 1, z: 0 }, { arrive: "on" }));
+
+    expect(legs).toEqual(["s", "e"]);
+  });
+
+  it("finds no way between two walls that touch at a corner", () => {
+    let map = field(4);
+    for (const [x, y] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]) {
+      map = put(map, x!, y!, "wall");
+    }
+
+    expect(refusal(map, standing(0, 0), { x: 2, y: 2, z: 0 })).toBe("unreachable");
+  });
+
+  it("charges a diagonal the √2 it takes to walk", () => {
+    const start = { at: standing(0, 0), self: standing(0, 0) };
+    const reached = reachableCells(field(4), start, rat, tilesById, statusDefs, {
+      maxCost: 2,
+      maxNodes: 100,
+    });
+
+    expect(reached.get(cellKey({ x: 1, y: 1, z: 0 }))?.cost).toBeCloseTo(Math.SQRT2);
+    expect(reached.has(cellKey({ x: 2, y: 2, z: 0 }))).toBe(false);
+  });
+});
+
 describe("slow ground", () => {
   const half = 6;
   const from = standing(-3, 0);
@@ -874,7 +922,7 @@ describe("slow ground", () => {
   });
 
   it("wades straight across when the crossing is further off than that", () => {
-    const map = river(field(half), half, -1, 1, "mud", [-5]);
+    const map = river(field(half), half, -1, 1, "mud", [-6]);
 
     expect(walked(route(map, from, goal))).toEqual(["e", "e", "e", "e", "e", "e"]);
   });

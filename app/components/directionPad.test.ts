@@ -12,22 +12,22 @@ describe("directionAt", () => {
     expect(directionAt(-FAR, 0)).toBe("w");
   });
 
-  it("claims the corners outside the diamond", () => {
-    expect(directionAt(FAR, -FAR - 1)).toBe("n");
-    expect(directionAt(FAR + 1, -FAR)).toBe("e");
-    expect(directionAt(-FAR - 1, FAR)).toBe("w");
-    expect(directionAt(FAR, FAR + 1)).toBe("s");
+  it("reads the four diagonals", () => {
+    expect(directionAt(FAR, -FAR)).toBe("ne");
+    expect(directionAt(FAR, FAR)).toBe("se");
+    expect(directionAt(-FAR, FAR)).toBe("sw");
+    expect(directionAt(-FAR, -FAR)).toBe("nw");
   });
 
-  it("resolves the diagonals", () => {
-    for (const [dx, dy] of [
-      [FAR, FAR],
-      [FAR, -FAR],
-      [-FAR, FAR],
-      [-FAR, -FAR],
-    ]) {
-      expect(directionAt(dx!, dy!)).not.toBeNull();
-    }
+  it("gives each direction an eighth of the pad", () => {
+    const at = (degrees: number) => {
+      const radians = (degrees * Math.PI) / 180;
+      return directionAt(Math.sin(radians) * FAR, -Math.cos(radians) * FAR);
+    };
+    expect([-22, 22].map(at)).toEqual(["n", "n"]);
+    expect([23, 67].map(at)).toEqual(["ne", "ne"]);
+    expect([-23, -67].map(at)).toEqual(["nw", "nw"]);
+    expect([158, 202].map(at)).toEqual(["s", "s"]);
   });
 
   it("ignores a thumb resting in the middle", () => {

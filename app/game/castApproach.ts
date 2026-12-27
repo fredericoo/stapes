@@ -4,6 +4,12 @@ import type { Reach } from "../lib/item";
 import { getStack } from "../lib/mapData";
 import type { Coord, MapFile, TileDef } from "../lib/types";
 
+/**
+ * How much longer than a straight line a walk in eight directions can be. It
+ * is longest at 22.5 degrees, halfway between a straight step and a diagonal.
+ */
+const LONGEST_WALK_PER_CELL = 1 / Math.cos(Math.PI / 8);
+
 type Standing = Coord & { stackIndex: number };
 
 export type CastAim = {
@@ -23,8 +29,7 @@ export function castReaching(
   aim: () => CastAim,
 ): Reaching {
   return {
-    /** `reach.cells` is a straight line and `within` counts grid steps, the longest of which is the diagonal. */
-    within: Math.floor(reach.cells * Math.SQRT2),
+    within: reach.cells * LONGEST_WALK_PER_CELL,
     accepts: (cell) => {
       const { map, self, target } = aim();
       if (!target) return false;

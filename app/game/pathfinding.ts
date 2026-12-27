@@ -1,16 +1,16 @@
 import {
   canFlyFrom,
-  canWalkOnto,
-  DIR_DELTA,
   findLandingAbs,
   flies,
   groundWalkSpeedPercent,
+  sidesOf,
   standingSurfacesBetween,
   standingAbs,
-  surfacesInClimbBand,
+  StepPlanner,
   wadesAt,
 } from "./movement";
 import { FAILED_ROUTE_MEMORY_MS } from "./constants";
+import { walkDistance } from "./distance";
 import { cellKey } from "./pressurePlates";
 import { getStack, viewWithoutTileAt } from "../lib/mapData";
 import { clampWalkSpeedPercent } from "../lib/walkSpeed";
@@ -19,22 +19,22 @@ import { sparesStander } from "./conjured";
 import { isImmune, resolveBattler } from "../lib/battler";
 import type { StatusDef } from "../lib/status";
 import { fitsAtElevation } from "../lib/validation";
-import type { Coord, Direction, MapFile, TileDef } from "../lib/types";
-import { DIRECTIONS } from "../lib/types";
+import type { Coord, MapFile, Octant, TileDef } from "../lib/types";
+import { DIRECTIONS, OCTANTS } from "../lib/types";
 
-export const PATH_MAX_NODES = 128;
+export const PATH_MAX_NODES = 192;
 
 export const PATH_DETOUR_SLACK = 16;
 
-export const HOME_PATH_MAX_NODES = 512;
+export const HOME_PATH_MAX_NODES = 768;
 
 export const HOME_DETOUR_SLACK = 48;
 
-export const CHASE_MAX_NODES = 512;
+export const CHASE_MAX_NODES = 768;
 
 /**
  * A brain that searches further is allowed a longer way round in the same
- * proportion as the default search: 16 steps of detour for 128 nodes. A
+ * proportion as the default search: 16 steps of detour for 192 nodes. A
  * larger budget with the default slack would still turn back at a ramp.
  */
 export function detourSlackFor(maxNodes: number): number {
@@ -50,7 +50,7 @@ export function failedRouteMemoryMs(maxNodes: number): number {
   return (FAILED_ROUTE_MEMORY_MS * Math.max(maxNodes, PATH_MAX_NODES)) / PATH_MAX_NODES;
 }
 
-export type PathStep = { direction: Direction; to: Coord };
+export type PathStep = { direction: Octant; to: Coord };
 
 export type PathStart = {
   at: Coord;
@@ -63,8 +63,8 @@ export type PathRefusal = "unreachable" | "detour" | "budget";
 export type PathOutcome = { ok: true; route: PathStep[] } | { ok: false; why: PathRefusal };
 
 /**
- * Arrives on the first cell `accepts` takes. `within` must bound the steps from
- * any accepted cell to the goal: the search's estimate subtracts it, and an
+ * Arrives on the first cell `accepts` takes. `within` must bound the
+ * `walkDistance` from any accepted cell to the goal: the search's estimate subtracts it, and an
  * accepted cell further out may come back by a longer route or be pruned.
  */
 export type Reaching = { within: number; accepts: (at: Coord) => boolean };
@@ -99,9 +99,11 @@ function sameCell(a: Coord, b: Coord): boolean {
 const NOTHING_ASKED_FOR = () => false;
 
 function arrived(at: Coord, goal: Coord, arrive: Arrival): boolean {
-  const steps = stepsApart(at, goal);
-  if (typeof arrive === "object") return steps <= arrive.within && arrive.accepts(at);
+  if (typeof arrive === "object") {
+    return walkDistance(at, goal) <= arrive.within && arrive.accepts(at);
+  }
   if (at.z !== goal.z) return false;
+  const steps = stepsApart(at, goal);
   return arrive === "on" ? steps === 0 : steps <= 1;
 }
 
@@ -111,9 +113,9 @@ function arrived(at: Coord, goal: Coord, arrive: Arrival): boolean {
  * crosses any number of levels in one step, so the bound is not asked of it.
  */
 function remaining(at: Coord, goal: Coord, arrive: Arrival, flying: boolean): number {
-  const steps = stepsApart(at, goal);
-  if (typeof arrive === "object") return Math.max(0, steps - arrive.within);
-  const across = arrive === "on" ? steps : Math.max(0, steps - 1);
+  const walk = walkDistance(at, goal);
+  if (typeof arrive === "object") return Math.max(0, walk - arrive.within);
+  const across = arrive === "on" ? walk : Math.max(0, walk - 1);
   return flying ? Math.max(across, Math.abs(at.z - goal.z)) : across;
 }
 
@@ -252,9 +254,15 @@ export function legCost(map: MapFile, from: Coord, tilesById: Record<string, Til
   return Math.max(1, 1 / (1 + clampWalkSpeedPercent(percent) / 100));
 }
 
+/** What a step costs over a straight one: a diagonal covers √2 cells at the same pace. */
+export function lengthOf(direction: Octant): number {
+  return sidesOf(direction) ? Math.SQRT2 : 1;
+}
+
 function neighbours(
   map: MapFile,
   at: Coord,
+  planner: StepPlanner,
   tileDef: TileDef,
   tilesById: Record<string, TileDef>,
   mayDropTo: ((landing: Coord) => boolean) | null,
@@ -262,40 +270,28 @@ function neighbours(
 ): PathStep[] {
   if (flies(tileDef)) return flights(map, at, tileDef, tilesById, avoid);
 
-  const fromAbs = standingAbs(map, at.x, at.y, at.z, NOBODY_IN_THIS_STACK, tilesById);
   const out: PathStep[] = [];
+  const from = planner.cell(at);
 
   for (const direction of DIRECTIONS) {
-    const { dx, dy } = DIR_DELTA[direction];
-    const x = at.x + dx;
-    const y = at.y + dy;
+    const { to, grounded } = planner.step(from, direction);
+    if (!to) continue;
 
-    const band = surfacesInClimbBand(map, { x: at.x, y: at.y, abs: fromAbs }, x, y, tilesById);
-    const grounded = band.length > 0;
-    const mayFallTo = grounded ? null : mayDropTo;
-    if (!grounded && !mayFallTo) continue;
-
-    const check = canWalkOnto(
-      map,
-      { ...at, stackIndex: NOBODY_IN_THIS_STACK },
-      fromAbs,
-      band,
-      direction,
-      tileDef,
-      tilesById,
-    );
-    if (!check.ok) continue;
-
-    if (mayFallTo) {
-      const landing = dropLanding(map, x, y, fromAbs, tileDef, tilesById);
-      if (!landing || !mayFallTo(landing)) continue;
+    if (!grounded) {
+      if (!mayDropTo) continue;
+      const landing = dropLanding(map, to.x, to.y, from.abs, tileDef, tilesById);
+      if (!landing || !mayDropTo(landing)) continue;
       if (avoid(landing)) continue;
       out.push({ direction, to: landing });
       continue;
     }
 
-    if (avoid(check.to)) continue;
-    out.push({ direction, to: check.to });
+    if (avoid(to)) continue;
+    out.push({ direction, to });
+  }
+
+  for (const step of planner.diagonals(from)) {
+    if (!avoid(step.to)) out.push(step);
   }
 
   return out;
@@ -312,7 +308,7 @@ function flights(
 ): PathStep[] {
   const out: PathStep[] = [];
   const fromAbs = standingAbs(map, at.x, at.y, at.z, NOBODY_IN_THIS_STACK, tilesById);
-  for (const direction of DIRECTIONS) {
+  for (const direction of OCTANTS) {
     for (const rise of FLIGHT_LEVELS) {
       const check = canFlyFrom(map, at, fromAbs, direction, tileDef, tilesById, at.z + rise);
       if (check.ok && !avoid(check.to)) out.push({ direction, to: check.to });
@@ -329,6 +325,8 @@ type Node = {
   step: PathStep | null;
 };
 
+const COST_SLACK = 1e-9;
+
 class Frontier {
   private heap: Node[] = [];
 
@@ -336,8 +334,13 @@ class Frontier {
     return this.heap.length === 0;
   }
 
+  /**
+   * Sums of √2 taken in different orders differ in the last bits. Compared
+   * exactly, two equally good routes would not tie, and the search would
+   * spread over all of them instead of following one to the goal.
+   */
   private before(a: Node, b: Node): boolean {
-    return a.f === b.f ? a.g > b.g : a.f < b.f;
+    return Math.abs(a.f - b.f) < COST_SLACK ? a.g > b.g : a.f < b.f;
   }
 
   push(node: Node) {
@@ -385,7 +388,7 @@ function exhausted(pruned: boolean): PathOutcome {
   return { ok: false, why: pruned ? "detour" : "unreachable" };
 }
 
-export const REFUGE_MAX_NODES = 64;
+export const REFUGE_MAX_NODES = 96;
 
 export type RefugeOptions = {
   drops?: Drops;
@@ -400,6 +403,11 @@ type Refuge = {
   away: number;
   hidden: boolean;
 };
+
+/** In whole steps, so that of two cells about as far away the hidden one is chosen. */
+function wholeSteps(a: Coord, b: Coord): number {
+  return Math.round(walkDistance(a, b));
+}
 
 export function findRefuge(
   map: MapFile,
@@ -430,6 +438,7 @@ export function findRefuge(
     NOTHING_ASKED_FOR,
   );
 
+  const planner = new StepPlanner(board, tileDef, tilesById);
   const frontier = new Frontier();
   const best = new Map<string, number>();
   const root: Node = { at: from, g: 0, f: 0, cameFrom: null, step: null };
@@ -438,7 +447,7 @@ export function findRefuge(
 
   let refuge: Refuge = {
     node: root,
-    away: stepsApart(from, threat),
+    away: wholeSteps(from, threat),
     hidden: opts.seenFrom ? !opts.seenFrom(from) : false,
   };
 
@@ -447,7 +456,7 @@ export function findRefuge(
     if (!node) break;
     if (node.g > (best.get(cellKey(node.at)) ?? Infinity)) continue;
 
-    const away = stepsApart(node.at, threat);
+    const away = wholeSteps(node.at, threat);
     if (away >= refuge.away) {
       const hidden = opts.seenFrom ? !opts.seenFrom(node.at) : false;
       if (away > refuge.away || (hidden && !refuge.hidden)) {
@@ -456,10 +465,10 @@ export function findRefuge(
     }
 
     const cost = legCost(board, node.at, tilesById);
-    for (const step of neighbours(board, node.at, tileDef, tilesById, mayDropTo, avoid)) {
+    for (const step of neighbours(board, node.at, planner, tileDef, tilesById, mayDropTo, avoid)) {
       const key = cellKey(step.to);
-      const g = node.g + cost;
-      if (g >= (best.get(key) ?? Infinity)) continue;
+      const g = node.g + cost * lengthOf(step.direction);
+      if (g >= (best.get(key) ?? Infinity) - COST_SLACK) continue;
       best.set(key, g);
       frontier.push({ at: step.to, g, f: g, cameFrom: node, step });
     }
@@ -505,6 +514,7 @@ export function reachableCells(
     NOTHING_ASKED_FOR,
   );
 
+  const planner = new StepPlanner(board, tileDef, tilesById);
   const frontier = new Frontier();
   const reached = new Map<string, ReachedCell>();
   frontier.push({ at: from, g: 0, f: 0, cameFrom: null, step: null });
@@ -515,13 +525,14 @@ export function reachableCells(
     if (!node) break;
     if (node.g > (reached.get(cellKey(node.at))?.cost ?? Infinity)) continue;
 
-    const legs = neighbours(board, node.at, tileDef, tilesById, null, avoid);
+    const legs = neighbours(board, node.at, planner, tileDef, tilesById, null, avoid);
     if (legs.length === 0) continue;
-    const g = node.g + legCost(board, node.at, tilesById);
-    if (g > opts.maxCost) continue;
+    const cost = legCost(board, node.at, tilesById);
     for (const step of legs) {
+      const g = node.g + cost * lengthOf(step.direction);
+      if (g > opts.maxCost) continue;
       const key = cellKey(step.to);
-      if (g >= (reached.get(key)?.cost ?? Infinity)) continue;
+      if (g >= (reached.get(key)?.cost ?? Infinity) - COST_SLACK) continue;
       reached.set(key, { at: step.to, cost: g });
       frontier.push({ at: step.to, g, f: g, cameFrom: null, step });
     }
@@ -564,6 +575,7 @@ export function findPath(
   const budget = opts.maxNodes ?? PATH_MAX_NODES;
   const flying = flies(tileDef);
   const longest = remaining(from, goal, arrive, flying) + (opts.detourSlack ?? PATH_DETOUR_SLACK);
+  const planner = new StepPlanner(board, tileDef, tilesById);
   const frontier = new Frontier();
   const best = new Map<string, number>();
   let pruned = false;
@@ -590,12 +602,12 @@ export function findPath(
 
     if (arrived(node.at, goal, arrive)) return { ok: true, route: unwind(node) };
 
-    const legs = neighbours(board, node.at, tileDef, tilesById, mayDropTo, avoid);
+    const legs = neighbours(board, node.at, planner, tileDef, tilesById, mayDropTo, avoid);
     const cost = legs.length > 0 ? legCost(board, node.at, tilesById) : 0;
     for (const step of legs) {
       const key = cellKey(step.to);
-      const g = node.g + cost;
-      if (g >= (best.get(key) ?? Infinity)) continue;
+      const g = node.g + cost * lengthOf(step.direction);
+      if (g >= (best.get(key) ?? Infinity) - COST_SLACK) continue;
       const f = g + remaining(step.to, goal, arrive, flying);
       if (f > longest) {
         pruned = true;

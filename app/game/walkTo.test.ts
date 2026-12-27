@@ -3,7 +3,7 @@ import { emptyMap, replaceStack } from "../lib/mapData";
 import { constantFormula } from "../lib/formula";
 import { DEFAULT_STATUS_SOURCE } from "../lib/status";
 import type { StatusDef } from "../lib/status";
-import type { Coord, Direction, MapFile, TileDef } from "../lib/types";
+import type { Coord, Octant, MapFile, TileDef } from "../lib/types";
 import { HEIGHT_PER_LEVEL } from "../lib/types";
 import type { GameInput } from "./GameSession";
 import { PLAYER_TILE_ID } from "./constants";
@@ -143,7 +143,7 @@ function walker() {
     walk,
     input,
     asked,
-    last(): Direction[] | null {
+    last(): Octant[] | null {
       return asked.at(-1)?.directions ?? null;
     },
   };
@@ -164,7 +164,7 @@ describe("setting off", () => {
 
     walk.start(ground(2, 0), view(put(field(6), 1, 0, "crate")));
 
-    expect(last()?.[0]).toMatch(/^[ns]$/);
+    expect(last()?.[0]).toMatch(/^[ns]e?$/);
   });
 
   it("stands still when the cell clicked is the one it is standing in", () => {
@@ -270,7 +270,7 @@ describe("a board that moves under a walk", () => {
 
     walk.tick(view(put(field(6), 1, 0, "crate")));
 
-    expect(last()?.[0]).toMatch(/^[ns]$/);
+    expect(last()?.[0]).toMatch(/^[ns]e?$/);
   });
 
   it("stops on its own once it is standing on the cell", () => {
@@ -356,7 +356,7 @@ describe("clicking something you cannot stand on", () => {
     walk.start({ x: 2, y: 0, z: 0, stackIndex: 1 }, view(map));
 
     expect(walk.walking).toBe(true);
-    expect(last()?.[0]).toMatch(/^[ns]$/);
+    expect(last()?.[0]).toMatch(/^[ns]e?$/);
   });
 });
 
@@ -678,7 +678,7 @@ describe("a clicked walk past a flame", () => {
 
     walk.start(ground(3, 0), view(put(field(6), 1, 0, "flame")));
 
-    expect(last()?.[0]).toMatch(/^[ns]$/);
+    expect(last()?.[0]).toMatch(/^[ns]e?$/);
   });
 
   it("walks into one that was clicked, because that is what was asked for", () => {

@@ -3,8 +3,8 @@ import { canWalk } from "./movement";
 
 /**
  * The ways a body at `target` is sent by a blow from `origin`, first choice
- * first. Bodies move in four directions, so an exact diagonal has two equally
- * good answers: east or west is tried first, and north or south takes its
+ * first. A blow sends a body in one of four directions, so an exact diagonal
+ * has two equally good answers: east or west is tried first, and north or south takes its
  * place only when that way is closed.
  */
 export function knockbackDirections(

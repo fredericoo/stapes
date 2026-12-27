@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Direction } from "../lib/types";
+import { DIR_DELTA, sidesOf } from "../game/movement";
+import { OCTANTS, type Direction, type Octant } from "../lib/types";
 
 const MIN_TOUCH_TARGET_PX = 44;
 
@@ -13,14 +14,16 @@ const KNOB_SIZE_RATIO = 0.34;
 
 const DEAD_ZONE_PX = 8;
 
+const OCTANT_RADIANS = (Math.PI * 2) / OCTANTS.length;
+
 export function directionAt(
   dx: number,
   dy: number,
   deadZonePx: number = DEAD_ZONE_PX,
-): Direction | null {
+): Octant | null {
   if (Math.hypot(dx, dy) < deadZonePx) return null;
-  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? "e" : "w";
-  return dy > 0 ? "s" : "n";
+  const eighths = Math.round(Math.atan2(dx, -dy) / OCTANT_RADIANS);
+  return OCTANTS[(eighths + OCTANTS.length) % OCTANTS.length]!;
 }
 
 const ARROWS: {
@@ -43,20 +46,34 @@ function placeOnDisc(dx: number, dy: number, radiusRatio: number) {
   };
 }
 
+/** Where the knob sits: the same distance out whichever way it points. */
+function knobAt(direction: Octant | null) {
+  if (!direction) return { dx: 0, dy: 0 };
+  const { dx, dy } = DIR_DELTA[direction];
+  const length = Math.hypot(dx, dy);
+  return { dx: dx / length, dy: dy / length };
+}
+
+/** A diagonal lights the two arrows it lies between. */
+function lights(active: Octant | null, arrow: Direction): boolean {
+  if (!active) return false;
+  return active === arrow || (sidesOf(active)?.includes(arrow) ?? false);
+}
+
 export function DirectionPad({
   onPress,
   onRelease,
 }: {
-  onPress: (direction: Direction) => void;
-  onRelease: (direction: Direction) => void;
+  onPress: (direction: Octant) => void;
+  onRelease: (direction: Octant) => void;
 }) {
   const padRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<Direction | null>(null);
-  const activeRef = useRef<Direction | null>(null);
+  const [active, setActive] = useState<Octant | null>(null);
+  const activeRef = useRef<Octant | null>(null);
   const pointerRef = useRef<number | null>(null);
 
   const steerTo = useCallback(
-    (next: Direction | null) => {
+    (next: Octant | null) => {
       const previous = activeRef.current;
       if (previous === next) return;
       if (previous) onRelease(previous);
@@ -67,7 +84,7 @@ export function DirectionPad({
     [onPress, onRelease],
   );
 
-  const steered = ARROWS.find((arrow) => arrow.direction === active) ?? null;
+  const knob = knobAt(active);
 
   const steerToPoint = (element: HTMLElement, clientX: number, clientY: number) => {
     const rect = element.getBoundingClientRect();
@@ -153,7 +170,7 @@ export function DirectionPad({
         style={{
           width: `${KNOB_SIZE_RATIO * 100}%`,
           height: `${KNOB_SIZE_RATIO * 100}%`,
-          ...placeOnDisc(steered?.dx ?? 0, steered?.dy ?? 0, KNOB_TRAVEL_RATIO),
+          ...placeOnDisc(knob.dx, knob.dy, KNOB_TRAVEL_RATIO),
         }}
       />
 
@@ -162,11 +179,11 @@ export function DirectionPad({
           key={direction}
           type="button"
           aria-label={label}
-          aria-pressed={active === direction}
+          aria-pressed={lights(active, direction)}
           className={[
             "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-lg leading-none",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-            active === direction ? "text-paper" : "text-paper/50",
+            lights(active, direction) ? "text-paper" : "text-paper/50",
           ].join(" ")}
           style={placeOnDisc(dx, dy, ARROW_RADIUS_RATIO)}
           onKeyDown={(e) => {

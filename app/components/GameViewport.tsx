@@ -18,7 +18,7 @@ import { itemUseFor } from "../game/itemUse";
 import type { ItemInstance } from "../lib/itemInstance";
 import type { MasteryXp } from "../lib/mastery";
 import { NO_VITALS, type Vitals } from "../game/GameSession";
-import type { Direction, TileDef, TilesetDef } from "../lib/types";
+import type { Octant, TileDef, TilesetDef } from "../lib/types";
 import { useCoarsePointer, useMediaQuery } from "../lib/useMediaQuery";
 import { TalkAnchorChannel } from "../render/talkBubble";
 import { tilesByIdFromList } from "../lib/validation";
@@ -116,8 +116,8 @@ export function GameViewport({
 }: {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   labelRef?: React.RefObject<HTMLDivElement | null>;
-  onDirectionPress: (direction: Direction) => void;
-  onDirectionRelease: (direction: Direction) => void;
+  onDirectionPress: (direction: Octant) => void;
+  onDirectionRelease: (direction: Octant) => void;
   onSay?: (text: string) => void;
   onPvp?: (on: boolean) => void;
   onTypingChange?: (typing: boolean) => void;

@@ -33,7 +33,7 @@ import type { ObjectRef } from "../game/affordances";
 import type { OpenedContainer, SlotRef } from "../game/itemMoves";
 import type { CraftingWindow } from "../game/craft";
 import { beltSpell, type CastSlot, type SpellButton, spellPress } from "../game/casting";
-import type { Direction, TileDef, TilesetDef } from "../lib/types";
+import type { Octant, TileDef, TilesetDef } from "../lib/types";
 import {
   CLOSE_MAINTENANCE,
   CLOSE_OUTDATED_CLIENT,
@@ -119,8 +119,8 @@ export function WorldPage({
   const rendererRef = useRef<GameRenderer | null>(null);
   const inputRef = useRef<HeldDirections | null>(null);
   const sessionRef = useRef<RemoteSession | null>(null);
-  const pressDirection = useCallback((d: Direction) => inputRef.current?.press(d), []);
-  const releaseDirection = useCallback((d: Direction) => inputRef.current?.release(d), []);
+  const pressDirection = useCallback((d: Octant) => inputRef.current?.press(d), []);
+  const releaseDirection = useCallback((d: Octant) => inputRef.current?.release(d), []);
   const say = useCallback((text: string) => sessionRef.current?.say(text), []);
   const setPvp = useCallback((on: boolean) => {
     sessionRef.current?.setPvp(on);

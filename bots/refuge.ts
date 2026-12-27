@@ -1,3 +1,4 @@
+import { walkDistance } from "../app/game/distance";
 import { PLAYER_TILE_ID } from "../app/game/constants";
 import type { ActorSnapshot } from "../app/game/GameSession";
 import type { NavGoal } from "../app/game/navigation";
@@ -75,7 +76,7 @@ export function refugeFor(ground: Ground, self: Coord): Coord | null {
 export function havenGoal(at: Coord): NavGoal {
   return {
     reached: (cell) => cell.z === at.z && steps(cell, at) <= HAVEN_CELLS,
-    estimate: (cell) => Math.max(0, steps(cell, at) - HAVEN_CELLS),
+    estimate: (cell) => Math.max(0, walkDistance(cell, at) - HAVEN_CELLS),
   };
 }
 

@@ -1,18 +1,21 @@
 import { canTeleportFrom, teleportFits, type ObjectRef } from "./affordances";
+import { walkDistance } from "./distance";
 import {
   canWalk,
   DIR_DELTA,
+  flies,
   listStandingSurfaces,
-  standingAbs,
+  type PlannedStep,
+  StepPlanner,
   surfacesInClimbBand,
 } from "./movement";
-import { dropLanding, legCost, unsafeToStepOn } from "./pathfinding";
+import { dropLanding, legCost, lengthOf, unsafeToStepOn } from "./pathfinding";
 import { cellKey } from "./pressurePlates";
 import { getStack, replaceStack } from "../lib/mapData";
 import { resolveSwitch, resolveTeleport } from "../lib/interactions";
 import type { StatusDef } from "../lib/status";
 import { DIRECTIONS, HEIGHT_PER_LEVEL, resolveIntangible } from "../lib/types";
-import type { Coord, Direction, MapFile, PlacedTile, TileDef } from "../lib/types";
+import type { Coord, Direction, MapFile, Octant, PlacedTile, TileDef } from "../lib/types";
 
 export const NAVIGATION_MAX_NODES = 40_000;
 
@@ -37,7 +40,7 @@ export const USE_COST = 2;
 export type NavLeg =
   | {
       readonly kind: "walk";
-      readonly direction: Direction;
+      readonly direction: Octant;
       readonly to: Coord;
       readonly drop: boolean;
       readonly opens: ObjectRef | null;
@@ -71,8 +74,7 @@ export function cellGoal(at: Coord, arrive: "on" | "beside" = "on"): NavGoal {
     reached: (cell) =>
       cell.z === at.z &&
       Math.abs(cell.x - at.x) + Math.abs(cell.y - at.y) <= (arrive === "on" ? 0 : 1),
-    estimate: (cell) =>
-      Math.max(0, Math.abs(cell.x - at.x) + Math.abs(cell.y - at.y) - (arrive === "on" ? 0 : 1)),
+    estimate: (cell) => Math.max(0, walkDistance(cell, at) - (arrive === "on" ? 0 : 1)),
   };
 }
 
@@ -168,49 +170,69 @@ function walkThroughDoor(
   return null;
 }
 
-function walkLegs(world: NavWorld, at: Coord): NavLeg[] {
+function walkLegs(world: NavWorld, at: Coord, planner: StepPlanner): NavLeg[] {
   const { board, tilesById, traveller } = world;
-  const fromAbs = standingAbs(board, at.x, at.y, at.z, NOBODY_IN_THIS_STACK, tilesById);
   const out: NavLeg[] = [];
 
+  const arrive = (direction: Octant, to: Coord, drop: boolean, opens: ObjectRef | null) => {
+    if (hurtsOnArrival(world, to)) return;
+    const ported = stepTeleportFrom(world, to);
+    const landed = ported ? settleAt(world, ported) : to;
+    if (landed) out.push({ kind: "walk", direction, to: landed, drop, opens });
+  };
+
+  const from = planner.cell(at);
+  const fromAbs = from.abs;
   for (const direction of DIRECTIONS) {
-    const { dx, dy } = DIR_DELTA[direction];
-    const x = at.x + dx;
-    const y = at.y + dy;
-    const check = canWalk(
-      board,
-      { ...at, stackIndex: NOBODY_IN_THIS_STACK },
-      direction,
-      traveller,
-      tilesById,
-    );
+    const planned = flies(traveller)
+      ? flownStep(world, at, fromAbs, direction)
+      : planner.step(from, direction);
+    let { to, grounded } = planned;
     let opens: ObjectRef | null = null;
-    let to: Coord;
     let through = board;
-    if (check.ok) {
-      to = check.to;
-    } else {
+    if (!to) {
       const door = walkThroughDoor(world, at, direction);
       if (!door) continue;
       to = door.to;
       opens = door.opens;
       through = door.board;
+      grounded = groundWithinStep(through, at, fromAbs, to, tilesById);
     }
 
-    const grounded =
-      surfacesInClimbBand(through, { x: at.x, y: at.y, abs: fromAbs }, x, y, tilesById).length > 0;
     if (!grounded) {
-      const landing = dropLanding(through, x, y, fromAbs, traveller, tilesById);
+      const landing = dropLanding(through, to.x, to.y, fromAbs, traveller, tilesById);
       if (!landing) continue;
       to = landing;
     }
-    if (hurtsOnArrival(world, to)) continue;
-    const ported = stepTeleportFrom(world, to);
-    const landed = ported ? settleAt(world, ported) : to;
-    if (!landed) continue;
-    out.push({ kind: "walk", direction, to: landed, drop: !grounded, opens });
+    arrive(direction, to, !grounded, opens);
   }
+
+  if (flies(traveller)) return out;
+  for (const step of planner.diagonals(from)) arrive(step.direction, step.to, false, null);
   return out;
+}
+
+function groundWithinStep(
+  board: MapFile,
+  at: Coord,
+  fromAbs: number,
+  to: Coord,
+  tilesById: Record<string, TileDef>,
+): boolean {
+  const from = { x: at.x, y: at.y, abs: fromAbs };
+  return surfacesInClimbBand(board, from, to.x, to.y, tilesById).length > 0;
+}
+
+function flownStep(
+  { board, traveller, tilesById }: NavWorld,
+  at: Coord,
+  fromAbs: number,
+  direction: Direction,
+): PlannedStep {
+  const from = { ...at, stackIndex: NOBODY_IN_THIS_STACK };
+  const flown = canWalk(board, from, direction, traveller, tilesById);
+  if (!flown.ok) return { to: null, grounded: false };
+  return { to: flown.to, grounded: groundWithinStep(board, at, fromAbs, flown.to, tilesById) };
 }
 
 /**
@@ -260,14 +282,24 @@ function throughDoorway(world: NavWorld, at: Coord): NavWorld {
   return world;
 }
 
-export function navigationLegs(world: NavWorld, at: Coord): NavLeg[] {
+/** One per search over a world whose board does not change while it runs. */
+export function plannerFor(world: NavWorld): StepPlanner {
+  return new StepPlanner(world.board, world.traveller, world.tilesById);
+}
+
+export function navigationLegs(
+  world: NavWorld,
+  at: Coord,
+  planner: StepPlanner = plannerFor(world),
+): NavLeg[] {
   const open = throughDoorway(world, at);
-  return [...walkLegs(open, at), ...useLegs(open, at)];
+  const steps = open === world ? planner : plannerFor(open);
+  return [...walkLegs(open, at, steps), ...useLegs(open, at)];
 }
 
 function costOf(world: NavWorld, from: Coord, leg: NavLeg): number {
   if (leg.kind === "use") return USE_COST + (world.penalty?.(leg.to) ?? 0);
-  const walk = legCost(world.board, from, world.tilesById);
+  const walk = legCost(world.board, from, world.tilesById) * lengthOf(leg.direction);
   const extra = world.penalty?.(leg.to) ?? 0;
   return walk + (leg.drop ? DROP_COST : 0) + (leg.opens ? USE_COST : 0) + extra;
 }
@@ -332,6 +364,7 @@ export class RouteSearch {
   private readonly frontier = new Frontier();
   private readonly best = new Map<string, number>();
   private readonly longest: number;
+  private readonly planner: StepPlanner;
   private expanded = 0;
   private outcome: NavOutcome | null = null;
 
@@ -342,6 +375,7 @@ export class RouteSearch {
     private readonly maxNodes = NAVIGATION_MAX_NODES,
     detourSlack = Infinity,
   ) {
+    this.planner = plannerFor(world);
     this.longest = goal.estimate(from) + detourSlack;
     this.frontier.push({ at: from, g: 0, f: goal.estimate(from), cameFrom: null, leg: null });
     this.best.set(cellKey(from), 0);
@@ -361,7 +395,7 @@ export class RouteSearch {
       if (node.g > (best.get(cellKey(node.at)) ?? Infinity)) continue;
       if (goal.reached(node.at)) return this.finish({ ok: true, legs: unwind(node) });
 
-      for (const leg of navigationLegs(world, node.at)) {
+      for (const leg of navigationLegs(world, node.at, this.planner)) {
         const key = cellKey(leg.to);
         const g = node.g + costOf(world, node.at, leg);
         if (g >= (best.get(key) ?? Infinity)) continue;
@@ -408,6 +442,7 @@ export function planBestRoute(
   within: (cell: Coord) => boolean,
   maxNodes = NAVIGATION_MAX_NODES,
 ): { to: Coord; legs: NavLeg[] } | null {
+  const planner = plannerFor(world);
   const frontier = new Frontier();
   const best = new Map<string, number>();
   frontier.push({ at: from, g: 0, f: 0, cameFrom: null, leg: null });
@@ -421,7 +456,7 @@ export function planBestRoute(
     const rated = score(node.at);
     if (rated > (chosen?.score ?? -Infinity)) chosen = { node, score: rated };
 
-    for (const leg of navigationLegs(world, node.at)) {
+    for (const leg of navigationLegs(world, node.at, planner)) {
       if (!within(leg.to)) continue;
       const key = cellKey(leg.to);
       const g = node.g + costOf(world, node.at, leg);
@@ -444,6 +479,7 @@ function unwind(node: Node): NavLeg[] {
  * `verify caves` checks the underground with.
  */
 export function reachableCells(world: NavWorld, starts: readonly Coord[]): Map<string, Coord> {
+  const planner = plannerFor(world);
   const seen = new Map<string, Coord>();
   const queue: Coord[] = [];
   for (const start of starts) {
@@ -453,7 +489,7 @@ export function reachableCells(world: NavWorld, starts: readonly Coord[]): Map<s
     queue.push(start);
   }
   for (let head = 0; head < queue.length; head++) {
-    for (const leg of navigationLegs(world, queue[head]!)) {
+    for (const leg of navigationLegs(world, queue[head]!, planner)) {
       const key = cellKey(leg.to);
       if (seen.has(key)) continue;
       seen.set(key, leg.to);
