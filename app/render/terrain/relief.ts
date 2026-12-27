@@ -1,12 +1,14 @@
-import { getStack } from "../../lib/mapData";
+import { chunkKeyAt, chunkWritesInPlace, getChunk, getStack } from "../../lib/mapData";
 import {
   CELL_SIZE,
   CHUNK_SIZE,
+  type ChunkCells,
   type Direction,
   HEIGHT_PER_LEVEL,
   type MapFile,
   type PlacedTile,
   type TileDef,
+  parseCoordKey,
   resolveIntangible,
 } from "../../lib/types";
 import { isMobileTile } from "../../lib/interactions";
@@ -43,7 +45,13 @@ export type TerrainCell = {
   ground: number | undefined;
   /** Whether there is a floor or rock, either of which lies on something. */
   floor: boolean;
+  /** `ROCK`, `FLOOR` and `MOUTH`, for asking about many cells at once. */
+  fill: number;
 };
+
+const ROCK = 1;
+const FLOOR = 2;
+const MOUTH = 4;
 
 const EMPTY: TerrainCell = {
   rock: undefined,
@@ -51,6 +59,7 @@ const EMPTY: TerrainCell = {
   mouth: undefined,
   ground: undefined,
   floor: false,
+  fill: 0,
 };
 
 const OPPOSITE: Record<Direction, Direction> = { n: "s", s: "n", e: "w", w: "e" };
@@ -91,15 +100,23 @@ function readCell(stack: readonly PlacedTile[], floors: ReadonlySet<string>): Te
   }
   if (halves >= 2) rock ??= halfRock;
   if (rock === undefined && !ramp && ground === undefined && !floor) return EMPTY;
-  return { rock, ramp, mouth, ground, floor: floor || rock !== undefined };
+  floor ||= rock !== undefined;
+  const fill = (rock === undefined ? 0 : ROCK) | (floor ? FLOOR : 0) | (mouth ? MOUTH : 0);
+  return { rock, ramp, mouth, ground, floor, fill };
 }
 
-/** Reads what a cell adds to the shape of the ground. */
-export type TerrainReader = (x: number, y: number, z: number) => TerrainCell;
+/** What each cell adds to the shape of the ground. */
+export interface Terrain {
+  at(x: number, y: number, z: number): TerrainCell;
+  fillAt(x: number, y: number, z: number): number;
+}
 
-/** Reads each stack once for as long as it is on a map. */
+type ChunkFill = { writes: number; cells: Uint8Array };
+
+/** Reads each stack once for as long as it is on a map, and each chunk until it is written to. */
 export class TerrainCells {
   private readonly known = new WeakMap<readonly PlacedTile[], TerrainCell>();
+  private readonly fills = new WeakMap<ChunkCells, ChunkFill>();
   private readonly floors: ReadonlySet<string>;
 
   constructor(readonly tilesById: Record<string, TileDef>) {
@@ -110,19 +127,81 @@ export class TerrainCells {
     );
   }
 
-  reader(map: MapFile): TerrainReader {
-    return (x, y, z) => {
-      const stack = getStack(map, x, y, z);
-      if (stack.length === 0) return EMPTY;
-      let cell = this.known.get(stack);
-      if (!cell) {
-        cell = readCell(stack, this.floors);
-        this.known.set(stack, cell);
-      }
-      return cell;
+  read(stack: readonly PlacedTile[]): TerrainCell {
+    if (stack.length === 0) return EMPTY;
+    let cell = this.known.get(stack);
+    if (!cell) {
+      cell = readCell(stack, this.floors);
+      this.known.set(stack, cell);
+    }
+    return cell;
+  }
+
+  in(map: MapFile): Terrain {
+    const at = (x: number, y: number, z: number) => this.read(getStack(map, x, y, z));
+    return { at, fillAt: (x, y, z) => at(x, y, z).fill };
+  }
+
+  /** The cells in and round one chunk, on every level, each of which is asked for many times. */
+  round(map: MapFile, chunkX: number, chunkY: number): Terrain {
+    const x0 = chunkX * CHUNK_SIZE - MARGIN;
+    const y0 = chunkY * CHUNK_SIZE - MARGIN;
+    const levels = new Map<number, Uint8Array>();
+    let lastZ = Number.NaN;
+    let last: Uint8Array = NOTHING_FILLED;
+    return {
+      at: (x, y, z) => this.read(getStack(map, x, y, z)),
+      fillAt: (x, y, z) => {
+        if (z !== lastZ) {
+          last = levels.get(z) ?? this.fillRound(map, z, chunkX, chunkY);
+          levels.set(z, last);
+          lastZ = z;
+        }
+        return last[(y - y0) * SPAN + x - x0]!;
+      },
     };
   }
+
+  private fillRound(map: MapFile, z: number, chunkX: number, chunkY: number): Uint8Array {
+    const out = new Uint8Array(SPAN * SPAN);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const chunk = getChunk(map, z, chunkKeyAt(chunkX + dx, chunkY + dy));
+        if (!chunk) continue;
+        const cells = this.fillOf(chunk);
+        const left = dx * CHUNK_SIZE + MARGIN;
+        const top = dy * CHUNK_SIZE + MARGIN;
+        const from = Math.max(0, left);
+        const to = Math.min(SPAN, left + CHUNK_SIZE);
+        for (let y = Math.max(0, top); y < Math.min(SPAN, top + CHUNK_SIZE); y++) {
+          const row = (y - top) * CHUNK_SIZE - left;
+          for (let x = from; x < to; x++) out[y * SPAN + x] = cells[row + x]!;
+        }
+      }
+    }
+    return out;
+  }
+
+  private fillOf(chunk: ChunkCells): Uint8Array {
+    const writes = chunkWritesInPlace(chunk);
+    const known = this.fills.get(chunk);
+    if (known?.writes === writes) return known.cells;
+    const cells = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE);
+    for (const key in chunk) {
+      const { fill } = this.read(chunk[key]!);
+      if (fill === 0) continue;
+      const { x, y } = parseCoordKey(key);
+      cells[(y & (CHUNK_SIZE - 1)) * CHUNK_SIZE + (x & (CHUNK_SIZE - 1))] = fill;
+    }
+    this.fills.set(chunk, { writes, cells });
+    return cells;
+  }
 }
+
+/** The surface over a cell beside the chunk is shaped by the cells beside that one. */
+const MARGIN = 3;
+const SPAN = CHUNK_SIZE + 2 * MARGIN;
+const NOTHING_FILLED = new Uint8Array(0);
 
 const sameCell = (a: TerrainCell, b: TerrainCell) =>
   a === b ||
@@ -140,14 +219,14 @@ const sameCell = (a: TerrainCell, b: TerrainCell) =>
  * one above, whose ground lies on that rock.
  */
 export function levelsReshaped(
-  prev: TerrainReader,
-  next: TerrainReader,
+  prev: Terrain,
+  next: Terrain,
   x: number,
   y: number,
   z: number,
   levels: { z0: number; z1: number },
 ): number[] {
-  if (sameCell(prev(x, y, z), next(x, y, z))) return [];
+  if (sameCell(prev.at(x, y, z), next.at(x, y, z))) return [];
   const rockBeside = (level: number) =>
     rockAround(prev, x, y, level) !== 0 || rockAround(next, x, y, level) !== 0;
   const out: number[] = [];
@@ -159,7 +238,7 @@ export function levelsReshaped(
 
 /** Whether a placement is part of the surface, and so has no sprite of its own. */
 export function drawnAsTerrain(
-  at: TerrainReader,
+  terrain: Terrain,
   x: number,
   y: number,
   z: number,
@@ -167,35 +246,39 @@ export function drawnAsTerrain(
 ): boolean {
   if (rockOf(tileId) !== undefined || rampOf(tileId) !== undefined) return true;
   if (halfBlockRock(tileId) !== undefined) {
-    const cell = at(x, y, z);
+    const cell = terrain.at(x, y, z);
     return cell.rock !== undefined || cell.ramp !== undefined;
   }
-  return groundOf(tileId) !== undefined && onBrink(at, x, y, z);
+  return groundOf(tileId) !== undefined && onBrink(terrain, x, y, z);
 }
 
 /** Whether the floor here lies on rock and stops at a drop beside it. */
-const onBrink = (at: TerrainReader, x: number, y: number, z: number) =>
-  at(x, y, z - 1).rock !== undefined && mixed(heldAround(at, x, y, z - 1));
+const onBrink = (terrain: Terrain, x: number, y: number, z: number) =>
+  (terrain.fillAt(x, y, z - 1) & ROCK) !== 0 && mixed(heldAround(terrain, x, y, z - 1));
 
 /** Which of a cell and its eight neighbours are filled, a bit each, row by row from the north-west. */
 type Around = number;
 const ALL: Around = 0b111_111_111;
 const HERE: Around = 0b000_010_000;
 
-function around(x: number, y: number, holds: (x: number, y: number) => boolean): Around {
+function around(terrain: Terrain, x: number, y: number, z: number, fill: number): Around {
   let mask = 0;
-  for (let i = 0; i < 9; i++) {
-    if (holds(x + (i % 3) - 1, y + Math.floor(i / 3) - 1)) mask |= 1 << i;
+  let bit = 1;
+  for (let cy = y - 1; cy <= y + 1; cy++) {
+    for (let cx = x - 1; cx <= x + 1; cx++) {
+      if (terrain.fillAt(cx, cy, z) & fill) mask |= bit;
+      bit <<= 1;
+    }
   }
   return mask;
 }
 
-const rockAround = (at: TerrainReader, x: number, y: number, z: number) =>
-  around(x, y, (cx, cy) => at(cx, cy, z).rock !== undefined);
+const rockAround = (terrain: Terrain, x: number, y: number, z: number) =>
+  around(terrain, x, y, z, ROCK);
 
 /** Rock, or a cell with a floor or rock on the level above, which is the roof of a cave. */
-const heldAround = (at: TerrainReader, x: number, y: number, z: number) =>
-  around(x, y, (cx, cy) => at(cx, cy, z).rock !== undefined || at(cx, cy, z + 1).floor);
+const heldAround = (terrain: Terrain, x: number, y: number, z: number) =>
+  around(terrain, x, y, z, ROCK) | around(terrain, x, y, z + 1, FLOOR);
 
 const mixed = (mask: Around) => mask !== 0 && mask !== ALL;
 
@@ -258,20 +341,20 @@ function riseIn(mask: Around, side: keyof typeof TOP_SHARES, x: number, y: numbe
 /** Where the hill is held up, and where that is rock rather than the hollow of a cave. */
 type Tier = { held: Around; rock: Around };
 
-const tierAt = (at: TerrainReader, x: number, y: number, z: number): Tier => ({
-  held: heldAround(at, x, y, z),
-  rock: rockAround(at, x, y, z),
+const tierAt = (terrain: Terrain, x: number, y: number, z: number): Tier => ({
+  held: heldAround(terrain, x, y, z),
+  rock: rockAround(terrain, x, y, z),
 });
 
 type RampSlab = RampAt & { level: number | null; open: readonly [boolean, boolean] };
 
-function rampsAt(at: TerrainReader, x: number, y: number, z: number): RampSlab[] {
-  const here = at(x, y, z);
+function rampsAt(terrain: Terrain, x: number, y: number, z: number): RampSlab[] {
+  const here = terrain.at(x, y, z);
   const slabs: RampSlab[] = [];
   const sides = (cx: number, cy: number, ramp: RampAt): readonly [boolean, boolean] => {
     const [dx, dy] = AHEAD[ramp.up];
     const joins = (sign: number) => {
-      const beside = at(cx + sign * Math.abs(dy), cy + sign * Math.abs(dx), z).ramp;
+      const beside = terrain.at(cx + sign * Math.abs(dy), cy + sign * Math.abs(dx), z).ramp;
       return beside?.up === ramp.up && beside.base === ramp.base;
     };
     return [!joins(-1), !joins(1)];
@@ -280,7 +363,7 @@ function rampsAt(at: TerrainReader, x: number, y: number, z: number): RampSlab[]
   if (here.rock !== undefined) {
     for (const up of ["n", "e", "s", "w"] as const) {
       const [dx, dy] = AHEAD[up];
-      const { ramp } = at(x - dx, y - dy, z);
+      const { ramp } = terrain.at(x - dx, y - dy, z);
       if (ramp?.up !== up) continue;
       const level = ramp.base + HEIGHT_PER_LEVEL / 2;
       slabs.push({ ...ramp, level, open: sides(x - dx, y - dy, ramp) });
@@ -304,7 +387,7 @@ function rampHeight(slab: RampSlab, lx: number, ly: number): number {
  * stack of them: the levels above lift the surface, and the ones below take
  * away what they lack.
  */
-function heightsAt(at: TerrainReader, x: number, y: number, z: number, own: Tier): Float32Array {
+function heightsAt(terrain: Terrain, x: number, y: number, z: number, own: Tier): Float32Array {
   const out = new Float32Array(PADDED * PADDED);
   const add = ({ held, rock }: Tier, less: number) => {
     const hill = riseIn(held, "hill", x, y);
@@ -316,16 +399,16 @@ function heightsAt(at: TerrainReader, x: number, y: number, z: number, own: Tier
   };
   add(own, 0);
   for (let k = 1; k < MAX_TIERS; k++) {
-    const upper = tierAt(at, x, y, z + k);
+    const upper = tierAt(terrain, x, y, z + k);
     if (upper.rock === 0) break;
     add(upper, 0);
   }
   for (let k = 1; k < MAX_TIERS; k++) {
-    const { held, rock } = tierAt(at, x, y, z - k);
+    const { held, rock } = tierAt(terrain, x, y, z - k);
     if (rock === 0 || held === ALL) break;
     add({ held, rock: held }, 1);
   }
-  for (const slab of rampsAt(at, x, y, z)) {
+  for (const slab of rampsAt(terrain, x, y, z)) {
     for (let i = 0; i < out.length; i++) {
       const lx = ((i % PADDED) - 1) * STEP;
       const ly = (Math.floor(i / PADDED) - 1) * STEP;
@@ -350,30 +433,56 @@ export type TerrainSurface = {
   indices: Uint32Array;
 };
 
+/** The rock, the ground on it, the ground at its foot, and 1 on a ramp. */
+type Materials = readonly [number, number, number, number];
+
+/** Floats written in small groups, without a list that has to be copied into them afterwards. */
+class Growing {
+  private data = new Float32Array(1024);
+  length = 0;
+
+  push(a: number, b: number, c?: number, d?: number) {
+    if (this.length + 4 > this.data.length) {
+      const grown = new Float32Array(this.data.length * 2);
+      grown.set(this.data);
+      this.data = grown;
+    }
+    this.data[this.length++] = a;
+    this.data[this.length++] = b;
+    if (c !== undefined) this.data[this.length++] = c;
+    if (d !== undefined) this.data[this.length++] = d;
+  }
+
+  taken(): Float32Array {
+    return this.data.slice(0, this.length);
+  }
+}
+
 class SurfaceBuilder {
-  private readonly positions: number[] = [];
-  private readonly heights: number[] = [];
-  private readonly normals: number[] = [];
-  private readonly cells: number[] = [];
-  private readonly materials: number[] = [];
-  private readonly passages: number[] = [];
+  private readonly positions = new Growing();
+  private readonly heights = new Growing();
+  private readonly normals = new Growing();
+  private readonly cells = new Growing();
+  private readonly materials = new Growing();
+  private readonly passages = new Growing();
   private readonly indices: number[] = [];
 
   constructor(
-    private readonly at: TerrainReader,
+    private readonly terrain: Terrain,
     private readonly z: number,
   ) {}
 
   /** The cell whose chunk draws the part of the surface over `x, y`, so exactly one does. */
   private ownerOf(x: number, y: number, mask: Around): readonly [number, number] | null {
     if (mask & HERE) return [x, y];
-    if (mask === 0) return this.at(x, y, this.z).ramp ? [x, y] : null;
+    if (mask === 0) return this.terrain.at(x, y, this.z).ramp ? [x, y] : null;
     const first = 31 - Math.clz32(mask & -mask);
     return [x + (first % 3) - 1, y + Math.floor(first / 3) - 1];
   }
 
   private passageAt(x: number, y: number, z: number): 0 | 1 | 2 {
-    const mouth = (cx: number, cy: number) => this.at(cx, cy, z).mouth;
+    const mouth = (cx: number, cy: number) =>
+      this.terrain.fillAt(cx, cy, z) & MOUTH ? this.terrain.at(cx, cy, z).mouth : undefined;
     const here = mouth(x, y);
     if (here) return here === "ns" ? 1 : 2;
     if (mouth(x, y - 1) === "ns" || mouth(x, y + 1) === "ns") return 1;
@@ -384,8 +493,8 @@ class SurfaceBuilder {
   /** The nearest ground of a kind the surface can take on, looking at the cell itself first. */
   private groundNear(x: number, y: number, z: number, onRock: boolean): number {
     const fits = (cx: number, cy: number) =>
-      (this.at(cx, cy, onRock ? z - 1 : z).rock !== undefined) === onRock
-        ? this.at(cx, cy, z).ground
+      ((this.terrain.fillAt(cx, cy, onRock ? z - 1 : z) & ROCK) !== 0) === onRock
+        ? this.terrain.at(cx, cy, z).ground
         : undefined;
     const here = fits(x, y);
     if (here !== undefined) return here;
@@ -403,7 +512,7 @@ class SurfaceBuilder {
     height: number,
     slope: readonly [number, number],
     owner: readonly [number, number],
-    materials: readonly number[],
+    materials: Materials,
     passage: readonly [number, number],
   ): number {
     const lift = (height + z * HEIGHT_PER_LEVEL) * PX_PER_HEIGHT;
@@ -411,7 +520,7 @@ class SurfaceBuilder {
     this.heights.push(height, height + z * HEIGHT_PER_LEVEL);
     this.normals.push(slope[0], slope[1], 1);
     this.cells.push(owner[0], owner[1]);
-    this.materials.push(...materials);
+    this.materials.push(materials[0], materials[1], materials[2], materials[3]);
     this.passages.push(passage[0], passage[1]);
     return this.positions.length / 2 - 1;
   }
@@ -423,7 +532,7 @@ class SurfaceBuilder {
     z: number,
     heights: Float32Array,
     owner: readonly [number, number],
-    materials: readonly number[],
+    materials: Materials,
   ) {
     const passage = this.passageAt(x, y, z);
     const placed: number[] = [];
@@ -469,7 +578,7 @@ class SurfaceBuilder {
     from: readonly [number, number],
     to: readonly [number, number],
     height: number,
-    materials: readonly number[],
+    materials: Materials,
   ) {
     const corner = (px: number, py: number) =>
       this.vertex(
@@ -490,13 +599,7 @@ class SurfaceBuilder {
   }
 
   /** Where a cell's surface has reached the top of its level, in rows as long as they go. */
-  private level(
-    x: number,
-    y: number,
-    heights: Float32Array,
-    height: number,
-    materials: readonly number[],
-  ) {
+  private level(x: number, y: number, heights: Float32Array, height: number, materials: Materials) {
     const top = HEIGHT_PER_LEVEL - FLAT_SLACK;
     const reached = (col: number, row: number) => {
       const i = (row + 1) * PADDED + col + 1;
@@ -526,11 +629,11 @@ class SurfaceBuilder {
   /** The slope between this level's floor and the next, and the bare rock seen when what is above is cut away. */
   private hillside(x: number, y: number, owner: readonly [number, number]) {
     const { z } = this;
-    const { ramp } = this.at(x, y, z);
-    const rock = this.at(...owner, z).rock ?? ramp?.rock ?? 0;
+    const { ramp } = this.terrain.at(x, y, z);
+    const rock = this.terrain.at(...owner, z).rock ?? ramp?.rock ?? 0;
     const top = ramp ? ramp.ground : this.groundNear(x, y, z + 1, true);
     const foot = ramp ? ramp.ground : this.groundNear(x, y, z, false);
-    const heights = heightsAt(this.at, x, y, z, tierAt(this.at, x, y, z));
+    const heights = heightsAt(this.terrain, x, y, z, tierAt(this.terrain, x, y, z));
     this.slope(x, y, z, heights, owner, [rock, top, foot, ramp ? 1 : 0]);
     this.level(x, y, heights, HEIGHT_PER_LEVEL, [rock, NO_GROUND, NO_GROUND, 0]);
   }
@@ -542,11 +645,11 @@ class SurfaceBuilder {
    */
   private ground(x: number, y: number, ground: number) {
     const z = this.z - 1;
-    const { held, rock } = tierAt(this.at, x, y, z);
-    const heights = heightsAt(this.at, x, y, z, { held, rock: held });
+    const { held, rock } = tierAt(this.terrain, x, y, z);
+    const heights = heightsAt(this.terrain, x, y, z, { held, rock: held });
     this.level(x, y, heights, 0, [0, ground, ground, 0]);
     if (rock === held) return;
-    this.slope(x, y, z, heights, [x, y], [this.at(x, y, z).rock!, ground, NO_GROUND, 0]);
+    this.slope(x, y, z, heights, [x, y], [this.terrain.at(x, y, z).rock!, ground, NO_GROUND, 0]);
   }
 
   add(chunkX: number, chunkY: number) {
@@ -568,17 +671,17 @@ class SurfaceBuilder {
         run = null;
       };
       for (let x = x0 - 1; x <= x0 + CHUNK_SIZE; x++) {
-        const mask = rockAround(this.at, x, y, this.z);
-        const { rock, ground } = this.at(x, y, this.z);
-        const buried = mask === ALL && inChunk(x, y) ? rock! : null;
+        const mask = rockAround(this.terrain, x, y, this.z);
+        const buried = mask === ALL && inChunk(x, y) ? this.terrain.at(x, y, this.z).rock! : null;
         if (run && (run as { rock: number }).rock !== buried) endRun(x);
         if (buried !== null) run ??= { from: x, rock: buried };
         else if (mask !== ALL) {
           const owner = this.ownerOf(x, y, mask);
           if (owner && inChunk(...owner)) this.hillside(x, y, owner);
         }
-        if (ground !== undefined && inChunk(x, y) && onBrink(this.at, x, y, this.z)) {
-          this.ground(x, y, ground);
+        if (inChunk(x, y) && onBrink(this.terrain, x, y, this.z)) {
+          const { ground } = this.terrain.at(x, y, this.z);
+          if (ground !== undefined) this.ground(x, y, ground);
         }
       }
       endRun(x0 + CHUNK_SIZE);
@@ -588,12 +691,12 @@ class SurfaceBuilder {
   build(): TerrainSurface | null {
     if (this.indices.length === 0) return null;
     return {
-      positions: new Float32Array(this.positions),
-      heights: new Float32Array(this.heights),
-      normals: new Float32Array(this.normals),
-      cells: new Float32Array(this.cells),
-      materials: new Float32Array(this.materials),
-      passages: new Float32Array(this.passages),
+      positions: this.positions.taken(),
+      heights: this.heights.taken(),
+      normals: this.normals.taken(),
+      cells: this.cells.taken(),
+      materials: this.materials.taken(),
+      passages: this.passages.taken(),
       indices: new Uint32Array(this.indices),
     };
   }
@@ -610,27 +713,14 @@ const NEAREST_FIRST: readonly (readonly [number, number])[] = [
   [-1, -1],
 ];
 
-/** Keeps the cells in and round one chunk, each of which is asked for many times. */
-function remembering(at: TerrainReader, chunkX: number, chunkY: number): TerrainReader {
-  const margin = 3;
-  const span = CHUNK_SIZE + 2 * margin;
-  const [x0, y0] = [chunkX * CHUNK_SIZE - margin, chunkY * CHUNK_SIZE - margin];
-  const levels = new Map<number, TerrainCell[]>();
-  return (x, y, z) => {
-    let cells = levels.get(z);
-    if (!cells) levels.set(z, (cells = []));
-    return (cells[(y - y0) * span + x - x0] ??= at(x, y, z));
-  };
-}
-
 /** The shaped ground one chunk of one level draws, or null where it has none. */
 export function terrainSurface(
-  at: TerrainReader,
+  terrain: Terrain,
   z: number,
   chunkX: number,
   chunkY: number,
 ): TerrainSurface | null {
-  const builder = new SurfaceBuilder(remembering(at, chunkX, chunkY), z);
+  const builder = new SurfaceBuilder(terrain, z);
   builder.add(chunkX, chunkY);
   return builder.build();
 }

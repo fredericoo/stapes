@@ -35,7 +35,7 @@ function heightsOver(map: MapFile, z: number, px: number, py: number): number[] 
   const out: number[] = [];
   for (const chunkX of [-1, 0, 1]) {
     for (const chunkY of [-1, 0, 1]) {
-      const surface = terrainSurface(cells.reader(map), z, chunkX, chunkY);
+      const surface = terrainSurface(cells.round(map, chunkX, chunkY), z, chunkX, chunkY);
       if (!surface) continue;
       const { positions, heights, indices } = surface;
       const corner = (i: number) => {
@@ -100,7 +100,7 @@ it("covers the top of a cliff that has a cave right behind it", () => {
     ...rect(5, 8, 9, 8, 0, "hill-wall"),
     ...rect(0, 0, 9, 9, 1, "grass-2"),
   ]);
-  const at = cells.reader(map);
+  const at = cells.in(map);
   for (let px = CELL_SIZE + 0.3; px < 8 * CELL_SIZE; px += 1) {
     const cell = Math.floor(px / CELL_SIZE);
     for (const y of [8, 9]) {
@@ -117,13 +117,13 @@ describe("an edit to a hill", () => {
   it("reshapes every level of the cliff it is in", () => {
     const before = mapOf(tall);
     const after = replaceStack(before, 3, 3, 2, []);
-    const changed = levelsReshaped(cells.reader(before), cells.reader(after), 3, 3, 2, levels);
+    const changed = levelsReshaped(cells.in(before), cells.in(after), 3, 3, 2, levels);
     expect(changed).toEqual([0, 1, 2, 3]);
   });
 
   it("is nothing when only a body moved", () => {
     const before = mapOf([...tall, [3, 4, 0, "grass-2"]]);
     const after = replaceStack(before, 3, 4, 0, [{ tileId: "grass-2" }, { tileId: "wolf" }]);
-    expect(levelsReshaped(cells.reader(before), cells.reader(after), 3, 4, 0, levels)).toEqual([]);
+    expect(levelsReshaped(cells.in(before), cells.in(after), 3, 4, 0, levels)).toEqual([]);
   });
 });

@@ -77,7 +77,6 @@ import {
   drawnAsTerrain,
   levelsReshaped,
   TerrainCells,
-  type TerrainReader,
   type TerrainSurface,
   terrainSurface,
 } from "./terrain/relief";
@@ -2344,8 +2343,8 @@ export class WorldRenderer {
     wanted: ReadonlySet<string>,
     dirty: Set<string>,
   ) {
-    const before = this.terrainIn(prev);
-    const after = this.terrainIn(next);
+    const before = this.terrainCells().in(prev);
+    const after = this.terrainCells().in(next);
     for (const key of changed) {
       const { x, y } = parseCoordKey(key);
       const reshaped = levelsReshaped(before, after, x, y, z, levels);
@@ -2436,7 +2435,12 @@ export class WorldRenderer {
       }
     }
     const [chunkX, chunkY] = chunk.split(",").map(Number);
-    const terrain = terrainSurface(this.terrainIn(map), z, chunkX!, chunkY!);
+    const terrain = terrainSurface(
+      this.terrainCells().round(map, chunkX!, chunkY!),
+      z,
+      chunkX!,
+      chunkY!,
+    );
     if (items.length === 0 && !terrain) {
       this.emptyChunks.add(cells);
       return;
@@ -2498,9 +2502,9 @@ export class WorldRenderer {
     if (entry.emitters.length > 0) this.tileEmittersStale = true;
   }
 
-  private terrainIn(map: MapFile): TerrainReader {
+  private terrainCells(): TerrainCells {
     if (this.terrain.tilesById !== this.tilesById) this.terrain = new TerrainCells(this.tilesById);
-    return this.terrain.reader(map);
+    return this.terrain;
   }
 
   private terrainMesh(surface: TerrainSurface, z: number): THREE.Mesh {
@@ -2621,7 +2625,7 @@ export class WorldRenderer {
     stack: PlacedTile[],
   ): BuildItem[] {
     const items: BuildItem[] = [];
-    const terrain = this.terrainIn(map);
+    const terrain = this.terrainCells().in(map);
     const extents = clumpExtents(stack, this.tilesById);
     let elev = 0;
 
