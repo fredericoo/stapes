@@ -2,6 +2,14 @@ import { MAX_LEVEL, MIN_LEVEL } from "./types";
 
 export const VIEW_CELLS = 23;
 
+/**
+ * The furthest cell from the viewer, along either axis, that the play square
+ * shows on the viewer's level. The isometric view is the wider one: its square
+ * reaches three quarters of its side along an axis, where the oblique one
+ * reaches half.
+ */
+export const VIEW_REACH_CELLS = Math.ceil((VIEW_CELLS * 3) / 4);
+
 export const MESH_WINDOW_MARGIN = 6;
 
 /**

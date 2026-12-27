@@ -1,4 +1,5 @@
 import { emptyMap, replaceStack } from "./mapData";
+import type { Projection } from "./projection";
 import { withFlow } from "./waterFlow";
 import type { WeatherKind } from "./weather";
 import { parseWeatherAreas, type WeatherArea } from "./weatherAreas";
@@ -41,6 +42,8 @@ export type Scene = {
   /** The cell drawn at the centre of the view; the middle of the scene when absent. */
   look?: [number, number] | [number, number, number];
   lighting?: boolean;
+  /** Oblique when absent. */
+  projection?: Projection;
   /** Clear when absent. Fog is measured from the cell in `look`. */
   weather?: WeatherKind;
   /** Where rain and fog stop; see `WeatherArea`. */
@@ -55,6 +58,7 @@ export type BuiltScene = {
   zoom: number;
   look: { x: number; y: number; z: number };
   lighting: boolean;
+  projection: Projection;
   weather: WeatherKind;
   weatherAreas: WeatherArea[];
   clockMs: number;
@@ -125,6 +129,7 @@ export function buildScene(scene: Scene, tilesById: Record<string, TileDef>): Bu
     zoom: scene.zoom ?? DEFAULT_SCENE_ZOOM,
     look,
     lighting: scene.lighting ?? true,
+    projection: scene.projection ?? "oblique",
     weather: scene.weather ?? "clear",
     weatherAreas: parseWeatherAreas(scene.weatherAreas ?? []),
     clockMs: scene.clockMs ?? 0,

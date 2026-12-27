@@ -435,10 +435,11 @@ const FX_EDGE_NUDGE_PX = 0.001;
 export const TRANSITION_GLSL_SNAP = `
 vec2 fxPx = vFxPx;
 if (uFxEnabled > 0.5) {
-  vec2 fxToCentre = floor(vWorldPx) + 0.5 - vWorldPx;
+  vec2 fxScreenPx = worldToScreen(vWorldPx);
+  vec2 fxToCentre = floor(fxScreenPx) + 0.5 - fxScreenPx;
   vec2 fxSteps = vec2(
-    fxToCentre.x / dFdx(vWorldPx.x),
-    fxToCentre.y / dFdy(vWorldPx.y)
+    fxToCentre.x / dFdx(fxScreenPx.x),
+    fxToCentre.y / dFdy(fxScreenPx.y)
   );
   vec2 fxAtCentre = vFxPx + dFdx(vFxPx) * fxSteps.x + dFdy(vFxPx) * fxSteps.y;
   // Nudged past the exact pixel edge: at scales like 1/2 a world pixel's

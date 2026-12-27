@@ -28,6 +28,8 @@ import { applyInteraction, type InteractionOption } from "../game/interactionOpt
 import { activeStatuses, COMBAT_STATUS_ID, statusesById } from "../lib/status";
 import { useGameAssets } from "../lib/gameAssets";
 import { LATEST_VERSION } from "./releaseNotes";
+import { cameraTurn } from "../game/steering";
+import { storedProjection } from "./worldProjection";
 import { useCoarsePointer } from "../lib/useMediaQuery";
 import type { ObjectRef } from "../game/affordances";
 import type { OpenedContainer, SlotRef } from "../game/itemMoves";
@@ -285,7 +287,8 @@ export function WorldPage({
     let restarting = false;
     let refusedVersion: number | null = null;
 
-    const input = new HeldDirections((i) => session?.setInput(i));
+    const projection = storedProjection();
+    const input = new HeldDirections((i) => session?.setInput(i), cameraTurn(projection));
     inputRef.current = input;
     const unbindKeyboard = bindKeyboard(input);
     const unbindCast = bindCastKeys((index) => {
@@ -365,6 +368,7 @@ export function WorldPage({
         renderer = new GameRenderer(canvas, remote, tilesets, tiles, labelRef.current);
         renderer.setStatuses(statusDefsRef.current);
         renderer.setLightingEnabled(lightingRef.current);
+        renderer.setProjection(projection);
         renderer.setDebugView(debugViewRequested(window.location.search));
         renderer.setMinutesOfDay(remote.minutesOfDay());
         renderer.setWeather(remote.weather());

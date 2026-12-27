@@ -128,21 +128,21 @@ describe("the subscription, read off the map", () => {
 
 describe("reach past the play square", () => {
   it("is zero for a window that is exactly the view", () => {
-    const play = { x: 0, y: 0 };
     const cells = VIEW_PX / CELL_SIZE;
+    const play = { x0: 0, y0: 0, x1: cells, y1: cells };
     expect(reachInCells({ x0: 0, y0: 0, x1: cells, y1: cells }, play)).toBe(0);
   });
 
   it("reports the side that reaches furthest", () => {
-    const play = { x: 0, y: 0 };
     const cells = VIEW_PX / CELL_SIZE;
+    const play = { x0: 0, y0: 0, x1: cells, y1: cells };
     const window = { x0: -2, y0: -9, x1: cells + 5, y1: cells };
     expect(reachInCells(window, play)).toBe(9);
   });
 
   it("goes negative for a window narrower than the view", () => {
-    const play = { x: 0, y: 0 };
     const cells = VIEW_PX / CELL_SIZE;
+    const play = { x0: 0, y0: 0, x1: cells, y1: cells };
     expect(reachInCells({ x0: 3, y0: 3, x1: cells - 3, y1: cells - 3 }, play)).toBe(-3);
   });
 });

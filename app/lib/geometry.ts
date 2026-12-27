@@ -1,3 +1,4 @@
+import { screenToWorld, type ViewCamera } from "./projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL, MIN_LEVEL } from "./types";
 
 export const PX_PER_HEIGHT = CELL_SIZE / HEIGHT_PER_LEVEL;
@@ -51,19 +52,27 @@ export function spriteWorldOrigin(
   };
 }
 
+/** The world pixel under a point of the canvas. */
+export function pointedAt(
+  camera: ViewCamera,
+  screenX: number,
+  screenY: number,
+  zoom: number,
+): { x: number; y: number } {
+  return screenToWorld(camera.projection, screenX / zoom + camera.x, screenY / zoom + camera.y);
+}
+
 export function screenToCoord(
   screenX: number,
   screenY: number,
   zoom: number,
-  cameraOffsetX: number,
-  cameraOffsetY: number,
+  camera: ViewCamera,
   currentZ: number,
 ): { x: number; y: number } {
-  const worldX = screenX / zoom + cameraOffsetX;
-  const worldY = screenY / zoom + cameraOffsetY;
+  const world = pointedAt(camera, screenX, screenY, zoom);
   return {
-    x: Math.floor((worldX + CELL_SIZE * currentZ) / CELL_SIZE),
-    y: Math.floor((worldY + CELL_SIZE * currentZ) / CELL_SIZE),
+    x: Math.floor((world.x + CELL_SIZE * currentZ) / CELL_SIZE),
+    y: Math.floor((world.y + CELL_SIZE * currentZ) / CELL_SIZE),
   };
 }
 

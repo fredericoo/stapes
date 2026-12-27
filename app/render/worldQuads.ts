@@ -12,6 +12,7 @@ import {
   PX_PER_HEIGHT,
   RAY_DEPTH_ELEV,
 } from "../lib/geometry";
+import type { Projection } from "../lib/projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL } from "../lib/types";
 import { SUN_EDGE_ARC } from "../lib/sunSpan";
 import {
@@ -181,7 +182,13 @@ export const NO_WEATHER_UNIFORMS = weatherUniforms();
  * sides of it for every fragment and masks the result, so fog's light samples
  * were paid for on a clear day.
  */
-export type WeatherDefines = { WEATHER_RAIN?: ""; WEATHER_FOG?: "" };
+export type WeatherDefines = { WEATHER_RAIN?: ""; WEATHER_FOG?: ""; ISOMETRIC?: "" };
+
+/** Which screen the art pixels are counted on; see `projection.ts`. Shares the weather's defines because every world material does. */
+export function setProjectionDefine(defines: WeatherDefines, projection: Projection) {
+  if (projection === "isometric") defines.ISOMETRIC = "";
+  else delete defines.ISOMETRIC;
+}
 
 /** Whether the defines changed, which is when every material sharing them has to be recompiled. */
 export function setWeatherDefines(defines: WeatherDefines, rain: boolean, fog: boolean): boolean {
@@ -208,6 +215,17 @@ export function noAnimUniforms(placeholder: THREE.Texture): LevelAnimUniforms {
     uAnimEnabled: { value: 0 },
   };
 }
+
+/** The two functions of the same names in `projection.ts`. */
+const PROJECTION_GLSL = `
+#ifdef ISOMETRIC
+vec2 worldToScreen(vec2 p) { return vec2(p.x - p.y, (p.x + p.y) * 0.5); }
+vec2 screenToWorld(vec2 p) { return vec2(p.y + p.x * 0.5, p.y - p.x * 0.5); }
+#else
+vec2 worldToScreen(vec2 p) { return p; }
+vec2 screenToWorld(vec2 p) { return p; }
+#endif
+`;
 
 const VERTS_PER_QUAD = 4;
 const BOX_COMPONENTS = 4;
@@ -671,6 +689,7 @@ ${TINT_GLSL_COMMON}
 ${TRANSITION_GLSL_COMMON}
 ${COLOR_CYCLE_GLSL_COMMON}
 ${FLIGHT_SHADOW_GLSL_COMMON}
+${PROJECTION_GLSL}
 float weatherHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
@@ -733,7 +752,7 @@ ${TINT_GLSL_FRAGMENT}
 // Sample at the art pixel's centre rather than the fragment: a fragment is
 // smaller than a texel once zoomed, so sampling per fragment would smear a
 // gradient across art that should read flat per pixel.
-vec2 depthPx = floor(vWorldPx) + 0.5;
+vec2 depthPx = screenToWorld(floor(worldToScreen(vWorldPx)) + 0.5);
 if (uLightingEnabled > 0.5 && vUnlit < 0.5) {
   // vLightUv and vWorldPx are both affine across the quad, so stepping from
   // the fragment to the pixel centre is just the constant per-quad gradient.

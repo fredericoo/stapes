@@ -1,3 +1,4 @@
+import { type ViewCamera, worldToScreen } from "../lib/projection";
 import { describe, expect, it } from "vitest";
 import { emptyMap, replaceStack } from "../lib/mapData";
 import type { ObjectRef } from "../game/GameSession";
@@ -156,6 +157,19 @@ describe("pickInteractiveAt", () => {
     for (const ref of [behind, inFront]) {
       const p = onFoot(ref);
       expect(pickInteractiveAt(ctx(map), p.x, p.y, 0, 0, "foot")).toEqual(ref);
+    }
+  });
+
+  it("gives every tile its own cell in the isometric view", () => {
+    const map = twoCrates();
+    const camera: ViewCamera = { x: -40, y: -30, projection: "isometric" };
+
+    for (const ref of [behind, inFront]) {
+      const foot = onFoot(ref);
+      const p = worldToScreen("isometric", foot.x, foot.y);
+      expect(
+        pickInteractiveAt({ ...ctx(map), camera }, p.x - camera.x, p.y - camera.y, 0, 0, "foot"),
+      ).toEqual(ref);
     }
   });
 
