@@ -513,7 +513,8 @@ function stackNudgesOf(geo: THREE.BufferGeometry): readonly number[] | undefined
  * The sprites of a pile that moves, as one geometry centred where a single
  * sprite would be, so a fall or a wade moves the whole heap with one mesh. Each
  * sprite's depth nudge is kept on the geometry because `writeBoxAttr` rewrites
- * every quad's depth while the pile is moving.
+ * every quad's depth while the pile is moving. The mesh is what stands upright
+ * here, so its quads must not be stood up as well.
  */
 export function buildSpreadQuadGeometry(
   q: Omit<Quad, "x" | "y">,
@@ -525,6 +526,7 @@ export function buildSpreadQuadGeometry(
       x: sprite.dx - q.w / 2,
       y: sprite.dy - q.h / 2,
       stackBias: q.stackBias + sprite.stackNudge,
+      upright: undefined,
     })),
   );
   geo.setAttribute(
