@@ -45,7 +45,10 @@ export class BodyPictures {
   private readonly wanted = new Map<string, BodyPose>();
   private uses = 0;
 
-  constructor(private readonly models: BodyModels) {
+  constructor(
+    private readonly models: BodyModels,
+    private readonly humanModel: (id: string) => BodyModel | undefined,
+  ) {
     this.target.texture.colorSpace = THREE.SRGBColorSpace;
   }
 
@@ -53,8 +56,8 @@ export class BodyPictures {
     return this.target.texture;
   }
 
-  modelFor(tileId: string): BodyModel | undefined {
-    return this.models[tileId];
+  modelFor(modelId: string): BodyModel | undefined {
+    return this.models[modelId] ?? this.humanModel(modelId);
   }
 
   /** Where the picture of `pose` is on the sheet. It is drawn by the next {@link draw}. */

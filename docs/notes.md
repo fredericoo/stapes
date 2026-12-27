@@ -849,7 +849,7 @@ whole map's light to bake each cost more than the change being checked.
 The game is drawn in 2:1 isometric. The oblique projection is still in the code
 because `/admin/compose` draws with it, and a scene file can ask for it with
 `"projection": "oblique"`. Tiles with an entry in `app/render/models/` are 3D
-models; every other sprite is still oblique art.
+models, and so are people; every other sprite is still oblique art.
 
 - **World pixels did not change.** With `u, v` the world pixels the renderer
   has always used, the screen is `x = u - v`, `y = (u + v) / 2`
@@ -906,6 +906,23 @@ entry there keeps its sprite.
 - **A body turns 45 degrees at a time** through the headings between. The turn
   belongs to the placement's identity, because a step gives a body a new mesh.
 - **Labels and the clickable area still use the size of the old sprite.**
+
+### People are built from their look when it is first seen
+
+`app/render/models/human.ts` makes a `BodyModel` from a `HumanLook`: one
+skeleton of joints for each pose, with skin, hair, clothes, a hat and held
+things fitted to the joints. `HumanModels` keeps one model for each look, named
+by `humanSheetId`, so everybody dressed alike shares pictures.
+
+- **A new entry in `HUMAN_PARTS` needs a model there**, which the typecheck
+  asks for. The composed sprite sheets are still what menus draw a person from
+  (`TilePreview`), so a part needs its sprite as well.
+- **Every pose has to add the same parts in the same order**, because poses are
+  blended part by part. Move a part in a pose; never leave it out.
+- **A bareheaded person is at most 8 pixels tall**, the height of a level, so
+  that they fit a door.
+- **There are no lines inside a figure.** A person is about four pixels wide
+  inside the outline, and an inner line hid the eyes and the hands.
 
 ## Things that stay put are 3D models too, drawn once each
 
@@ -8114,15 +8131,14 @@ in `HUMAN_PARTS`.
 tile editor's Human tab sets its skin, hair, head and the outfit it wears in
 an empty slot. The tile keeps its anchor and frames on the player's block in
 `people.png`, so picking, footprint and anything that reads the catalogue
-without composing keep working. Each renderer (`WorldRenderer`,
-`EditorRenderer`, `TilePreview`) draws from a copy of the catalogue in which a
-human tile's anchor points at a sheet composed for its look
-(`humanTextures.ts`, `dressHuman`). That copy must never be saved: it names a
-sheet that exists only in the tab. The copy is cached per catalogue object,
-because `WorldView` hands the renderer its catalogue every frame. A sheet is
-named after everything that draws it (`humanSheetId`), so tiles in the same
-look share one texture. Its tileset is registered only once the texture
-exists, so a human is invisible for that moment rather than magenta. A `human`
+without composing keep working. `WorldRenderer` and `TilePreview` draw from a
+copy of the tile whose anchor names a sheet for its look (`dressHuman`). That
+copy must never be saved: the sheet exists only in the tab. `HumanModels` caches
+the copied catalogue per catalogue object, because `WorldView` hands the
+renderer its catalogue every frame. A sheet is named after everything that
+draws it (`humanSheetId`), so tiles in the same look share one. `TilePreview`
+composes the sheet's sprites; the world draws the look as a 3D model and uses
+only the sheet's name. A `human`
 that does not parse, or a tile whose frames reach outside one 48×64 block,
 draws from the anchor, and `bun run verify content` reports it. Every
 townsperson, guard and smith is a human tile anchored on the player's block;
