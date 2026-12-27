@@ -53,7 +53,7 @@ function chest({ shell, band, lock }: Chest, open = false): PropModel {
 const GOLDEN: Chest = { shell: [19, 18, 11], band: [13, 11, 3], lock: flat(10) };
 
 const CRATE_HALF = 3.7;
-const CRATE_UP = 5;
+const CRATE_UP = 4;
 
 /** Boards held by a frame along every edge. */
 function crate(frame: Material, boards: Material, open = false): PropModel {
@@ -72,13 +72,18 @@ function crate(frame: Material, boards: Material, open = false): PropModel {
     model.box([x * h, y * h, 0], [x * (h - 1.2), y * (h - 1.2), CRATE_UP], frame);
   }
   for (const side of [-1, 1]) {
-    for (const z of [0, CRATE_UP - 1.2]) {
-      model.box([-h, side * h, z], [h, side * (h - 1.2), z + 1.2], frame);
-      model.box([side * h, -h, z], [side * (h - 1.2), h, z + 1.2], frame);
+    for (const z of [0, CRATE_UP - 0.8]) {
+      model.box([-h, side * h, z], [h, side * (h - 1.2), z + 0.8], frame);
+      model.box([side * h, -h, z], [side * (h - 1.2), h, z + 0.8], frame);
     }
   }
   if (open) {
-    return model.box([-h + 1.2, -h + 1.2, 4.6], [h - 1.2, h - 1.2, 4.7], DARK, { bare: true });
+    return model.box(
+      [-h + 1.2, -h + 1.2, CRATE_UP - 0.4],
+      [h - 1.2, h - 1.2, CRATE_UP - 0.3],
+      DARK,
+      { bare: true },
+    );
   }
   return model.box([-h + 1.2, -0.6, CRATE_UP - 0.4], [h - 1.2, 0.6, CRATE_UP - 0.1], frame, {
     bare: true,

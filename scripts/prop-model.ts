@@ -17,6 +17,18 @@ type Placing = {
   roll?: number;
 };
 
+/** Where a shape's points hold a height, as `add` is given them. */
+const HEIGHTS: Record<PartShape, readonly number[]> = {
+  0: [2, 6],
+  1: [2, 6],
+  2: [2, 6, 10],
+  3: [2],
+  4: [2, 6, 10, 11],
+  5: [2, 6],
+};
+
+const POINTS_PER_PART = 12;
+
 const RADIANS = Math.PI / 180;
 
 const tidy = (n: number) => Math.round(n * 100) / 100 || 0;
@@ -38,6 +50,7 @@ export class PropModel {
   private poses: Pose[] = [{ parts: [], points: [] }];
   private matrix = new Matrix4();
   private stepMs: number | undefined;
+  private loose = false;
 
   constructor(private readonly look: Pick<StillModel, "innerLinePx" | "gloss"> = {}) {}
 
@@ -185,6 +198,23 @@ export class PropModel {
     return this;
   }
 
+  /**
+   * Draws the model without the stretch of a level, so that a round thing stays
+   * round, and `times` as tall as it was built. For what is measured against a
+   * person and not against the floor above.
+   */
+  unstretched(times = 1): this {
+    this.loose = true;
+    for (const { parts, points } of this.poses) {
+      parts.forEach(({ shape }, i) => {
+        for (const at of HEIGHTS[shape]) {
+          points[i * POINTS_PER_PART + at] = tidy(points[i * POINTS_PER_PART + at]! * times);
+        }
+      });
+    }
+    return this;
+  }
+
   build(): StillModel {
     return {
       paints: this.paints,
@@ -192,6 +222,7 @@ export class PropModel {
       poses: this.poses.map(({ points }) => points),
       stepMs: this.stepMs,
       ...this.look,
+      ...(this.loose && { loose: true }),
     };
   }
 

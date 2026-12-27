@@ -23,24 +23,24 @@ const stool = legs(new PropModel(), 1.2, 1.2, 1.6, 0.4).cone(
 
 const chair = legs(new PropModel(), 1.7, 1.7, 2, 0.5)
   .box([-2.3, -2.3, 1.7], [2.3, 2.3, 2.5], PLANK)
-  .box([-2.3, -2.4, 2.5], [2.3, -1.6, 6], PLANK)
-  .box([-1.3, -1.65, 3.4], [1.3, -1.5, 5], WOOD_DARK);
+  .box([-2.3, -2.4, 2.5], [2.3, -1.6, 4.9], PLANK)
+  .box([-1.3, -1.65, 3], [1.3, -1.5, 4.2], WOOD_DARK);
 
 const barrel = new PropModel()
   .lathe(
     [0, 0],
     [
-      [0, 2.7],
-      [1.4, 3.2],
-      [4.2, 3.2],
-      [5.6, 2.7],
+      [0, 3],
+      [1.4, 3.6],
+      [4.2, 3.6],
+      [5.6, 3],
     ],
     WOOD,
   )
-  .cone([0, 0, 1], 3.3, [0, 0, 1.8], 3.4, IRON)
-  .cone([0, 0, 3.8], 3.4, [0, 0, 4.6], 3.3, IRON)
-  .cone([0, 0, 5.6], 2.8, [0, 0, 6], 2.8, WOOD_DARK)
-  .cone([0, 0, 6], 2, [0, 0, 6.1], 2, PLANK);
+  .cone([0, 0, 1], 3.7, [0, 0, 1.8], 3.8, IRON)
+  .cone([0, 0, 3.8], 3.8, [0, 0, 4.6], 3.7, IRON)
+  .cone([0, 0, 5.6], 3.1, [0, 0, 6], 3.1, WOOD_DARK)
+  .cone([0, 0, 6], 2.3, [0, 0, 6.1], 2.3, PLANK);
 
 /** The feet point the way a bed faces, so its pillow is at the north end. */
 function bed(blanket: Material, fold: Material): PropModel {

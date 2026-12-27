@@ -968,7 +968,10 @@ without a model keeps its sprite.
 - **A still model is drawn at the scale of the ground**, one art pixel to a
   world pixel, or a counter would leave a gap to the next. Its height is
   stretched to `LEVEL_PX`, except for the models in `items.json`, which meet no
-  wall and hold drawings copied pixel for pixel. Creatures are drawn
+  wall and hold drawings copied pixel for pixel, and for props measured against
+  a person, such as a tent or an anvil. `UNSTRETCHED` in
+  `scripts/still-models/props.ts` lists those and how tall each is. Keep the top
+  of one that things can stand on at the tile's `height`. Creatures are drawn
   narrower and taller than that to keep their proportions.
 - **A key is a tile id, or `id#face`** for a tile whose picture depends on its
   neighbours, its place or its variant. `faceKeysOf` names the face, and has to
