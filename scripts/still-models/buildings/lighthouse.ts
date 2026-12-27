@@ -35,7 +35,9 @@ function corner(masonry: Masonry): PropModel {
     SIDES.filter(({ bit }) => bit === N || bit === E),
     () => layStone(m, masonry),
   );
-  m.group({ turn: 45 }, () => layStone(m, masonry, { half: HALF * Math.SQRT2, out: 0 }));
+  m.group({ turn: 45 }, () =>
+    layStone(m, masonry, { span: [-HALF * Math.SQRT2, HALF * Math.SQRT2], out: 0 }),
+  );
   return m;
 }
 

@@ -12,11 +12,14 @@ import {
   type Side,
 } from "./shared";
 
-export type Masonry = { stone: Material; odd: Material; mortar: Material };
+export type Masonry = { stone: Material; odd: Material; mortar: Material; top?: Material };
 
 export const RUBBLE: Masonry = { stone: [25, 25, 22], odd: [27, 27, 8], mortar: [22, 22, 4] };
 export const LIMEWASH: Masonry = { stone: [27, 27, 25], odd: [25, 25, 22], mortar: [25, 25, 22] };
 export const BRICKWORK: Masonry = { stone: [27, 22, 8], odd: [27, 25, 22], mortar: [25, 8, 4] };
+
+/** The rubble inside a wall. */
+const DARK_TOP: Material = [8, 4, 2];
 
 /**
  * The courses of one level, each with a bed of mortar under it. Joints are
@@ -30,17 +33,17 @@ const COURSES = [
 
 const MORTAR = 1;
 
-/** Courses of stone on the south side of a wall whose face is `out` from the middle and `half` to each side. */
+/** Courses of stone on the south side of a wall whose face is `out` from the middle, along `span` of it. */
 export function layStone(
   m: PropModel,
   { odd, mortar }: Masonry,
   {
     height = LEVEL,
-    half = HALF,
+    span: [start, end] = [-HALF, HALF],
     out = HALF,
-  }: { height?: number; half?: number; out?: number } = {},
+  }: { height?: number; span?: readonly [number, number]; out?: number } = {},
 ) {
-  const within = (x: number) => Math.max(-half, Math.min(half, x));
+  const within = (x: number) => Math.max(start, Math.min(end, x));
   for (const course of COURSES) {
     if (course.from >= height) continue;
     const top = Math.min(course.to, height);
@@ -49,9 +52,9 @@ export function layStone(
       const right = within(course.joints[stone + 1] ?? HALF);
       if (right > left) paintSouth(m, [left, course.from], [right, top], odd, out);
     });
-    paintSouth(m, [-half, course.from], [half, course.from + MORTAR], mortar, out + 0.05);
+    paintSouth(m, [start, course.from], [end, course.from + MORTAR], mortar, out + 0.05);
     for (const joint of course.joints) {
-      if (joint < -half || joint + MORTAR > half) continue;
+      if (joint < start || joint + MORTAR > end) continue;
       paintSouth(m, [joint, course.from], [joint + MORTAR, top], mortar, out + 0.05);
     }
   }
@@ -63,6 +66,9 @@ export function stoneBlock(
   sides: readonly Side[] = SEEN_SIDES,
 ): PropModel {
   const m = block(model(), height, masonry.stone);
+  if (masonry.top !== undefined) {
+    m.box([-HALF, -HALF, height - 0.5], [HALF, HALF, height + 0.02], masonry.top, BARE);
+  }
   onSides(m, sides, () => layStone(m, masonry, { height }));
   return m;
 }
@@ -124,7 +130,10 @@ function dressedBlock(height: number, stone: Material, groove: Material): PropMo
 }
 
 function brickSlab(height: number): PropModel {
-  return stoneBlock({ stone: [25, 22, 8], odd: [25, 25, 22], mortar: [22, 8, 4] }, height);
+  return stoneBlock(
+    { stone: [25, 22, 8], odd: [25, 25, 22], mortar: [22, 8, 4], top: DARK_TOP },
+    height,
+  );
 }
 
 function timberBlock(): PropModel {
@@ -152,7 +161,7 @@ export const MASONRY: Record<string, PropModel> = {
   plaster: block(model(), 4, PLASTER),
   "marble-block": dressedBlock(4, MARBLE, [27, 25, 22]),
   "brick-slab": brickSlab(4),
-  "stone-wall": stoneBlock(BRICKWORK),
+  "stone-wall": stoneBlock({ ...BRICKWORK, top: DARK_TOP }),
   "timber-block": timberBlock(),
   "marble-pillar-bottom": pillar({ base: true }),
   "marble-pillar-middle": pillar({}),

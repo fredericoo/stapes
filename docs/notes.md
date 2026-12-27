@@ -981,8 +981,11 @@ without a model keeps its sprite.
   twelve equal steps that add up to the length of the tile's light. If the two
   lengths differed, the stone and its light would drift apart.
 - **Leaves are balls over a dark core**, in three ramps by how far each faces the
-  sun (`crown` in `scripts/still-models/plants/shared.ts`). `grass-2` is palette
-  colour 15, so a plant without an outline keeps 15 off its lit side.
+  sun (`crown` in `scripts/still-models/plants/shared.ts`), with single pixels of
+  other greens scattered over them. Without those a crown is a smooth blob, while
+  the sprite it replaces is mostly texture. Compare a new model with its sprite in
+  `data/tilesets/` before calling it done. `grass-2` is palette colour 15, so a
+  plant without an outline keeps 15 off its lit side.
 - **`bare` leaves a part without an outline**, for a side that meets a
   neighbour. The outline is drawn behind the model, so a part inside another
   has none to begin with.

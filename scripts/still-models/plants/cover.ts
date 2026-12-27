@@ -1,17 +1,6 @@
 import type { Vec3 } from "../../limb-caster";
 import type { Material, PartOptions, PropModel } from "../../prop-model";
-import {
-  around,
-  BARE,
-  crown,
-  flat,
-  type Foliage,
-  GREEN,
-  model,
-  perFace,
-  plus,
-  random,
-} from "./shared";
+import { around, BARE, crown, flat, GREEN, model, perFace, plus, random } from "./shared";
 
 const TWIG: Material = [13, 11, 3];
 const GREY_TWIG: Material = [22, 8, 4];
@@ -101,7 +90,7 @@ function shrub(): PropModel {
   return m;
 }
 
-const BRUSH: Foliage = [
+const BRUSH: readonly Material[] = [
   [16, 6, 5],
   [6, 6, 5],
   [6, 5, 0],
@@ -451,22 +440,18 @@ function saguaro(): PropModel {
 
 function barrelCactus(): PropModel {
   const m = model();
-  m.ball([0, 0, 2.4], [2.8, 2.8, 2.6], CACTUS);
-  for (let i = 0; i < 10; i++) {
-    const angle = (i / 10) * Math.PI * 2;
+  m.ball([0, 0, 2.6], [2.9, 2.9, 2.9], CACTUS);
+  for (let i = 0; i < 7; i++) {
+    const angle = (i / 7) * Math.PI * 2 + 0.35;
     m.rod(
-      [
-        around(angle, 2.5, 1),
-        around(angle, 2.75, 2.4),
-        around(angle, 2, 4.2),
-        around(angle, 0.8, 4.95),
-      ],
-      0.35,
+      [around(angle, 2.7, 1.2), around(angle, 2.95, 2.6), around(angle, 2.1, 4.6)],
+      0.25,
       RIB,
       BARE,
     );
   }
-  m.ball([0, 0, 5.3], [1.1, 1.1, 0.8], BLOOM);
+  m.ball([0, 0, 5.6], [1.5, 1.5, 0.9], BLOOM);
+  m.pixel([0, 0, 6.6], 10, [0, 0, 1]);
   return m;
 }
 
