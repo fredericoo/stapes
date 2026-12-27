@@ -221,7 +221,10 @@ type AnimatedInstance = {
   mesh: THREE.Mesh;
   key: string;
   frames: Frame[];
-  tileset: TilesetDef;
+  tileset: SheetSize;
+  anchor: SpriteAnchor;
+  /** Drawn from a 3D model, which has the same poses in every state. */
+  still: boolean;
   animKey: string;
   def: TileDef;
   placed: PlacedTile;
@@ -229,6 +232,9 @@ type AnimatedInstance = {
   state: SpriteState;
   frameIdx: number;
 };
+
+/** A model's frames are measured from the corner of their sheet. */
+const STILL_ANCHOR: SpriteAnchor = { tilesetId: "", x: 0, y: 0 };
 
 /** A merged pile geometry has more than one quad; a lone sprite has exactly this many vertices. */
 const VERTS_PER_SPRITE = 4;
@@ -1771,7 +1777,7 @@ export class WorldRenderer {
     const frame = entry.frames[frameIdx]!;
     if (frameIdx !== entry.frameIdx) {
       entry.frameIdx = frameIdx;
-      writeFrameUvs(entry.mesh, entry.def, frame, entry.tileset);
+      writeFrameUvs(entry.mesh, entry.def.anchor, frame, entry.tileset);
     }
 
     if (view.z !== entry.z) {
@@ -2601,11 +2607,13 @@ export class WorldRenderer {
       const animKey = animationKey(def, placed, x, y, z, state);
 
       const anim =
-        !modelled && !still && separate && (animates || hasSpriteStates(def))
+        !modelled && separate && (animates || (!still && hasSpriteStates(def)))
           ? {
               frames,
-              tileset,
-              animKey,
+              tileset: still?.sheet ?? tileset,
+              anchor: still ? STILL_ANCHOR : def.anchor,
+              still: still !== undefined,
+              animKey: still ? `model:${still.key}` : animKey,
               def,
               placed,
               cell: { x, y, z },
@@ -3189,7 +3197,7 @@ export class WorldRenderer {
       for (const inst of instances) {
         if (inst.frameIdx === idx) continue;
         inst.frameIdx = idx;
-        writeFrameUvs(inst.mesh, sample.def, frame, sample.tileset);
+        writeFrameUvs(inst.mesh, sample.anchor, frame, sample.tileset);
         changed = true;
       }
     }
@@ -3228,6 +3236,7 @@ export class WorldRenderer {
     let swapped = false;
 
     for (const inst of this.animated) {
+      if (inst.still) continue;
       const next = states?.get(inst.key) ?? "idle";
       if (next === inst.state) continue;
 
@@ -3248,7 +3257,7 @@ export class WorldRenderer {
       inst.frames = frames;
       inst.animKey = animationKey(inst.def, inst.placed, x, y, z, next);
       inst.frameIdx = idx;
-      writeFrameUvs(inst.mesh, inst.def, frames[idx]!, inst.tileset);
+      writeFrameUvs(inst.mesh, inst.anchor, frames[idx]!, inst.tileset);
       swapped = true;
     }
 
@@ -3261,7 +3270,7 @@ export class WorldRenderer {
 function frameUvs(
   anchor: SpriteAnchor,
   frame: Frame,
-  tileset: TilesetDef,
+  tileset: SheetSize,
 ): { u0: number; v0: number; u1: number; v1: number } {
   const rect = spriteRect(anchor, frame.sprite);
   return {
@@ -3276,8 +3285,13 @@ function frameUvs(
   };
 }
 
-function writeFrameUvs(mesh: THREE.Mesh, def: TileDef, frame: Frame, tileset: TilesetDef): void {
-  const { u0, v0, u1, v1 } = frameUvs(def.anchor, frame, tileset);
+function writeFrameUvs(
+  mesh: THREE.Mesh,
+  anchor: SpriteAnchor,
+  frame: Frame,
+  tileset: SheetSize,
+): void {
+  const { u0, v0, u1, v1 } = frameUvs(anchor, frame, tileset);
   const uvs = mesh.geometry.attributes.uv!;
   uvs.setXY(0, u0, v0);
   uvs.setXY(1, u1, v0);

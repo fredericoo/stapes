@@ -18,6 +18,7 @@ type Page = {
 
 /** A picture is laid out as a tileset's sprite is, so the world's batches and frame table take it as one. */
 export type StillPicture = {
+  key: string;
   frames: Frame[];
   sheet: { width: number; height: number };
   texture: THREE.Texture;
@@ -68,6 +69,7 @@ export class StillPictures {
     const h = wholeCells(bounds.bottom - bounds.top);
     const { page, x, y } = this.room(w * model.poses.length, h, modelId);
     const picture: StillPicture = {
+      key,
       frames: model.poses.map((_, i) => frameAt(model, x + i * w, y, w, h)),
       sheet: SHEET,
       texture: page.target.texture,
