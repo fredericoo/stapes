@@ -2639,13 +2639,19 @@ export class WorldRenderer {
       const extent = extents[stackIndex] ?? { foot: elev, top: elev };
       const boxFoot = absoluteElevation(z, extent.foot);
       const boxTop = absoluteElevation(z, extent.top);
+      const covers = footprintOf(def, placed.direction);
       const box = depthBox(
         x,
         y,
         boxFoot,
         heap.length > 1 ? Math.max(boxTop, boxFoot + DEPTH_LEAST_BODY) : boxTop,
-        footprintOf(def, placed.direction),
+        covers,
       );
+      /** A tile's anchor is the south-east cell of the ones it covers. */
+      const middle = {
+        x: baseOrigin.x + CELL_SIZE - (covers.w * CELL_SIZE) / 2,
+        y: baseOrigin.y + CELL_SIZE - (covers.d * CELL_SIZE) / 2,
+      };
 
       const emitter: ParticleEmitterSpec | undefined =
         def.particles && ruleSelectsCell(def.particleRule, x, y, z)
@@ -2698,7 +2704,7 @@ export class WorldRenderer {
           anim,
           spread,
           ...(body && this.bodyQuad(body, baseOrigin)),
-          ...(still && this.stillQuad(still, art, baseOrigin, offset)),
+          ...(still && this.stillQuad(still, art, middle, offset)),
         });
       }
 
@@ -2723,13 +2729,10 @@ export class WorldRenderer {
   private stillQuad(
     { sheet, texture, foot, w, h }: StillPicture,
     { sprite: { rect } }: Frame,
-    origin: { x: number; y: number },
+    middle: { x: number; y: number },
     offset: { dx: number; dy: number },
   ) {
-    const upright = {
-      x: origin.x + CELL_SIZE / 2 + offset.dx,
-      y: origin.y + CELL_SIZE / 2 + offset.dy,
-    };
+    const upright = { x: middle.x + offset.dx, y: middle.y + offset.dy };
     return {
       x: upright.x - foot.x,
       y: upright.y - foot.y,
@@ -2741,6 +2744,8 @@ export class WorldRenderer {
       v0: 1 - ((rect.y + rect.h) * CELL_SIZE) / sheet.height,
       texture,
       moves: true,
+      pivotX: upright.x,
+      pivotY: upright.y,
       upright: this.projection === "isometric" ? upright : undefined,
     };
   }

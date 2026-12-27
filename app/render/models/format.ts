@@ -61,8 +61,9 @@ export type BodyModels = Readonly<Record<string, BodyModel>>;
 /**
  * A thing that stays where it was put. It loops through its poses, one every
  * `stepMs`. Its lengths are the world's own: east, south and up from the middle
- * of its cell, which is 8 pixels across, with a level 8 pixels tall. One that
- * can be turned is modelled facing south.
+ * of the floor it covers, which is one cell or its footprint. A cell is 8
+ * pixels across and a level is 8 tall. One that can be turned is modelled
+ * facing south.
  */
 export type StillModel = Pick<BodyModel, "paints" | "parts" | "poses" | "innerLinePx" | "gloss"> & {
   stepMs?: number;

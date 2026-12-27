@@ -26,9 +26,10 @@ type Pose = { parts: ModelPart[]; points: number[] };
 /**
  * Builds the model of a thing that stays put, out of simple solids.
  *
- * Lengths are art pixels from the middle of the cell's floor: x east, y south,
- * z up. A cell is 8 across, so it runs from -4 to 4, and a level is 8 tall,
- * which makes one unit of a tile's `height` 2. Model a thing that can be turned
+ * Lengths are art pixels from the middle of the floor it covers, which is one
+ * cell or the tile's footprint: x east, y south, z up. A cell is 8 across, so it
+ * runs from -4 to 4, and a level is 8 tall, which makes one unit of a tile's
+ * `height` 2. Model a thing that can be turned
  * facing south. Parts may leave the cell and go below its floor.
  */
 export class PropModel {

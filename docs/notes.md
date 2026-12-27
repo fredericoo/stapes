@@ -848,7 +848,7 @@ whole map's light to bake each cost more than the change being checked.
 
 The game is drawn in 2:1 isometric. The oblique projection is still in the code
 because `/admin/compose` draws with it, and a scene file can ask for it with
-`"projection": "oblique"`. Creatures in `app/render/models/bodies.json` are 3D
+`"projection": "oblique"`. Tiles with an entry in `app/render/models/` are 3D
 models; every other sprite is still oblique art.
 
 - **World pixels did not change.** With `u, v` the world pixels the renderer
@@ -906,6 +906,33 @@ entry there keeps its sprite.
 - **A body turns 45 degrees at a time** through the headings between. The turn
   belongs to the placement's identity, because a step gives a body a new mesh.
 - **Labels and the clickable area still use the size of the old sprite.**
+
+## Things that stay put are 3D models too, drawn once each
+
+`bun run bake:stills` turns the models in `scripts/still-models/` into one JSON
+file for each area in `app/render/models/`: `props`, `items`, `buildings` and
+`plants`. They are built with `PropModel` in `scripts/prop-model.ts`. A tile
+without a model keeps its sprite.
+
+- **`StillPictures` draws each model once for each facing it is seen in**, on a
+  2048 px page, and the picture keeps its place for good. The merged geometry of
+  a chunk names that place, so it could not be given away as a creature's is.
+  Another page is another texture, and so another draw call for each chunk.
+- **A still model is drawn at the scale of the ground**, one art pixel to a
+  world pixel, or a counter would leave a gap to the next. Creatures are drawn
+  narrower and taller than that to keep their proportions.
+- **A key is a tile id, or `id#face`** for a tile whose picture depends on its
+  neighbours, its place or its variant. `faceKeysOf` names the face, and has to
+  pick the one `resolveTileSprite` does.
+- **Lengths start from the middle of the tile's footprint**, not of its anchor
+  cell, so a bed turned round stays on its two cells.
+- **A model with several poses plays them through the frame table** that merged
+  sprites use. One that can be moved is a mesh of its own and shows one pose.
+- **Changing projection discards the geometry**, because the quads of models
+  stand upright on one screen only.
+- **`bare` leaves a part without an outline**, for a side that meets a
+  neighbour. The outline is drawn behind the model, so a part inside another
+  has none to begin with.
 
 ## `window.__stapes` is the page an agent drives
 
