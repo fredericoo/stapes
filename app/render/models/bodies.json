@@ -5582,7 +5582,7 @@
     "moving": [0, 1, 2, 3],
     "standingStepMs": 60,
     "movingStepMs": 60,
-    "innerLinePx": 1.5
+    "innerLinePx": 3
   },
   "raccoon": {
     "paints": [

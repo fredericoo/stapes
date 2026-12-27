@@ -190,5 +190,5 @@ export const RABBIT: Beast<RabbitPart> = {
   })),
   walk: [0, 1, 2, 3],
   stepMs: 60,
-  lines: 1.5,
+  lines: 3,
 };
