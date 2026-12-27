@@ -7,6 +7,7 @@ export async function loadStillModels(): Promise<StillModels> {
     import("./items.json"),
     import("./buildings.json"),
     import("./plants.json"),
+    import("./rocks.json"),
   ]);
   return Object.assign({}, ...files.map((file) => file.default)) as StillModels;
 }

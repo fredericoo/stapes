@@ -6,6 +6,7 @@ import { MODELS as BUILDINGS } from "./still-models/buildings";
 import { MODELS as ITEMS } from "./still-models/items";
 import { MODELS as PLANTS } from "./still-models/plants";
 import { MODELS as PROPS } from "./still-models/props";
+import { MODELS as ROCKS } from "./still-models/rocks";
 import { readJson } from "./tileset-output";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -14,6 +15,7 @@ const AREAS: Record<string, Record<string, PropModel>> = {
   items: ITEMS,
   buildings: BUILDINGS,
   plants: PLANTS,
+  rocks: ROCKS,
 };
 
 const tiles = new Map(

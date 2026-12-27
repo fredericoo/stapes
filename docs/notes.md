@@ -978,8 +978,8 @@ for each chunk of each level, and `terrainShader.ts` paints it.
 ## Things that stay put are 3D models too, drawn once each
 
 `bun run bake:stills` turns the models in `scripts/still-models/` into one JSON
-file for each area in `app/render/models/`: `props`, `items`, `buildings` and
-`plants`. They are built with `PropModel` in `scripts/prop-model.ts`. A tile
+file for each area in `app/render/models/`: `props`, `items`, `buildings`,
+`plants` and `rocks`. They are built with `PropModel` in `scripts/prop-model.ts`. A tile
 without a model keeps its sprite.
 
 - **`StillPictures` draws each model once for each facing it is seen in**, on a
