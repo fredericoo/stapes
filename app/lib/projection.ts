@@ -26,6 +26,17 @@ export function screenToWorld(projection: Projection | undefined, x: number, y: 
   return { x: y + x / 2, y: y - x / 2 };
 }
 
+const HALF_PIXEL_SLACK = 0.001;
+
+/**
+ * Bodies and the camera both move by whole art pixels, so a sprite's pixels
+ * land on the screen's. A point between two goes the same way however it was
+ * worked out, or the player would shake against the camera that follows them.
+ */
+export function wholePixel(n: number): number {
+  return Math.floor(n + 0.5 + HALF_PIXEL_SLACK);
+}
+
 /** The world point drawn `px` screen pixels above another. */
 export function raisedOnScreen(projection: Projection | undefined, at: Point, px: number): Point {
   const up = screenToWorld(projection, 0, -px);

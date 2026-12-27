@@ -125,6 +125,10 @@ import { wearsFlightTransition, type ProjectileView } from "./projectileMotion";
 import { GpuLighting } from "./gpuLighting";
 import { LevelLights } from "./levelLights";
 import { artWindow } from "./artWindow";
+import { BodyPictures } from "./models/bodyPictures";
+import { BodyPoses } from "./models/bodyPoses";
+import type { BodyModels } from "./models/format";
+import { PICTURE_FOOT, PICTURE_PX } from "./models/bodyShader";
 import { PalettePass } from "./palettePass";
 import { type Wading } from "./wadeDepth";
 import {
@@ -308,6 +312,8 @@ type BuildItem = Quad & {
   heldAsOne?: boolean;
   anim?: Omit<AnimatedInstance, "mesh" | "key">;
   mergedAnim?: { frames: Frame[]; tileset: TilesetDef; phaseMs: number };
+  /** Drawn from a 3D model. `spriteWidthPx` is how wide the sprite it replaces is. */
+  body?: { modelId: string; identity: string; facing: Octant; spriteWidthPx: number };
   emitter?: ParticleEmitterSpec;
   spread?: readonly SpreadSprite[];
 };
@@ -432,6 +438,8 @@ export type TileMotion = TileInstanceKey & {
   oy: number;
   box: MotionBox;
   alsoDrawAtZ?: number;
+  /** The way it is walking, which can be a diagonal where the way it faces cannot. */
+  heading?: Octant;
 };
 
 export type WorldView = {
@@ -782,6 +790,7 @@ export class WorldRenderer {
   private looping = false;
   private raf = 0;
   private palettePass = new PalettePass();
+  private bodies: { pictures: BodyPictures; poses: BodyPoses } | null = null;
   private profiler: FrameProfiler | null = null;
   private particles: ParticleLayer;
   private tintedMeshes = new Map<
@@ -1502,6 +1511,7 @@ export class WorldRenderer {
     const r = this.renderer;
     if (this.debugOn) r.info.reset();
 
+    this.bodies?.pictures.draw(r);
     const art = this.view ? artWindow(this.view, this.canvasW, this.canvasH) : null;
     r.setRenderTarget(this.palettePass.sceneTarget(r, art ?? undefined));
     r.setClearColor(VOID_BACKGROUND, 1);
@@ -1575,6 +1585,7 @@ export class WorldRenderer {
     this.lights.dispose();
     for (const tex of this.cutTextures.values()) tex.dispose();
     for (const table of this.animTablesByZ.values()) table.dispose();
+    this.bodies?.pictures.dispose();
     this.magentaTex.dispose();
     this.whiteTex.dispose();
   }
@@ -1590,6 +1601,7 @@ export class WorldRenderer {
     const byKey = new Map<string, TileMotion>();
     for (const m of motions ?? []) byKey.set(this.tileKey(m), m);
     this.currentMotions = byKey;
+    this.bodies?.poses.walk(byKey);
 
     const activeGhosts = new Set<string>();
     const rings: WadeRing[] = [];
@@ -1921,6 +1933,11 @@ export class WorldRenderer {
   }
 
   private async preloadTextures() {
+    if (!this.bodies) {
+      const { default: models } = await import("./models/bodies.json");
+      const pictures = new BodyPictures(models as unknown as BodyModels);
+      this.bodies = { pictures, poses: new BodyPoses(pictures) };
+    }
     await Promise.all(
       this.tilesets.map(async (ts) => {
         if (this.textures.has(ts.id)) return;
@@ -2194,6 +2211,7 @@ export class WorldRenderer {
     this.animated = [];
     this.animatedByKey.clear();
     this.movableMeshes.clear();
+    this.bodies?.poses.clear();
     this.movableBasePos.clear();
     this.movableBaseBox.clear();
   }
@@ -2354,6 +2372,7 @@ export class WorldRenderer {
 
     for (const movableKey of entry.movableKeys) {
       this.movableMeshes.delete(movableKey);
+      this.bodies?.poses.delete(movableKey);
       this.movableBasePos.delete(movableKey);
       this.movableBaseBox.delete(movableKey);
       this.disposeMotionGhost(movableKey);
@@ -2455,6 +2474,7 @@ export class WorldRenderer {
         disposeObject3D(mesh);
       }
       this.movableMeshes.delete(key);
+      this.bodies?.poses.delete(key);
       this.movableBasePos.delete(key);
       this.movableBaseBox.delete(key);
       this.disposeMotionGhost(key);
@@ -2544,6 +2564,7 @@ export class WorldRenderer {
 
       const animates = frames.length > 1;
       const forming = this.formingTransitionAt(x, y, z, stackIndex, placed);
+      const modelled = this.bodies?.pictures.modelFor(def.id) !== undefined;
       const moves = isMobileTile(def);
       const separate = moves || forming !== undefined;
       const mergedAnim =
@@ -2570,7 +2591,7 @@ export class WorldRenderer {
       const animKey = animationKey(def, placed, x, y, z, state);
 
       const anim =
-        separate && (animates || hasSpriteStates(def))
+        !modelled && separate && (animates || hasSpriteStates(def))
           ? {
               frames,
               tileset,
@@ -2595,6 +2616,14 @@ export class WorldRenderer {
               stackNudge: pileDepthNudge(i, heap.length),
             }))
           : undefined;
+      const body: BuildItem["body"] = modelled
+        ? {
+            modelId: def.id,
+            identity: placementIdentity(placed) ?? instanceKey,
+            facing: placed.direction ?? "s",
+            spriteWidthPx: w,
+          }
+        : undefined;
       const offsets = spread ? NO_PILE_OFFSET : heap;
       const stackBias = depthStackBias(z, stackIndex);
       const extent = extents[stackIndex] ?? { foot: elev, top: elev };
@@ -2658,6 +2687,7 @@ export class WorldRenderer {
           emitter: i === 0 ? emitter : undefined,
           anim,
           spread,
+          ...(body && this.bodyQuad(body, baseOrigin)),
         });
       }
 
@@ -2665,6 +2695,18 @@ export class WorldRenderer {
     });
 
     return items;
+  }
+
+  /** The square a body's picture is drawn on. Its place on the sheet is filled in with every pose. */
+  private bodyQuad(body: NonNullable<BuildItem["body"]>, origin: { x: number; y: number }) {
+    return {
+      body,
+      x: origin.x + CELL_SIZE / 2 - PICTURE_FOOT.x,
+      y: origin.y + CELL_SIZE / 2 - PICTURE_FOOT.y,
+      w: PICTURE_PX,
+      h: PICTURE_PX,
+      texture: this.bodies!.pictures.texture,
+    };
   }
 
   private ingestTransitions(view: WorldView) {
@@ -3017,9 +3059,10 @@ export class WorldRenderer {
         box: item.box,
         stackBias: item.stackBias,
         z: entry.z,
-        widthPx: item.w,
+        widthPx: item.body?.spriteWidthPx ?? item.w,
       });
     }
+    if (item.body && item.tileKey) this.bodies?.poses.add(item.tileKey, { mesh, ...item.body });
     if (item.anim) {
       entry.animated.push({ mesh, key: item.tileKey ?? "", ...item.anim });
     }
@@ -3091,6 +3134,8 @@ export class WorldRenderer {
     const wade = this.wadeRingUniforms;
     if (wadeRingsTurned(wade, wade.uWadeClockMs.value, this.animClock)) changed = true;
     wade.uWadeClockMs.value = this.animClock;
+    const isMoving = (key: string) => this.spriteStates?.get(key) === "moving";
+    if (this.bodies?.poses.update(this.animClock, isMoving)) changed = true;
     if (this.animatedByKey.size === 0) return changed;
 
     for (const [key, instances] of this.animatedByKey) {

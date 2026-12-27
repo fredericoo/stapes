@@ -76,7 +76,7 @@ import { wadingFor } from "./wadeDepth";
 import { type FlightShadow, flightShadowFor } from "./flightShadows";
 import { isCellVisible } from "./cameraSight";
 import { labelHeadroomPx } from "./labelHeadroom";
-import { sceneryStack } from "../game/movement";
+import { sceneryStack, stepDirection } from "../game/movement";
 import {
   bindAttackKey,
   bindLookKey,
@@ -106,7 +106,14 @@ import {
   viewAnchorFor,
 } from "../lib/levelVisibility";
 import type { Coord, LightDef, MapFile, PlacedTile, TileDef, TilesetDef } from "../lib/types";
-import { GAME_PROJECTION, raisedOnScreen, type ViewCamera, worldToScreen } from "../lib/projection";
+import {
+  GAME_PROJECTION,
+  raisedOnScreen,
+  screenToWorld,
+  type ViewCamera,
+  wholePixel,
+  worldToScreen,
+} from "../lib/projection";
 import { CELL_SIZE, HEIGHT_PER_LEVEL, tileCanEmitLight } from "../lib/types";
 import { clumpExtentAt, steppingClumpHeight } from "./depthClump";
 import { resolveLight } from "../lib/tileResolve";
@@ -275,12 +282,13 @@ function healthSignature(actors: readonly ActorSnapshot[]): number {
   return signature;
 }
 
-/** Rounds a moving sprite to whole world pixels so its texels line up with the static scenery. */
+/** Rounds a moving sprite to whole pixels of the screen so its texels line up with the static scenery. */
 function snapToWholePixels(p: { x: number; y: number }): {
   x: number;
   y: number;
 } {
-  return { x: Math.round(p.x), y: Math.round(p.y) };
+  const at = worldToScreen(GAME_PROJECTION, p.x, p.y);
+  return screenToWorld(GAME_PROJECTION, wholePixel(at.x), wholePixel(at.y));
 }
 
 export class GameRenderer {
@@ -2154,7 +2162,11 @@ export class GameRenderer {
     const visual = this.actorVisualWorld(snap.map, snap.self);
     const at = worldToScreen(GAME_PROJECTION, visual.x, visual.y);
     const half = this.spanPx() / 2;
-    return { x: at.x - half, y: at.y - half, projection: GAME_PROJECTION };
+    return {
+      x: wholePixel(at.x) - half,
+      y: wholePixel(at.y) - half,
+      projection: GAME_PROJECTION,
+    };
   }
 
   private shakenCamera(snap: GameSnapshot, camera: ViewCamera, nowMs: number): ViewCamera {
@@ -2934,6 +2946,8 @@ export class GameRenderer {
         ox: visual.x - fromCenter.x + (onWalk?.ox ?? 0),
         oy: visual.y - fromCenter.y + (onWalk?.oy ?? 0),
         alsoDrawAtZ: to.z < from.z ? to.z : undefined,
+        heading:
+          actor.strike?.kind === "knockback" ? undefined : (stepDirection(from, to) ?? undefined),
         box: {
           x: from.x + (to.x - from.x) * t,
           y: from.y + (to.y - from.y) * t,

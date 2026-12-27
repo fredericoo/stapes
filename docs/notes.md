@@ -841,14 +841,15 @@ whole map's light to bake each cost more than the change being checked.
   the repo's Playwright build if it is installed and the cloud container's
   `/opt/pw-browsers/chromium` if not.
 
-- **`"projection": "isometric"` in the scene draws it in the isometric view**
-  instead of today's oblique one, so one scene file can be compared in both.
+- **`"projection": "oblique"` in the scene draws it in the old oblique view**
+  instead of the game's isometric one, so one scene file can be compared in both.
 
 ## The isometric view turns the camera, and the world stays in oblique pixels
 
-`?view=isometric` on a play page draws the game in 2:1 isometric, and
-`?view=oblique` goes back; the browser keeps the last one under `world-view`.
-It is a preview: every sprite is still today's oblique art.
+The game is drawn in 2:1 isometric. The oblique projection is still in the code
+because `/admin/compose` draws with it, and a scene file can ask for it with
+`"projection": "oblique"`. Creatures in `app/render/models/bodies.json` are 3D
+models; every other sprite is still oblique art.
 
 - **World pixels did not change.** With `u, v` the world pixels the renderer
   has always used, the screen is `x = u - v`, `y = (u + v) / 2`
@@ -868,15 +869,43 @@ It is a preview: every sprite is still today's oblique art.
   `mesh.matrix` after `updateMatrix`, so a new `updateMatrix` on such a mesh has
   to go through `placeMovable`. `pick.ts` tests the pointer against the same
   upright rectangle.
-- **Bodies lean in the isometric view because their art leans.** Oblique art
+- **The world is drawn once per art pixel and then enlarged**, so a turned
+  sprite and a 3D body share one grid of pixels. `artWindow.ts` picks the art
+  pixels a view covers. Zooms that are not whole numbers draw straight to the
+  canvas.
+- **The camera and every upright foot round to whole screen pixels**
+  (`wholePixel`). Rounding world pixels instead makes the player shake against
+  the camera, because half a screen pixel is a whole world step.
+- **Sprites of bodies lean because their art leans.** Oblique art
   draws height up and to the left. Sliding each row of the sprite back was
   tried: it straightens the body, but it slants anything long from north to
   south and leaves jagged edges.
-- **Screen up is grid north-west**, so `cameraTurn` hands held directions one
+- **Screen up is grid north-west**, so `CAMERA_TURN` hands held directions one
   eighth turn back.
 - **The view is still the same square**, which shows about 8 cells to each side
   where a war bow reaches 10. `VIEW_REACH_CELLS` in `app/lib/view.ts` is the
   furthest cell in either view, and the server's interest window uses it.
+
+## Creatures are 3D models drawn into a sheet of small pictures
+
+`bun run bake:bodies` turns the `Beast` definitions in `scripts/*-model.ts` into
+`app/render/models/bodies.json`, by tile id. Run it after changing one of those
+models, or a body's frame times in `data/tiles.json`. A creature without an
+entry there keeps its sprite.
+
+- **The world still draws one quad per body.** `BodyPictures` draws each model
+  into a slot of a 1280 px sheet before the world is drawn, and the quad shows
+  that slot. Tints, target outlines, wading, spawn and death transitions and
+  light therefore need no second version for models.
+- **Bodies in the same pose share a picture**, and a picture is drawn again only
+  after its slot was given away. The cost follows the number of different poses
+  on screen, not the number of bodies.
+- **Poses are flat lists of points, not a skeleton of joint angles.** Blending
+  the points of two poses gives the pictures between them. Poses with different
+  parts are padded, so every pose lists every part.
+- **A body turns 45 degrees at a time** through the headings between. The turn
+  belongs to the placement's identity, because a step gives a body a new mesh.
+- **Labels and the clickable area still use the size of the old sprite.**
 
 ## `window.__stapes` is the page an agent drives
 

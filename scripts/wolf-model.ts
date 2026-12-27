@@ -177,3 +177,12 @@ export function wolfBeast(id: string, name: string, colours: WolfColours): Beast
     lines: LINE_GAP_PX,
   };
 }
+
+/** The wolf of `generate:forest-beasts` in the colours of `snow` and the snow on a pine, with icy eyes. */
+export const SNOW_WOLF = wolfBeast("snow-wolf", "Snow Wolf", {
+  coat: [28, 27, 25],
+  saddle: [27, 25, 22],
+  pale: [28, 28, 29],
+  leg: [27, 25, 22],
+  eye: 24,
+});
