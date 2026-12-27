@@ -59856,6 +59856,14 @@
     "type": "simple",
     "kind": "prop",
     "attributes": {},
+    "climbFrom": {
+      "default": {
+        "n": false,
+        "e": false,
+        "s": false,
+        "w": false
+      }
+    },
     "anchor": {
       "tilesetId": "tiny-ranch-tiles",
       "x": 12,
