@@ -1,6 +1,6 @@
-import type { Beast, Ellipsoid } from "./quadruped-caster";
+import type { Beast, Ellipsoid, Mark } from "./quadruped-caster";
 
-type Part = "wood" | "burlap" | "rope" | "straw" | "paint";
+type Part = "wood" | "burlap" | "rope" | "straw";
 const SIDES = [1, -1];
 
 const CHEST_UP = 4.6;
@@ -9,17 +9,25 @@ const HEAD_UP = 8.0;
 /** The heights of the two cords tied round the body, and how thick each is. */
 const CORDS = [3.5, 5.5];
 const CORD = 0.28;
-/** The target painted on the chest: a ring and a spot, centred a little above the middle. */
-const TARGET_UP = 4.7;
-const RING: [number, number] = [0.7, 1.1];
-const SPOT = 0.3;
+const CHEST_FRONT = 1.75;
+const RED = 10;
+const WHITE = 28;
 
-function body(along: number, across: number, up: number): Part | null {
-  if (CORDS.some((cord) => Math.abs(up - cord) < CORD)) return "rope";
-  if (along < 0.8) return null;
-  const off = Math.hypot(across, up - TARGET_UP);
-  return off < SPOT || (off > RING[0] && off < RING[1]) ? "paint" : null;
-}
+/** The target on its chest, in single pixels: painted on the sack it falls between the faces of the model. */
+const TARGET: Mark[] = [
+  { across: 0, up: 0, index: WHITE },
+  { across: 1.2, up: 0, index: RED },
+  { across: -1.2, up: 0, index: RED },
+  { across: 0, up: 1, index: RED },
+  { across: 0, up: -1, index: RED },
+].map(({ across, up, index }) => ({
+  at: [CHEST_FRONT, across, CHEST_UP + up],
+  index,
+  side: [1, 0, 0],
+}));
+
+const cords = (_along: number, _across: number, up: number): Part | null =>
+  CORDS.some((cord) => Math.abs(up - cord) < CORD) ? "rope" : null;
 
 const NO_LEGS = {
   legs: [] as [number, number][],
@@ -64,10 +72,10 @@ export const TRAINING_DUMMY: Beast<Part> = {
   size: 1,
   topPx: 16,
   trunk: [
-    { part: "wood", at: [0, 0, 0.3], radii: [2.6, 0.55, 0.4], group: "stand" },
-    { part: "wood", at: [0, 0, 0.3], radii: [0.55, 2.6, 0.4], group: "stand" },
+    { part: "wood", at: [0, 0, 0.3], radii: [3.6, 0.5, 0.4], group: "stand" },
+    { part: "wood", at: [0, 0, 0.3], radii: [0.5, 3.6, 0.4], group: "stand" },
     { part: "wood", at: [0, 0, 1.4], radii: [0.5, 0.5, 1.6], group: "post" },
-    { part: "burlap", at: [0, 0, CHEST_UP], radii: [1.7, 2.1, 2.0], marking: body },
+    { part: "burlap", at: [0, 0, CHEST_UP], radii: [1.7, 2.1, 2.0], marking: cords },
     ...ARMS,
     { part: "rope", at: [0, 0, 6.6], radii: [0.6, 0.6, 0.35], group: "head" },
     { part: "burlap", at: [0, 0, HEAD_UP], radii: [1.5, 1.5, 1.4], group: "head" },
@@ -77,13 +85,12 @@ export const TRAINING_DUMMY: Beast<Part> = {
   fur: "burlap",
   footPart: "wood",
   shade: (part, band) => {
-    if (part === "wood") return [8, 4, 1][band]!;
+    if (part === "wood") return [13, 11, 3][band]!;
     if (part === "rope") return [27, 25, 22][band]!;
     if (part === "straw") return [21, 19, 18][band]!;
-    if (part === "paint") return [4, 4, 0][band]!;
     return [19, 18, 13][band]!;
   },
-  marks: [],
+  marks: TARGET,
   stepMs: 200,
   poses: [{ swing: [0, 0, 0, 0], dropPx: 0, lifts: false }],
   walk: [0],

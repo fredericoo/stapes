@@ -347,6 +347,17 @@ type TransitionMesh = {
   tileKey?: string;
 };
 
+/** A body playing out its last moments has left the map, so no tile key names it. */
+const goingBodyKey = (live: LiveTransition) => `going:${live.note.id}`;
+
+/** Where the sprite a body replaces would stand. The body's own quad is mostly empty. */
+const bodyRect = ({ pivotX, pivotY }: { pivotX: number; pivotY: number }, sizePx: number) => ({
+  centreX: pivotX,
+  centreY: pivotY + (CELL_SIZE - sizePx) / 2,
+  w: sizePx,
+  h: sizePx,
+});
+
 function leftInSlot(taken: PlacedTile | undefined, after: PlacedTile | undefined): number {
   if (!taken || !after || after.tileId !== taken.tileId) return 0;
   if (placementIdentity(after) !== placementIdentity(taken)) return 0;
@@ -2775,6 +2786,7 @@ export class WorldRenderer {
       const mesh = this.addQuadMesh(this.transitionGroup, item, item.texture, note.z);
       this.standWhereItIs(mesh, item);
       mesh.visible = !cutHidesWholeLevel(this.roofCut, note.z);
+      if (item.body) this.bodies?.poses.add(goingBodyKey(state.live), { mesh, ...item.body });
       this.attachTransition(state, mesh, item, note.z, true);
     }
     return items.length > 0;
@@ -2828,6 +2840,7 @@ export class WorldRenderer {
         centreY: item.y + item.h / 2,
         w: item.w,
         h: item.h,
+        drawnIn: item.body && bodyRect(item, item.body.spriteWidthPx),
       });
       state.uniforms.uFxShown.value = liveShown(state.live, this.animClock);
       state.material = this.transitionMaterial(item.texture, z, state.uniforms);
@@ -2939,6 +2952,7 @@ export class WorldRenderer {
   private retireMesh(state: TransitionState, held: TransitionMesh) {
     this.transitioningMeshes.delete(held.mesh);
     if (held.copy) {
+      this.bodies?.poses.delete(goingBodyKey(state.live));
       held.mesh.parent?.remove(held.mesh);
       held.mesh.geometry.dispose();
       return;

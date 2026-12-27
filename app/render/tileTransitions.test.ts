@@ -669,3 +669,15 @@ describe("rejoinsBatch", () => {
     expect(rejoinsBatch({ copy: true, moves: true })).toBe(false);
   });
 });
+
+describe("transitionUniforms", () => {
+  it("sweeps the part of a quad that is drawn in, not the empty rest of it", () => {
+    const live: LiveTransition = { note: note("a"), transition: sweep, startMs: 0 };
+    const drawnIn = { centreX: 40, centreY: 52, w: 16, h: 16 };
+    const small = transitionUniforms(live, drawnIn);
+    const large = transitionUniforms(live, { centreX: 40, centreY: 40, w: 80, h: 80, drawnIn });
+
+    expect(large.uFxOriginPx.value).toEqual(small.uFxOriginPx.value);
+    expect(large.uFxSpanPx.value).toBe(small.uFxSpanPx.value);
+  });
+});

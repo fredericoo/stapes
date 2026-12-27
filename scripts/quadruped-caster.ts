@@ -141,6 +141,8 @@ export type Beast<P extends string> = {
    * from 0 to 1, is shaded as band 3: the shine on something wet.
    */
   gloss?: number;
+  /** Its 3D body has no dark edge round it, for something that is a light. */
+  bare?: boolean;
 };
 
 export type Frame = { cells: number; base: number };
