@@ -993,15 +993,23 @@ without a model keeps its sprite.
   The pixel takes the brighter of its own cell and the cell that side looks
   onto. The top of a solid cell with something on it, which shows when the roof
   cut lifts what covers it, takes the brightest of the four cells beside it.
-- **House walls are blocks as wide as their cell**, flush with the plaster and
-  the roof above them. Vines hang down the south and east sides of the block they
-  lie on, and ivy stands in the cell in front of the wall it climbs.
+- **House walls are a quarter of a cell thick and stand along the middle of their
+  cells**, as the autotile sheet draws them, so the plaster and the roof above
+  hang over them. A wall several cells deep is solid between those middles.
+  Climbers have to use the same line: vines hang down the sides of the wall they
+  lie on, and ivy reaches out of its own cell to the wall behind.
+- **The light of a pixel on the side of a model is the brighter of the two sides
+  of its box.** Near the edge of the box, a pixel of a thin wall falls on the side
+  that meets the next wall, and that wall is dark.
 - **An animated model has one length of step**, so `wyrd` lists its heartbeat as
   twelve equal steps that add up to the length of the tile's light. If the two
   lengths differed, the stone and its light would drift apart.
 - **Leaves are balls over a dark core**, in three ramps by how far each faces the
-  sun (`crown` in `scripts/still-models/plants/shared.ts`). `grass-2` is palette
-  colour 15, so a plant without an outline keeps 15 off its lit side.
+  sun (`crown` in `scripts/still-models/plants/shared.ts`), with single pixels of
+  other greens scattered over them. Without those a crown is a smooth blob, while
+  the sprite it replaces is mostly texture. Compare a new model with its sprite in
+  `data/tilesets/` before calling it done. `grass-2` is palette colour 15, so a
+  plant without an outline keeps 15 off its lit side.
 - **`bare` leaves a part without an outline**, for a side that meets a
   neighbour. The outline is drawn behind the model, so a part inside another
   has none to begin with.

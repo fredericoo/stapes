@@ -1,9 +1,8 @@
-import { E, N, S, W } from "../../../app/lib/autotile";
+import { E, N, NE, NW, S, SE, SW, W } from "../../../app/lib/autotile";
 import type { Material, PropModel } from "../../prop-model";
 import { BRICKWORK, layStone } from "./masonry";
 import {
   BARE,
-  block,
   DARK_TIMBER,
   HALF,
   LEVEL,
@@ -20,40 +19,94 @@ import {
 const POST = 1;
 const HALF_WALL = 4;
 
-/** Plaster between a beam along the top and a post at each corner that stands free. */
-function timbered(m: PropModel, height: number, neighbours: number) {
-  onSides(m, SEEN_SIDES, ({ bit, left, right }) => {
-    if (neighbours & bit) return;
-    paintSouth(m, [-HALF, height - POST], [HALF, height], TIMBER);
-    if (!(neighbours & left)) paintSouth(m, [-HALF, 0], [-HALF + POST, height], TIMBER);
-    if (!(neighbours & right)) paintSouth(m, [HALF - POST, 0], [HALF, height], TIMBER);
-  });
+/** Half the thickness of a wall, which stands along the middle of its cells. */
+const THIN = 1;
+
+type Span = readonly [from: number, to: number];
+
+/** How far a wall reaches along an axis: to each neighbour, and right across the cell from a lone one. */
+function reach(neighbours: number, back: number, ahead: number, crossed: boolean): Span | null {
+  const hasBack = (neighbours & back) !== 0;
+  const hasAhead = (neighbours & ahead) !== 0;
+  if (!hasBack && !hasAhead) return null;
+  return [hasBack || !crossed ? -HALF : -THIN, hasAhead || !crossed ? HALF : THIN];
 }
 
-/** Seen where a roof is cut away: the beams that run along the free edges of a wall's top. */
-function topBeams(m: PropModel, height: number, neighbours: number) {
-  for (const { bit, turn } of SIDES) {
-    if (neighbours & bit) continue;
-    m.group({ turn }, () =>
-      m.box([-HALF, HALF - POST, height - 0.5], [HALF, HALF, height + 0.02], TIMBER, BARE),
+type Runs = { alongX: Span | null; alongY: Span | null };
+
+function runsOf(neighbours: number): Runs {
+  return {
+    alongX: reach(neighbours, W, E, (neighbours & (N | S)) !== 0),
+    alongY: reach(neighbours, N, S, (neighbours & (E | W)) !== 0),
+  };
+}
+
+function thinWall({ alongX, alongY }: Runs, height: number, material: Material): PropModel {
+  const m = model();
+  if (alongX) m.box([alongX[0], -THIN, 0], [alongX[1], THIN, height], material, BARE);
+  if (alongY) m.box([-THIN, alongY[0], 0], [THIN, alongY[1], height], material, BARE);
+  if (!alongX && !alongY) m.box([-THIN, -THIN, 0], [THIN, THIN, height], material, BARE);
+  return m;
+}
+
+const CORNERS = [
+  { bit: NE, x: 1, y: -1 },
+  { bit: SE, x: 1, y: 1 },
+  { bit: SW, x: -1, y: 1 },
+  { bit: NW, x: -1, y: -1 },
+] as const;
+
+/** A wall several cells deep is solid between the middles of its cells. */
+function fillCorners(m: PropModel, mask: number, height: number, material: Material) {
+  for (const { bit, x, y } of CORNERS) {
+    if (!(mask & bit)) continue;
+    m.box(
+      [Math.min(0, x * HALF), Math.min(0, y * HALF), 0],
+      [Math.max(0, x * HALF), Math.max(0, y * HALF), height],
+      material,
+      BARE,
     );
   }
 }
 
+const PROUD = 0.1;
+
+function post(m: PropModel, x: number, y: number, height: number) {
+  const half = THIN + PROUD;
+  m.box([x - half, y - half, 0], [x + half, y + half, height + PROUD], TIMBER, BARE);
+}
+
+/** A post stands wherever a wall turns, meets another or ends. */
+function posts(m: PropModel, neighbours: number, height: number) {
+  const end = HALF - THIN;
+  if (neighbours === E) post(m, -end, 0, height);
+  else if (neighbours === W) post(m, end, 0, height);
+  else if (neighbours === S) post(m, 0, -end, height);
+  else if (neighbours === N) post(m, 0, end, height);
+  else if (neighbours !== (E | W) && neighbours !== (N | S)) post(m, 0, 0, height);
+}
+
+const EDGES = N | E | S | W;
+
 function plasterWall(height: number) {
-  return (neighbours: number) => {
-    const m = block(model(), height, PLASTER);
-    timbered(m, height, neighbours);
-    topBeams(m, height, neighbours);
+  return (mask: number) => {
+    const neighbours = mask & EDGES;
+    const m = thinWall(runsOf(neighbours), height, PLASTER);
+    fillCorners(m, mask, height, PLASTER);
+    posts(m, neighbours, height);
     return m;
   };
 }
 
-function brickWall(neighbours: number): PropModel {
-  const m = block(model(), LEVEL, BRICKWORK.stone);
-  onSides(m, SEEN_SIDES, ({ bit }) => {
-    if (!(neighbours & bit)) layStone(m, BRICKWORK);
-  });
+function brickWall(mask: number): PropModel {
+  const runs = runsOf(mask & EDGES);
+  const m = thinWall(runs, LEVEL, BRICKWORK.stone);
+  fillCorners(m, mask, LEVEL, BRICKWORK.stone);
+  const [west, east] = runs.alongX ?? [-THIN, THIN];
+  const [north, south] = runs.alongY ?? [-THIN, THIN];
+  onSides(m, SEEN_SIDES, ({ bit }) =>
+    layStone(m, BRICKWORK, { span: bit === S ? [west, east] : [-south, -north], out: THIN }),
+  );
   return m;
 }
 
@@ -80,25 +133,24 @@ const GLASS: Material = [5, 7, 5];
 
 function windowIn(m: PropModel, frame: Material, glass: Material) {
   onSides(m, FRONT_AND_BACK, () => {
-    m.box([-2.5, HALF, 1.6], [2.5, HALF + 0.6, 2.4], frame, BARE);
-    paintSouth(m, [-2.5, 2], [2.5, 7], frame, HALF + 0.1);
-    paintSouth(m, [-1.5, 3], [1.5, 6], glass, HALF + 0.2);
-    paintSouth(m, [-1.5, 5], [-0.5, 6], [24, 24, 23], HALF + 0.3);
+    m.box([-2.5, THIN, 1.6], [2.5, THIN + 0.6, 2.4], frame, BARE);
+    paintSouth(m, [-2.5, 2], [2.5, 7], frame, THIN + 0.1);
+    paintSouth(m, [-1.5, 3], [1.5, 6], glass, THIN + 0.2);
+    paintSouth(m, [-1.5, 5], [-0.5, 6], [24, 24, 23], THIN + 0.3);
   });
 }
 
+const ACROSS: Runs = { alongX: [-HALF, HALF], alongY: null };
+
 function houseWindow(): PropModel {
-  const m = block(model(), LEVEL, PLASTER);
-  timbered(m, LEVEL, E | W);
-  topBeams(m, LEVEL, E | W);
-  onSides(m, FRONT_AND_BACK, () => paintSouth(m, [-HALF, 7], [HALF, 8], TIMBER));
+  const m = thinWall(ACROSS, LEVEL, PLASTER);
   windowIn(m, DARK_TIMBER, GLASS);
   return m;
 }
 
 function stoneWindow(): PropModel {
-  const m = block(model(), LEVEL, BRICKWORK.stone);
-  onSides(m, FRONT_AND_BACK, () => layStone(m, BRICKWORK));
+  const m = thinWall(ACROSS, LEVEL, BRICKWORK.stone);
+  onSides(m, FRONT_AND_BACK, () => layStone(m, BRICKWORK, { out: THIN }));
   windowIn(m, [25, 8, 4], [0, 0, 0]);
   return m;
 }
@@ -107,36 +159,33 @@ const JAMB = 1;
 const HEAD = 7;
 
 /** The posts and the lintel round a doorway as deep as the wall. */
-function doorway(m: PropModel, frame: Material, wall: Material) {
+function doorway(m: PropModel, frame: Material) {
   for (const x of [-HALF, HALF - JAMB]) {
-    m.box([x, -HALF, 0], [x + JAMB, HALF, LEVEL], frame, BARE);
+    m.box([x, -THIN, 0], [x + JAMB, THIN, LEVEL], frame, BARE);
   }
-  m.box([-HALF, -HALF, HEAD], [HALF, HALF, LEVEL], frame, BARE);
-  m.box([-HALF, -HALF + POST, HEAD + 0.5], [HALF, HALF - POST, LEVEL + 0.02], wall, BARE);
+  m.box([-HALF, -THIN, HEAD], [HALF, THIN, LEVEL], frame, BARE);
 }
 
-type Door = { frame: Material; wall: Material; leaf: Material; groove: Material; knob: number };
+type Door = { frame: Material; leaf: Material; groove: Material; knob: number };
 
 const WOODEN: Door = {
   frame: TIMBER,
-  wall: PLASTER,
   leaf: [13, 11, 3],
   groove: [3, 3, 2],
   knob: 19,
 };
 const METAL: Door = {
   frame: [25, 22, 8],
-  wall: BRICKWORK.stone,
   leaf: [22, 7, 1],
   groove: [1, 1, 0],
   knob: 27,
 };
 
-const LEAF_BACK = 2.6;
+const LEAF_BACK = 0.5;
 
-function closedDoor({ frame, wall, leaf, groove, knob }: Door): PropModel {
+function closedDoor({ frame, leaf, groove, knob }: Door): PropModel {
   const m = model();
-  doorway(m, frame, wall);
+  doorway(m, frame);
   m.box([-3, -LEAF_BACK, 0], [3, LEAF_BACK, HEAD], leaf, BARE);
   onSides(m, FRONT_AND_BACK, () => {
     for (const x of [-1.5, 0.5]) paintSouth(m, [x, 0], [x + 1, HEAD], groove, LEAF_BACK);
@@ -145,11 +194,11 @@ function closedDoor({ frame, wall, leaf, groove, knob }: Door): PropModel {
   return m;
 }
 
-/** The leaf stands back against the jamb, inside the thickness of the wall. */
-function openDoor({ frame, wall, leaf, groove }: Door): PropModel {
+/** The leaf stands open into the room, square to the wall. */
+function openDoor({ frame, leaf, groove }: Door): PropModel {
   const m = model();
-  doorway(m, frame, wall);
-  m.box([-3, -3, 0], [-2, 3, HEAD], leaf, BARE);
+  doorway(m, frame);
+  m.box([-3, -HALF, 0], [-2, THIN, HEAD], leaf, BARE);
   m.group({ at: [-2, 0, 0], turn: -90 }, () => {
     for (const x of [-1.5, 0.5]) paintSouth(m, [x, 0], [x + 1, HEAD], groove, 0);
   });

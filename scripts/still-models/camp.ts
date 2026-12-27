@@ -2,8 +2,22 @@ import type { Vec3 } from "../limb-caster";
 import { type Material, PropModel } from "../prop-model";
 import { flat, IRON, STONE, WOOD, WOOD_DARK } from "./materials";
 
-const CANVAS: Material = [27, 19, 18];
-const CANVAS_END: Material = [19, 18, 13];
+const CANVAS: Material = [19, 18, 13];
+const CANVAS_END: Material = [18, 13, 11];
+
+/** The stitching of the canvas: seams that cross, and a pale patch where the sun has bleached it. */
+function stitch(m: PropModel, side: -1 | 1, half: number, ridge: number) {
+  for (let y = -6; y <= 6; y++) {
+    for (let up = 1; up <= 8; up++) {
+      const at: Vec3 = [side * half * (1 - up / ridge), y, up];
+      const seam = (y + up + 14) % 5 === 0 || (y - up + 24) % 5 === 0;
+      const bleached = up > 3 && y < up - 4;
+      if (seam) m.pixel(at, 11, [side, 0, 0]);
+      else if (bleached && side < 0) m.pixel(at, 27, [side, 0, 0]);
+      else if (bleached) m.pixel(at, 19, [side, 0, 0]);
+    }
+  }
+}
 
 /** Its ridge runs north to south and its door is at the south end. */
 function tentFacingSouth(m: PropModel) {
@@ -50,6 +64,18 @@ function tentFacingSouth(m: PropModel) {
       0.4,
       WOOD_DARK,
     );
+  for (const x of [-half, half]) {
+    m.rod(
+      [
+        [x, front + 0.8, 0],
+        [x * -0.14, front + 0.8, ridge + 1.3],
+      ],
+      0.35,
+      WOOD_DARK,
+    );
+  }
+  stitch(m, -1, half, ridge);
+  stitch(m, 1, half, ridge);
 }
 
 const bedroll = new PropModel()
@@ -185,14 +211,21 @@ function cauldron(): PropModel {
       [0, 0],
       [
         [0.8, 1.8],
-        [1.8, 3],
-        [3.4, 3.4],
-        [4.6, 2.9],
+        [1.8, 3.4],
+        [3.6, 4.1],
+        [5.2, 3.7],
       ],
       IRON,
     )
-    .cone([0, 0, 4.6], 3.4, [0, 0, 5.2], 3.4, [25, 22, 8])
-    .cone([0, 0, 5.2], 2.6, [0, 0, 5.3], 2.6, [11, 11, 3], { bare: true });
+    .cone([0, 0, 5.2], 4.2, [0, 0, 6], 4.2, [27, 25, 22])
+    .cone([0, 0, 6], 3.4, [0, 0, 6.1], 3.4, flat(3), { bare: true })
+    .cone([0.2, 0.2, 6.1], 3, [0.2, 0.2, 6.15], 3, flat(11), { bare: true })
+    .pixel([-3.6, 0.6, 6.1], 28)
+    .pixel([-3.2, 1.8, 6.1], 28)
+    .pixel([1, -1.4, 6.3], 13)
+    .pixel([-1.6, 0.2, 6.3], 13)
+    .pixel([0.4, 1.8, 6.3], 13)
+    .pixel([1.8, 0.6, 6.3], 13);
   const bubbles = [
     [-1, 0.4],
     [1, -0.6],
@@ -201,7 +234,7 @@ function cauldron(): PropModel {
   return model.animate(4, 260, (m, pose) =>
     bubbles.forEach(([x, y], i) => {
       const swell = [0.35, 0.6, 0.85, 0.05][(pose + i) % 4]!;
-      m.ball([x, y, 5.3], swell, [19, 18, 13], { bare: true });
+      m.ball([x, y, 6.2], swell, [19, 18, 13], { bare: true });
     }),
   );
 }

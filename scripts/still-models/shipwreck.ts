@@ -4,7 +4,6 @@ import { IRON, PLANK, WOOD, WOOD_DARK } from "./materials";
 
 const DRIFTWOOD: Material = [27, 25, 22];
 const SAIL: Material = [28, 27, 25];
-const ROPE: Material = [19, 18, 13];
 
 /** How far a broken end falls short, the same for the same plank every time. */
 function broken(plank: number, salt: number): number {
@@ -126,23 +125,26 @@ function mast(): PropModel {
   return model;
 }
 
+/** Two strands of a lighter and a darker colour take turns round each loop, which makes it look twisted. */
 function ropeCoil(): PropModel {
-  const model = new PropModel();
-  const turn = (radius: number, z: number) =>
-    Array.from({ length: 13 }, (_, i): Vec3 => {
-      const angle = (Math.PI * i) / 6;
-      return [radius * Math.cos(angle), radius * Math.sin(angle), z];
-    });
-  model.rod(turn(2.9, 0.7), 0.75, ROPE).rod(turn(2.7, 1.9), 0.75, ROPE);
-  return model.rod(
-    [
-      [2.2, 1.6, 0.7],
-      [3.6, 2.6, 0.6],
-      [3.4, 3.8, 0.5],
-    ],
-    0.6,
-    ROPE,
-  );
+  const model = new PropModel().cone([0, 0, 0], 3.4, [0, 0, 0.8], 3.4, [3, 3, 3], { bare: true });
+  const strands: Material[] = [
+    [19, 18, 13],
+    [13, 11, 3],
+  ];
+  const point = (i: number, radius: number, z: number): Vec3 => {
+    const angle = (Math.PI * i) / 9;
+    return [radius * Math.cos(angle), radius * Math.sin(angle), z];
+  };
+  for (const [radius, z, shift] of [
+    [3.8, 0.6, 0],
+    [3.7, 1.8, 1],
+  ] as const) {
+    for (let i = 0; i < 18; i++) {
+      model.rod([point(i, radius, z), point(i + 1, radius, z)], 0.7, strands[(i + shift) % 2]!);
+    }
+  }
+  return model;
 }
 
 const driftwood = new PropModel()

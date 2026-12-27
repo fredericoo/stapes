@@ -96,6 +96,48 @@ function skeleton(m: PropModel) {
   }
 }
 
+/** Lying across the screen, with gaps between the ribs wide enough to show at one pixel each. */
+const remains = new PropModel().group({ turn: 45 }, (m) => {
+  m.group({ at: [0, -5.4, 0], turn: -90 }, (head) => skull(head, 1.25));
+  m.rod(
+    [
+      [0, -3, 0.6],
+      [0, 1.8, 0.6],
+    ],
+    0.4,
+    BONE,
+  );
+  for (const [y, wide] of [
+    [-1.9, 2.6],
+    [-0.5, 2.4],
+    [0.9, 1.8],
+  ] as const) {
+    m.rod(
+      [
+        [-wide, y, 0.2],
+        [-wide * 0.6, y, 1.6],
+        [0, y, 1.9],
+        [wide * 0.6, y, 1.6],
+        [wide, y, 0.2],
+      ],
+      0.3,
+      BONE,
+    );
+  }
+  m.ball([0, 2.6, 0.6], [1.7, 0.8, 0.8], BONE);
+  for (const side of [-1, 1]) {
+    m.rod(
+      [
+        [side * 1.2, 2.8, 0.5],
+        [side * 2, 4.6, 0.9],
+        [side * 1.4, 6.6, 0.4],
+      ],
+      0.4,
+      BONE,
+    );
+  }
+});
+
 /** A skull on the ground, looking south. */
 export function skull(m: PropModel, size: number, material: Material = BONE) {
   m.ball([0, -0.4 * size, 1.5 * size], [1.6 * size, 1.7 * size, 1.4 * size], material).box(
@@ -105,8 +147,8 @@ export function skull(m: PropModel, size: number, material: Material = BONE) {
   );
   for (const side of [-1, 1]) {
     m.box(
-      [side * 0.35 * size, 0.6 * size, 1.1 * size],
-      [side * 1.15 * size, 1.65 * size, 1.9 * size],
+      [side * 0.35 * size, 0.6 * size, 2 * size],
+      [side * 1.05 * size, 1.8 * size, 2.7 * size],
       LINE,
       { bare: true },
     );
@@ -201,7 +243,7 @@ const rubble: PropModel[] = [
 export const STONEWORK: Record<string, PropModel> = {
   "sarcophagus-closed": sarcophagus(false),
   "sarcophagus-open": sarcophagus(true),
-  "human-skeleton": new PropModel().group({ turn: 35 }, skeleton),
+  "human-skeleton": remains,
   ...Object.fromEntries(bones.map((model, i) => [`bleached-bones#${i}`, model])),
   ...Object.fromEntries(rubble.map((model, i) => [`rubble#${i}`, model])),
   "obsidian-vein-1": shards(

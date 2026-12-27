@@ -3,6 +3,7 @@ import type { Material, PropModel } from "../../prop-model";
 import {
   around,
   BARE,
+  BRIGHT_GREEN,
   crown,
   DARK_GREEN,
   GREEN,
@@ -41,7 +42,11 @@ function tree(): PropModel {
     { centre: [0, 0, 9.4], radii: [2.2, 2.2, 1.8], bundles: 11, bundle: 1.5, seed: 12 },
     GREEN,
   );
-  m.ball([0, 0, 12.6], [1.5, 1.5, 1.5], GREEN[0]);
+  crown(
+    m,
+    { centre: [0, 0, 12.4], radii: [0.7, 0.7, 0.7], bundles: 4, bundle: 1.1, seed: 13 },
+    GREEN,
+  );
   return m;
 }
 
@@ -72,8 +77,16 @@ function appleTree(): PropModel {
   }
   crown(
     m,
-    { centre: [0, 0, 7.4], radii: [4.2, 4.2, 2.6], bundles: 24, bundle: 2.1, seed: 29 },
-    GREEN,
+    {
+      centre: [0, 0, 7.4],
+      radii: [4.2, 4.2, 2.6],
+      bundles: 24,
+      bundle: 2.1,
+      seed: 29,
+      strand: 2,
+      sunny: 0.7,
+    },
+    BRIGHT_GREEN,
   );
   for (const at of [
     [-1.6, 5.6, 6.4],
@@ -87,6 +100,7 @@ function appleTree(): PropModel {
 
 const NEEDLES: Material = [6, 6, 5];
 const SNOW: Material = [28, 27, 25];
+const TONGUES = 7;
 
 type Tier = { from: number; to: number; radius: number };
 
@@ -116,7 +130,7 @@ const PINES: readonly { tiers: readonly Tier[]; lean: number }[] = [
   },
 ];
 
-/** Skirts of needles, each with snow over all but its hem. */
+/** Skirts of needles, each with a cap of snow that runs down over the needles in tongues. */
 function snowyPine(face: number): PropModel {
   const { tiers, lean } = PINES[face]!;
   const m = model();
@@ -124,10 +138,23 @@ function snowyPine(face: number): PropModel {
   const at = (z: number): Vec3 => [z * lean, -z * lean * 0.8, z];
   for (const { from, to, radius } of tiers) {
     m.cone(at(from), radius, at(to), 0.4, NEEDLES);
-    const share = 0.22;
-    const hem = from + (to - from) * share;
-    m.cone(at(hem), radius * (1 - share) + 0.35, at(to + 0.5), 0.5, SNOW, BARE);
     m.ball(at(from + 0.3), [radius * 0.9, radius * 0.9, 0.7], NEEDLES);
+    const slope = (share: number, out: number, angle: number): Vec3 =>
+      plus(at(from + (to - from) * share), around(angle, radius * (1 - share) + out));
+    const snowline = 0.52;
+    m.cone(
+      at(from + (to - from) * snowline),
+      radius * (1 - snowline) + 0.4,
+      at(to + 0.5),
+      0.5,
+      SNOW,
+      BARE,
+    );
+    for (let i = 0; i < TONGUES; i++) {
+      const angle = ((i + 0.3) / TONGUES) * Math.PI * 2;
+      const end = i % 2 === 0 ? 0.12 : 0.34;
+      m.rod([slope(snowline, 0, angle), slope(end, 0, angle)], [0.75, 0.45], SNOW, BARE);
+    }
   }
   return m;
 }
@@ -391,6 +418,8 @@ function oldCrown(face: number): PropModel {
         bundles: 13,
         bundle: 1.9,
         seed: seed + i,
+        strand: 3,
+        flecks: 6,
       },
       DARK_GREEN,
     );
