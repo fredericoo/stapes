@@ -2569,7 +2569,10 @@ export class WorldRenderer {
         z,
       };
       const sprite = resolveTileSprite(def, context);
-      const still = this.stills?.pictureOf(def, faceKeysOf(def, context), placed.direction);
+      const still =
+        this.projection === "isometric"
+          ? this.stills?.pictureOf(def, faceKeysOf(def, context), placed.direction)
+          : undefined;
       const frames = still?.frames ?? sprite?.frames;
       const frameIdx = frames ? frameIndexAtTime(frames, this.animClock) : 0;
       const live = frames?.[frameIdx];

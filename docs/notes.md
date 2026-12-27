@@ -929,7 +929,9 @@ without a model keeps its sprite.
 - **A model with several poses plays them through the frame table** that merged
   sprites use, or as a mesh of its own if it can be moved.
 - **Changing projection discards the geometry**, because the quads of models
-  stand upright on one screen only.
+  stand upright on one screen only. The map editor at `/admin/compose` still draws
+  the oblique view, where cells are square on the screen and a model of a wall
+  does not meet the next, so there every tile keeps its sprite.
 - **Small things turn their front to the viewer**, which is south-east. The
   ground is seen at a slant, so a rune's mark or a tunic lying square to the
   cell cannot be made out. `standing` in `scripts/still-models/flat-art.ts`
